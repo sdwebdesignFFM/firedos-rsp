@@ -30,6 +30,7 @@ return new class extends Migration
             $table->foreignIdFor(User::class, 'verified_by')->nullable()->constrained('users')->nullOnDelete();
             $table->boolean('is_public')->default(false);
 
+
             $table->timestamps();
         });
     }
