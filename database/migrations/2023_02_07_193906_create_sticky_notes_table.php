@@ -18,18 +18,31 @@ return new class extends Migration
     {
         Schema::create('sticky_notes', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Board::class)->constrained()->nullOnDelete();
-            $table->foreignIdFor(StickyNote::class, 'parent_id')->nullable()->constrained('sticky_notes')->nullOnDelete();
-            $table->foreignIdFor(User::class)->constrained()->nullOnDelete();
-            $table->string('locale');
+            $table->foreignIdFor(Board::class)
+                ->index()
+                ->constrained()
+                ->nullOnDelete();
+            $table->foreignIdFor(StickyNote::class, 'parent_id')
+                ->nullable()
+                ->index()
+                ->constrained('sticky_notes')
+                ->nullOnDelete();
+            $table->foreignIdFor(User::class)
+                ->index()
+                ->constrained()
+                ->nullOnDelete();
+            $table->string('locale')->default('de');
             $table->string('type');
             $table->string('title');
             $table->text('body');
             $table->boolean('is_pinned')->default(false);
             $table->timestamp('verified_at')->nullable();
-            $table->foreignIdFor(User::class, 'verified_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->boolean('is_public')->default(false);
+            $table->foreignIdFor(User::class, 'verified_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
 
+            $table->boolean('is_public')->default(false);
 
             $table->timestamps();
         });
