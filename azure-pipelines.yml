@@ -10,7 +10,7 @@ variables:
   phpVersion: 8.2
   composerVersion: 2.*
   nodeVersion: 14.x
-  appName: 'your-app-name'
+  appName: 'Partner Information System'
 
 steps:
 
