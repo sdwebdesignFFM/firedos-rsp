@@ -23,14 +23,14 @@ steps:
 - script: php artisan key:generate
   displayName: 'Generate application key'
 
-- script: php artisan test --parallel
-  displayName: 'Run PHPUnit tests'
-
 - script: npm ci
   displayName: 'Install Node.js dependencies'
 
 - script: npm run build
   displayName: 'Build front-end assets'
+
+- script: php artisan test --parallel
+  displayName: 'Run PHPUnit tests'
 
 - script: php artisan config:cache
   displayName: 'Cache configuration'
