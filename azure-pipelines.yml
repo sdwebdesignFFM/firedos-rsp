@@ -30,7 +30,7 @@ steps:
   displayName: 'Build front-end assets'
 
 - script: php artisan test --parallel
-  displayName: 'Run PHPUnit tests'
+  displayName: 'Run testsuite'
 
 - script: php artisan config:cache
   displayName: 'Cache configuration'
