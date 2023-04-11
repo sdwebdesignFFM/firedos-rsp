@@ -1,0 +1,68 @@
+trigger:
+  branches:
+    include:
+    - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  phpVersion: 8.2
+  composerVersion: 2.*
+  nodeVersion: 14.x
+  appName: 'your-app-name'
+
+steps:
+
+- script: |
+    curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --version=$(composerVersion)
+  displayName: 'Install Composer'
+
+- script: |
+    curl -sL https://deb.nodesource.com/setup_$(nodeVersion) | sudo -E bash -
+    sudo apt-get install -y nodejs
+  displayName: 'Install Node.js'
+
+- script: composer install --no-interaction --prefer-dist
+  displayName: 'Composer install'
+
+- script: cp .env.example .env
+  displayName: 'Copy .env.example to .env'
+
+- script: php artisan key:generate
+  displayName: 'Generate application key'
+
+- script: npm ci
+  displayName: 'Install Node.js dependencies'
+
+- script: npm run prod
+  displayName: 'Build front-end assets'
+
+- script: php artisan config:cache
+  displayName: 'Cache configuration'
+
+- script: php artisan route:cache
+  displayName: 'Cache routes'
+
+- script: php artisan view:cache
+  displayName: 'Cache views'
+
+- script: php artisan storage:link
+  displayName: 'Create storage symlink'
+
+- script: vendor/bin/phpunit
+  displayName: 'Run PHPUnit tests'
+
+- task: ArchiveFiles@2
+  inputs:
+    rootFolderOrFile: '$(Build.SourcesDirectory)'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/$(appName).zip'
+    replaceExistingArchive: true
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    artifactName: 'drop'
+    publishLocation: 'Container'
