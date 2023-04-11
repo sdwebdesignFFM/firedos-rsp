@@ -26,7 +26,7 @@ steps:
 - script: npm ci
   displayName: 'Install Node.js dependencies'
 
-- script: npm run prod
+- script: npm run build
   displayName: 'Build front-end assets'
 
 - script: php artisan config:cache
@@ -41,7 +41,7 @@ steps:
 - script: php artisan storage:link
   displayName: 'Create storage symlink'
 
-- script: vendor/bin/phpunit
+- script: php artisan test --parallel
   displayName: 'Run PHPUnit tests'
 
 - task: ArchiveFiles@2
