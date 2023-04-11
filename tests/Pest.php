@@ -11,6 +11,8 @@
 |
 */
 
+use App\Models\User;
+
 uses(Tests\TestCase::class)->in('Feature');
 
 /*
@@ -39,7 +41,11 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function asAdmin(array $attributes = [])
 {
-    // ..
+    return test()->actingAs(
+        User::factory()
+            ->create($attributes)
+            ->assignRole('admin')
+    );
 }

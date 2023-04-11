@@ -2,6 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Board;
+use App\Models\StickyNote;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,7 +20,51 @@ class StickyNoteFactory extends Factory
     public function definition()
     {
         return [
-            //
+            'board_id' => Board::factory(),
+            'user_id' => User::factory(),
+            'locale' => $this->faker->locale,
+            'type' => $this->faker->word,
+            'title' => $this->faker->sentence,
+            'body' => $this->faker->paragraph,
+            'is_pinned' => false,
+            'verified_at' => $this->faker->dateTime,
+            'is_public' => false,
         ];
+    }
+
+    public function verified()
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'verified_at' => now(),
+            ];
+        });
+    }
+
+    public function hasParent()
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'parent_id' => StickyNote::factory(),
+            ];
+        });
+    }
+
+    public function isPinned()
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'is_pinned' => true,
+            ];
+        });
+    }
+
+    public function isPublic()
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'is_public' => true,
+            ];
+        });
     }
 }
