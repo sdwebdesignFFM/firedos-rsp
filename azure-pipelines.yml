@@ -23,6 +23,9 @@ steps:
 - script: php artisan key:generate
   displayName: 'Generate application key'
 
+- script: php artisan test --parallel
+  displayName: 'Run PHPUnit tests'
+
 - script: npm ci
   displayName: 'Install Node.js dependencies'
 
@@ -40,9 +43,6 @@ steps:
 
 - script: php artisan storage:link
   displayName: 'Create storage symlink'
-
-- script: php artisan test --parallel
-  displayName: 'Run PHPUnit tests'
 
 - task: ArchiveFiles@2
   inputs:
