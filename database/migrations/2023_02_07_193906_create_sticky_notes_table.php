@@ -30,6 +30,7 @@ return new class extends Migration
                 ->nullOnDelete();
             $table->foreignIdFor(User::class)
                 ->index()
+                ->nullable()
                 ->constrained()
                 ->nullOnDelete();
             $table->string('locale')->default('de');
