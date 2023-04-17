@@ -20,6 +20,7 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(Board::class)
                 ->index()
+                ->nullable()
                 ->constrained()
                 ->nullOnDelete();
             $table->foreignIdFor(StickyNote::class, 'parent_id')
