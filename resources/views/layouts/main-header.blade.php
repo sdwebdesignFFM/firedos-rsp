@@ -1,0 +1,93 @@
+<div
+     class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+    <button type="button"
+            class="-m-2.5 p-2.5 text-gray-700 lg:hidden"
+            @click="open = ! open">
+        <span class="sr-only">Open sidebar</span>
+        <svg class="h-6 w-6"
+             fill="none"
+             viewBox="0 0 24 24"
+             stroke-width="1.5"
+             stroke="currentColor"
+             aria-hidden="true">
+            <path stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+        </svg>
+    </button>
+
+    <!-- Separator -->
+    <div class="h-6 w-px bg-gray-900/10 lg:hidden"
+         aria-hidden="true"></div>
+
+    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
+        <form class="relative flex flex-1"
+              action="#"
+              method="GET">
+            <label for="search-field"
+                   class="sr-only">Search</label>
+            <span
+                  class="pointer-events-none absolute inset-y-0 left-0 flex h-full w-5 items-center justify-center text-gray-400">
+                <i class="far fa-search text-lg"></i>
+            </span>
+            <input id="search-field"
+                   class="block h-full w-full border-0 py-0 pl-8 pr-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm"
+                   placeholder="Search..."
+                   type="search"
+                   name="search">
+        </form>
+        <div class="flex items-center gap-x-4 lg:gap-x-6">
+            <button type="button"
+                    class="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
+                <span class="sr-only">View notifications</span>
+                <span class="flex h-6 w-6 items-center justify-center text-xl">
+                    <i class="far fa-bell"></i>
+                </span>
+            </button>
+
+            <!-- Separator -->
+            <div class="hidden lg:block lg:h-6 lg:w-px lg:bg-gray-900/10"
+                 aria-hidden="true"></div>
+
+            <!-- Profile dropdown -->
+            <div class="relative">
+                <x-dropdown align="right">
+                    <x-slot name="trigger">
+                        <button type="button"
+                                class="-m-1.5 flex items-center rounded-md p-1.5 hover:bg-gray-100"
+                                id="user-menu-button"
+                                aria-expanded="false"
+                                aria-haspopup="true">
+                            <span class="sr-only">Open user menu</span>
+                            <img class="h-8 w-8 rounded-full bg-gray-50"
+                                 src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
+                                 alt="">
+                            <span class="hidden lg:flex lg:items-center">
+                                <span class="ml-4 text-sm font-semibold leading-6 text-gray-900"
+                                      aria-hidden="true">{{ Auth::user()->name }}</span>
+                                <span class="ml-2 h-5 w-5 text-base text-gray-400">
+                                    <i class="far fa-angle-down"></i>
+                                </span>
+                            </span>
+                        </button>
+                    </x-slot>
+
+                    <x-slot name="content">
+                        <!-- Logout -->
+                        <form method="POST"
+                              action="{{ route('logout') }}">
+                            @csrf
+
+                            <x-dropdown-link :href="route('logout')"
+                                             :icon="'fa-sign-out-alt'"
+                                             onclick="event.preventDefault();
+                                                this.closest('form').submit();">
+                                {{ __('Log Out') }}
+                            </x-dropdown-link>
+                        </form>
+                    </x-slot>
+                </x-dropdown>
+            </div>
+        </div>
+    </div>
+</div>
