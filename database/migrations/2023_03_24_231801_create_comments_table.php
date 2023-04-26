@@ -19,7 +19,10 @@ return new class extends Migration
                 ->nullable()
                 ->constrained('comments')
                 ->nullOnDelete();
-            $table->foreignIdFor(User::class)->nullable()->constrained()->nullOnDelete();
+            $table->foreignIdFor(User::class)
+                ->nullable()
+                ->constrained()
+                ->nullOnDelete();
             $table->text('body');
             $table->boolean('is_public')->default(true);
             $table->timestamp('verified_at')->nullable();
