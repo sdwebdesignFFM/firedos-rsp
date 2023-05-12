@@ -15,6 +15,9 @@ class UpdateForumCategoryBooleans extends Migration
     {
         Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('enable_threads', 'accepts_threads');
+        });
+
+        Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('private', 'is_private');
         });
     }
@@ -28,6 +31,9 @@ class UpdateForumCategoryBooleans extends Migration
     {
         Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('accepts_threads', 'enable_threads');
+        });
+
+        Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('is_private', 'private');
         });
     }

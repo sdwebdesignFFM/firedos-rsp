@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class UpdateForumTableCategories extends Migration
 {
@@ -14,6 +15,9 @@ class UpdateForumTableCategories extends Migration
     {
         Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('parent_category', 'category_id');
+        });
+
+        Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('subtitle', 'description');
         });
 
@@ -39,6 +43,9 @@ class UpdateForumTableCategories extends Migration
         Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('category_id', 'parent_category');
             $table->dropColumn(['created_at', 'updated_at', 'enable_threads', 'private']);
+        });
+
+        Schema::table('forum_categories', function (Blueprint $table) {
             $table->renameColumn('description', 'subtitle');
         });
     }
