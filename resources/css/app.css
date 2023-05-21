@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
+
+[x-cloak] { display: none !important; }
+
+.icon {
+    @apply flex items-center justify-center cursor-pointer ease-in-out duration-150;
+}
+
 @tailwind utilities;

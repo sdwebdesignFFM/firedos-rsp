@@ -21,6 +21,7 @@
     <script defer
             src="https://unpkg.com/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
 
 <body class="h-full font-sans antialiased">
@@ -41,9 +42,16 @@
                     {{ $slot }}
                 </div>
             </main>
+            <aside class="pointer-events-none fixed bottom-0 right-4 top-0 flex items-end">
+                <div class="flex items-end space-x-6">
+                    @livewire('conversation.conversation-component')
+                    @livewire('conversation.conversations-container-component')
+                </div>
+            </aside>
         </div>
     </div>
     @livewire('livewire-ui-modal')
+    @livewireScripts
 </body>
 
 </html>
