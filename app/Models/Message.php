@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Events\ConversationUpdated;
+use App\Events\MessageSent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -9,7 +11,26 @@ class Message extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['body', 'sender_id'];
+    protected $fillable = ['body', 'sender_id', 'read_at'];
+
+    protected $casts = [
+        'read_at' => 'datetime',
+    ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($message) {
+            $message->conversation->touch();
+
+            event(new MessageSent($message->conversation_id, $message->id));
+            event(new ConversationUpdated(
+                conversationId: $message->conversation_id,
+                participantIds: $message->conversation->participants->pluck('id')->toArray(),
+            ));
+        });
+    }
 
     public function conversation()
     {

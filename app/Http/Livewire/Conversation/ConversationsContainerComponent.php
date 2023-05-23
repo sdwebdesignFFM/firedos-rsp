@@ -9,6 +9,22 @@ use Livewire\Component;
 class ConversationsContainerComponent extends Component
 {
     public bool $showConversations = false;
+    public array $openConversationIds = [];
+
+    public int $maxOpenConversations = 3;
+
+    public function getListeners()
+    {
+        return [
+            'destroyConversation',
+            'echo-private:conversationForUser.' . auth()->id() . ',ConversationUpdated' => 'refreshConversations',
+        ];
+    }
+
+    public function refreshConversations(array $payload)
+    {
+        //
+    }
 
     public function render()
     {
@@ -26,7 +42,28 @@ class ConversationsContainerComponent extends Component
 
     public function openConversation(Conversation $conversation)
     {
-        $this->emit('openConversation', $conversation);
+        if (!in_array($conversation->id, $this->openConversationIds)) {
+            $this->openConversationIds[] = $conversation->id;
+        }
+    }
+
+    public function createNewConversation()
+    {
+        if (count($this->openConversationIds) >= $this->maxOpenConversations) {
+            return;
+        }
+
+        $this->openConversationIds[] = 'new-conversation-' . uniqid();
+    }
+
+    public function destroyConversation($conversationId)
+    {
+        $this->openConversationIds = array_filter(
+            $this->openConversationIds,
+            function ($id) use ($conversationId) {
+                return $id !== $conversationId;
+            }
+        );
     }
 
     private function fetchConversations()
@@ -35,7 +72,7 @@ class ConversationsContainerComponent extends Component
             ->conversations()
             ->withParticipants()
             ->withLatestMessage()
-            ->latest()
+            ->latest('updated_at')
             ->get();
     }
 }

@@ -43,10 +43,7 @@
                 </div>
             </main>
             <aside class="pointer-events-none fixed bottom-0 right-4 top-0 flex items-end">
-                <div class="flex items-end space-x-6">
-                    @livewire('conversation.conversation-component')
-                    @livewire('conversation.conversations-container-component')
-                </div>
+                @livewire('conversation.conversations-container-component')
             </aside>
         </div>
     </div>

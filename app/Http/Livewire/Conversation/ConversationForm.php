@@ -2,7 +2,7 @@
 
 namespace App\Http\Livewire\Conversation;
 
-use App\Events\NewMessageSent;
+use App\Events\MessageSent;
 use App\Models\Conversation;
 use Livewire\Component;
 
@@ -22,7 +22,7 @@ class ConversationForm extends Component
             'message' => 'required|string|max:255',
         ]);
 
-        event(new NewMessageSent($this->conversation, $this->message));
+        event(new MessageSent($this->conversation, $this->message));
 
         $this->emit('messageSent', $this->message);
         $this->message = '';

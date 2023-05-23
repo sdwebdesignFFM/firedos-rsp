@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
 
 /*
@@ -13,6 +14,20 @@ use Illuminate\Support\Facades\Broadcast;
 |
 */
 
-Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
-});
+// Message Sent
+Broadcast::channel(
+    'conversation.{id}',
+    function (User $user, $id) {
+        ray($id);
+        return $user->conversations->contains($id);
+    }
+);
+
+// Conversation Updated
+Broadcast::channel(
+    'conversationForUser.{id}',
+    function (User $user, $id) {
+        ray($id);
+        return (int) $user->id === (int) $id;
+    }
+);

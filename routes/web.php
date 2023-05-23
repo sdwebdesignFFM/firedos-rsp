@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['middleware' => ['auth']], function () {
 
+    Route::redirect('/', '/dashboard');
     // Dashboard
     Route::get('/dashboard', function () {
         return view('dashboard');

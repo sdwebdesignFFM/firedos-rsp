@@ -2,22 +2,20 @@
 
 namespace App\Events;
 
-use App\Models\Conversation;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class NewMessageSent implements ShouldBroadcast
+class ConversationUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     /**
      * Create a new event instance.
      */
-    public function __construct(public Conversation $conversation, public string $message)
+    public function __construct(public int $conversationId, public array $participantIds)
     {
         //
     }
@@ -29,8 +27,8 @@ class NewMessageSent implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return [
-            new PrivateChannel('conversation-name.' . $this->conversation->id),
-        ];
+        return array_map(function ($userId) {
+            return new PrivateChannel('conversationForUser.' . $userId);
+        }, $this->participantIds);
     }
 }
