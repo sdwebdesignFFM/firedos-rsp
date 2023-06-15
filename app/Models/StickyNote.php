@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Enums\StickyNoteType;
 use App\Models\Traits\Commentable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -15,6 +18,10 @@ class StickyNote extends Model implements HasMedia
     use Commentable;
 
     protected $guarded = [];
+
+    protected $appends = [
+        'image_url',
+    ];
 
     protected $casts = [
         'is_public' => 'boolean',
@@ -57,5 +64,20 @@ class StickyNote extends Model implements HasMedia
     {
         $this->is_pinned = true;
         $this->save();
+    }
+
+    public function imageUrl(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->getFirstMediaUrl());
+    }
+
+    public function scopeNews(Builder $query)
+    {
+        $query->where('type', StickyNoteType::NEWS);
+    }
+
+    public function scopeNotes(Builder $query)
+    {
+        $query->where('type', StickyNoteType::NOTE);
     }
 }

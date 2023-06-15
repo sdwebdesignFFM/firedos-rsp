@@ -18,9 +18,9 @@
                             {{ __('Dashboard') }}
                         </x-nav-link>
 
-                        <x-nav-link :href="route('pinboard')"
+                        <x-nav-link :href="route('boards.show')"
                                     :icon="'fa-map-pin'"
-                                    :active="request()->routeIs('pinboard')">
+                                    :active="request()->routeIs('boards.show')">
                             {{ __('Pinboard') }}
                         </x-nav-link>
                     </ul>

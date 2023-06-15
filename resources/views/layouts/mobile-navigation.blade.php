@@ -61,9 +61,9 @@
                                                        :active="request()->routeIs('dashboard')">
                                     {{ __('Dashboard') }}
                                 </x-responsive-nav-link>
-                                <x-responsive-nav-link :href="route('pinboard')"
+                                <x-responsive-nav-link :href="route('boards.show')"
                                                        :icon="'fa-map-pin'"
-                                                       :active="request()->routeIs('pinboard')">
+                                                       :active="request()->routeIs('boards.show')">
                                     {{ __('Demo') }}
                                 </x-responsive-nav-link>
                             </ul>

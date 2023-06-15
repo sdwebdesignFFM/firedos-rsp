@@ -14,6 +14,9 @@
           href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap"
           rel="stylesheet" />
+    <link rel="icon"
+          type="image/png"
+          href="{{ asset('img/favicon.png') }}" />
 
     <!-- Scripts -->
     <script src="https://kit.fontawesome.com/b8b14c8d67.js"

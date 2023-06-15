@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
+    #editor div {
+        @apply last:flex last:flex-1 last:flex-col;
+    }
+
+    .icon {
+        @apply transition-colors ease-in-out duration-150 flex items-center justify-center;
+    }
 @tailwind utilities;
