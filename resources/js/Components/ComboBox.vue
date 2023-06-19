@@ -65,7 +65,7 @@ onMounted(() => {
             <ComboboxInput
                 class="w-full rounded-md border-0 bg-white py-1.5 pl-3 pr-12 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                 @change="query = $event.target.value"
-                :display-value="(item) => item?.[bindLabel]" />
+                :display-value="(item: any) => item?.[bindLabel]" />
             <ComboboxButton class="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                 <span class="icon h-5 w-5 text-sm text-gray-400">
                     <i class="far fa-angle-down"></i>

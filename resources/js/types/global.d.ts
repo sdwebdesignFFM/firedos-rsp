@@ -6,6 +6,8 @@ import { PageProps as AppPageProps } from './';
 declare global {
     interface Window {
         axios: AxiosInstance;
+        Pusher: typeof Pusher;
+        Echo: Echo;
     }
 
     var route: typeof ziggyRoute;

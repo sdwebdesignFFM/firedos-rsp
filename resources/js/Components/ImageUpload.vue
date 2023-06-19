@@ -27,7 +27,7 @@ const emit = defineEmits({
     'update:modelValue': (_file: File) => true,
 });
 
-const previewImage = ref<string | ArrayBuffer | null>(null);
+const previewImage = ref<string | null>(null);
 const isDragging = ref(false);
 const input = ref<HTMLInputElement>();
 
@@ -48,7 +48,7 @@ function setFile(file?: File) {
 function showPreview(file: File) {
     const reader = new FileReader();
     reader.onload = (_event) => {
-        previewImage.value = reader.result;
+        previewImage.value = reader.result as string;
     };
     reader.readAsDataURL(file);
 }

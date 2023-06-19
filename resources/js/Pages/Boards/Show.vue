@@ -90,34 +90,34 @@ const form = useForm({
                     </div>
                     <div class="max-w-xl">
                         <div class="mt-8 flex items-center gap-x-4 text-xs">
-                            <time :datetime="newsItem.datetime" class="text-gray-500">{{ newsItem.created_at }}</time>
+                            <!-- <time :datetime="newsItem.datetime" class="text-gray-500">{{ newsItem.created_at }}</time>
                             <a
                                 :href="newsItem?.category?.href"
                                 class="relative z-10 rounded-full bg-gray-50 px-3 py-1.5 font-medium text-gray-600 hover:bg-gray-100"
                                 >{{ newsItem?.category?.title }}</a
-                            >
+                            > -->
                         </div>
                         <div class="group relative">
                             <h3 class="mt-3 text-lg font-semibold leading-6 text-gray-900 group-hover:text-gray-600">
-                                <a :href="newsItem.href">
+                                <!-- <a :href="newsItem.href">
                                     <span class="absolute inset-0" />
                                     {{ newsItem.title }}
-                                </a>
+                                </a> -->
                             </h3>
                             <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600">
                                 {{ newsItem.body }}
                             </p>
                         </div>
                         <div class="relative mt-8 flex items-center gap-x-4">
-                            <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" />
+                            <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
                             <div class="text-sm leading-6">
                                 <p class="font-semibold text-gray-900">
-                                    <a :href="newsItem?.author?.href">
+                                    <!-- <a :href="newsItem?.author?.href">
                                         <span class="absolute inset-0" />
                                         {{ newsItem.user?.name }}
-                                    </a>
+                                    </a> -->
                                 </p>
-                                <p class="text-gray-600">{{ newsItem?.author?.role }}</p>
+                                <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
                             </div>
                         </div>
                     </div>
