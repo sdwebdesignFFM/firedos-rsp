@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Board;
+use App\Models\Enums\StickyNoteType;
 use App\Models\StickyNote;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -23,7 +24,7 @@ class StickyNoteFactory extends Factory
             'board_id' => Board::factory(),
             'user_id' => User::factory(),
             'locale' => $this->faker->locale,
-            'type' => $this->faker->word,
+            'type' => $this->faker->randomElement(StickyNoteType::values()),
             'title' => $this->faker->sentence,
             'body' => $this->faker->paragraph,
             'is_pinned' => false,

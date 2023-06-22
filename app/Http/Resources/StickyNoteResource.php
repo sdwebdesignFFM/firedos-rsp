@@ -14,6 +14,15 @@ class StickyNoteResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'type' => $this->type,
+            'title' => $this->title,
+            'body' => $this->body,
+            'image_url' => $this->media->first()?->getUrl(),
+            'created_at' => $this->created_at,
+            'created_at_for_humans' => $this->created_at->diffForHumans(),
+            'updated_at' => $this->updated_at,
+        ];
     }
 }

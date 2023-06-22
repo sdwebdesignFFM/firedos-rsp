@@ -106,6 +106,7 @@ watch(
                     <div class="flex items-center gap-x-3">
                         <label for="file-upload">
                             <button
+                                type="button"
                                 class="icon hidden h-10 w-10 cursor-pointer rounded-full bg-gray-800 text-white shadow-sm hover:bg-gray-500 group-hover:inline-flex"
                                 matTooltip="Bild ändern"
                                 @click="input?.click()">
@@ -113,6 +114,7 @@ watch(
                             </button>
                         </label>
                         <button
+                            type="button"
                             class="icon hidden h-10 w-10 cursor-pointer rounded-full bg-gray-800 text-white shadow-sm hover:bg-gray-500 group-hover:inline-flex"
                             @click="reset()">
                             <i class="far fa-trash-alt"></i>

@@ -26,6 +26,7 @@ class StickyNote extends Model implements HasMedia
     protected $casts = [
         'is_public' => 'boolean',
         'is_pinned' => 'boolean',
+        'type' => StickyNoteType::class,
     ];
 
     public function board()

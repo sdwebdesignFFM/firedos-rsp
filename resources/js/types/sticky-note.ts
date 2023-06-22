@@ -1,4 +1,4 @@
-import { User } from './User';
+import { User } from './user';
 
 export type StickyNoteType = 'news' | 'note';
 
@@ -16,5 +16,6 @@ export interface StickyNote {
     is_public: boolean;
     type: StickyNoteType;
     created_at: string;
+    created_at_for_humans: string;
     updated_at: string;
 }

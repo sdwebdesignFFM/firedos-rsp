@@ -62,8 +62,19 @@ watch(
                                         </button>
                                     </div>
                                 </TransitionChild>
-                                <div class="h-full w-full overflow-y-auto rounded-l-md bg-white p-8">
-                                    <slot />
+                                <div class="flex h-full w-full flex-col overflow-y-auto rounded-l-md bg-white">
+                                    <header class="mb-4 p-6">
+                                        <h2 class="text-lg font-semibold leading-6 text-gray-900">
+                                            <slot name="header-title" />
+                                        </h2>
+                                    </header>
+                                    <div class="px-6 pb-20">
+                                        <slot />
+                                    </div>
+                                    <footer
+                                        class="absolute bottom-0 left-0 right-0 mt-auto flex w-full items-center justify-end rounded-b-md bg-gray-50 px-4 py-3">
+                                        <slot name="footer" />
+                                    </footer>
                                 </div>
                             </DialogPanel>
                         </TransitionChild>

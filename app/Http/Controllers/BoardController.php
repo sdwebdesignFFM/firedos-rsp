@@ -10,11 +10,12 @@ class BoardController extends Controller
     public function __invoke(Board $board)
     {
         return inertia('Boards/Show', [
+            'board' => $board,
             'news' => StickyNoteResource::collection(
-                $board->stickyNotes()->news()->get()
+                $board->stickyNotes()->news()->latest()->take(3)->get()
             ),
             'stickyNotes' => StickyNoteResource::collection(
-                $board->stickyNotes()->notes()->get()
+                $board->stickyNotes()->notes()->latest()->get()
             ),
         ]);
     }

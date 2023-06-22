@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateStickyNote;
 use App\Http\Requests\StoreStickNoteRequest;
 use App\Http\Resources\StickyNoteResource;
+use App\Models\Board;
 use App\Models\StickyNote;
 use Illuminate\Http\Request;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -28,8 +30,14 @@ class StickyNoteController extends Controller
         return StickyNoteResource::collection($results);
     }
 
-    public function store(StoreStickNoteRequest $request)
+    public function store(StoreStickNoteRequest $request, Board $board)
     {
-        //
+        $stickyNote = CreateStickyNote::run(
+            $request,
+            $request->user(),
+            $board
+        );
+
+        return redirect()->back();
     }
 }

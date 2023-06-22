@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Conversation;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tightenco\Ziggy\Ziggy;
@@ -39,6 +40,12 @@ class HandleInertiaRequests extends Middleware
                     'location' => $request->url(),
                 ]);
             },
+            'conversations' => $request->user()
+                ->conversations()
+                ->withParticipants()
+                ->withLatestMessage()
+                ->latest('updated_at')
+                ->get()
         ]);
     }
 }

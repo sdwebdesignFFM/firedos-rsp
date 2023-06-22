@@ -24,7 +24,7 @@ class StoreStickNoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => [new Enum(StickyNoteType::class)],
+            'type' => ['string', new Enum(StickyNoteType::class)],
             'title' => 'required|string|max:255',
             'body' => 'required|string',
             'image' => 'nullable|image|max:1024',

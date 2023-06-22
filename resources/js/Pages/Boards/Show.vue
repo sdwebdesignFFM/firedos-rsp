@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
 import { StickyNote } from '../../types/sticky-note';
+import { Board } from '../../types/board';
 import { BackendResource } from '../../types/backend-resource';
-import PrimaryButton from '../../Components/PrimaryButton.vue';
 import { ref } from 'vue';
 import SlideOver from '../../Components/SlideOver.vue';
 import { useForm } from '@inertiajs/vue3';
 import InputLabel from '../../Components/InputLabel.vue';
-import TextInput from '../../Components/TextInput.vue';
 import InputError from '../../Components/InputError.vue';
 import RichText from '../../Components/Richtext/RichText.vue';
 import ImageUpload from '../../Components/ImageUpload.vue';
-import ComboBox from '../../Components/ComboBox.vue';
+import SectionHeading from '../../Layouts/SectionHeading.vue';
+import News from './News/News.vue';
+import StickyNotesGrid from './StickyNotes/StickyNotesGrid.vue';
+
+import { NSelect, NButton, NInput } from 'naive-ui';
 
 const props = defineProps<{
+    board: Board;
     news: BackendResource<StickyNote[]>;
     stickyNotes: BackendResource<StickyNote[]>;
 }>();
@@ -26,102 +30,80 @@ const form = useForm({
     body: '',
     image: null,
 });
+
+function submit() {
+    form.post('/boards/' + props.board.id + '/sticky-notes', {
+        onSuccess: () => {
+            isOpen.value = false;
+            form.reset();
+        },
+    });
+}
 </script>
 
 <template>
     <AuthenticatedLayout>
         <SlideOver :isOpen="isOpen" @close="isOpen = false">
-            <form class="flex flex-col gap-y-6" @submit.prevent="form.post('sticky-notes')">
+            <template #header-title> Create News/PostIt </template>
+            <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
                 <div>
-                    <ComboBox
-                        v-model="form.type"
-                        label="Type"
-                        :items="[
-                            { name: 'news', id: 1 },
-                            { name: 'announcement', id: 2 },
+                    <InputLabel for="type" value="Type" />
+                    <n-select
+                        v-model:value="form.type"
+                        filterable
+                        id="type"
+                        :placeholder="'Please select a type'"
+                        :options="[
+                            { label: 'News', value: 'news' },
+                            { label: 'Post-It', value: 'note' },
                         ]" />
+
                     <InputError class="mt-2" :message="form.errors.type" />
                 </div>
                 <div>
                     <InputLabel for="title" value="Title" />
-                    <TextInput
-                        id="title"
-                        type="text"
-                        class="mt-1 block w-full"
-                        v-model="form.title"
-                        required
-                        autocomplete="title" />
+                    <n-input v-model:value="form.title" type="text" placeholder="Basic Input" />
                     <InputError class="mt-2" :message="form.errors.title" />
                 </div>
                 <div>
                     <InputLabel for="image" value="Image" />
                     <ImageUpload v-model="form.image" maxPreviewHeight="h-40" />
+                    <InputError class="mt-2" :message="form.errors.image" />
                 </div>
                 <div>
                     <InputLabel for="body" value="Content" />
                     <RichText class="mt-1 block w-full" v-model="form.body" required />
                     <InputError class="mt-2" :message="form.errors.title" />
                 </div>
-                <PrimaryButton class="mt-auto" type="submit"> Create News </PrimaryButton>
+                <!-- <PrimaryButton class="mt-auto" type="submit" :disabled="form.processing"> Create News </PrimaryButton> -->
             </form>
+            <template #footer>
+                <n-button
+                    @click="submit()"
+                    attr-type="submit"
+                    type="primary"
+                    class="mt-auto"
+                    :disabled="form.processing"
+                    >Create News</n-button
+                >
+            </template>
         </SlideOver>
-        <div class="mb-8 md:flex md:items-center md:justify-between">
-            <div class="min-w-0 flex-1">
-                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
-                    News
-                </h2>
+        <SectionHeading title="News">
+            <n-button @click="isOpen = true">Create News/PostIt</n-button>
+        </SectionHeading>
+
+        <News :news="news"></News>
+        <SectionHeading title="Post-Its"> </SectionHeading>
+
+        <News :news="stickyNotes"></News>
+        <div class="grid grid-cols-5 gap-x-8">
+            <div class="col-span-4 flex flex-col">
+                <SectionHeading title="Post-Its"> </SectionHeading>
+                <StickyNotesGrid :stickyNotes="stickyNotes"></StickyNotesGrid>
             </div>
-            <div class="mt-4 flex md:ml-4 md:mt-0">
-                <PrimaryButton @click="isOpen = true"> Create News </PrimaryButton>
-            </div>
-        </div>
-        <div class="bg-white py-24 sm:py-32">
-            <div class="mx-auto grid max-w-2xl grid-cols-1 gap-x-8 gap-y-20 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-                <article
-                    v-for="newsItem in news.data"
-                    :key="newsItem.id"
-                    class="flex flex-col items-start justify-between">
-                    <div class="relative w-full">
-                        <img
-                            :src="newsItem.image_url"
-                            alt=""
-                            class="aspect-[16/9] w-full rounded-2xl bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]" />
-                        <div class="absolute inset-0 rounded-2xl ring-1 ring-inset ring-gray-900/10" />
-                    </div>
-                    <div class="max-w-xl">
-                        <div class="mt-8 flex items-center gap-x-4 text-xs">
-                            <!-- <time :datetime="newsItem.datetime" class="text-gray-500">{{ newsItem.created_at }}</time>
-                            <a
-                                :href="newsItem?.category?.href"
-                                class="relative z-10 rounded-full bg-gray-50 px-3 py-1.5 font-medium text-gray-600 hover:bg-gray-100"
-                                >{{ newsItem?.category?.title }}</a
-                            > -->
-                        </div>
-                        <div class="group relative">
-                            <h3 class="mt-3 text-lg font-semibold leading-6 text-gray-900 group-hover:text-gray-600">
-                                <!-- <a :href="newsItem.href">
-                                    <span class="absolute inset-0" />
-                                    {{ newsItem.title }}
-                                </a> -->
-                            </h3>
-                            <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600">
-                                {{ newsItem.body }}
-                            </p>
-                        </div>
-                        <div class="relative mt-8 flex items-center gap-x-4">
-                            <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
-                            <div class="text-sm leading-6">
-                                <p class="font-semibold text-gray-900">
-                                    <!-- <a :href="newsItem?.author?.href">
-                                        <span class="absolute inset-0" />
-                                        {{ newsItem.user?.name }}
-                                    </a> -->
-                                </p>
-                                <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
-                            </div>
-                        </div>
-                    </div>
-                </article>
+            <div class="col-span-1 flex flex-col">
+                <SectionHeading title="Favorites"> </SectionHeading>
+                <StickyNotesGrid :stickyNotes="stickyNotes" :span="1"></StickyNotesGrid>
             </div>
         </div>
     </AuthenticatedLayout>
