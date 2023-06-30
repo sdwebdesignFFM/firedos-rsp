@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import Conversation from './Conversation.vue';
+import { onMounted } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
-const props = defineProps<{}>();
-const emit = defineEmits<{}>();
-
+const page = usePage();
 const maxConversations = 3;
 const showConversations = ref(false);
-const openConversationIds = ref<string[]>([]);
+const openConversationIds = ref<(string | number)[]>([]);
+
+onMounted(() => {
+    listenForConversationChanges();
+});
 
 function toggle() {
     showConversations.value = !showConversations.value;
@@ -21,15 +25,52 @@ function createNewConversation() {
     openConversationIds.value.push('new-conversation-' + Math.random().toString(36).substr(2, 9));
 }
 
-function openConversation(conversationId: number) {
-    //
+function openConversation(conversationId: string | number) {
+    if (!openConversationIds.value.includes(conversationId)) {
+        openConversationIds.value.push(conversationId);
+    }
+}
+
+function destroyConversation(conversationId: string) {
+    const index = openConversationIds.value.indexOf(conversationId);
+
+    if (index > -1) {
+        openConversationIds.value.splice(index, 1);
+    }
+}
+
+function listenForConversationChanges() {
+    window.Echo.private('conversationForUser.' + page.props?.auth.user.id).listen(
+        'ConversationUpdated',
+        (event: { conversationId: number; participantIds: number[] }) => {
+            fetchConversations();
+        }
+    );
+}
+
+function fetchConversations() {
+    window.axios.get(route('conversations.index')).then((response) => {
+        page.props.conversations = response.data;
+    });
+}
+
+function readMessage(conversationId: number) {
+    const conversation = page.props.conversations.data.find((c) => c.id === conversationId);
+
+    if (conversation?.latestMessage?.read_at === null) {
+        conversation.latestMessage.read_at = new Date().toISOString();
+    }
 }
 </script>
 
 <template>
     <div class="flex items-end space-x-6">
         <template v-for="conversationId in openConversationIds" :key="conversationId">
-            <Conversation :conversationId="conversationId"></Conversation>
+            <Conversation
+                :conversationId="conversationId"
+                @destroyConversation="destroyConversation"
+                @sentMessage="fetchConversations()"
+                @readMessage="readMessage($event)"></Conversation>
         </template>
         <div
             class="pointer-events-auto z-30 h-[calc(100vh-100px)] w-72 rounded-t-md bg-white text-sm shadow transition-transform"
@@ -44,7 +85,7 @@ function openConversation(conversationId: number) {
                 <h3 class="font-bold text-gray-700">Unterhaltungen</h3>
                 <span
                     class="ml-2 flex h-3 w-3 items-center justify-center rounded-full bg-green-500"
-                    v-if="$page.props?.conversations"></span>
+                    v-if="$page.props?.conversations.data.some((c) => c.latestMessage?.read_at)"></span>
                 <div class="ml-auto flex items-center space-x-1">
                     <button
                         class="icon h-8 w-8 rounded-md text-base hover:bg-gray-200"
@@ -64,39 +105,28 @@ function openConversation(conversationId: number) {
             <section>
                 <ul class="divide-y-2 divide-gray-100">
                     <li
-                        class="flex cursor-pointer items-start px-2 py-3 font-semibold hover:bg-gray-100"
-                        :class="
-                            conversation.messages[conversation.messages.length - 1]?.read_at
-                                ? 'font-bold'
-                                : 'font-semibold'
-                        "
+                        class="flex cursor-pointer items-start px-2 py-3 hover:bg-gray-100"
+                        :class="conversation.latestMessage?.read_at ? 'font-semibold' : 'font-bold'"
                         @click="openConversation(conversation.id)"
-                        v-for="conversation in $page.props.conversations"
+                        v-for="conversation in $page.props.conversations.data"
                         :key="conversation.id">
                         <div class="mr-2 h-12 w-12 rounded-full bg-gray-100"></div>
                         <div class="flex flex-1 flex-col">
                             <div class="flex items-center">
                                 <span class="line-clamp-1 text-gray-700">{{
-                                    conversation.participants?.[0].name
+                                    conversation.participants?.[0]?.name
                                 }}</span>
                                 <span class="ml-auto text-xs">{{ conversation.updated_at_human }}</span>
                             </div>
                             <div class="line-clamp-2 text-xs">
-                                <span
-                                    v-if="
-                                        conversation.messages[conversation.messages.length - 1]?.sender?.id ===
-                                        $page.props.auth.user.id
-                                    "
+                                <span v-if="conversation.latestMessage?.sender?.id === $page.props.auth.user.id"
                                     >Du:
                                 </span>
-                                {{
-                                    conversation.messages[conversation.messages.length - 1].body ??
-                                    'Keine Nachrichten vorhanden'
-                                }}
+                                {{ conversation.latestMessage?.body ?? 'Keine Nachrichten vorhanden' }}
                             </div>
                         </div>
                     </li>
-                    <div class="flex h-12 items-center px-3" v-if="$page.props?.conversations?.length === 0">
+                    <div class="flex h-12 items-center px-3" v-if="$page.props?.conversations?.data?.length === 0">
                         <h3 class="font-semibold text-gray-700">Keine Unterhaltungen vorhanden</h3>
                     </div>
                 </ul>

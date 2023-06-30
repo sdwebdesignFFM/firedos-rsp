@@ -24,11 +24,12 @@ class Message extends Model
         static::created(function ($message) {
             $message->conversation->touch();
 
-            event(new MessageSent($message->conversation_id, $message->id));
-            event(new ConversationUpdated(
+            broadcast(new MessageSent($message->conversation_id, $message->id))->toOthers();
+
+            broadcast(new ConversationUpdated(
                 conversationId: $message->conversation_id,
                 participantIds: $message->conversation->participants->pluck('id')->toArray(),
-            ));
+            ))->toOthers();
         });
     }
 
@@ -40,5 +41,10 @@ class Message extends Model
     public function sender()
     {
         return $this->belongsTo(User::class, 'sender_id');
+    }
+
+    public function setRead()
+    {
+        $this->update(['read_at' => now()]);
     }
 }

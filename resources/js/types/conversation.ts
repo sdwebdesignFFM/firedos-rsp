@@ -4,6 +4,7 @@ import { User } from './user';
 export interface Conversation {
     id: number;
     messages: Message[];
+    latestMessage?: Message;
     participants: User[];
     created_at: string;
     updated_at: string;

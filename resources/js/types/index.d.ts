@@ -1,3 +1,4 @@
+import { BackendResource } from './backend-resource';
 import { Conversation } from './conversation';
 import { User } from './user';
 
@@ -5,5 +6,5 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
     auth: {
         user: User;
     };
-    conversations: Conversation[];
+    conversations: BackendResource<Conversation[]>;
 };

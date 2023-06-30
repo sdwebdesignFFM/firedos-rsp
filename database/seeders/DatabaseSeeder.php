@@ -14,14 +14,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        \App\Models\User::factory()->create([
-            'name' => 'Max',
-            'email' => 'mnickl@pauly-it.com',
-        ]);
+        if (app()->environment(['local', 'staging'])) {
+            \App\Models\User::factory()->create([
+                'name' => 'Max',
+                'email' => 'mnickl@pauly-it.com',
+            ]);
 
-        \App\Models\User::factory()->create([
-            'name' => 'Steffen',
-            'email' => 'sfasselt@pauly-it.com',
+            \App\Models\User::factory()->create([
+                'name' => 'Steffen',
+                'email' => 'sfasselt@pauly-it.com',
+            ]);
+        }
+
+        $this->call([
+            UserSeeder::class,
+            // PostSeeder::class,
+            // CommentSeeder::class,
         ]);
     }
 }
