@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { NButton, NSelect } from 'naive-ui';
 import { onMounted } from 'vue';
 import { Conversation } from '../../types/conversation';
-import { User } from '../../types/user';
+import { User } from '../../types/User';
 import { SelectData } from '../../types/select-data';
 import { BackendResource } from '../../types/backend-resource';
 import { reactive } from 'vue';
@@ -33,7 +33,10 @@ onMounted(() => {
 
 function submit() {
     if (!conversation.value) {
-        window.axios.post(route('conversations.store'), form);
+        window.axios.post(route('conversations.store'), form).then((response) => {
+            conversation.value = response.data;
+            form.message = '';
+        });
     } else {
         window.axios.post(route('conversationMessages.store', conversation.value.id), form).then((response) => {
             conversation.value?.messages.unshift(response.data);
@@ -143,7 +146,7 @@ function setReadAt() {
                 v-model="form.message"
                 name="message"
                 class="h-full w-full resize-none rounded-md border border-none border-gray-200 bg-gray-50 text-sm outline-none"
-                placeholder="Schreibe eine Nachricht..."
+                placeholder="Write a message..."
                 id="message"
                 cols="30"
                 rows="5"></textarea>

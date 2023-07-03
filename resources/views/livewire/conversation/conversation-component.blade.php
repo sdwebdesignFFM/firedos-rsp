@@ -4,7 +4,7 @@
         @if ($conversation)
             <h3 class="font-bold text-gray-700">{{ $conversation->participants->first()->name }}</h3>
         @else
-            <h3 class="font-bold text-gray-700">Neue Unterhaltung</h3>
+            <h3 class="font-bold text-gray-700">New Conversation</h3>
         @endif
         <div class="ml-auto flex items-center space-x-1">
             <button class="icon h-8 w-8 rounded-md text-base hover:bg-gray-200"

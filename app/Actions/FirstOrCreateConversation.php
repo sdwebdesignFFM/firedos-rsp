@@ -23,7 +23,7 @@ class FirstOrCreateConversation
 
         return $conversation->load([
             'messages.sender',
-            'participants',
+            'participants' => fn ($query) => $query->where('user_id', '!=', auth()->id()),
         ]);
     }
 

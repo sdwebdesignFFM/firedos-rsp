@@ -26,7 +26,13 @@ function onChangedCategory(categorySlug: string) {
     }
 }
 
-function lorem(e: any) {}
+function search(searchString: string) {
+    if (searchString === '') {
+        router.visit('/forum');
+    } else {
+        router.visit(`/forum?search=${searchString}`);
+    }
+}
 function onFiltered(filter: string) {
     if (filter === 'all') {
         router.visit('/forum');
@@ -45,8 +51,7 @@ function onFiltered(filter: string) {
             <section class="flex-1 lg:max-w-4xl">
                 <ForumHeader
                     :categories="categories"
-                    @searched="lorem($event)"
-                    @changedFilter="lorem($event)"
+                    @searched="search($event)"
                     @changedCategory="onChangedCategory($event)" />
                 <ForumThreadList :threads="threads" />
                 <n-empty

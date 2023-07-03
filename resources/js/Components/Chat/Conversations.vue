@@ -82,10 +82,15 @@ function readMessage(conversationId: number) {
                     class="mr-3 h-8 w-8 rounded-full bg-gray-50"
                     src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
                     alt="" />
-                <h3 class="font-bold text-gray-700">Unterhaltungen</h3>
-                <span
-                    class="ml-2 flex h-3 w-3 items-center justify-center rounded-full bg-green-500"
-                    v-if="$page.props?.conversations.data.some((c) => c.latestMessage?.read_at)"></span>
+                <h3 class="relative font-bold text-gray-700">
+                    Conversations
+                    <span
+                        class="absolute -right-3.5 -top-1.5 ml-2 flex h-4 w-4 items-center justify-center rounded-full bg-yellow-300 text-sm font-bold"
+                        v-if="$page.props?.conversations.data.some((c) => !c.latestMessage?.read_at)">
+                        {{ $page.props?.conversations.data.filter((c) => !c.latestMessage?.read_at).length }}
+                    </span>
+                </h3>
+
                 <div class="ml-auto flex items-center space-x-1">
                     <button
                         class="icon h-8 w-8 rounded-md text-base hover:bg-gray-200"
@@ -127,7 +132,7 @@ function readMessage(conversationId: number) {
                         </div>
                     </li>
                     <div class="flex h-12 items-center px-3" v-if="$page.props?.conversations?.data?.length === 0">
-                        <h3 class="font-semibold text-gray-700">Keine Unterhaltungen vorhanden</h3>
+                        <h3 class="font-semibold text-gray-700">No conversations yet</h3>
                     </div>
                 </ul>
             </section>

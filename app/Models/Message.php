@@ -29,7 +29,14 @@ class Message extends Model
             broadcast(new ConversationUpdated(
                 conversationId: $message->conversation_id,
                 participantIds: $message->conversation->participants->pluck('id')->toArray(),
-            ))->toOthers();
+            ));
+        });
+
+        static::updated(function ($message) {
+            broadcast(new ConversationUpdated(
+                conversationId: $message->conversation_id,
+                participantIds: $message->conversation->participants->pluck('id')->toArray(),
+            ));
         });
     }
 
@@ -45,6 +52,8 @@ class Message extends Model
 
     public function setRead()
     {
-        $this->update(['read_at' => now()]);
+        if ($this->sender_id !== auth()->id()) {
+            $this->update(['read_at' => now()]);
+        }
     }
 }

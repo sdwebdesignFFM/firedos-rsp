@@ -11,7 +11,7 @@ const props = defineProps<{
 const emit = defineEmits(['searched', 'changedFilter', 'changedCategory']);
 
 const selectedCategory = ref<number>(0);
-const selectedFilter = ref('latest');
+const selectedFilter = ref('Latest');
 const searchString = ref('');
 
 const categoryTitles = ref<SelectData[]>([]);
@@ -41,11 +41,11 @@ function prepareCategoryTitles() {
 
 <template>
     <section class="mb-8 grid grid-cols-12 gap-x-3">
-        <n-select
+        <!-- <n-select
             class="col-span-2"
             placeholder="Select filter"
             v-model:value="selectedFilter"
-            @update:value="$emit('changedFilter', $event)"></n-select>
+            @update:value="$emit('changedFilter', $event)"></n-select> -->
         <n-select
             class="col-span-2"
             :options="categoryTitles"

@@ -37,7 +37,7 @@ class ConversationController extends Controller
         return $conversation->load([
             'messages' => fn ($query) => $query->latest(),
             'messages.sender',
-            'participants'
+            'participants' => fn ($query) => $query->where('user_id', '!=', auth()->id()),
         ]);
     }
 }
