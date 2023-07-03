@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreForumThreadRequest;
+use App\Http\Requests\UpdateForumThreadRequest;
+use App\Models\ForumCategory;
+use App\Models\ForumThread;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class ForumThreadController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        return Inertia::render('Forum/Index', [
+            'threads' => ForumThread::with(['category', 'user', 'latestPost.user'])
+                ->withCount('posts')
+                ->latest()
+                ->get(),
+            'categories' => ForumCategory::all(),
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(StoreForumThreadRequest $request)
+    {
+        $thread = $request->user()->threads()->create([
+            'title' => $request->safe()->title,
+            'body' => $request->safe()->body,
+            'forum_category_id' => $request->safe()->categoryId,
+        ]);
+
+        return redirect()->route('threads.show', $thread);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(ForumThread $forumThread)
+    {
+        return Inertia::render('Forum/Show', [
+            'thread' => $forumThread->load([
+                'posts' => function ($query) {
+                    $query->where('parent_id', null)->oldest();
+                }, 'posts.user', 'posts.replies.user', 'user'
+            ]),
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateForumThreadRequest $request, ForumThread $forumThread)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(ForumThread $forumThread)
+    {
+        //
+    }
+}

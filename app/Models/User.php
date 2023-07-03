@@ -46,4 +46,14 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Conversation::class);
     }
+
+    public function posts()
+    {
+        return $this->hasMany(ForumPost::class);
+    }
+
+    public function threads()
+    {
+        return $this->hasMany(ForumThread::class);
+    }
 }

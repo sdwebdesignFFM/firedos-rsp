@@ -3,6 +3,9 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\ForumCategoryController;
+use App\Http\Controllers\ForumPostController;
+use App\Http\Controllers\ForumThreadController;
 use App\Http\Controllers\StickyNoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +25,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Forum
+    Route::get('/forum', [ForumThreadController::class, 'index'])
+        ->name('threads.index');
+    Route::post('/forum', [ForumThreadController::class, 'store'])
+        ->name('threads.store');
+    Route::get('/forum/categories/{forumCategory:slug}', ForumCategoryController::class)
+        ->name('forumCategory.show');
+    Route::get('/forum/{forumThread}', [ForumThreadController::class, 'show'])
+        ->name('threads.show');
+    Route::post('/forum/{forumThread}/posts', [ForumPostController::class, 'store'])
+        ->name('posts.store');
 });
 
 require __DIR__ . '/auth.php';

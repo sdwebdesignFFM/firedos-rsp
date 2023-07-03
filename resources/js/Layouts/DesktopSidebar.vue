@@ -24,9 +24,15 @@ import NavLink from '../Components/NavLink.vue';
                             </NavLink>
                             <NavLink
                                 :href="route('boards.show', 1)"
-                                :icon="' fa-thumbtack'"
+                                :icon="'fa-thumbtack'"
                                 :active="route().current('boards.show')">
                                 Pinboard
+                            </NavLink>
+                            <NavLink
+                                :href="route('threads.index')"
+                                :icon="'fa-comments'"
+                                :active="route().current('threads.index')">
+                                Forum
                             </NavLink>
                         </ul>
                     </li>

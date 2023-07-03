@@ -28,7 +28,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             UserSeeder::class,
-            // PostSeeder::class,
+            BoardSeeder::class,
+            ForumThreadSeeder::class,
             // CommentSeeder::class,
         ]);
     }
