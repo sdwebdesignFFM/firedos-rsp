@@ -25,6 +25,7 @@ return new class extends Migration
                 ->nullOnDelete();
             $table->string('title');
             $table->text('body');
+            $table->unsignedBigInteger('view_count')->default(0);
             $table->timestamp('is_solved_at')->nullable();
             $table->timestamps();
         });

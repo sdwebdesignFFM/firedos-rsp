@@ -15,6 +15,9 @@ createInertiaApp({
         resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob<DefineComponent>('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
         const app = createApp({ render: () => h(App, props) });
+        const meta = document.createElement('meta');
+        meta.name = 'naive-ui-style';
+        document.head.appendChild(meta);
         app.config.globalProperties.$filters = {
             diffForHumans(date: string | null) {
                 if (!date) {

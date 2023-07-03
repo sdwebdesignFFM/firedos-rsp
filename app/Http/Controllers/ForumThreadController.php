@@ -44,11 +44,13 @@ class ForumThreadController extends Controller
      */
     public function show(ForumThread $forumThread)
     {
+        $forumThread->increment('view_count');
+
         return Inertia::render('Forum/Show', [
             'thread' => $forumThread->load([
                 'posts' => function ($query) {
                     $query->where('parent_id', null)->oldest();
-                }, 'posts.user', 'posts.replies.user', 'user'
+                }, 'posts.user', 'posts.replies.user', 'user', 'category',
             ]),
         ]);
     }

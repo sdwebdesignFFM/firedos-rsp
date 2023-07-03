@@ -16,7 +16,7 @@ function onReply(postId?: number) {
     <div></div>
     <ForumPostItem class="mb-3" :thread="thread" />
     <ul class="flex flex-col gap-y-3">
-        <li v-for="post in thread.posts" :key="post.id">
+        <li class="last:mb-4" v-for="post in thread.posts" :key="post.id">
             <ForumPostItem :post="post" @reply="onReply($event)" />
         </li>
     </ul>

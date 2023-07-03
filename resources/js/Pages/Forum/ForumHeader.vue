@@ -52,7 +52,7 @@ function prepareCategoryTitles() {
             placeholder="Select category"
             v-model:value="selectedCategory"
             @update:value="$emit('changedCategory', $event)"></n-select>
-        <n-input-group class="col-span-3 flex justify-end">
+        <n-input-group class="col-span-3 col-start-8 col-end-13 flex justify-end">
             <n-input placeholder="Search..." v-model:value="searchString" @update:value="$emit('searched', $event)">
                 <template #prefix>
                     <i class="far fa-search"></i>

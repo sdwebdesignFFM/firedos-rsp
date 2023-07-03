@@ -6,6 +6,7 @@ import ForumPostList from './ForumPostList.vue';
 import PostForm from './PostForm.vue';
 import ForumPostSideBar from './ForumPostSideBar.vue';
 import { useForm } from '@inertiajs/vue3';
+import ThreadMeta from './ThreadMeta.vue';
 
 const props = defineProps<{
     thread: ForumThread;
@@ -51,15 +52,24 @@ function reset() {
 
 <template>
     <AuthenticatedLayout>
-        <div class="mx-auto flex gap-x-10">
-            <aside class="sticky top-24 shrink-0">
+        <div class="container mx-auto flex gap-x-10">
+            <aside class="sticky top-24 w-56 shrink-0 lg:block">
                 <ForumPostSideBar @reply="activateReplyDrawer()" />
             </aside>
-            <section class="flex-1">
-                <div>Header</div>
+            <section class="flex-1 lg:max-w-4xl">
+                <div
+                    class="relative mb-3 ml-14 flex items-center justify-between rounded bg-white py-3 pl-5 pr-6 before:absolute before:-left-8 before:top-1/2 before:block before:h-[26px] before:w-6 before:border-[3px] before:border-b-0 before:border-r-0">
+                    <div class="flex items-center gap-x-1">
+                        <span>{{ thread.user?.name }}</span>
+                        <span>started this conversation</span>
+                        <span>{{ $filters.diffForHumans(thread.created_at) }}.</span>
+                        <span>{{ thread.posts?.length }} people have replied</span>
+                    </div>
+                    <ThreadMeta :thread="thread" />
+                </div>
                 <ForumPostList :thread="thread" @reply="activateReplyDrawer($event)" />
                 <button
-                    class="mb-8 mt-6 flex w-full cursor-pointer items-center border border-dashed border-gray-500 bg-white p-8 transition-colors duration-150 ease-in-out hover:border-gray-700 hover:bg-gray-50"
+                    class="mb-8 flex w-full cursor-pointer items-center rounded border border-dashed border-gray-500 bg-white px-12 py-8 transition-colors duration-150 ease-in-out hover:border-gray-700 hover:bg-gray-50"
                     @click="activateReplyDrawer()">
                     <span class="mr-3 h-14 w-14 bg-gray-200"></span>
                     <span>Write a reply</span>

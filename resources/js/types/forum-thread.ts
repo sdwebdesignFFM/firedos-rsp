@@ -14,6 +14,7 @@ export interface ForumThread {
     user_id: number;
     user?: User;
     is_solved_at: string;
+    view_count: number;
     created_at: string;
     updated_at: string;
 }

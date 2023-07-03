@@ -12,7 +12,7 @@ const emit = defineEmits(['reply']);
 
 <template>
     <div class="flex flex-col">
-        <div class="flex border border-gray-100 bg-white p-4">
+        <div class="group flex rounded border border-gray-100 bg-white p-4">
             <span class="mr-3 h-14 w-14 bg-gray-100"></span>
             <div class="flex w-full flex-1 flex-col">
                 <h4 class="text-lg font-bold text-gray-800">{{ post?.user?.name ?? thread?.user?.name }}</h4>
@@ -23,7 +23,7 @@ const emit = defineEmits(['reply']);
                     {{ thread.title }}
                 </h2>
                 <p class="prose mt-4 max-w-none text-sm" v-html="post?.body ?? thread?.body"></p>
-                <div class="group mt-4 flex items-center gap-x-3">
+                <div class="mt-4 flex items-center gap-x-3">
                     <n-button class="">
                         <i class="far fa-thumbs-up"></i>
                     </n-button>
