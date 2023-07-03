@@ -8,6 +8,7 @@ import ForumSideBar from './ForumSideBar.vue';
 import ForumThreadList from './ForumThreadList.vue';
 import { ref } from 'vue';
 import CreateThreadForm from './CreateThreadForm.vue';
+import { NEmpty, NButton } from 'naive-ui';
 
 const props = defineProps<{
     threads: ForumThread[];
@@ -26,13 +27,20 @@ function onChangedCategory(categorySlug: string) {
 }
 
 function lorem(e: any) {}
+function onFiltered(filter: string) {
+    if (filter === 'all') {
+        router.visit('/forum');
+    } else {
+        router.visit(`/forum?filter[${filter}]=1`);
+    }
+}
 </script>
 
 <template>
     <AuthenticatedLayout>
         <div class="container mx-auto flex gap-x-10">
             <aside class="hidden w-56 shrink-0 lg:block">
-                <ForumSideBar @create="active = true" />
+                <ForumSideBar @create="active = true" @filter="onFiltered($event)" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">
                 <ForumHeader
@@ -40,7 +48,16 @@ function lorem(e: any) {}
                     @searched="lorem($event)"
                     @changedFilter="lorem($event)"
                     @changedCategory="onChangedCategory($event)" />
-                <ForumThreadList :threads="props.threads" />
+                <ForumThreadList :threads="threads" />
+                <n-empty
+                    class="rounded bg-white py-6"
+                    size="huge"
+                    description="No threads found"
+                    v-if="threads.length === 0">
+                    <template #extra>
+                        <n-button size="small" @click="active = true"> Create Thread </n-button>
+                    </template>
+                </n-empty>
             </section>
         </div>
         <CreateThreadForm v-model:show="active" :categories="categories" />

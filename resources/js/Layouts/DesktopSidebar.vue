@@ -31,7 +31,7 @@ import NavLink from '../Components/NavLink.vue';
                             <NavLink
                                 :href="route('threads.index')"
                                 :icon="'fa-comments'"
-                                :active="route().startsWith('threads.index')">
+                                :active="route().current('threads.*')">
                                 Forum
                             </NavLink>
                         </ul>

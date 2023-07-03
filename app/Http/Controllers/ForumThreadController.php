@@ -8,6 +8,8 @@ use App\Models\ForumCategory;
 use App\Models\ForumThread;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ForumThreadController extends Controller
 {
@@ -16,11 +18,18 @@ class ForumThreadController extends Controller
      */
     public function index(Request $request)
     {
+        $threads = QueryBuilder::for(ForumThread::class)
+            ->allowedFilters([
+                AllowedFilter::scope('foo'),
+                AllowedFilter::scope('self-created'),
+                AllowedFilter::scope('popular-all-time'),
+            ])->with(['category', 'user', 'latestPost.user'])
+            ->withCount('posts')
+            ->latest()
+            ->get();
+
         return Inertia::render('Forum/Index', [
-            'threads' => ForumThread::with(['category', 'user', 'latestPost.user'])
-                ->withCount('posts')
-                ->latest()
-                ->get(),
+            'threads' => $threads,
             'categories' => ForumCategory::all(),
         ]);
     }
