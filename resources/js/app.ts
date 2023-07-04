@@ -18,14 +18,6 @@ createInertiaApp({
         const meta = document.createElement('meta');
         meta.name = 'naive-ui-style';
         document.head.appendChild(meta);
-        app.config.globalProperties.$filters = {
-            diffForHumans(date: string | null) {
-                if (!date) {
-                    return 'N/A';
-                }
-                return new Date(date).toLocaleString();
-            },
-        };
         app.use(plugin).use(ZiggyVue, Ziggy).mount(el);
     },
     progress: {

@@ -7,11 +7,11 @@ import PostForm from './PostForm.vue';
 import ForumPostSideBar from './ForumPostSideBar.vue';
 import { useForm } from '@inertiajs/vue3';
 import ThreadMeta from './ThreadMeta.vue';
+import { useDiffForHumans } from '../../Composables/useDiffForHumans';
 
 const props = defineProps<{
     thread: ForumThread;
 }>();
-const emit = defineEmits<{}>();
 
 const active = ref(false);
 const parentId = ref<number | null>(null);
@@ -62,7 +62,7 @@ function reset() {
                     <div class="flex items-center gap-x-1">
                         <span>{{ thread.user?.name }}</span>
                         <span>started this conversation</span>
-                        <span>{{ $filters.diffForHumans(thread.created_at) }}.</span>
+                        <span>{{ useDiffForHumans(thread.created_at) }}.</span>
                         <span>{{ thread.posts?.length }} people have replied</span>
                     </div>
                     <ThreadMeta :thread="thread" />

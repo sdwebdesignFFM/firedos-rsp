@@ -28,7 +28,7 @@ const form = useForm({
     title: '',
     type: '',
     body: '',
-    image: null,
+    image: undefined,
 });
 
 function submit() {

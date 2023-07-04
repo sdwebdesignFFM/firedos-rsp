@@ -3,12 +3,12 @@ import { ref } from 'vue';
 import { NButton, NSelect } from 'naive-ui';
 import { onMounted } from 'vue';
 import { Conversation } from '../../types/conversation';
-import { User } from '../../types/User';
 import { SelectData } from '../../types/select-data';
 import { BackendResource } from '../../types/backend-resource';
 import { reactive } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { Message } from '../../types/message';
+import { User } from '../../types/User';
 
 const props = defineProps<{
     conversationId: string | number;

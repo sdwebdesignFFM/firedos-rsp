@@ -2,7 +2,6 @@
 import { NButton } from 'naive-ui';
 import { ref } from 'vue';
 import { onMounted } from 'vue';
-const props = defineProps<{}>();
 const emit = defineEmits(['create', 'filter']);
 
 const activeFilter = ref<string | null>(null);

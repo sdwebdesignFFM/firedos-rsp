@@ -1,9 +1,10 @@
 <script setup lang="ts">
+// TODO: correct types
 const props = defineProps<{
-    icon: string;
-    title: string;
-    action: () => void;
-    isActive?: () => boolean;
+    icon?: string;
+    title?: string;
+    action?: () => void | any;
+    isActive?: () => boolean | any;
 }>();
 const emit = defineEmits<{}>();
 </script>

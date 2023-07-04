@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { ForumThread } from '../../types/forum-thread';
 import { NTooltip } from 'naive-ui';
 import ThreadMeta from './ThreadMeta.vue';
+import { useDiffForHumans } from '../../Composables/useDiffForHumans';
 
 const props = defineProps<{
     threads: ForumThread[];
@@ -29,7 +30,7 @@ const emit = defineEmits<{}>();
                         <span class="text-red-500 hover:underline">{{ thread.latest_post?.user?.name }}</span>
                         <span class="font-semibold text-gray-500">replied</span>
                         <span class="font-semibold text-gray-500">{{
-                            $filters.diffForHumans(thread.latest_post?.updated_at)
+                            useDiffForHumans(thread.latest_post?.updated_at)
                         }}</span>
                     </div>
                 </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NButton } from 'naive-ui';
-const props = defineProps<{}>();
+
 const emit = defineEmits(['reply']);
 </script>
 

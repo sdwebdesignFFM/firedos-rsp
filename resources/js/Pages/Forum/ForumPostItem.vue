@@ -2,6 +2,7 @@
 import { NButton } from 'naive-ui';
 import { ForumPost } from '../../types/forum-posts';
 import { ForumThread } from '../../types/forum-thread';
+import { useDiffForHumans } from '../../Composables/useDiffForHumans';
 
 const props = defineProps<{
     thread?: ForumThread;
@@ -17,7 +18,7 @@ const emit = defineEmits(['reply']);
             <div class="flex w-full flex-1 flex-col">
                 <h4 class="text-lg font-bold text-gray-800">{{ post?.user?.name ?? thread?.user?.name }}</h4>
                 <span class="text-xs text-gray-500"
-                    >Posted {{ $filters.diffForHumans(post?.created_at ?? thread?.created_at) }}</span
+                    >Posted {{ useDiffForHumans(post?.created_at ?? thread?.created_at) }}</span
                 >
                 <h2 class="mt-3 w-full border border-gray-100 bg-red-50 p-2 text-xl font-semibold" v-if="thread?.title">
                     {{ thread.title }}
@@ -27,7 +28,7 @@ const emit = defineEmits(['reply']);
                     <n-button class="">
                         <i class="far fa-thumbs-up"></i>
                     </n-button>
-                    <n-button class="invisible group-hover:visible" @click="$emit('reply', post?.id)" v-if="post"
+                    <n-button class="invisible group-hover:visible" @click="$emit('reply', post.id)" v-if="post"
                         >Reply</n-button
                     >
                 </div>
@@ -42,7 +43,7 @@ const emit = defineEmits(['reply']);
                 <span class="mr-3 h-14 w-14 bg-gray-100"></span>
                 <div class="flex w-full flex-1 flex-col">
                     <h4 class="text-lg font-bold text-gray-800">{{ reply?.user?.name }}</h4>
-                    <span class="text-xs text-gray-500">Posted {{ $filters.diffForHumans(reply?.created_at) }}</span>
+                    <span class="text-xs text-gray-500">Posted {{ useDiffForHumans(reply?.created_at) }}</span>
                     <p class="prose mt-4 max-w-none text-sm" v-html="reply?.body"></p>
                     <div class="group mt-4 flex items-center gap-x-3">
                         <n-button class="">
