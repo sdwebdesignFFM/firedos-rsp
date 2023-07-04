@@ -11,6 +11,7 @@ const emit = defineEmits<{}>();
 
 <template>
     <button
+        type="button"
         class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-gray-500 first:rounded-tl-md last:rounded-br-md hover:bg-gray-100"
         :class="{ 'is-active': isActive ? isActive() : null }"
         @click="action"

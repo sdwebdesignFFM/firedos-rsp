@@ -72,7 +72,7 @@ watch(
                                         <slot />
                                     </div>
                                     <footer
-                                        class="absolute bottom-0 left-0 right-0 mt-auto flex w-full items-center justify-end rounded-b-md bg-gray-50 px-4 py-3">
+                                        class="absolute bottom-0 left-0 right-0 mt-auto flex w-full items-center justify-end gap-x-3 rounded-b-md bg-gray-50 px-4 py-3">
                                         <slot name="footer" />
                                     </footer>
                                 </div>

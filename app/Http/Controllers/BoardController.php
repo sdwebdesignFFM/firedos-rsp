@@ -11,8 +11,11 @@ class BoardController extends Controller
     {
         return inertia('Boards/Show', [
             'board' => $board,
-            'news' => StickyNoteResource::collection(
-                $board->stickyNotes()->news()->latest()->take(3)->get()
+            'pinnedNews' => StickyNoteResource::collection(
+                $board->stickyNotes()->news()->pinned()->latest()->take(2)->get()
+            ),
+            'unpinnedNews' => StickyNoteResource::collection(
+                $board->stickyNotes()->news()->unpinned()->latest()->take(3)->get()
             ),
             'stickyNotes' => StickyNoteResource::collection(
                 $board->stickyNotes()->notes()->latest()->get()

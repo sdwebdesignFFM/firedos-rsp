@@ -27,7 +27,9 @@ class StoreStickNoteRequest extends FormRequest
             'type' => ['string', new Enum(StickyNoteType::class)],
             'title' => 'required|string|max:255',
             'body' => 'required|string',
-            'image' => 'nullable|image|max:1024',
+            'image' => 'nullable|image|max:6000',
+            'color' => 'nullable|string|max:20',
+            'is_pinned' => 'nullable|boolean',
         ];
     }
 }

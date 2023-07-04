@@ -81,4 +81,14 @@ class StickyNote extends Model implements HasMedia
     {
         $query->where('type', StickyNoteType::NOTE);
     }
+
+    public function scopePinned(Builder $query)
+    {
+        $query->where('is_pinned', true);
+    }
+
+    public function scopeUnpinned(Builder $query)
+    {
+        $query->where('is_pinned', false);
+    }
 }

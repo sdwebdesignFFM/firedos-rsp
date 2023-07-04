@@ -1,30 +1,85 @@
 <script setup lang="ts">
-import { NCarousel } from 'naive-ui';
 import { BackendResource } from '../../../types/backend-resource';
 import { StickyNote } from '../../../types/sticky-note';
+import { NTag, NDropdown } from 'naive-ui';
 const props = defineProps<{
-    news: BackendResource<StickyNote[]>;
+    pinnedNews: BackendResource<StickyNote[]>;
+    unpinnedNews: BackendResource<StickyNote[]>;
 }>();
-const emit = defineEmits<{}>();
+const emit = defineEmits(['edit']);
+
+function handleSelect(news: StickyNote) {
+    emit('edit', news);
+}
 </script>
 
 <template>
     <div class="pb-4 sm:pb-6">
-        <div>
-            <n-carousel :slides-per-view="4" :loop="false" :space-between="32">
+        <div class="grid grid-flow-dense grid-cols-1 justify-center gap-y-8 xl:grid-cols-12 xl:gap-x-8">
+            <div class="col-span-1 flex flex-col flex-wrap gap-8 md:flex-row xl:col-span-8">
+                <!-- Featured News -->
                 <article
-                    v-for="newsItem in news.data"
+                    v-for="newsItem in pinnedNews.data"
                     :key="newsItem.id"
-                    class="flex flex-col items-start justify-between">
+                    class="group flex flex-1 flex-col items-start">
                     <div class="relative w-full">
                         <img
-                            :src="newsItem.image_url"
+                            :src="newsItem.image_url || '/img/FD_placeholder.png'"
                             alt=""
-                            class="aspect-[16/9] h-32 w-full bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]" />
+                            class="aspect-[16/9] h-52 w-full rounded bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]" />
                         <div class="absolute inset-0 ring-1 ring-inset ring-gray-900/10" />
                     </div>
-                    <div class="max-w-xl">
+                    <div class="flex h-52 max-w-xl flex-1 flex-col">
                         <div class="mt-4 flex items-center gap-x-4 text-xs">
+                            <time :datetime="newsItem.created_at_for_humans" class="text-gray-500">{{
+                                newsItem.created_at_for_humans
+                            }}</time>
+                            <n-tag v-if="newsItem.is_pinned">Featured</n-tag>
+                            <div class="ml-auto flex items-center gap-x-2 text-sm">
+                                <n-dropdown
+                                    trigger="click"
+                                    :show-arrow="true"
+                                    :options="[{ label: 'Edit', key: newsItem.id }]"
+                                    @select="handleSelect(newsItem)">
+                                    <button class="icon h-6 w-6 rounded hover:bg-gray-200">
+                                        <i class="far fa-ellipsis"></i>
+                                    </button>
+                                </n-dropdown>
+                            </div>
+                            <!-- <a
+                                        :href="newsItem?.category?.href"
+                                        class="relative z-10 rounded-full bg-gray-50 px-3 py-1.5 font-medium text-gray-600 hover:bg-gray-100"
+                                        >{{ newsItem?.category?.title }}</a
+                                    > -->
+                        </div>
+                        <div class="group relative">
+                            <h3 class="mt-3 text-3xl font-bold leading-8 text-gray-700 group-hover:text-gray-600">
+                                <a class="">
+                                    {{ newsItem.title }}
+                                </a>
+                            </h3>
+                            <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
+                        </div>
+                        <div class="relative mt-auto flex items-center gap-x-4">
+                            <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
+                            <div class="text-sm leading-6">
+                                <a class="cursor-pointer text-red-500 hover:underline">
+                                    <span>Continue reading</span>
+                                    <i class="far fa-arrow-right ml-2"></i>
+                                </a>
+                                <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <!-- UnFeatured News -->
+            <div
+                class="col-span-4 flex flex-col gap-y-8"
+                :class="unpinnedNews.data.length === 3 ? 'justify-between' : 'justify-start'">
+                <article v-for="newsItem in unpinnedNews.data">
+                    <div class="xl:max-w-xl">
+                        <div class="flex items-center gap-x-4 text-xs">
                             <time :datetime="newsItem.created_at_for_humans" class="text-gray-500">{{
                                 newsItem.created_at_for_humans
                             }}</time>
@@ -35,29 +90,26 @@ const emit = defineEmits<{}>();
                                 > -->
                         </div>
                         <div class="group relative">
-                            <h3 class="mt-3 text-lg font-semibold leading-6 text-gray-900 group-hover:text-gray-600">
-                                <a class="uppercase">
-                                    <span class="absolute inset-0" />
+                            <h3 class="mt-1 text-xl font-bold leading-6 text-gray-900 group-hover:text-gray-600">
+                                <a class="">
                                     {{ newsItem.title }}
                                 </a>
                             </h3>
-                            <p class="mt-5 line-clamp-2 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
+                            <p class="mt-3 line-clamp-2 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
                         </div>
-                        <div class="relative mt-8 flex items-center gap-x-4">
+                        <div class="relative mt-2 flex items-center gap-x-4">
                             <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
                             <div class="text-sm leading-6">
-                                <p class="font-semibold text-gray-900">
-                                    <a>
-                                        <span class="absolute inset-0" />
-                                        {{ newsItem.user?.name }}
-                                    </a>
-                                </p>
+                                <a class="cursor-pointer text-red-500 hover:underline">
+                                    <span>Continue reading</span>
+                                    <i class="far fa-arrow-right ml-2"></i>
+                                </a>
                                 <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
                             </div>
                         </div>
                     </div>
                 </article>
-            </n-carousel>
+            </div>
         </div>
     </div>
 </template>

@@ -38,6 +38,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('body');
             $table->boolean('is_pinned')->default(false);
+            $table->string('color')->nullable();
             $table->timestamp('verified_at')->nullable();
             $table->foreignIdFor(User::class, 'verified_by')
                 ->nullable()

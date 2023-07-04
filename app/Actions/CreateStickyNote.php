@@ -18,6 +18,8 @@ class CreateStickyNote
             'type' => $request->safe()->type,
             'title' => $request->safe()->title,
             'body' => $request->safe()->body,
+            'color' => $request->safe()->color,
+            'is_pinned' => $request->safe()->is_pinned ?? false,
             'user_id' => $user->id,
         ]);
 

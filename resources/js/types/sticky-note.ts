@@ -14,6 +14,7 @@ export interface StickyNote {
     body: string;
     is_pinned: boolean;
     is_public: boolean;
+    color: string;
     type: StickyNoteType;
     created_at: string;
     created_at_for_humans: string;
