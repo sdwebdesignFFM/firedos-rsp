@@ -2,6 +2,9 @@
     "common": {
         "heightMedium": "36px"
     },
+    "Dialog": {
+        "titleFontWeight": "600"
+    },
     "Button": {
         "fontWeight": "bold",
         "colorPrimary": "#e30613",

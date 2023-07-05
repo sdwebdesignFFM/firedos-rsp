@@ -1,14 +1,30 @@
 <script setup lang="ts">
-import { NButton } from 'naive-ui';
+import { NButton, NDropdown, useMessage } from 'naive-ui';
+
 import { ForumPost } from '../../types/forum-posts';
 import { ForumThread } from '../../types/forum-thread';
 import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+import { router } from '@inertiajs/vue3';
 
 const props = defineProps<{
     thread?: ForumThread;
     post?: ForumPost;
 }>();
 const emit = defineEmits(['reply']);
+const message = useMessage();
+
+function handleSelect(action: 'edit' | 'delete', postId: number) {
+    if (action === 'edit') {
+    }
+    if (action === 'delete') {
+        router.delete(route('posts.destroy', [props.post!.forum_thread_id, postId]), {
+            preserveScroll: true,
+            onSuccess: () => {
+                message.success('Post deleted successfully');
+            },
+        });
+    }
+}
 </script>
 
 <template>
@@ -24,13 +40,28 @@ const emit = defineEmits(['reply']);
                     {{ thread.title }}
                 </h2>
                 <p class="prose mt-4 max-w-none text-sm" v-html="post?.body ?? thread?.body"></p>
-                <div class="mt-4 flex items-center gap-x-3">
-                    <n-button class="">
-                        <i class="far fa-thumbs-up"></i>
-                    </n-button>
-                    <n-button class="invisible group-hover:visible" @click="$emit('reply', post.id)" v-if="post"
-                        >Reply</n-button
-                    >
+                <div class="mt-4 flex items-center justify-between">
+                    <div class="flex items-center gap-x-3">
+                        <n-button class="">
+                            <i class="far fa-thumbs-up"></i>
+                        </n-button>
+                        <n-button class="invisible group-hover:visible" @click="$emit('reply', post.id)" v-if="post"
+                            >Reply</n-button
+                        >
+                    </div>
+                    <n-dropdown
+                        trigger="click"
+                        :show-arrow="true"
+                        :options="[
+                            { label: 'Edit', key: post?.id },
+                            { label: 'Delete', key: 'delete' },
+                        ]"
+                        @select="handleSelect($event, post!.id)"
+                        v-if="!thread">
+                        <n-button class="invisible focus:visible group-hover:visible">
+                            <i class="far fa-ellipsis"></i>
+                        </n-button>
+                    </n-dropdown>
                 </div>
             </div>
         </div>
@@ -45,13 +76,30 @@ const emit = defineEmits(['reply']);
                     <h4 class="text-lg font-bold text-gray-800">{{ reply?.user?.name }}</h4>
                     <span class="text-xs text-gray-500">Posted {{ useDiffForHumans(reply?.created_at) }}</span>
                     <p class="prose mt-4 max-w-none text-sm" v-html="reply?.body"></p>
-                    <div class="group mt-4 flex items-center gap-x-3">
-                        <n-button class="">
-                            <i class="far fa-thumbs-up"></i>
-                        </n-button>
-                        <n-button class="invisible group-hover:visible" @click="$emit('reply', post?.id)" v-if="post"
-                            >Reply</n-button
-                        >
+                    <div class="group mt-4 flex items-center justify-between pr-4">
+                        <div class="flex items-center gap-x-3">
+                            <n-button class="">
+                                <i class="far fa-thumbs-up"></i>
+                            </n-button>
+                            <n-button
+                                class="invisible group-hover:visible"
+                                @click="$emit('reply', post?.id)"
+                                v-if="post"
+                                >Reply</n-button
+                            >
+                        </div>
+                        <n-dropdown
+                            trigger="click"
+                            :show-arrow="true"
+                            :options="[
+                                { label: 'Edit', key: 'edit' },
+                                { label: 'Delete', key: 'delete' },
+                            ]"
+                            @select="handleSelect($event, reply.id)">
+                            <n-button class="invisible focus:visible group-hover:visible">
+                                <i class="far fa-ellipsis"></i>
+                            </n-button>
+                        </n-dropdown>
                     </div>
                 </div>
             </div>

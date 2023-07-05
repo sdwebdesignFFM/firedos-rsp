@@ -31,12 +31,20 @@ Route::middleware('auth')->group(function () {
         ->name('threads.index');
     Route::post('/forum', [ForumThreadController::class, 'store'])
         ->name('threads.store');
-    Route::get('/forum/categories/{forumCategory:slug}', ForumCategoryController::class)
-        ->name('forumCategory.show');
     Route::get('/forum/{forumThread}', [ForumThreadController::class, 'show'])
         ->name('threads.show');
     Route::post('/forum/{forumThread}/posts', [ForumPostController::class, 'store'])
         ->name('posts.store');
+    Route::delete('/forum/{forumThread}/posts/{forumPost}', [ForumPostController::class, 'destroy'])
+        ->name('posts.destroy');
+
+    // Forum Category
+    Route::get('/forum/categories/{forumCategory:slug}', [ForumCategoryController::class, 'show'])
+        ->name('forumCategory.show');
+    Route::post('forum-categories', [ForumCategoryController::class, 'store'])
+        ->name('categories.store');
+    Route::delete('forum-categories/{forumCategory}', [ForumCategoryController::class, 'destroy'])
+        ->name('categories.destroy');
 });
 
 require __DIR__ . '/auth.php';

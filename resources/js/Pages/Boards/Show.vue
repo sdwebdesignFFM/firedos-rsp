@@ -5,7 +5,7 @@ import { Board } from '../../types/board';
 import { BackendResource } from '../../types/backend-resource';
 import { ref } from 'vue';
 import SlideOver from '../../Components/SlideOver.vue';
-import { useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import InputLabel from '../../Components/InputLabel.vue';
 import InputError from '../../Components/InputError.vue';
 import RichText from '../../Components/Richtext/RichText.vue';
@@ -76,6 +76,7 @@ function editNews(news: StickyNote) {
 
 <template>
     <AuthenticatedLayout>
+        <Head title="Board" />
         <SlideOver :isOpen="isOpen" @close="isOpen = false">
             <template #header-title>
                 <span v-if="form.type === 'news'">Create News</span>

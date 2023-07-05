@@ -6,6 +6,7 @@ import { ForumCategory } from '../../types/forum-category';
 import { SelectData } from '../../types/select-data';
 import { useForm } from '@inertiajs/vue3';
 import InputError from '../../Components/InputError.vue';
+import { watch } from 'vue';
 const props = defineProps<{
     show?: boolean;
     categories?: ForumCategory[];
@@ -38,18 +39,28 @@ onMounted(() => {
     prepareCategoryTitles();
 });
 
+watch(
+    () => props.categories,
+    () => {
+        prepareCategoryTitles();
+    }
+);
+
 function close() {
     emit('update:show', false);
 }
 
 function prepareCategoryTitles() {
     if (props.categories) {
+        const categories: { label: string; value: number }[] = [];
         props.categories.forEach((category: ForumCategory) => {
-            categoryTitles.value.push({
+            categories.push({
                 label: category.title,
                 value: category.id,
             });
         });
+
+        categoryTitles.value = categories;
     }
 }
 </script>
@@ -81,6 +92,7 @@ function prepareCategoryTitles() {
                         <div class="flex flex-1 flex-col items-end">
                             <n-select
                                 class="w-56"
+                                filterable
                                 @update:value="form.errors.categoryId = ''"
                                 v-model:value="form.categoryId"
                                 :options="categoryTitles"

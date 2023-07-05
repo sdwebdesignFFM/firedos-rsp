@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
 import { ForumCategory } from '../../types/forum-category';
 import { ForumThread } from '../../types/forum-thread';
@@ -44,6 +44,7 @@ function onFiltered(filter: string) {
 
 <template>
     <AuthenticatedLayout>
+        <Head title="Forum" />
         <div class="container mx-auto flex gap-x-10">
             <aside class="hidden w-56 shrink-0 lg:block">
                 <ForumSideBar @create="active = true" @filter="onFiltered($event)" />

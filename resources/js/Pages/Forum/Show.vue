@@ -5,7 +5,7 @@ import { ForumThread } from '../../types/forum-thread';
 import ForumPostList from './ForumPostList.vue';
 import PostForm from './PostForm.vue';
 import ForumPostSideBar from './ForumPostSideBar.vue';
-import { useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import ThreadMeta from './ThreadMeta.vue';
 import { useDiffForHumans } from '../../Composables/useDiffForHumans';
 
@@ -52,6 +52,7 @@ function reset() {
 
 <template>
     <AuthenticatedLayout>
+        <Head :title="thread.title" />
         <div class="container mx-auto flex gap-x-10">
             <aside class="sticky top-24 w-56 shrink-0 lg:block">
                 <ForumPostSideBar @reply="activateReplyDrawer()" />

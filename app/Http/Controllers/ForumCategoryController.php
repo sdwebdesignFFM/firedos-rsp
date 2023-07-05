@@ -10,7 +10,14 @@ use Inertia\Inertia;
 
 class ForumCategoryController extends Controller
 {
-    public function __invoke(ForumCategory $forumCategory)
+    public function store(StoreForumCategoryRequest $request)
+    {
+        $category = ForumCategory::create($request->validated());
+
+        return to_route('forumCategory.show', $category);
+    }
+
+    public function show(ForumCategory $forumCategory)
     {
         return Inertia::render('Forum/Index', [
             'threads' => ForumThread::with(['category', 'user', 'latestPost.user'])
@@ -18,7 +25,14 @@ class ForumCategoryController extends Controller
                 ->withCount('posts')
                 ->latest()
                 ->get(),
-            'categories' => ForumCategory::all(),
+            'categories' => ForumCategory::latest()->get(),
         ]);
+    }
+
+    public function destroy(ForumCategory $forumCategory)
+    {
+        $forumCategory->delete();
+
+        return to_route('threads.index');
     }
 }

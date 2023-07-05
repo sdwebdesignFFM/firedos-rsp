@@ -8,7 +8,7 @@ export interface ForumPost {
     parent?: ForumPost;
     replies?: ForumPost[];
     user?: User;
-    thread_id: number;
+    forum_thread_id: number;
     thread?: ForumThread;
     body: string;
     created_at: string;

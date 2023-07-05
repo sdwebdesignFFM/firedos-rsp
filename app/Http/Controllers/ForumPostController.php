@@ -28,7 +28,7 @@ class ForumPostController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateForumPostRequest $request, ForumPost $forumPost)
+    public function update(UpdateForumPostRequest $request, ForumThread $forumThread, ForumPost $forumPost)
     {
         //
     }
@@ -36,8 +36,12 @@ class ForumPostController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(ForumPost $forumPost)
+    public function destroy(ForumThread $forumThread, ForumPost $forumPost)
     {
-        //
+        $this->authorize('delete', $forumPost);
+        $forumPost->replies()->delete();
+        $forumPost->delete();
+
+        return redirect()->back();
     }
 }
