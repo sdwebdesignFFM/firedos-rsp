@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NButton, NDropdown, useMessage } from 'naive-ui';
+import { NButton, NDropdown, useMessage, useDialog } from 'naive-ui';
 
 import { ForumPost } from '../../types/forum-posts';
 import { ForumThread } from '../../types/forum-thread';
@@ -12,15 +12,33 @@ const props = defineProps<{
 }>();
 const emit = defineEmits(['reply']);
 const message = useMessage();
+const dialog = useDialog();
 
 function handleSelect(action: 'edit' | 'delete', postId: number) {
     if (action === 'edit') {
     }
     if (action === 'delete') {
-        router.delete(route('posts.destroy', [props.post!.forum_thread_id, postId]), {
-            preserveScroll: true,
-            onSuccess: () => {
-                message.success('Post deleted successfully');
+        dialog.info({
+            transformOrigin: 'center',
+            title: 'Delete Post?',
+            positiveText: 'Delete',
+            positiveButtonProps: {
+                type: 'primary',
+                size: 'medium',
+            },
+            negativeText: 'Cancel',
+            negativeButtonProps: {
+                type: 'tertiary',
+                size: 'medium',
+            },
+            content: 'Are you sure you want to delete this post?',
+            onPositiveClick: () => {
+                router.delete(route('posts.destroy', [props.post!.forum_thread_id, postId]), {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Post deleted successfully');
+                    },
+                });
             },
         });
     }
