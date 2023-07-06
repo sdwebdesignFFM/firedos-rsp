@@ -24,6 +24,36 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Steffen',
                 'email' => 'sfasselt@pauly-it.com',
             ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Frank',
+                'email' => 'frank.preiss@firedos.de',
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Jacob',
+                'email' => 'daniel.jacob@firedos.de',
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Christin',
+                'email' => 'christin.vohla@firedos.de',
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Friedrich',
+                'email' => 'friedrich.bruenig@firedos.de',
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Philipp',
+                'email' => 'philipp.hacke@firedos.de',
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Markus',
+                'email' => 'mpauly@pauly-it.com',
+            ]);
         }
 
         $this->call([
