@@ -18,7 +18,7 @@ class ConversationResource extends JsonResource
             'id' => $this->id,
             'participants' => $this->whenLoaded('participants'),
             'latestMessage' => $this->whenLoaded('latestMessage'),
-            'messages' => $this->whenLoaded('messages'),
+            'messages' => MessageResource::collection($this->whenLoaded('messages')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'updated_at_human' => $this->updated_at->diffForHumans(),

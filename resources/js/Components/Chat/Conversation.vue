@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { NButton, NSelect } from 'naive-ui';
+import { NButton, NSelect, NAvatar } from 'naive-ui';
 import { onMounted } from 'vue';
 import { Conversation } from '../../types/conversation';
 import { SelectData } from '../../types/select-data';
@@ -9,6 +9,8 @@ import { reactive } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { Message } from '../../types/message';
 import { User } from '../../types/User';
+import Avatar from '../Avatar.vue';
+import { useDiffForHumans } from '../../Composables/useDiffForHumans';
 
 const props = defineProps<{
     conversationId: string | number;
@@ -28,7 +30,9 @@ const form = reactive({
 onMounted(() => {
     fetchConversation();
     fetchUsers();
-    listenForNewMessages();
+    if (typeof props.conversationId !== 'string') {
+        listenForNewMessages();
+    }
 });
 
 function submit() {
@@ -36,6 +40,7 @@ function submit() {
         window.axios.post(route('conversations.store'), form).then((response) => {
             conversation.value = response.data;
             form.message = '';
+            listenForNewMessages();
         });
     } else {
         window.axios.post(route('conversationMessages.store', conversation.value.id), form).then((response) => {
@@ -54,10 +59,12 @@ function fetchConversation() {
     if (typeof props.conversationId === 'string') {
         conversation.value = null;
     } else {
-        window.axios.get<Conversation>(route('conversations.show', props.conversationId)).then((response) => {
-            conversation.value = response.data;
-            setReadAt();
-        });
+        window.axios
+            .get<BackendResource<Conversation>>(route('conversations.show', props.conversationId))
+            .then((response) => {
+                conversation.value = response.data.data;
+                setReadAt();
+            });
     }
 }
 
@@ -75,7 +82,7 @@ function fetchUsers() {
 }
 
 function listenForNewMessages() {
-    window.Echo.private('conversation.' + props.conversationId).listen(
+    window.Echo.private('conversation.' + (conversation.value?.id ?? props.conversationId)).listen(
         'MessageSent',
         (event: { conversationId: string; messageId: string }) => {
             window.axios
@@ -128,12 +135,13 @@ function setReadAt() {
         <section class="flex-1 overflow-y-auto">
             <ul class="flex flex-col space-y-2" v-if="conversation">
                 <li class="flex items-center px-2 py-3" v-for="message in conversation.messages" :key="message.id">
-                    <span class="mr-2 h-12 w-12 shrink-0 rounded-full bg-gray-100"></span>
+                    <Avatar class="mr-2" :user="message.sender" />
+                    <!-- <span class="mr-2 h-12 w-12 shrink-0 rounded-full bg-gray-100"></span> -->
                     <div class="flex flex-col text-sm">
                         <div class="flex items-center space-x-2">
                             <span class="font-semibold">{{ message['sender']['name'] }}</span>
                             <span> - </span>
-                            <!-- <span class="text-xs text-gray-400">{{ message.created_at.format('H:i') }}</span> -->
+                            <span class="text-xs text-gray-400">{{ message.created_at_human }}</span>
                         </div>
                         <p class="mt-2">{{ message['body'] }}</p>
                     </div>
@@ -151,8 +159,8 @@ function setReadAt() {
                 cols="30"
                 rows="5"></textarea>
         </section>
-        <section class="flex shrink-0 p-2">
-            <n-button @click="submit()">Send</n-button>
+        <section class="flex shrink-0 justify-end p-2">
+            <n-button type="primary" @click="submit()">Send</n-button>
         </section>
     </div>
 </template>

@@ -130,7 +130,7 @@ function prepareCategoryTitles() {
                 <footer class="flex items-center justify-end pt-6">
                     <div class="flex items-center gap-x-3">
                         <n-button @click="close()">Cancel</n-button>
-                        <n-button type="primary" :disabled="form.processing" @click="submit()">Reply</n-button>
+                        <n-button type="primary" :disabled="form.processing" @click="submit()">Create</n-button>
                     </div>
                 </footer>
             </div>

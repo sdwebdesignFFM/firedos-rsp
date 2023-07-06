@@ -2,6 +2,7 @@
 import { inject } from 'vue';
 import { ForumThread } from '../../types/forum-thread';
 import ForumPostItem from './ForumPostItem.vue';
+import Avatar from '../../Components/Avatar.vue';
 
 const props = defineProps<{
     thread: ForumThread;
@@ -20,7 +21,7 @@ const openPostForm: any = inject('openPostForm');
     <button
         class="mb-8 flex w-full cursor-pointer items-center rounded border border-dashed border-gray-500 bg-white px-12 py-8 transition-colors duration-150 ease-in-out hover:border-gray-700 hover:bg-gray-50"
         @click="openPostForm()">
-        <span class="mr-3 h-14 w-14 bg-gray-200"></span>
+        <Avatar class="mr-3" :size="56" :user="$page.props.auth.user" />
         <span>Write a reply</span>
     </button>
 </template>

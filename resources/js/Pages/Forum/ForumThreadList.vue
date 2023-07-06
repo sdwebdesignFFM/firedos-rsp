@@ -4,6 +4,7 @@ import { ForumThread } from '../../types/forum-thread';
 import { NTooltip } from 'naive-ui';
 import ThreadMeta from './ThreadMeta.vue';
 import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+import Avatar from '../../Components/Avatar.vue';
 
 const props = defineProps<{
     threads: ForumThread[];
@@ -17,9 +18,7 @@ const emit = defineEmits<{}>();
             <Link
                 class="flex cursor-pointer rounded border border-gray-100 bg-white p-4"
                 :href="route('threads.show', thread.id)">
-                <div class="mr-5 h-14 w-14 bg-gray-100">
-                    <!-- <img src="" alt="" class="h-full w-full" v-if="thread.user" /> -->
-                </div>
+                <Avatar class="mr-5" :size="56" :user="thread.user" />
                 <div class="flex flex-1 flex-col">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xl font-semibold hover:underline">{{ thread.title }}</h3>

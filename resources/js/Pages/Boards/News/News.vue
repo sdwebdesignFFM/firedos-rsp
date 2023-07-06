@@ -21,7 +21,8 @@ function handleSelect(news: StickyNote) {
                 <article
                     v-for="newsItem in pinnedNews.data"
                     :key="newsItem.id"
-                    class="group flex flex-1 flex-col items-start">
+                    class="group flex flex-col items-start"
+                    :class="pinnedNews.data.length === 1 ? 'w-1/2' : 'flex-1'">
                     <div class="relative w-full">
                         <img
                             :src="newsItem.image_url || '/img/FD_placeholder.png'"

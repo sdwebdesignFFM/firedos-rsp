@@ -11,10 +11,10 @@ class FirstOrCreateConversation
 
     public function handle(int $selectedParticipantId, string $message): Conversation
     {
-        $conversation = Conversation::query()
+        $conversation = auth()->user()
+            ->conversations()
             ->whereHas('participants', function ($query) use ($selectedParticipantId) {
                 $query->where([
-                    'user_id' => auth()->id(),
                     'user_id' => $selectedParticipantId,
                 ]);
             })->first() ?? $this->createNewConversation($selectedParticipantId);

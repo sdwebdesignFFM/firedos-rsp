@@ -6,6 +6,7 @@ import { ForumThread } from '../../types/forum-thread';
 import { useDiffForHumans } from '../../Composables/useDiffForHumans';
 import { router, usePage } from '@inertiajs/vue3';
 import { inject } from 'vue';
+import Avatar from '../../Components/Avatar.vue';
 
 const props = defineProps<{
     thread?: ForumThread;
@@ -94,7 +95,7 @@ function toggleLike(postOrReply?: ForumPost) {
 <template>
     <div class="flex flex-col">
         <div class="group flex rounded border border-gray-100 bg-white p-4">
-            <span class="mr-3 h-14 w-14 bg-gray-100"></span>
+            <Avatar class="mr-3" :size="56" :user="post?.user ?? thread?.user" />
             <div class="flex w-full flex-1 flex-col">
                 <h4 class="text-lg font-bold text-gray-800">{{ post?.user?.name ?? thread?.user?.name }}</h4>
                 <span class="text-xs text-gray-500"
@@ -134,7 +135,7 @@ function toggleLike(postOrReply?: ForumPost) {
             <div
                 class="group relative flex border border-gray-100 bg-white py-4 before:relative before:-left-10 before:top-12 before:block before:h-[3px] before:w-6 before:bg-gray-200"
                 v-for="reply in post?.replies">
-                <span class="mr-3 h-14 w-14 bg-gray-100"></span>
+                <Avatar class="mr-3" :size="56" :user="reply?.user" />
                 <div class="flex w-full flex-1 flex-col">
                     <h4 class="text-lg font-bold text-gray-800">{{ reply?.user?.name }}</h4>
                     <span class="text-xs text-gray-500">Posted {{ useDiffForHumans(reply?.created_at) }}</span>

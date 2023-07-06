@@ -34,10 +34,10 @@ class ConversationController extends Controller
 
     public function show(Conversation $conversation)
     {
-        return $conversation->load([
+        return ConversationResource::make($conversation->load([
             'messages' => fn ($query) => $query->latest(),
             'messages.sender',
             'participants' => fn ($query) => $query->where('user_id', '!=', auth()->id()),
-        ]);
+        ]));
     }
 }
