@@ -1,52 +1,24 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
 import { ForumThread } from '../../types/forum-thread';
 import ForumPostList from './ForumPostList.vue';
-import PostForm from './PostForm.vue';
 import ForumPostSideBar from './ForumPostSideBar.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import ThreadMeta from './ThreadMeta.vue';
 import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+import PostForm from './PostForm.vue';
+import { provide, ref } from 'vue';
+import { ForumPost } from '../../types/forum-posts';
 
 const props = defineProps<{
     thread: ForumThread;
 }>();
 
-const active = ref(false);
-const parentId = ref<number | null>(null);
+const postFormRef = ref<InstanceType<typeof PostForm>>();
+provide('openPostForm', openPostForm);
 
-const form = useForm({
-    parent_id: null as number | null,
-    body: '',
-});
-
-function activateReplyDrawer(postId?: number) {
-    active.value = true;
-    parentId.value = postId ?? null;
-}
-
-function createReply(body: string) {
-    form.body = body;
-    form.parent_id = parentId.value;
-    form.post(route('posts.store', props.thread.id), {
-        preserveScroll: true,
-        onSuccess: () => {
-            reset();
-        },
-    });
-}
-
-function reset() {
-    active.value = false;
-    parentId.value = null;
-
-    if (!form.parent_id) {
-        window.scrollTo({
-            top: document.body.scrollHeight,
-            behavior: 'smooth',
-        });
-    }
+function openPostForm(post?: ForumPost, isEditMode?: boolean) {
+    postFormRef.value?.open(post, isEditMode);
 }
 </script>
 
@@ -55,7 +27,7 @@ function reset() {
         <Head :title="thread.title" />
         <div class="container mx-auto flex gap-x-10">
             <aside class="sticky top-24 hidden w-56 shrink-0 md:block">
-                <ForumPostSideBar @reply="activateReplyDrawer()" />
+                <ForumPostSideBar :thread="thread" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">
                 <div
@@ -68,15 +40,9 @@ function reset() {
                     </div>
                     <ThreadMeta :thread="thread" />
                 </div>
-                <ForumPostList :thread="thread" @reply="activateReplyDrawer($event)" />
-                <button
-                    class="mb-8 flex w-full cursor-pointer items-center rounded border border-dashed border-gray-500 bg-white px-12 py-8 transition-colors duration-150 ease-in-out hover:border-gray-700 hover:bg-gray-50"
-                    @click="activateReplyDrawer()">
-                    <span class="mr-3 h-14 w-14 bg-gray-200"></span>
-                    <span>Write a reply</span>
-                </button>
+                <ForumPostList :thread="thread" />
             </section>
         </div>
-        <PostForm v-model:show="active" @reply="createReply($event)" />
+        <PostForm ref="postFormRef" :thread="thread" />
     </AuthenticatedLayout>
 </template>

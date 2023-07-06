@@ -1,5 +1,6 @@
 import { User } from './User';
 import { ForumThread } from './forum-thread';
+import { Like } from './likes';
 
 export interface ForumPost {
     id: number;
@@ -11,6 +12,7 @@ export interface ForumPost {
     forum_thread_id: number;
     thread?: ForumThread;
     body: string;
+    likes?: Like[];
     created_at: string;
     updated_at: string;
 }

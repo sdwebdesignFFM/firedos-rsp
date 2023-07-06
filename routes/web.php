@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
+use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
 use App\Http\Controllers\StickyNoteController;
 use Illuminate\Support\Facades\Route;
@@ -33,10 +34,6 @@ Route::middleware('auth')->group(function () {
         ->name('threads.store');
     Route::get('/forum/{forumThread}', [ForumThreadController::class, 'show'])
         ->name('threads.show');
-    Route::post('/forum/{forumThread}/posts', [ForumPostController::class, 'store'])
-        ->name('posts.store');
-    Route::delete('/forum/{forumThread}/posts/{forumPost}', [ForumPostController::class, 'destroy'])
-        ->name('posts.destroy');
 
     // Forum Category
     Route::get('/forum/categories/{forumCategory:slug}', [ForumCategoryController::class, 'show'])
@@ -45,6 +42,16 @@ Route::middleware('auth')->group(function () {
         ->name('categories.store');
     Route::delete('forum-categories/{forumCategory}', [ForumCategoryController::class, 'destroy'])
         ->name('categories.destroy');
+
+    // Forum Posts
+    Route::post('/forum/{forumThread}/posts', [ForumPostController::class, 'store'])
+        ->name('posts.store');
+    Route::patch('/forum/{forumThread}/posts/{forumPost}', [ForumPostController::class, 'update'])
+        ->name('posts.update');
+    Route::delete('/forum/{forumThread}/posts/{forumPost}', [ForumPostController::class, 'destroy'])
+        ->name('posts.destroy');
+    Route::post('/posts/{forumPost}/likes', [ForumPostLikeController::class, 'store'])->name('posts.likes.store');
+    Route::delete('/posts/{forumPost}/likes/{like}', [ForumPostLikeController::class, 'destroy'])->name('posts.likes.destroy');
 });
 
 require __DIR__ . '/auth.php';

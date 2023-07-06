@@ -56,4 +56,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(ForumThread::class);
     }
+
+    public function likes()
+    {
+        return $this->hasMany(Like::class);
+    }
 }

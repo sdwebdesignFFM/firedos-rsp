@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Comment;
+use App\Models\ForumPost;
+use App\Models\StickyNote;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,8 +28,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Relation::enforceMorphMap([
-            'sticky_note' => 'App\Models\StickyNote',
-            'comment' => 'App\Models\Comment',
+            'sticky_note' => StickyNote::class,
+            'comment' => Comment::class,
+            'post' => ForumPost::class,
         ]);
     }
 }

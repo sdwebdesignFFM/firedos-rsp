@@ -58,8 +58,8 @@ class ForumThreadController extends Controller
         return Inertia::render('Forum/Show', [
             'thread' => $forumThread->load([
                 'posts' => function ($query) {
-                    $query->where('parent_id', null)->oldest();
-                }, 'posts.user', 'posts.replies.user', 'user', 'category',
+                    $query->where('parent_id', null)->oldest('created_at');
+                }, 'posts.user', 'posts.likes', 'posts.replies' => fn ($query) => $query->oldest('created_at'), 'posts.replies.user', 'posts.replies.likes', 'user', 'category',
             ]),
         ]);
     }

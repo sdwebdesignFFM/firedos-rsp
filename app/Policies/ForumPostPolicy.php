@@ -36,9 +36,11 @@ class ForumPostPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, ForumPost $forumPost): bool
+    public function update(User $user, ForumPost $forumPost): Response
     {
-        //
+        return $user->id === $forumPost->user_id ?
+            Response::allow() :
+            Response::deny('You do not own this post.');
     }
 
     /**

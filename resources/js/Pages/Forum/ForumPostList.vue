@@ -1,19 +1,26 @@
 <script setup lang="ts">
+import { inject } from 'vue';
 import { ForumThread } from '../../types/forum-thread';
 import ForumPostItem from './ForumPostItem.vue';
 
 const props = defineProps<{
     thread: ForumThread;
 }>();
-const emit = defineEmits(['reply']);
+const emit = defineEmits(['reply', 'edit']);
+const openPostForm: any = inject('openPostForm');
 </script>
 
 <template>
-    <div></div>
     <ForumPostItem class="mb-3" :thread="thread" />
     <ul class="flex flex-col gap-y-3">
         <li class="last:mb-4" v-for="post in thread.posts" :key="post.id">
-            <ForumPostItem :post="post" @reply="$emit('reply', $event)" />
+            <ForumPostItem :post="post" />
         </li>
     </ul>
+    <button
+        class="mb-8 flex w-full cursor-pointer items-center rounded border border-dashed border-gray-500 bg-white px-12 py-8 transition-colors duration-150 ease-in-out hover:border-gray-700 hover:bg-gray-50"
+        @click="openPostForm()">
+        <span class="mr-3 h-14 w-14 bg-gray-200"></span>
+        <span>Write a reply</span>
+    </button>
 </template>

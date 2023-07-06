@@ -38,3 +38,15 @@ it('belongs to a parent', function () {
 
     expect($post->parent)->toBeInstanceOf(ForumPost::class);
 });
+
+it('can be liked', function () {
+    $post = ForumPost::factory()
+        ->forUser()
+        ->create();
+
+    $this->actingAs($post->user);
+
+    $post->like();
+
+    expect($post->likes()->count())->toBe(1);
+});

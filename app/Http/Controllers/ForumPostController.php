@@ -12,7 +12,7 @@ class ForumPostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(ForumThread $forumThread, StoreForumPostRequest $request)
+    public function store(StoreForumPostRequest $request, ForumThread $forumThread)
     {
         $this->authorize('create', ForumPost::class);
 
@@ -30,7 +30,13 @@ class ForumPostController extends Controller
      */
     public function update(UpdateForumPostRequest $request, ForumThread $forumThread, ForumPost $forumPost)
     {
-        //
+        $this->authorize('update', $forumPost);
+
+        $forumPost->update([
+            'body' => $request->safe()->body,
+        ]);
+
+        return redirect()->back();
     }
 
     /**
