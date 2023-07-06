@@ -97,7 +97,7 @@ function toggleLike(postOrReply?: ForumPost) {
         <div class="group flex rounded border border-gray-100 bg-white p-4">
             <Avatar class="mr-3" :size="56" :user="post?.user ?? thread?.user" />
             <div class="flex w-full flex-1 flex-col">
-                <h4 class="text-lg font-bold text-gray-800">{{ post?.user?.name ?? thread?.user?.name }}</h4>
+                <h4 class="text-base font-bold text-gray-800">{{ post?.user?.name ?? thread?.user?.name }}</h4>
                 <span class="text-xs text-gray-500"
                     >Posted {{ useDiffForHumans(post?.created_at ?? thread?.created_at) }}</span
                 >
@@ -137,7 +137,7 @@ function toggleLike(postOrReply?: ForumPost) {
                 v-for="reply in post?.replies">
                 <Avatar class="mr-3" :size="56" :user="reply?.user" />
                 <div class="flex w-full flex-1 flex-col">
-                    <h4 class="text-lg font-bold text-gray-800">{{ reply?.user?.name }}</h4>
+                    <h4 class="text-base font-bold text-gray-800">{{ reply?.user?.name }}</h4>
                     <span class="text-xs text-gray-500">Posted {{ useDiffForHumans(reply?.created_at) }}</span>
                     <p class="prose mt-4 max-w-none text-sm" v-html="reply?.body"></p>
                     <div class="mt-4 flex items-center justify-between pr-4">
