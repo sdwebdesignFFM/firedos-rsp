@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,6 +20,7 @@ class MessageFactory extends Factory
     {
         return [
             'sender_id' => User::factory(),
+            'conversation_id' => Conversation::factory(),
             'body' => $this->faker->sentence,
         ];
     }

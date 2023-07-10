@@ -4,6 +4,7 @@ import Conversation from './Conversation.vue';
 import { onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import Avatar from '../Avatar.vue';
+import { Message } from '../../types/message';
 
 const page = usePage();
 const maxConversations = 3;
@@ -57,10 +58,19 @@ function fetchConversations() {
 
 function readMessage(conversationId: number) {
     const conversation = page.props.conversations.data.find((c) => c.id === conversationId);
+    console.log(conversation, conversationId);
 
-    if (conversation?.latestMessage?.read_at === null) {
-        conversation.latestMessage.read_at = new Date().toISOString();
+    if (!wasReadByUser(conversation?.latestMessage)) {
+        conversation?.latestMessage?.messageReads.push({
+            message_id: conversation.latestMessage.id,
+            user_id: page.props.auth.user.id!,
+            created_at: new Date().toISOString(),
+        });
     }
+}
+
+function wasReadByUser(message?: Message) {
+    return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
 }
 </script>
 
@@ -85,8 +95,8 @@ function readMessage(conversationId: number) {
                     Conversations
                     <span
                         class="absolute -right-3.5 -top-1.5 ml-2 flex h-4 w-4 items-center justify-center rounded-full bg-yellow-300 text-sm font-bold"
-                        v-if="$page.props?.conversations.data.some((c) => !c.latestMessage?.read_at)">
-                        {{ $page.props?.conversations.data.filter((c) => !c.latestMessage?.read_at).length }}
+                        v-if="$page.props?.conversations.data.some((c) => !wasReadByUser(c.latestMessage))">
+                        {{ $page.props?.conversations.data.filter((c) => !wasReadByUser(c.latestMessage)).length }}
                     </span>
                 </h3>
 
@@ -110,7 +120,13 @@ function readMessage(conversationId: number) {
                 <ul class="divide-y-2 divide-gray-100">
                     <li
                         class="flex cursor-pointer items-start px-2 py-3 hover:bg-gray-100"
-                        :class="conversation.latestMessage?.read_at ? 'font-semibold' : 'font-bold'"
+                        :class="
+                            conversation.latestMessage?.messageReads.some(
+                                (read) => read.user_id === $page.props.auth.user.id
+                            )
+                                ? 'font-semibold'
+                                : 'font-bold'
+                        "
                         @click="openConversation(conversation.id)"
                         v-for="conversation in $page.props.conversations.data"
                         :key="conversation.id">

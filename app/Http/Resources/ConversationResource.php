@@ -17,7 +17,7 @@ class ConversationResource extends JsonResource
         return [
             'id' => $this->id,
             'participants' => $this->whenLoaded('participants'),
-            'latestMessage' => $this->whenLoaded('latestMessage'),
+            'latestMessage' => MessageResource::make($this->whenLoaded('latestMessage')),
             'messages' => MessageResource::collection($this->whenLoaded('messages')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

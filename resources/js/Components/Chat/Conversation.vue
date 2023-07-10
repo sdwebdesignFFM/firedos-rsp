@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { NButton, NSelect, NAvatar } from 'naive-ui';
+import { NButton, NSelect } from 'naive-ui';
 import { onMounted } from 'vue';
 import { Conversation } from '../../types/conversation';
 import { SelectData } from '../../types/select-data';
@@ -44,7 +44,7 @@ function submit() {
         });
     } else {
         window.axios.post(route('conversationMessages.store', conversation.value.id), form).then((response) => {
-            conversation.value?.messages.unshift(response.data);
+            conversation.value?.messages.unshift(response.data.data);
             form.message = '';
         });
     }
@@ -88,23 +88,25 @@ function listenForNewMessages() {
             window.axios
                 .get(route('conversationMessages.show', [event.conversationId, event.messageId]))
                 .then((response) => {
-                    conversation.value?.messages.unshift(response.data);
+                    conversation.value?.messages.unshift(response.data.data);
                 });
         }
     );
 }
 
 function setReadAt() {
-    if (conversation.value?.messages[0].read_at === null) {
+    if (!wasReadByUser(conversation.value?.messages[0])) {
         window.axios
-            .put(route('conversationMessages.update', [conversation.value.id, conversation.value.messages[0].id]))
-            .then((response: { data: Message }) => {
-                conversation.value!.messages[0].read_at = response.data.read_at;
-                emit('readMessage', {
-                    conversationId: conversation.value!.id,
-                });
+            .put(route('conversationMessages.update', [conversation.value!.id, conversation.value!.messages[0].id]))
+            .then((response: { data: BackendResource<Message> }) => {
+                // conversation.value!.messages[0].read_at = response.data.read_at;
+                emit('readMessage', conversation.value!.id);
             });
     }
+}
+
+function wasReadByUser(message?: Message): boolean | undefined {
+    return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
 }
 </script>
 

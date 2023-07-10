@@ -13,9 +13,7 @@ class Message extends Model
 
     protected $fillable = ['body', 'sender_id', 'read_at'];
 
-    protected $casts = [
-        'read_at' => 'datetime',
-    ];
+    protected $with = ['sender', 'messageReads'];
 
     protected static function boot()
     {
@@ -23,6 +21,7 @@ class Message extends Model
 
         static::created(function ($message) {
             $message->conversation->touch();
+            $message->setReadByUser($message->sender);
 
             broadcast(new MessageSent($message->conversation_id, $message->id))->toOthers();
 
@@ -50,10 +49,22 @@ class Message extends Model
         return $this->belongsTo(User::class, 'sender_id');
     }
 
+    public function messageReads()
+    {
+        return $this->hasMany(MessageRead::class);
+    }
+
     public function setRead()
     {
-        if ($this->sender_id !== auth()->id()) {
-            $this->update(['read_at' => now()]);
-        }
+        $this->messageReads()->updateOrCreate(
+            ['user_id' => auth()->id()],
+        );
+    }
+
+    public function setReadByUser(User $user)
+    {
+        $this->messageReads()->updateOrCreate(
+            ['user_id' => $user->id],
+        );
     }
 }

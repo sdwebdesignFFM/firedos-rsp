@@ -47,6 +47,16 @@ class User extends Authenticatable
         return $this->belongsToMany(Conversation::class);
     }
 
+    public function messages()
+    {
+        return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    public function messageReads()
+    {
+        return $this->hasMany(MessageRead::class);
+    }
+
     public function posts()
     {
         return $this->hasMany(ForumPost::class);

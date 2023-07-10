@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMessageRequest;
+use App\Http\Resources\MessageResource;
 use App\Models\Conversation;
 use App\Models\Message;
 
@@ -16,18 +17,18 @@ class MessageController extends Controller
                 'body' => $request->safe()->message,
             ]);
 
-        return $message->load('sender');
+        return MessageResource::make($message);
     }
 
     public function show(Conversation $conversation, Message $message)
     {
-        return $message->load('sender');
+        return MessageResource::make($message);
     }
 
     public function update(Conversation $conversation, Message $message)
     {
         $message->setRead();
 
-        return $message->load('sender');
+        return MessageResource::make($message);
     }
 }
