@@ -1,0 +1,111 @@
+<script setup lang="ts">
+import { useDialog, NButton } from 'naive-ui';
+import useDateFormat from '../../../../Composables/useDateFormat';
+import { StickyNote } from '../../../../types/sticky-note';
+import { router } from '@inertiajs/vue3';
+
+const props = defineProps<{
+    stickyNote: StickyNote;
+}>();
+const emit = defineEmits(['edit']);
+const dialog = useDialog();
+
+function edit() {
+    emit('edit');
+}
+
+function deleteStickyNote() {
+    dialog.warning({
+        title: 'Delete Sticky Note',
+        content: 'Are you sure you want to delete this sticky note?',
+        transformOrigin: 'center',
+        positiveText: 'Delete',
+        positiveButtonProps: {
+            type: 'primary',
+            size: 'medium',
+        },
+        negativeButtonProps: {
+            size: 'medium',
+        },
+        negativeText: 'Cancel',
+        onPositiveClick: () => {
+            router.delete(route('sticky-notes.destroy', props.stickyNote.id));
+        },
+    });
+}
+</script>
+
+<template>
+    <aside class="mt-8 xl:hidden">
+        <h2 class="sr-only">Details</h2>
+        <div class="space-y-5">
+            <div class="mt-4 flex space-x-3 md:mt-0">
+                <n-button type="primary" @click="edit()">Edit</n-button>
+                <n-button @click="deleteStickyNote()">
+                    <i class="far fa-trash"></i>
+                </n-button>
+                <n-button type="tertiary">Follow</n-button>
+            </div>
+            <div class="flex items-center space-x-2">
+                <i class="far fa-lock-open w-5 text-green-500"></i>
+                <span class="text-sm font-medium text-green-700">Published</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <i class="far fa-comments w-5 text-gray-400"></i>
+                <span class="text-sm font-medium text-gray-900">{{ stickyNote.comments?.length }} comments</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <i class="far fa-calendar w-5 text-gray-400"></i>
+                <span class="text-sm font-medium text-gray-900"
+                    >Created on
+                    <time datetime="stickyNote.created_at"> {{ useDateFormat(stickyNote.created_at) }}</time></span
+                >
+            </div>
+        </div>
+        <div class="mt-6 space-y-8 border-b border-t border-gray-200 py-6">
+            <div>
+                <h2 class="text-sm font-medium text-gray-500">Assignees</h2>
+                <ul role="list" class="mt-3 space-y-3">
+                    <li class="flex justify-start">
+                        <a href="#" class="flex items-center space-x-3">
+                            <div class="flex-shrink-0">
+                                <img
+                                    class="h-5 w-5 rounded-full"
+                                    src="https://images.unsplash.com/photo-1520785643438-5bf77931f493?ixlib=rb-=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=8&w=256&h=256&q=80"
+                                    alt="" />
+                            </div>
+                            <div class="text-sm font-medium text-gray-900">Eduardo Benz</div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="text-sm font-medium text-gray-500">Tags</h2>
+                <ul role="list" class="mt-2 leading-8">
+                    <li class="inline">
+                        <a
+                            href="#"
+                            class="relative inline-flex items-center rounded-full px-2.5 py-1 ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                            <div class="absolute flex flex-shrink-0 items-center justify-center">
+                                <span class="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
+                            </div>
+                            <div class="ml-3 text-xs font-semibold text-gray-900">Bug</div>
+                        </a>
+                        {{ ' ' }}
+                    </li>
+                    <li class="inline">
+                        <a
+                            href="#"
+                            class="relative inline-flex items-center rounded-full px-2.5 py-1 ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                            <div class="absolute flex flex-shrink-0 items-center justify-center">
+                                <span class="h-1.5 w-1.5 rounded-full bg-indigo-500" aria-hidden="true" />
+                            </div>
+                            <div class="ml-3 text-xs font-semibold text-gray-900">Accessibility</div>
+                        </a>
+                        {{ ' ' }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+</template>

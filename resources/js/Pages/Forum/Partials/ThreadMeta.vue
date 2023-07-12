@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ForumThread } from '../../types/forum-thread';
+import { ForumThread } from '../../../types/forum-thread';
 import { NTooltip, NTag } from 'naive-ui';
 
 const props = defineProps<{

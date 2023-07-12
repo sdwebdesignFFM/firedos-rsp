@@ -28,6 +28,7 @@ class StickyNoteFactory extends Factory
             'title' => $this->faker->sentence,
             'body' => $this->faker->paragraph,
             'is_pinned' => false,
+            'color' => $this->faker->hexColor,
             'verified_at' => $this->faker->dateTime,
             'is_public' => false,
         ];

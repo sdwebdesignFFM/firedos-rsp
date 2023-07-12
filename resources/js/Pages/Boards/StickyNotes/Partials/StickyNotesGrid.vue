@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { BackendResource } from '../../../types/backend-resource';
-import { StickyNote } from '../../../types/sticky-note';
+import { BackendResource } from '../../../../types/backend-resource';
+import { StickyNote } from '../../../../types/sticky-note';
 
 const props = defineProps<{
     stickyNotes: BackendResource<StickyNote[]>;

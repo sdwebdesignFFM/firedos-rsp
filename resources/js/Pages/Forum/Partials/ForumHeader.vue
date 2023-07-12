@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { NSelect, NInput, NInputGroup, NButton, NModal, NTag, useDialog } from 'naive-ui';
 import { ref } from 'vue';
-import { SelectData } from '../../types/select-data';
-import { ForumCategory } from '../../types/forum-category';
+import { SelectData } from '../../../types/select-data';
+import { ForumCategory } from '../../../types/forum-category';
 import { onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import InputError from '../../Components/InputError.vue';
+import InputError from '../../../Components/InputError.vue';
 import { watch } from 'vue';
 
 const props = defineProps<{

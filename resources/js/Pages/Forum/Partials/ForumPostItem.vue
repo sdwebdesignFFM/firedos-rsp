@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { NButton, NDropdown, useMessage, useDialog } from 'naive-ui';
 
-import { ForumPost } from '../../types/forum-posts';
-import { ForumThread } from '../../types/forum-thread';
-import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+import { ForumPost } from '../../../types/forum-posts';
+import { ForumThread } from '../../../types/forum-thread';
+import { useDiffForHumans } from '../../../Composables/useDiffForHumans';
 import { router, usePage } from '@inertiajs/vue3';
 import { inject } from 'vue';
-import Avatar from '../../Components/Avatar.vue';
+import Avatar from '../../../Components/Avatar.vue';
 
 const props = defineProps<{
     thread?: ForumThread;

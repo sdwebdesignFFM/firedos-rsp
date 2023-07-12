@@ -6,7 +6,8 @@ use App\Models\StickyNote;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
-use Inertia\Testing\Assert;
+use Inertia\Testing\AssertableInertia;
+use Tests\TestCase;
 
 it('can list sticky notes', function () {
     $user = User::factory()->create();
@@ -17,10 +18,8 @@ it('can list sticky notes', function () {
     $this->actingAs($user)
         ->get(route('sticky-notes.index', $stickyNotes->first()->board))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('StickyNotes/Index'))
-        ->assertJsonCount(10, 'data');
-})->todo();
+        ->assertJsonCount(15, 'data');
+});
 
 it('can list sticky notes by type', function () {
     //
@@ -37,7 +36,7 @@ it('can create a sticky note', function () {
 
     $this->actingAs($user)
         ->post(route('sticky-notes.store', $board), $data)
-        ->assertCreated();
+        ->assertRedirect();
 
     $this->assertDatabaseHas('sticky_notes', array_merge(
         $data,
@@ -57,7 +56,7 @@ it('can create a sticky note with an image', function () {
 
     $this->actingAs($user)
         ->post(route('sticky-notes.store', $board), $data)
-        ->assertCreated();
+        ->assertRedirect();
 
     $this->assertDatabaseHas('sticky_notes', array_merge(
         Arr::except($data, 'image'),
@@ -72,9 +71,44 @@ it('can create a sticky note with an image', function () {
 });
 
 it('can show a sticky note', function () {
-    //
-})->todo();
+    $user = User::factory()->create();
+    $stickyNote = StickyNote::factory()->forBoard()->create();
+
+    $this->actingAs($user)
+        ->get(route('sticky-notes.show', $stickyNote))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Boards/StickyNotes/Show')
+                ->has(
+                    'stickyNote',
+                    fn (AssertableInertia $page) => $page
+                        ->where('id', $stickyNote->id)
+                        ->where('title', $stickyNote->title)
+                        ->where('body', $stickyNote->body)
+                        ->etc()
+                )
+        );
+});
+
+it('can update a sticky note', function () {
+    $user = User::factory()->create();
+    $stickyNote = StickyNote::factory()->forBoard()->create();
+
+    $this->actingAs($user)
+        ->put(route('sticky-notes.update', $stickyNote), [
+            'title' => '::title::',
+            'body' => '::body::',
+        ])
+        ->assertRedirect();
+});
 
 it('can delete a sticky note', function () {
-    //
-})->todo();
+    /** @var TestCase $this */
+    $user = User::factory()->create();
+    $stickyNote = StickyNote::factory()->forBoard()->create();
+
+    $this->actingAs($user)
+        ->delete(route('sticky-notes.destroy', $stickyNote))
+        ->assertRedirect(route('boards.show', $stickyNote->board));
+});

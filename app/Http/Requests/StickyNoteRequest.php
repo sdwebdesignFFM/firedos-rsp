@@ -6,7 +6,7 @@ use App\Models\Enums\StickyNoteType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
-class StoreStickNoteRequest extends FormRequest
+class StickyNoteRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.

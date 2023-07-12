@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateStickyNote;
-use App\Http\Requests\StoreStickNoteRequest;
+use App\Http\Requests\StickyNoteRequest;
 use App\Http\Resources\StickyNoteResource;
 use App\Models\Board;
 use App\Models\StickyNote;
@@ -12,32 +12,45 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class StickyNoteController extends Controller
 {
-    public function index(Request $request)
+    public function index(Board $board, Request $request)
     {
         $results = QueryBuilder::for(StickyNote::class)
             ->allowedFilters(['type', 'title', 'body'])
-            ->paginate($request->limit ?? 10)
-            ->through(fn (StickyNote $stickyNote) => [
-                'id' => $stickyNote->id,
-                'type' => $stickyNote->type,
-                'title' => $stickyNote->title,
-                'body' => $stickyNote->body,
-                'image' => $stickyNote->image,
-                'created_at' => $stickyNote->created_at,
-                'updated_at' => $stickyNote->updated_at,
-            ]);
+            ->where('board_id', $board->id)
+            ->paginate($request->limit ?? 15);
 
         return StickyNoteResource::collection($results);
     }
 
-    public function store(StoreStickNoteRequest $request, Board $board)
+    public function store(StickyNoteRequest $request, Board $board)
     {
-        $stickyNote = CreateStickyNote::run(
-            $request,
-            $request->user(),
-            $board
+        CreateStickyNote::run(
+            request: $request,
+            user: $request->user(),
+            board: $board
         );
 
-        return redirect()->back();
+        return back();
+    }
+
+    public function show(StickyNote $stickyNote)
+    {
+        return inertia('Boards/StickyNotes/Show', [
+            'stickyNote' => $stickyNote->load(['user', 'comments.user']),
+        ]);
+    }
+
+    public function update(StickyNoteRequest $request, StickyNote $stickyNote)
+    {
+        $stickyNote->update($request->validated());
+
+        return back();
+    }
+
+    public function destroy(StickyNote $stickyNote)
+    {
+        $stickyNote->delete();
+
+        return to_route('boards.show', $stickyNote->board);
     }
 }

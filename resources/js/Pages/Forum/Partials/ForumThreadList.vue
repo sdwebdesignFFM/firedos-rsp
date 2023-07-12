@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ForumThread } from '../../types/forum-thread';
+import { ForumThread } from '../../../types/forum-thread';
 import { NTooltip } from 'naive-ui';
 import ThreadMeta from './ThreadMeta.vue';
-import { useDiffForHumans } from '../../Composables/useDiffForHumans';
-import Avatar from '../../Components/Avatar.vue';
+import { useDiffForHumans } from '../../../Composables/useDiffForHumans';
+import Avatar from '../../../Components/Avatar.vue';
 
 const props = defineProps<{
     threads: ForumThread[];

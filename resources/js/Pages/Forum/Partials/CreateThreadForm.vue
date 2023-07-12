@@ -2,10 +2,10 @@
 import { InputInst, NButton, NInput, NSelect } from 'naive-ui';
 import { onMounted } from 'vue';
 import { ref } from 'vue';
-import { ForumCategory } from '../../types/forum-category';
-import { SelectData } from '../../types/select-data';
+import { ForumCategory } from '../../../types/forum-category';
+import { SelectData } from '../../../types/select-data';
 import { useForm } from '@inertiajs/vue3';
-import InputError from '../../Components/InputError.vue';
+import InputError from '../../../Components/InputError.vue';
 import { watch } from 'vue';
 const props = defineProps<{
     show?: boolean;

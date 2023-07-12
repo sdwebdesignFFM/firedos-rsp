@@ -19,8 +19,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/boards/{board}', BoardController::class)->name('boards.show');
 
     // Sticky Notes
-    Route::get('/boards/{board}/sticky-notes', [StickyNoteController::class, 'index'])->name('sticky-notes.index');
-    Route::post('/boards/{board}/sticky-notes', [StickyNoteController::class, 'store'])->name('sticky-notes.store');
+    Route::get('/boards/{board}/sticky-notes', [StickyNoteController::class, 'index'])
+        ->name('sticky-notes.index');
+    Route::post('/boards/{board}/sticky-notes', [StickyNoteController::class, 'store'])
+        ->name('sticky-notes.store');
+    Route::get('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'show'])
+        ->name('sticky-notes.show');
+    Route::put('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'update'])
+        ->name('sticky-notes.update');
+    Route::delete('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'destroy'])
+        ->name('sticky-notes.destroy');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

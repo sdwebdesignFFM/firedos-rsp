@@ -14,7 +14,6 @@ const open = ref(false);
 
 <template>
     <!-- <n-theme-editor></n-theme-editor> -->
-
     <n-config-provider :theme-overrides="themeOverrides">
         <n-dialog-provider>
             <n-message-provider :placement="'top-right'" :closable="true">

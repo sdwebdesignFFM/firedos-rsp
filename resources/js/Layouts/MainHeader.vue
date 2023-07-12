@@ -58,9 +58,7 @@ let emit = defineEmits(['update:open']);
                     <Dropdown align="right" width="48">
                         <template #trigger>
                             <span class="inline-flex rounded-md">
-                                <button
-                                    type="button"
-                                    class="-m-1.5 flex items-center rounded-md p-1.5 hover:bg-gray-100">
+                                <button type="button" class="flex items-center rounded-md p-1.5 hover:bg-gray-100">
                                     <span class="sr-only">Open user menu</span>
                                     <Avatar :size="32" :user="$page.props.auth.user" />
                                     <span class="hidden lg:flex lg:items-center">

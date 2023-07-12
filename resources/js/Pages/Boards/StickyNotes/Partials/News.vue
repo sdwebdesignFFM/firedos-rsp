@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { BackendResource } from '../../../types/backend-resource';
-import { StickyNote } from '../../../types/sticky-note';
+import { Link } from '@inertiajs/vue3';
+import { BackendResource } from '../../../../types/backend-resource';
+import { StickyNote } from '../../../../types/sticky-note';
 import { NTag, NDropdown } from 'naive-ui';
 const props = defineProps<{
     pinnedNews: BackendResource<StickyNote[]>;
@@ -23,13 +24,16 @@ function handleSelect(news: StickyNote) {
                     :key="newsItem.id"
                     class="group flex flex-col items-start"
                     :class="pinnedNews.data.length === 1 ? 'w-1/2' : 'flex-1'">
-                    <div class="relative w-full">
+                    <Link
+                        as="div"
+                        :href="route('sticky-notes.show', newsItem.id)"
+                        class="relative w-full cursor-pointer">
                         <img
                             :src="newsItem.image_url || '/img/FD_placeholder.png'"
                             alt=""
                             class="aspect-[16/9] h-52 w-full rounded bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]" />
                         <div class="absolute inset-0 ring-1 ring-inset ring-gray-900/10" />
-                    </div>
+                    </Link>
                     <div class="flex h-52 max-w-xl flex-1 flex-col">
                         <div class="mt-4 flex items-center gap-x-4 text-xs">
                             <time :datetime="newsItem.created_at_for_humans" class="text-gray-500">{{
@@ -54,20 +58,26 @@ function handleSelect(news: StickyNote) {
                                     > -->
                         </div>
                         <div class="group relative">
-                            <h3 class="mt-3 text-3xl font-bold leading-8 text-gray-700 group-hover:text-gray-600">
+                            <Link
+                                as="h3"
+                                :href="route('sticky-notes.show', newsItem.id)"
+                                class="mt-3 line-clamp-2 cursor-pointer text-3xl font-bold leading-8 text-gray-700 hover:underline group-hover:text-gray-600">
                                 <a class="">
                                     {{ newsItem.title }}
                                 </a>
-                            </h3>
+                            </Link>
                             <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
                         </div>
                         <div class="relative mt-auto flex items-center gap-x-4">
                             <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
                             <div class="text-sm leading-6">
-                                <a class="cursor-pointer text-red-500 hover:underline">
+                                <Link
+                                    as="a"
+                                    :href="route('sticky-notes.show', newsItem.id)"
+                                    class="cursor-pointer text-red-500 hover:underline">
                                     <span>Continue reading</span>
                                     <i class="far fa-arrow-right ml-2"></i>
-                                </a>
+                                </Link>
                                 <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
                             </div>
                         </div>
@@ -91,20 +101,26 @@ function handleSelect(news: StickyNote) {
                                 > -->
                         </div>
                         <div class="group relative">
-                            <h3 class="mt-1 text-xl font-bold leading-6 text-gray-900 group-hover:text-gray-600">
+                            <Link
+                                as="h3"
+                                :href="route('sticky-notes.show', newsItem.id)"
+                                class="mt-1 cursor-pointer text-xl font-bold leading-6 text-gray-900 hover:underline group-hover:text-gray-600">
                                 <a class="">
                                     {{ newsItem.title }}
                                 </a>
-                            </h3>
+                            </Link>
                             <p class="mt-3 line-clamp-2 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
                         </div>
                         <div class="relative mt-2 flex items-center gap-x-4">
                             <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
                             <div class="text-sm leading-6">
-                                <a class="cursor-pointer text-red-500 hover:underline">
+                                <Link
+                                    as="a"
+                                    :href="route('sticky-notes.show', newsItem.id)"
+                                    class="cursor-pointer text-red-500 hover:underline">
                                     <span>Continue reading</span>
                                     <i class="far fa-arrow-right ml-2"></i>
-                                </a>
+                                </Link>
                                 <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
                             </div>
                         </div>

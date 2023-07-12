@@ -1,12 +1,13 @@
 import { User } from './User';
+import { Comment } from './comment';
 
 export type StickyNoteType = 'news' | 'note';
 
 export interface StickyNote {
-    id: string;
-    board_id: string;
-    parent_id: string;
-    user_id: string;
+    id: number;
+    board_id: number;
+    parent_id: number;
+    user_id: number;
     user?: User;
     locale: string;
     image_url: string;
@@ -16,6 +17,7 @@ export interface StickyNote {
     is_public: boolean;
     color: string;
     type: StickyNoteType;
+    comments?: Comment[];
     created_at: string;
     created_at_for_humans: string;
     updated_at: string;

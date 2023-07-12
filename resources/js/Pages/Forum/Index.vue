@@ -3,11 +3,11 @@ import { Head, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
 import { ForumCategory } from '../../types/forum-category';
 import { ForumThread } from '../../types/forum-thread';
-import ForumHeader from './ForumHeader.vue';
-import ForumSideBar from './ForumSideBar.vue';
-import ForumThreadList from './ForumThreadList.vue';
+import ForumHeader from './Partials/ForumHeader.vue';
+import ForumSideBar from './Partials/ForumSideBar.vue';
+import ForumThreadList from './Partials/ForumThreadList.vue';
 import { ref } from 'vue';
-import CreateThreadForm from './CreateThreadForm.vue';
+import CreateThreadForm from './Partials/CreateThreadForm.vue';
 import { NEmpty, NButton } from 'naive-ui';
 
 const props = defineProps<{

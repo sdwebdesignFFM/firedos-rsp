@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel(
     'conversation.{id}',
     function (User $user, $id) {
-        ray($id);
         return $user->conversations->contains($id);
     }
 );
@@ -27,7 +26,6 @@ Broadcast::channel(
 Broadcast::channel(
     'conversationForUser.{id}',
     function (User $user, $id) {
-        ray($id);
         return (int) $user->id === (int) $id;
     }
 );

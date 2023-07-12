@@ -1,0 +1,129 @@
+<script setup lang="ts">
+import { useForm } from '@inertiajs/vue3';
+import SlideOver from '../../../../Components/SlideOver.vue';
+import InputError from '../../../../Components/InputError.vue';
+import ImageUpload from '../../../../Components/ImageUpload.vue';
+import InputLabel from '../../../../Components/InputLabel.vue';
+import RichText from '../../../../Components/Richtext/RichText.vue';
+import { NSwitch, NRadioButton, NRadioGroup, NButton, NInput } from 'naive-ui';
+import { ref } from 'vue';
+
+const props = defineProps<{
+    boardId: number;
+}>();
+
+const isOpenRef = ref(false);
+const isEditMode = ref(false);
+
+const colorPresets = ref<{ label: string; value: string }[]>([
+    { label: 'White', value: 'bg-white' },
+    { label: 'Yellow', value: 'bg-yellow-100' },
+    { label: 'Green', value: 'bg-green-100' },
+    { label: 'Blue', value: 'bg-blue-100' },
+    { label: 'Teal', value: 'bg-teal-100' },
+    { label: 'Red', value: 'bg-red-100' },
+]);
+
+const form = useForm({
+    id: NaN,
+    title: '',
+    type: '',
+    body: '',
+    color: colorPresets.value[0].value,
+    is_pinned: false,
+    image: undefined,
+});
+
+defineExpose({ submit, isOpenRef, isEditMode, form });
+
+function submit() {
+    if (isEditMode.value) {
+        form.put(route('sticky-notes.update', form.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                isOpenRef.value = false;
+                form.reset();
+            },
+        });
+    } else {
+        form.post(route('sticky-notes.store', props.boardId), {
+            preserveScroll: true,
+            onSuccess: () => {
+                isOpenRef.value = false;
+                form.reset();
+            },
+        });
+    }
+}
+
+function closeSlideOver() {
+    isOpenRef.value = false;
+    setTimeout(() => {
+        form.reset();
+    }, 500);
+}
+</script>
+
+<template>
+    <SlideOver :isOpen="isOpenRef" @close="closeSlideOver()">
+        <template #header-title>
+            <span v-if="form.type === 'news' && !isEditMode">Create News</span>
+            <span v-if="form.type === 'news' && isEditMode">Update News</span>
+            <span v-if="form.type === 'note' && !isEditMode">Create Post-It</span>
+            <span v-if="form.type === 'note' && isEditMode">Update Post-It</span>
+        </template>
+        <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
+            <div>
+                <InputLabel for="title" value="Title" />
+                <n-input
+                    v-model:value="form.title"
+                    @update-value="form.errors.title = ''"
+                    type="text"
+                    placeholder="Enter Title..." />
+                <InputError class="mt-1" :message="form.errors.title" />
+            </div>
+            <div>
+                <InputLabel for="image" value="Image" />
+                <ImageUpload v-model="form.image" maxPreviewHeight="h-40" />
+                <InputError class="mt-1" :message="form.errors.image" />
+            </div>
+            <div>
+                <InputLabel for="body" value="Content" />
+                <RichText
+                    class="mt-1 block w-full"
+                    @update:model-value="form.errors.body = ''"
+                    v-model="form.body"
+                    required />
+                <InputError class="mt-1" :message="form.errors.body" />
+            </div>
+            <div v-if="form.type === 'note'">
+                <InputLabel for="body" value="Background Color" />
+                <n-radio-group v-model:value="form.color" name="radiobuttongroup1">
+                    <n-radio-button
+                        size="large"
+                        :class="preset.value"
+                        v-for="preset in colorPresets"
+                        :key="preset.value"
+                        :value="preset.value"
+                        :label="preset.label" />
+                </n-radio-group>
+                <InputError class="mt-1" :message="form.errors.color" />
+            </div>
+            <div v-if="form.type === 'news'">
+                <InputLabel for="body" value="Featured News" />
+                <p class="text-xs text-gray-500">
+                    Featured news will be displayed on the top left of the news section.
+                </p>
+                <n-switch class="mt-2" :round="false" v-model:value="form.is_pinned" name="switch1" />
+                <InputError class="mt-1" :message="form.errors.color" />
+            </div>
+        </form>
+        <template #footer>
+            <n-button @click="closeSlideOver()" :disabled="form.processing">Cancel</n-button>
+            <n-button @click="submit()" attr-type="submit" type="primary" :disabled="form.processing">
+                <span v-if="!isEditMode">Create</span>
+                <span v-else>Update</span>
+            </n-button>
+        </template>
+    </SlideOver>
+</template>

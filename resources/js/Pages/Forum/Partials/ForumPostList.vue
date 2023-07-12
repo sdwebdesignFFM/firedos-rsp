@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { inject } from 'vue';
-import { ForumThread } from '../../types/forum-thread';
+import { ForumThread } from '../../../types/forum-thread';
 import ForumPostItem from './ForumPostItem.vue';
-import Avatar from '../../Components/Avatar.vue';
+import Avatar from '../../../Components/Avatar.vue';
 
 const props = defineProps<{
     thread: ForumThread;

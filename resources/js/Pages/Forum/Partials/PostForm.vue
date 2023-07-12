@@ -2,10 +2,10 @@
 import { InputInst, NButton, NInput, useMessage } from 'naive-ui';
 import { Teleport } from 'vue';
 import { ref } from 'vue';
-import { ForumThread } from '../../types/forum-thread';
+import { ForumThread } from '../../../types/forum-thread';
 import { useForm } from '@inertiajs/vue3';
-import { ForumPost } from '../../types/forum-posts';
-import InputError from '../../Components/InputError.vue';
+import { ForumPost } from '../../../types/forum-posts';
+import InputError from '../../../Components/InputError.vue';
 
 const props = defineProps<{
     thread?: ForumThread;

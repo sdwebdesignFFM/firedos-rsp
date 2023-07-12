@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NButton } from 'naive-ui';
-import { ForumThread } from '../../types/forum-thread';
+import { ForumThread } from '../../../types/forum-thread';
 import { inject } from 'vue';
 
 const props = defineProps<{

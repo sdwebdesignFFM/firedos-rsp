@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
 import { ForumThread } from '../../types/forum-thread';
-import ForumPostList from './ForumPostList.vue';
-import ForumPostSideBar from './ForumPostSideBar.vue';
+import ForumPostList from './Partials/ForumPostList.vue';
+import ForumPostSideBar from './Partials/ForumPostSideBar.vue';
 import { Head } from '@inertiajs/vue3';
-import ThreadMeta from './ThreadMeta.vue';
+import ThreadMeta from './Partials/ThreadMeta.vue';
 import { useDiffForHumans } from '../../Composables/useDiffForHumans';
-import PostForm from './PostForm.vue';
+import PostForm from './Partials/PostForm.vue';
 import { provide, ref } from 'vue';
 import { ForumPost } from '../../types/forum-posts';
 
