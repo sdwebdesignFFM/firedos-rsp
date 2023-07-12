@@ -58,6 +58,7 @@ function submit() {
 
 function closeSlideOver() {
     isOpenRef.value = false;
+    isEditMode.value = false;
     setTimeout(() => {
         form.reset();
     }, 500);
