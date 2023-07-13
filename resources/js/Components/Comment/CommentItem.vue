@@ -20,7 +20,7 @@ function toggleLike(comment: Comment) {
     const existingLike = comment.likes?.find((like) => like.user_id === page.props.auth.user.id);
 
     if (existingLike) {
-        router.delete(route('comments.likes.destroy', [comment.id, existingLike.id]), {
+        router.delete(route('likes.destroy', existingLike.id), {
             preserveScroll: true,
             onSuccess: () => {
                 message.success('Post unliked successfully');

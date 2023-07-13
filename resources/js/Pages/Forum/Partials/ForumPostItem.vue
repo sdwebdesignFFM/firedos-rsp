@@ -72,7 +72,7 @@ function toggleLike(postOrReply?: ForumPost) {
 
     const existingLike = postOrReply.likes?.find((like) => like.user_id === page.props.auth.user.id);
     if (existingLike) {
-        router.delete(route('posts.likes.destroy', [postOrReply.id, existingLike.id]), {
+        router.delete(route('likes.destroy', existingLike.id), {
             preserveScroll: true,
             onSuccess: () => {
                 message.success('Post unliked successfully');

@@ -112,3 +112,18 @@ it('can be pinned', function () {
 
     expect($stickyNote->fresh()->is_pinned)->toBeTrue();
 });
+
+it('should be likeable', function () {
+    $user = User::factory()->create();
+    $stickyNote = StickyNote::factory()
+        ->forBoard()
+        ->forUser()
+        ->create();
+
+    expect($stickyNote->isLikedBy(auth()->user()))->toBeFalse();
+
+    $this->actingAs($user);
+    $stickyNote->like();
+
+    expect($stickyNote->fresh()->isLikedBy(auth()->user()))->toBeTrue();
+});

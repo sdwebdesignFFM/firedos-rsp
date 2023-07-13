@@ -9,8 +9,10 @@ use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
+use App\Http\Controllers\LikeController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
+use App\Http\Controllers\StickyNoteLikeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -32,6 +34,8 @@ Route::middleware('auth')->group(function () {
         ->name('sticky-notes.update');
     Route::delete('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'destroy'])
         ->name('sticky-notes.destroy');
+    Route::post('/sticky-notes/{stickyNote}/likes', StickyNoteLikeController::class, 'store')
+        ->name('sticky-notes.likes.store');
 
     // Sticky Notes Comments
     Route::post('/sticky-notes/{stickyNote}/comments', [StickyNoteCommentController::class, 'store'])
@@ -65,18 +69,20 @@ Route::middleware('auth')->group(function () {
         ->name('posts.update');
     Route::delete('/forum/{forumThread}/posts/{forumPost}', [ForumPostController::class, 'destroy'])
         ->name('posts.destroy');
-    Route::post('/posts/{forumPost}/likes', [ForumPostLikeController::class, 'store'])->name('posts.likes.store');
-    Route::delete('/posts/{forumPost}/likes/{like}', [ForumPostLikeController::class, 'destroy'])->name('posts.likes.destroy');
+    Route::post('/posts/{forumPost}/likes', ForumPostLikeController::class)
+        ->name('posts.likes.store');
 
     // Comments
     Route::patch('/comments/{comment}', [CommentController::class, 'update'])
         ->name('comments.update');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy');
-    Route::post('/comments/{comment}/likes', [CommentLikeController::class, 'store'])
+    Route::post('/comments/{comment}/likes', CommentLikeController::class)
         ->name('comments.likes.store');
-    Route::delete('/comments/{comment}/likes/{like}', [CommentLikeController::class, 'destroy'])
-        ->name('comments.likes.destroy');
+
+    // Likes
+    Route::delete('/likes/{like}', LikeController::class)
+        ->name('likes.destroy');
 });
 
 require __DIR__ . '/auth.php';

@@ -25,4 +25,11 @@ trait Likeable
             ->where('user_id', $user ? $user->id : auth()->id())
             ->delete();
     }
+
+    public function isLikedBy(User $user = null): bool
+    {
+        return $this->likes()
+            ->where('user_id', $user ? $user->id : auth()->id())
+            ->exists();
+    }
 }
