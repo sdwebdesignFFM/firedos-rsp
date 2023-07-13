@@ -10,6 +10,7 @@ use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\PinnedStickyNoteController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -36,6 +37,12 @@ Route::middleware('auth')->group(function () {
         ->name('sticky-notes.destroy');
     Route::post('/sticky-notes/{stickyNote}/likes', StickyNoteLikeController::class, 'store')
         ->name('sticky-notes.likes.store');
+
+    // Pinned Sticky Notes
+    Route::post('/sticky-notes/{stickyNote}/pin', [PinnedStickyNoteController::class, 'store'])
+        ->name('pinned-sticky-notes.store');
+    Route::delete('/sticky-notes/{stickyNote}/unpin', [PinnedStickyNoteController::class, 'destroy'])
+        ->name('pinned-sticky-notes.destroy');
 
     // Sticky Notes Comments
     Route::post('/sticky-notes/{stickyNote}/comments', [StickyNoteCommentController::class, 'store'])

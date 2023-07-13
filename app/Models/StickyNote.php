@@ -65,8 +65,12 @@ class StickyNote extends Model implements HasMedia
 
     public function pin()
     {
-        $this->is_pinned = true;
-        $this->save();
+        $this->update(['is_pinned' => true]);
+    }
+
+    public function unpin()
+    {
+        $this->update(['is_pinned' => false]);
     }
 
     public function imageUrl(): Attribute
@@ -92,5 +96,10 @@ class StickyNote extends Model implements HasMedia
     public function scopeUnpinned(Builder $query)
     {
         $query->where('is_pinned', false);
+    }
+
+    public function scopePinnedFirst(Builder $query)
+    {
+        $query->orderByDesc('is_pinned');
     }
 }

@@ -113,6 +113,21 @@ it('can be pinned', function () {
     expect($stickyNote->fresh()->is_pinned)->toBeTrue();
 });
 
+it('can be unpinned', function () {
+    $stickyNote = StickyNote::factory()
+        ->forBoard()
+        ->forUser()
+        ->create([
+            'is_pinned' => true,
+        ]);
+
+    expect($stickyNote->is_pinned)->toBeTrue();
+
+    $stickyNote->unpin();
+
+    expect($stickyNote->fresh()->is_pinned)->toBeFalse();
+});
+
 it('should be likeable', function () {
     $user = User::factory()->create();
     $stickyNote = StickyNote::factory()

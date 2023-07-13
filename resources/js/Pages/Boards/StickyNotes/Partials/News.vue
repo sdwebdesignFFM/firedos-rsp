@@ -34,7 +34,7 @@ function handleSelect(news: StickyNote) {
                             class="aspect-[16/9] h-52 w-full rounded bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]" />
                         <div class="absolute inset-0 ring-1 ring-inset ring-gray-900/10" />
                     </Link>
-                    <div class="flex h-52 max-w-xl flex-1 flex-col">
+                    <div class="flex h-52 w-full max-w-xl flex-1 flex-col">
                         <div class="mt-4 flex items-center gap-x-4 text-xs">
                             <time :datetime="newsItem.created_at_for_humans" class="text-gray-500">{{
                                 newsItem.created_at_for_humans
