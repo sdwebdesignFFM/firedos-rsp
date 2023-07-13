@@ -36,7 +36,10 @@ class StickyNoteController extends Controller
     public function show(StickyNote $stickyNote)
     {
         return inertia('Boards/StickyNotes/Show', [
-            'stickyNote' => $stickyNote->load(['user', 'comments.user']),
+            'stickyNote' => $stickyNote->load([
+                'user',
+                'comments' => fn ($query) => $query->where('parent_id', null)->oldest()
+            ]),
         ]);
     }
 

@@ -1,4 +1,5 @@
 import { User } from './User';
+import { Like } from './likes';
 
 export interface Comment {
     id: number;
@@ -7,6 +8,8 @@ export interface Comment {
     user?: User;
     body: string;
     is_public: boolean;
+    likes: Like[];
+    replies: Comment[];
     created_at: string;
     created_at_for_humans: string;
     updated_at: string;

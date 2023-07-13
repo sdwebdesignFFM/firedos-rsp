@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
 import { StickyNote } from '../../../types/sticky-note';
-import { NButton } from 'naive-ui';
 import { Head, Link } from '@inertiajs/vue3';
 import EditStickyNote from './Partials/EditStickyNote.vue';
 import { ref } from 'vue';
 import StickyNoteMetaMobile from './Partials/StickyNoteMetaMobile.vue';
 import StickyNoteMetaDesktop from './Partials/StickyNoteMetaDesktop.vue';
+import Comments from '../../../Components/Comment/Comments.vue';
 
 const props = defineProps<{
     stickyNote: StickyNote;
@@ -79,37 +79,9 @@ function onEdit() {
                                 <div class="divide-y divide-gray-200">
                                     <div class="pt-6">
                                         <div class="mt-6">
-                                            <div class="flex space-x-3">
-                                                <div class="flex-shrink-0">
-                                                    <div class="relative">
-                                                        <img
-                                                            class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-400 ring-8 ring-white"
-                                                            src="https://images.unsplash.com/photo-1517365830460-955ce3ccd263?ixlib=rb-=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=8&w=256&h=256&q=80"
-                                                            alt="" />
-
-                                                        <span
-                                                            class="absolute -bottom-0.5 -right-1 rounded-tl bg-white px-0.5 py-px">
-                                                            <i class="far fa-comments text-gray-400"></i>
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div class="min-w-0 flex-1">
-                                                    <form action="#">
-                                                        <div>
-                                                            <label for="comment" class="sr-only">Comment</label>
-                                                            <textarea
-                                                                id="comment"
-                                                                name="comment"
-                                                                rows="3"
-                                                                class="block w-full rounded-md border-0 py-1.5 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-gray-900 sm:text-sm sm:leading-6"
-                                                                placeholder="Leave a comment" />
-                                                        </div>
-                                                        <div class="mt-6 flex items-center justify-end space-x-4">
-                                                            <n-button type="primary">Comment</n-button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
+                                            <Comments
+                                                :comments="stickyNote.comments"
+                                                :toRoute="route('sticky-notes.comments.store', stickyNote)" />
                                         </div>
                                     </div>
                                 </div>

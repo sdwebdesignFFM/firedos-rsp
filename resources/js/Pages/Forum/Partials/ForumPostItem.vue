@@ -8,16 +8,19 @@ import { router, usePage } from '@inertiajs/vue3';
 import { inject } from 'vue';
 import Avatar from '../../../Components/Avatar.vue';
 
+// Inputs
 const props = defineProps<{
     thread?: ForumThread;
     post?: ForumPost;
 }>();
 
+// Variables
+const openPostForm: any = inject('openPostForm');
 const message = useMessage();
 const dialog = useDialog();
-const openPostForm: any = inject('openPostForm');
 const page = usePage();
 
+// Methods
 function handleSelect(action: 'edit' | 'delete', postOrReply?: ForumPost) {
     if (action === 'edit') {
         editPost(postOrReply);
@@ -68,8 +71,6 @@ function toggleLike(postOrReply?: ForumPost) {
     }
 
     const existingLike = postOrReply.likes?.find((like) => like.user_id === page.props.auth.user.id);
-    console.log(existingLike, postOrReply.id);
-
     if (existingLike) {
         router.delete(route('posts.likes.destroy', [postOrReply.id, existingLike.id]), {
             preserveScroll: true,
@@ -94,7 +95,7 @@ function toggleLike(postOrReply?: ForumPost) {
 
 <template>
     <div class="flex flex-col">
-        <div class="group flex rounded border border-gray-100 bg-white p-4">
+        <div class="group flex rounded border border-gray-200/70 bg-white p-4">
             <Avatar class="mr-3" :size="56" :user="post?.user ?? thread?.user" />
             <div class="flex w-full flex-1 flex-col">
                 <h4 class="text-base font-bold text-gray-800">{{ post?.user?.name ?? thread?.user?.name }}</h4>
@@ -133,7 +134,7 @@ function toggleLike(postOrReply?: ForumPost) {
             class="relative ml-16 mt-3 flex flex-col gap-y-3 before:absolute before:-left-10 before:top-0 before:block before:h-full before:w-[3px] before:bg-gray-200"
             v-if="post?.replies?.length !== 0">
             <div
-                class="group relative flex border border-gray-100 bg-white py-4 before:relative before:-left-10 before:top-12 before:block before:h-[3px] before:w-6 before:bg-gray-200"
+                class="group relative flex border border-gray-200/70 bg-white py-4 before:relative before:-left-10 before:top-12 before:block before:h-[3px] before:w-6 before:bg-gray-200"
                 v-for="reply in post?.replies">
                 <Avatar class="mr-3" :size="56" :user="reply?.user" />
                 <div class="flex w-full flex-1 flex-col">

@@ -16,7 +16,7 @@ const emit = defineEmits<{}>();
     <ul class="flex flex-col gap-y-3">
         <li v-for="thread in props.threads" :key="thread.id">
             <Link
-                class="flex cursor-pointer rounded border border-gray-100 bg-white p-4"
+                class="flex cursor-pointer rounded border border-gray-200/70 bg-white p-4"
                 :href="route('threads.show', thread.id)">
                 <Avatar class="mr-5" :size="56" :user="thread.user" />
                 <div class="flex flex-1 flex-col">

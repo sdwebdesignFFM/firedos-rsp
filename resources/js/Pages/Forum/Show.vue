@@ -31,7 +31,7 @@ function openPostForm(post?: ForumPost, isEditMode?: boolean) {
             </aside>
             <section class="flex-1 lg:max-w-4xl">
                 <div
-                    class="relative mb-3 ml-14 flex items-center justify-between rounded bg-white py-3 pl-5 pr-6 before:absolute before:-left-8 before:top-1/2 before:block before:h-[26px] before:w-6 before:border-[3px] before:border-b-0 before:border-r-0">
+                    class="relative mb-3 ml-14 flex items-center justify-between rounded border border-gray-200/70 bg-white py-3 pl-5 pr-6 before:absolute before:-left-8 before:top-1/2 before:block before:h-[26px] before:w-6 before:border-[3px] before:border-b-0 before:border-r-0">
                     <div class="hidden items-center gap-x-1 lg:flex">
                         <span>{{ thread.user?.name }}</span>
                         <span>started this conversation</span>

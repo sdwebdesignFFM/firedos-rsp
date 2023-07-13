@@ -35,32 +35,20 @@ class CommentPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Comment $comment): bool
+    public function update(User $user, Comment $comment): Response
     {
-        //
+        return $user->id === $comment->user_id
+            ? Response::allow()
+            : Response::deny('You do not own this comment.');
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Comment $comment): bool
+    public function delete(User $user, Comment $comment): Response
     {
-        //
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Comment $comment): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Comment $comment): bool
-    {
-        //
+        return $user->id === $comment->user_id
+            ? Response::allow()
+            : Response::deny('You do not own this comment.');
     }
 }

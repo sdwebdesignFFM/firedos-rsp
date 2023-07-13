@@ -35,8 +35,8 @@ function deleteStickyNote() {
 </script>
 
 <template>
-    <aside class="hidden xl:block xl:pl-8">
-        <h2 class="sr-only">Details</h2>
+    <aside class="sticky top-0 hidden xl:block xl:pl-8">
+        <h2 class="sr-only">Sticky Note details</h2>
         <div class="space-y-5">
             <div class="flex space-x-3 md:mt-0">
                 <n-button type="primary" @click="edit()">Edit</n-button>

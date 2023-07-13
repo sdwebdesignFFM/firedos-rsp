@@ -3,10 +3,13 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
+use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +32,10 @@ Route::middleware('auth')->group(function () {
         ->name('sticky-notes.update');
     Route::delete('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'destroy'])
         ->name('sticky-notes.destroy');
+
+    // Sticky Notes Comments
+    Route::post('/sticky-notes/{stickyNote}/comments', [StickyNoteCommentController::class, 'store'])
+        ->name('sticky-notes.comments.store');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -60,6 +67,16 @@ Route::middleware('auth')->group(function () {
         ->name('posts.destroy');
     Route::post('/posts/{forumPost}/likes', [ForumPostLikeController::class, 'store'])->name('posts.likes.store');
     Route::delete('/posts/{forumPost}/likes/{like}', [ForumPostLikeController::class, 'destroy'])->name('posts.likes.destroy');
+
+    // Comments
+    Route::patch('/comments/{comment}', [CommentController::class, 'update'])
+        ->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+        ->name('comments.destroy');
+    Route::post('/comments/{comment}/likes', [CommentLikeController::class, 'store'])
+        ->name('comments.likes.store');
+    Route::delete('/comments/{comment}/likes/{like}', [CommentLikeController::class, 'destroy'])
+        ->name('comments.likes.destroy');
 });
 
 require __DIR__ . '/auth.php';
