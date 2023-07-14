@@ -90,8 +90,6 @@ onMounted(() => {
 watch(
     () => props.imageUrl,
     (imageUrl) => {
-        console.log(imageUrl);
-
         previewImage.value = imageUrl;
     }
 );

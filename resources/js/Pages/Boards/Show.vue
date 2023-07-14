@@ -62,9 +62,19 @@ function togglePin(stickyNote: StickyNote) {
 
 function toggleLike(stickyNote: StickyNote) {
     if (!stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id)) {
-        window.axios.post(route('sticky-notes.likes.store', stickyNote)).then((like) => {
-            stickyNote.likes?.push(like.data);
-        });
+        window.axios
+            .post(
+                route('sticky-notes.likes.store', stickyNote),
+                {},
+                {
+                    headers: {
+                        'X-No-Redirect': true,
+                    },
+                }
+            )
+            .then((like) => {
+                stickyNote.likes?.push(like.data);
+            });
     } else {
         const like = stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
         window.axios
