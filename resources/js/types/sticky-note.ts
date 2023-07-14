@@ -1,5 +1,6 @@
 import { User } from './User';
 import { Comment } from './comment';
+import { Like } from './likes';
 
 export type StickyNoteType = 'news' | 'note';
 
@@ -18,6 +19,7 @@ export interface StickyNote {
     color: string;
     type: StickyNoteType;
     comments?: Comment[];
+    likes?: Like[];
     created_at: string;
     created_at_for_humans: string;
     updated_at: string;

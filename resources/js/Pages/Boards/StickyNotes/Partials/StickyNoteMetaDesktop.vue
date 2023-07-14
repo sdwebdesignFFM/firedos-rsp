@@ -2,13 +2,19 @@
 import { useDialog, NButton } from 'naive-ui';
 import useDateFormat from '../../../../Composables/useDateFormat';
 import { StickyNote } from '../../../../types/sticky-note';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 const props = defineProps<{
     stickyNote: StickyNote;
 }>();
 const emit = defineEmits(['edit']);
 const dialog = useDialog();
+const page = usePage();
+
+const likedByMe = computed(() => {
+    return props.stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id);
+});
 
 function edit() {
     emit('edit');
@@ -32,6 +38,15 @@ function deleteStickyNote() {
         },
     });
 }
+
+function toggleLike() {
+    if (!likedByMe.value) {
+        router.post(route('sticky-notes.likes.store', props.stickyNote.id));
+    } else {
+        const like = props.stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
+        router.delete(route('likes.destroy', like));
+    }
+}
 </script>
 
 <template>
@@ -43,7 +58,10 @@ function deleteStickyNote() {
                 <n-button @click="deleteStickyNote()">
                     <i class="far fa-trash"></i>
                 </n-button>
-                <n-button type="tertiary">Follow</n-button>
+                <n-button type="tertiary" @click="toggleLike()">
+                    <span v-if="likedByMe"><i class="fas fa-star text-yellow-500"></i></span>
+                    <span v-else><i class="far fa-star text-yellow-500"></i></span>
+                </n-button>
             </div>
             <div class="flex items-center space-x-2">
                 <i class="far fa-lock-open w-5 text-green-500"></i>

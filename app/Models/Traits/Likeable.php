@@ -4,6 +4,7 @@ namespace App\Models\Traits;
 
 use App\Models\Like;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 trait Likeable
 {
@@ -12,9 +13,9 @@ trait Likeable
         return $this->morphMany(Like::class, 'likeable');
     }
 
-    public function like(User $user = null)
+    public function like(User $user = null): Like
     {
-        $this->likes()->firstOrCreate([
+        return $this->likes()->firstOrCreate([
             'user_id' => $user ? $user->id : auth()->id(),
         ]);
     }
@@ -31,5 +32,10 @@ trait Likeable
         return $this->likes()
             ->where('user_id', $user ? $user->id : auth()->id())
             ->exists();
+    }
+
+    public function scopeLikedByMe(Builder $query)
+    {
+        return $query->whereHas('likes', fn ($query) => $query->where('user_id', auth()->id()));
     }
 }

@@ -9,7 +9,7 @@ it('should pin a sticky note', function () {
 
     $this->actingAs($user)
         ->post(route('pinned-sticky-notes.store', $stickyNote))
-        ->assertRedirect();
+        ->assertNoContent();
 
     $this->assertDatabaseHas('sticky_notes', [
         'id' => $stickyNote->id,
@@ -27,7 +27,7 @@ it('should unpin a sticky note', function () {
 
     $this->actingAs($user)
         ->delete(route('pinned-sticky-notes.destroy', $stickyNote))
-        ->assertRedirect();
+        ->assertNoContent();
 
     $this->assertDatabaseHas('sticky_notes', [
         'id' => $stickyNote->id,

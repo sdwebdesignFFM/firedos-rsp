@@ -17,9 +17,6 @@ class BoardController extends Controller
             'unpinnedNews' => StickyNoteResource::collection(
                 $board->stickyNotes()->news()->unpinned()->latest()->take(3)->get()
             ),
-            'stickyNotes' => StickyNoteResource::collection(
-                $board->stickyNotes()->notes()->pinnedFirst()->latest()->get()
-            ),
         ]);
     }
 }

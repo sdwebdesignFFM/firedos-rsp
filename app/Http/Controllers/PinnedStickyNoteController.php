@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\StickyNote;
-use Illuminate\Http\Request;
 
 class PinnedStickyNoteController extends Controller
 {
@@ -11,13 +10,13 @@ class PinnedStickyNoteController extends Controller
     {
         $stickyNote->pin();
 
-        return back();
+        return response()->noContent();
     }
 
     public function destroy(StickyNote $stickyNote)
     {
         $stickyNote->unpin();
 
-        return back();
+        return response()->noContent();
     }
 }

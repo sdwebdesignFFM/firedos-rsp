@@ -22,6 +22,7 @@ class StickyNoteResource extends JsonResource
             'image_url' => $this->media->first()?->getUrl(),
             'is_pinned' => $this->is_pinned,
             'color' => $this->color,
+            'likes' => $this->whenLoaded('likes'),
             'created_at' => $this->created_at,
             'created_at_for_humans' => $this->created_at->diffForHumans(),
             'updated_at' => $this->updated_at,

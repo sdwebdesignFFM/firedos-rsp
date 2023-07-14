@@ -14,6 +14,9 @@ const props = defineProps<{
                 <h2 class="text-xl font-bold uppercase leading-7 text-gray-900 sm:truncate sm:text-xl">
                     {{ title }}
                 </h2>
+                <div v-if="$slots.filter" class="ml-4">
+                    <slot name="filter" />
+                </div>
             </div>
         </div>
         <div class="flex justify-end">

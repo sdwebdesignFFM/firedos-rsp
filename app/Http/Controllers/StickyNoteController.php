@@ -8,6 +8,7 @@ use App\Http\Resources\StickyNoteResource;
 use App\Models\Board;
 use App\Models\StickyNote;
 use Illuminate\Http\Request;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class StickyNoteController extends Controller
@@ -15,9 +16,19 @@ class StickyNoteController extends Controller
     public function index(Board $board, Request $request)
     {
         $results = QueryBuilder::for(StickyNote::class)
-            ->allowedFilters(['type', 'title', 'body'])
+            ->with('likes')
+            ->allowedFilters([
+                'type', 'title', 'body',
+                AllowedFilter::scope('news'),
+                AllowedFilter::scope('pinnedFirst'),
+                AllowedFilter::scope('likedByMe'),
+            ])
+            ->allowedSorts([
+                'created_at', 'updated_at',
+            ])
             ->where('board_id', $board->id)
-            ->paginate($request->limit ?? 15);
+            ->paginate($request->limit ?? 12)
+            ->withQueryString();
 
         return StickyNoteResource::collection($results);
     }
@@ -38,6 +49,7 @@ class StickyNoteController extends Controller
         return inertia('Boards/StickyNotes/Show', [
             'stickyNote' => $stickyNote->load([
                 'user',
+                'likes',
                 'comments' => fn ($query) => $query->where('parent_id', null)->oldest()
             ]),
         ]);

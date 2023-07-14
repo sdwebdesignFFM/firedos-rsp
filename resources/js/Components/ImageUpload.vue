@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import { watch, ref } from 'vue';
 
 const props = defineProps({
@@ -22,10 +23,12 @@ const props = defineProps({
         type: String,
         default: 'image/*',
     },
+    imageUrl: {
+        type: String,
+        default: '',
+    },
 });
-const emit = defineEmits({
-    'update:modelValue': (_file: File) => true,
-});
+const emit = defineEmits(['update:modelValue']);
 
 const previewImage = ref<string | null>(null);
 const isDragging = ref(false);
@@ -77,14 +80,19 @@ function onDrop(event: DragEvent) {
 
 function reset() {
     previewImage.value = null;
+    emit('update:modelValue', null);
 }
 
+onMounted(() => {
+    previewImage.value = props.imageUrl;
+});
+
 watch(
-    () => props.modelValue,
-    (value) => {
-        if (value) {
-            // showPreview(value);
-        }
+    () => props.imageUrl,
+    (imageUrl) => {
+        console.log(imageUrl);
+
+        previewImage.value = imageUrl;
     }
 );
 </script>

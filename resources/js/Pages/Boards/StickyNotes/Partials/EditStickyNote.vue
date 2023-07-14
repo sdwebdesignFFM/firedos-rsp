@@ -31,6 +31,7 @@ const form = useForm({
     body: '',
     color: colorPresets.value[0].value,
     is_pinned: false,
+    image_url: '',
     image: undefined,
 });
 
@@ -41,32 +42,28 @@ function submit() {
         form.put(route('sticky-notes.update', form.id), {
             preserveScroll: true,
             onSuccess: () => {
-                isOpenRef.value = false;
-                form.reset();
+                reset();
             },
         });
     } else {
         form.post(route('sticky-notes.store', props.boardId), {
             preserveScroll: true,
             onSuccess: () => {
-                isOpenRef.value = false;
-                form.reset();
+                reset();
             },
         });
     }
 }
 
-function closeSlideOver() {
+function reset() {
     isOpenRef.value = false;
     isEditMode.value = false;
-    setTimeout(() => {
-        form.reset();
-    }, 500);
+    form.reset();
 }
 </script>
 
 <template>
-    <SlideOver :isOpen="isOpenRef" @close="closeSlideOver()">
+    <SlideOver :isOpen="isOpenRef" @close="reset()">
         <template #header-title>
             <span v-if="form.type === 'news' && !isEditMode">Create News</span>
             <span v-if="form.type === 'news' && isEditMode">Update News</span>
@@ -85,7 +82,7 @@ function closeSlideOver() {
             </div>
             <div>
                 <InputLabel for="image" value="Image" />
-                <ImageUpload v-model="form.image" maxPreviewHeight="h-40" />
+                <ImageUpload v-model="form.image" :imageUrl="form.image_url" maxPreviewHeight="h-40" />
                 <InputError class="mt-1" :message="form.errors.image" />
             </div>
             <div>
@@ -120,7 +117,7 @@ function closeSlideOver() {
             </div>
         </form>
         <template #footer>
-            <n-button @click="closeSlideOver()" :disabled="form.processing">Cancel</n-button>
+            <n-button @click="reset()" :disabled="form.processing">Cancel</n-button>
             <n-button @click="submit()" attr-type="submit" type="primary" :disabled="form.processing">
                 <span v-if="!isEditMode">Create</span>
                 <span v-else>Update</span>
