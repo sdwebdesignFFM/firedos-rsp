@@ -42,16 +42,7 @@ function openSlideOver(type: 'news' | 'note') {
 
 function editNews(news: StickyNote) {
     if (editStickyNoteRef.value) {
-        editStickyNoteRef.value.form.id = news.id;
-        editStickyNoteRef.value.form.title = news.title;
-        editStickyNoteRef.value.form.body = news.body;
-        editStickyNoteRef.value.form.color = news.color;
-        editStickyNoteRef.value.form.is_pinned = news.is_pinned;
-        editStickyNoteRef.value.form.type = 'news';
-        editStickyNoteRef.value.form.image_url = news.image_url;
-        editStickyNoteRef.value.isEditMode = true;
-
-        editStickyNoteRef.value.isOpenRef = true;
+        editStickyNoteRef.value.edit(news);
     }
 }
 

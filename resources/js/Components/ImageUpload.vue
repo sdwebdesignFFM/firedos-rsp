@@ -44,7 +44,7 @@ function setFile(file?: File) {
         return;
     }
     emit('update:modelValue', file);
-    reset();
+    previewImage.value = null;
     showPreview(file);
 }
 

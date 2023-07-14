@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateStickyNote;
+use App\Actions\UpdateStickyNote;
 use App\Http\Requests\StickyNoteRequest;
 use App\Http\Resources\StickyNoteResource;
 use App\Models\Board;
@@ -57,7 +58,10 @@ class StickyNoteController extends Controller
 
     public function update(StickyNoteRequest $request, StickyNote $stickyNote)
     {
-        $stickyNote->update($request->validated());
+        UpdateStickyNote::run(
+            request: $request,
+            stickyNote: $stickyNote
+        );
 
         return back();
     }

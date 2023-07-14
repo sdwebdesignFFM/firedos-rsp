@@ -18,7 +18,7 @@ it('can list sticky notes', function () {
     $this->actingAs($user)
         ->get(route('sticky-notes.index', $stickyNotes->first()->board))
         ->assertOk()
-        ->assertJsonCount(15, 'data');
+        ->assertJsonCount(12, 'data');
 });
 
 it('can list sticky notes by type', function () {

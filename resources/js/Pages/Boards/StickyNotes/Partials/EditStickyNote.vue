@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 import SlideOver from '../../../../Components/SlideOver.vue';
 import InputError from '../../../../Components/InputError.vue';
 import ImageUpload from '../../../../Components/ImageUpload.vue';
@@ -7,6 +7,7 @@ import InputLabel from '../../../../Components/InputLabel.vue';
 import RichText from '../../../../Components/Richtext/RichText.vue';
 import { NSwitch, NRadioButton, NRadioGroup, NButton, NInput } from 'naive-ui';
 import { ref } from 'vue';
+import { StickyNote } from '../../../../types/sticky-note';
 
 const props = defineProps<{
     boardId: number;
@@ -35,16 +36,28 @@ const form = useForm({
     image: undefined,
 });
 
-defineExpose({ submit, isOpenRef, isEditMode, form });
+defineExpose({ submit, isOpenRef, isEditMode, edit, form });
 
 function submit() {
     if (isEditMode.value) {
-        form.put(route('sticky-notes.update', form.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
+        router.post(
+            route('sticky-notes.update', form.id),
+            {
+                // Method spoofing see: https://inertiajs.com/file-uploads
+                _method: 'put',
+                title: form.title,
+                body: form.body,
+                color: form.color,
+                is_pinned: form.is_pinned,
+                image: form.image,
             },
-        });
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    reset();
+                },
+            }
+        );
     } else {
         form.post(route('sticky-notes.store', props.boardId), {
             preserveScroll: true,
@@ -53,6 +66,19 @@ function submit() {
             },
         });
     }
+}
+
+function edit(stickyNote: StickyNote) {
+    form.id = stickyNote.id;
+    form.title = stickyNote.title;
+    form.body = stickyNote.body;
+    form.color = stickyNote.color;
+    form.is_pinned = stickyNote.is_pinned;
+    form.type = 'news';
+    form.image_url = stickyNote.image_url;
+    isEditMode.value = true;
+
+    isOpenRef.value = true;
 }
 
 function reset() {
