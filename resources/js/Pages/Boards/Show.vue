@@ -195,7 +195,7 @@ function filterBy(type: 'latest' | 'oldest' | 'likedByMe') {
                                 class="mb-2 line-clamp-2 cursor-pointer text-lg font-bold text-gray-700 hover:underline">
                                 {{ stickyNote.title }}
                             </Link>
-                            <div class="absolute right-2 top-2 z-10 flex items-center rounded-tr px-2 py-1">
+                            <div class="absolute right-2 top-2 flex items-center rounded-tr px-2 py-1">
                                 <n-tooltip>
                                     <template #trigger>
                                         <button

@@ -11,6 +11,8 @@ import { Message } from '../../types/message';
 import { User } from '../../types/User';
 import Avatar from '../Avatar.vue';
 import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+import useDateFormat from '../../Composables/useDateFormat';
+import { nextTick } from 'vue';
 
 const props = defineProps<{
     conversationId: string | number;
@@ -21,6 +23,7 @@ const page = usePage();
 const showConversation = ref(true);
 const conversation = ref<Conversation | null>(null);
 const users = ref<SelectData[]>([]);
+const section = ref<HTMLElement | null>(null);
 
 const form = reactive({
     selectedParticipantId: null,
@@ -44,8 +47,9 @@ function submit() {
         });
     } else {
         window.axios.post(route('conversationMessages.store', conversation.value.id), form).then((response) => {
-            conversation.value?.messages.unshift(response.data.data);
+            conversation.value?.messages.push(response.data.data);
             form.message = '';
+            scrollToBottom();
         });
     }
     emit('sentMessage');
@@ -64,6 +68,7 @@ function fetchConversation() {
             .then((response) => {
                 conversation.value = response.data.data;
                 setReadAt();
+                scrollToBottom();
             });
     }
 }
@@ -88,7 +93,8 @@ function listenForNewMessages() {
             window.axios
                 .get(route('conversationMessages.show', [event.conversationId, event.messageId]))
                 .then((response) => {
-                    conversation.value?.messages.unshift(response.data.data);
+                    conversation.value?.messages.push(response.data.data);
+                    scrollToBottom();
                 });
         }
     );
@@ -99,7 +105,6 @@ function setReadAt() {
         window.axios
             .put(route('conversationMessages.update', [conversation.value!.id, conversation.value!.messages[0].id]))
             .then((response: { data: BackendResource<Message> }) => {
-                // conversation.value!.messages[0].read_at = response.data.read_at;
                 emit('readMessage', conversation.value!.id);
             });
     }
@@ -108,17 +113,28 @@ function setReadAt() {
 function wasReadByUser(message?: Message): boolean | undefined {
     return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
 }
+
+function isOwnMessage(message: Message): boolean {
+    return message.sender.id === page.props.auth.user.id;
+}
+
+function scrollToBottom() {
+    console.log(section.value);
+    nextTick(() => {
+        section.value?.scrollTo(0, section.value.scrollHeight);
+    });
+}
 </script>
 
 <template>
     <div
         class="pointer-events-auto z-30 flex h-[696px] max-h-[calc(100vh-100px)] w-[350px] cursor-pointer flex-col divide-y-2 divide-gray-200 rounded-t-md bg-white text-sm shadow"
         :class="showConversation ? 'translate-y-0' : 'translate-y-full'">
-        <header class="flex h-12 items-center px-2 hover:bg-gray-50">
-            <h3 class="font-bold text-gray-700" v-if="conversation">{{ conversation.participants[0].name }}</h3>
-            <h3 class="font-bold text-gray-700" v-else>New Conversation</h3>
+        <header class="flex h-12 items-center bg-red-600 px-2 text-white hover:bg-red-500">
+            <h3 class="font-bold" v-if="conversation">{{ conversation.participants[0].name }}</h3>
+            <h3 class="font-bold" v-else>New Conversation</h3>
             <div class="ml-auto flex items-center space-x-1">
-                <button class="icon h-8 w-8 rounded-md text-base hover:bg-gray-200" @click.stop="destroyConversation()">
+                <button class="icon h-8 w-8 rounded-md text-base hover:bg-red-400" @click.stop="destroyConversation()">
                     <i class="fal fa-times"></i>
                 </button>
             </div>
@@ -134,18 +150,29 @@ function wasReadByUser(message?: Message): boolean | undefined {
             </n-select>
         </section>
         <!-- Messages -->
-        <section class="flex-1 overflow-y-auto">
-            <ul class="flex flex-col space-y-2" v-if="conversation">
-                <li class="flex items-center px-2 py-3" v-for="message in conversation.messages" :key="message.id">
-                    <Avatar class="mr-2" :user="message.sender" />
+        <section ref="section" class="flex-1 overflow-y-auto">
+            <ul class="flex cursor-auto flex-col space-y-2" v-if="conversation">
+                <li class="flex items-start p-3" v-for="message in conversation.messages" :key="message.id">
                     <!-- <span class="mr-2 h-12 w-12 shrink-0 rounded-full bg-gray-100"></span> -->
-                    <div class="flex flex-col text-sm">
-                        <div class="flex items-center space-x-2">
-                            <span class="font-semibold">{{ message['sender']['name'] }}</span>
-                            <span> - </span>
-                            <span class="text-xs text-gray-400">{{ message.created_at_human }}</span>
+                    <div
+                        class="flex w-full flex-col text-sm"
+                        :class="isOwnMessage(message) ? 'items-end' : 'items-baseline'">
+                        <div class="flex items-center space-x-2 pl-10 text-xs text-gray-500">
+                            <span v-if="!isOwnMessage(message)">{{ message['sender']['name'] }}</span>
+                            <span class="text-xs">{{ useDateFormat(message.created_at, 'MM/DD hh:mm') }}</span>
                         </div>
-                        <p class="mt-2">{{ message['body'] }}</p>
+                        <div class="flex items-start">
+                            <Avatar
+                                class="mr-2 shrink-0"
+                                :size="32"
+                                :user="message.sender"
+                                v-if="!isOwnMessage(message)" />
+                            <p
+                                class="rounded p-2 font-semibold text-gray-700"
+                                :class="isOwnMessage(message) ? 'bg-red-50' : 'bg-gray-100'">
+                                {{ message['body'] }}
+                            </p>
+                        </div>
                     </div>
                 </li>
             </ul>

@@ -119,7 +119,7 @@ function wasReadByUser(message?: Message) {
             <section>
                 <ul class="divide-y-2 divide-gray-100">
                     <li
-                        class="flex cursor-pointer items-start px-2 py-3 hover:bg-gray-100"
+                        class="flex cursor-pointer items-center px-2 py-3 hover:bg-gray-100"
                         :class="
                             conversation.latestMessage?.messageReads.some(
                                 (read) => read.user_id === $page.props.auth.user.id
@@ -130,7 +130,7 @@ function wasReadByUser(message?: Message) {
                         @click="openConversation(conversation.id)"
                         v-for="conversation in $page.props.conversations.data"
                         :key="conversation.id">
-                        <Avatar class="mr-2" :user="conversation.participants?.[0]" />
+                        <Avatar class="mr-2" :size="32" :user="conversation.participants?.[0]" />
                         <div class="flex flex-1 flex-col">
                             <div class="flex items-center">
                                 <span class="line-clamp-1 text-gray-700">{{
@@ -138,7 +138,7 @@ function wasReadByUser(message?: Message) {
                                 }}</span>
                                 <span class="ml-auto text-xs">{{ conversation.updated_at_human }}</span>
                             </div>
-                            <div class="line-clamp-2 text-xs">
+                            <div class="line-clamp-1 text-xs">
                                 <span v-if="conversation.latestMessage?.sender?.id === $page.props.auth.user.id"
                                     >You:
                                 </span>

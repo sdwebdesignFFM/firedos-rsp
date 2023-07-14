@@ -35,7 +35,7 @@ class ConversationController extends Controller
     public function show(Conversation $conversation)
     {
         return ConversationResource::make($conversation->load([
-            'messages' => fn ($query) => $query->latest(),
+            'messages' => fn ($query) => $query->oldest(),
             'messages.sender',
             'participants' => fn ($query) => $query->where('user_id', '!=', auth()->id()),
         ]));
