@@ -3,6 +3,7 @@
 use App\Models\Conversation;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
+use App\Models\Invitee;
 use App\Models\Message;
 use App\Models\User;
 
@@ -27,8 +28,6 @@ it('belongs to many conversations', function () {
 it('has many messages read', function () {
     $user = User::factory()->create();
     $message = Message::factory()->create(['sender_id' => $user->id]);
-
-    $message->messageReads()->create(['user_id' => $user->id]);
 
     expect($user->messageReads)->toHaveCount(1);
     expect($user->messageReads->first()->id)->toEqual($message->messageReads->first()->id);
@@ -58,4 +57,12 @@ it('has many post likes', function () {
 
     expect($user->likes)->toHaveCount(1);
     expect($user->likes->first()->id)->toEqual($post->likes->first()->id);
+});
+
+it('has one invitee', function () {
+    $user = User::factory()->create();
+    $invitee = $user->invitee()->create();
+
+    expect($user->invitee)->toBeInstanceOf(Invitee::class);
+    expect($user->invitee->id)->toEqual($invitee->id);
 });

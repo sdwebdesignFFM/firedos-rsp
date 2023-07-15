@@ -189,7 +189,7 @@ function scrollToBottom() {
                 rows="5"></textarea>
         </section>
         <section class="flex shrink-0 justify-end p-2">
-            <n-button type="primary" @click="submit()">Send</n-button>
+            <n-button type="primary" @click="submit()"> <i class="fas fa-paper-plane"></i></n-button>
         </section>
     </div>
 </template>

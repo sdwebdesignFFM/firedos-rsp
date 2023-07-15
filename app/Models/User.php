@@ -71,4 +71,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Like::class);
     }
+
+    public function invitee()
+    {
+        return $this->hasOne(Invitee::class);
+    }
 }

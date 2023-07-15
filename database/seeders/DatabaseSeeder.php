@@ -65,7 +65,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             BoardSeeder::class,
             ForumThreadSeeder::class,
-            // CommentSeeder::class,
+            CalendarSeeder::class,
         ]);
     }
 }
