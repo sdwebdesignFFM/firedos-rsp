@@ -16,5 +16,6 @@ it('can list sticky notes on a board', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Boards/Show')
-            ->has('news'));
+            ->has('pinnedNews')
+            ->has('unpinnedNews'));
 });
