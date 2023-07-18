@@ -2,7 +2,7 @@
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
 import { StickyNote } from '../../../types/sticky-note';
 import { Head, Link } from '@inertiajs/vue3';
-import EditStickyNote from './Partials/EditStickyNote.vue';
+import StickyNoteSlideOver from './Partials/StickyNoteSlideOver.vue';
 import { ref } from 'vue';
 import StickyNoteMetaMobile from './Partials/StickyNoteMetaMobile.vue';
 import StickyNoteMetaDesktop from './Partials/StickyNoteMetaDesktop.vue';
@@ -12,19 +12,19 @@ const props = defineProps<{
     stickyNote: StickyNote;
 }>();
 
-const editStickyNoteRef = ref<InstanceType<typeof EditStickyNote>>();
+const stickyNoteSlideOverRef = ref<InstanceType<typeof StickyNoteSlideOver>>();
 
 function onEdit() {
-    if (editStickyNoteRef.value) {
-        editStickyNoteRef.value.form.id = props.stickyNote.id;
-        editStickyNoteRef.value.form.title = props.stickyNote.title;
-        editStickyNoteRef.value.form.body = props.stickyNote.body;
-        editStickyNoteRef.value.form.color = props.stickyNote.color;
-        editStickyNoteRef.value.form.is_pinned = props.stickyNote.is_pinned;
-        editStickyNoteRef.value.form.type = props.stickyNote.type;
-        editStickyNoteRef.value.isEditMode = true;
+    if (stickyNoteSlideOverRef.value) {
+        stickyNoteSlideOverRef.value.form.id = props.stickyNote.id;
+        stickyNoteSlideOverRef.value.form.title = props.stickyNote.title;
+        stickyNoteSlideOverRef.value.form.body = props.stickyNote.body;
+        stickyNoteSlideOverRef.value.form.color = props.stickyNote.color;
+        stickyNoteSlideOverRef.value.form.is_pinned = props.stickyNote.is_pinned;
+        stickyNoteSlideOverRef.value.form.type = props.stickyNote.type;
+        stickyNoteSlideOverRef.value.isEditMode = true;
 
-        editStickyNoteRef.value.isOpenRef = true;
+        stickyNoteSlideOverRef.value.isOpenRef = true;
     }
 }
 </script>
@@ -32,7 +32,7 @@ function onEdit() {
 <template>
     <AuthenticatedLayout>
         <Head :title="stickyNote.title" />
-        <EditStickyNote ref="editStickyNoteRef" :boardId="stickyNote.board_id" />
+        <StickyNoteSlideOver ref="stickyNoteSlideOverRef" :boardId="stickyNote.board_id" />
         <main class="flex-1">
             <div class="py-8 xl:py-10">
                 <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 xl:grid xl:max-w-5xl xl:grid-cols-3">

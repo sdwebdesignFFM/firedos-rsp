@@ -4,10 +4,10 @@ import { StickyNote } from '../../types/sticky-note';
 import { Board } from '../../types/board';
 import { BackendResource } from '../../types/backend-resource';
 import { ref } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import SectionHeading from '../../Layouts/SectionHeading.vue';
 import News from './StickyNotes/Partials/News.vue';
-import EditStickyNote from './StickyNotes/Partials/EditStickyNote.vue';
+import StickyNoteSlideOver from './StickyNotes/Partials/StickyNoteSlideOver.vue';
 import { useInfiniteScroll } from '@/Composables/useInfiniteScroll';
 
 import { NButton, NTooltip } from 'naive-ui';
@@ -18,7 +18,7 @@ const props = defineProps<{
     unpinnedNews: BackendResource<StickyNote[]>;
 }>();
 
-const editStickyNoteRef = ref<InstanceType<typeof EditStickyNote>>();
+const stickyNoteSlideOverRef = ref<InstanceType<typeof StickyNoteSlideOver>>();
 const currentFilter = ref<'latest' | 'oldest' | 'likedByMe'>('latest');
 const page = usePage();
 
@@ -34,15 +34,15 @@ const { items, canLoadMoreItems, resetInfiniteScroll } = useInfiniteScroll(
 );
 
 function openSlideOver(type: 'news' | 'note') {
-    if (editStickyNoteRef.value) {
-        editStickyNoteRef.value.form.type = type;
-        editStickyNoteRef.value.isOpenRef = true;
+    if (stickyNoteSlideOverRef.value) {
+        stickyNoteSlideOverRef.value.form.type = type;
+        stickyNoteSlideOverRef.value.isOpenRef = true;
     }
 }
 
 function editNews(news: StickyNote) {
-    if (editStickyNoteRef.value) {
-        editStickyNoteRef.value.edit(news);
+    if (stickyNoteSlideOverRef.value) {
+        stickyNoteSlideOverRef.value.edit(news);
     }
 }
 
@@ -123,12 +123,22 @@ function filterBy(type: 'latest' | 'oldest' | 'likedByMe') {
 
     resetInfiniteScroll(route('sticky-notes.index', query));
 }
+
+function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
+    if (type === 'news') {
+        return;
+    }
+    filterBy('latest');
+}
 </script>
 
 <template>
     <AuthenticatedLayout>
         <Head title="Board" />
-        <EditStickyNote ref="editStickyNoteRef" :boardId="board.id" />
+        <StickyNoteSlideOver
+            ref="stickyNoteSlideOverRef"
+            :boardId="board.id"
+            @created="resetInfiniteScrollAfterCreatingNewStickyNote" />
         <div class="container mx-auto">
             <SectionHeading class="border-b-2 border-gray-300 pb-4" title="News">
                 <n-button type="primary" @click="openSlideOver('news')">Create News</n-button>

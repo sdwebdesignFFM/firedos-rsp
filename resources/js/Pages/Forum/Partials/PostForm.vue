@@ -26,6 +26,10 @@ const form = useForm({
 });
 
 function open(post?: ForumPost, isEditMode = false) {
+    if (isActive.value) {
+        return;
+    }
+
     isEditModeRef.value = isEditMode;
 
     // creates a reply to a reply
@@ -54,6 +58,7 @@ function submit() {
 
 function close() {
     isActive.value = false;
+    form.reset();
     emit('closed');
 }
 

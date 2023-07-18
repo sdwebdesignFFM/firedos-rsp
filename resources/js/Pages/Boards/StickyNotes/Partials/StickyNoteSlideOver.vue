@@ -12,6 +12,7 @@ import { StickyNote } from '../../../../types/sticky-note';
 const props = defineProps<{
     boardId: number;
 }>();
+const emit = defineEmits(['created']);
 
 const isOpenRef = ref(false);
 const isEditMode = ref(false);
@@ -54,6 +55,7 @@ function submit() {
             {
                 preserveScroll: true,
                 onSuccess: () => {
+                    emit('created', form.type);
                     reset();
                 },
             }
@@ -62,6 +64,7 @@ function submit() {
         form.post(route('sticky-notes.store', props.boardId), {
             preserveScroll: true,
             onSuccess: () => {
+                emit('created', form.type);
                 reset();
             },
         });
