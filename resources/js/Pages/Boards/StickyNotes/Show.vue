@@ -1,0 +1,96 @@
+<script setup lang="ts">
+import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout.vue';
+import { StickyNote } from '../../../types/sticky-note';
+import { Head, Link } from '@inertiajs/vue3';
+import StickyNoteSlideOver from './Partials/StickyNoteSlideOver.vue';
+import { ref } from 'vue';
+import StickyNoteMetaMobile from './Partials/StickyNoteMetaMobile.vue';
+import StickyNoteMetaDesktop from './Partials/StickyNoteMetaDesktop.vue';
+import Comments from '../../../Components/Comment/Comments.vue';
+
+const props = defineProps<{
+    stickyNote: StickyNote;
+}>();
+
+const stickyNoteSlideOverRef = ref<InstanceType<typeof StickyNoteSlideOver>>();
+
+function onEdit() {
+    if (stickyNoteSlideOverRef.value) {
+        stickyNoteSlideOverRef.value.form.id = props.stickyNote.id;
+        stickyNoteSlideOverRef.value.form.title = props.stickyNote.title;
+        stickyNoteSlideOverRef.value.form.body = props.stickyNote.body;
+        stickyNoteSlideOverRef.value.form.color = props.stickyNote.color;
+        stickyNoteSlideOverRef.value.form.is_pinned = props.stickyNote.is_pinned;
+        stickyNoteSlideOverRef.value.form.type = props.stickyNote.type;
+        stickyNoteSlideOverRef.value.isEditMode = true;
+
+        stickyNoteSlideOverRef.value.isOpenRef = true;
+    }
+}
+</script>
+
+<template>
+    <AuthenticatedLayout>
+        <Head :title="stickyNote.title" />
+        <StickyNoteSlideOver ref="stickyNoteSlideOverRef" :boardId="stickyNote.board_id" />
+        <main class="flex-1">
+            <div class="py-8 xl:py-10">
+                <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 xl:grid xl:max-w-5xl xl:grid-cols-3">
+                    <div class="xl:col-span-2 xl:border-r xl:border-gray-200 xl:pr-8">
+                        <div>
+                            <div>
+                                <div
+                                    class="relative md:flex md:items-center md:justify-between md:space-x-4 xl:border-b xl:pb-6">
+                                    <div>
+                                        <Link
+                                            as="div"
+                                            :href="route('boards.show', stickyNote.board_id)"
+                                            class="absolute -left-3 -top-8 cursor-pointer rounded px-3 py-1 text-red-500 hover:bg-gray-200">
+                                            <i class="far fa-arrow-left"></i>
+                                            Back to board
+                                        </Link>
+                                        <h1 class="text-3xl font-bold text-gray-700">{{ stickyNote.title }}</h1>
+                                        <p class="mt-2 text-sm text-gray-500">
+                                            created by
+                                            {{ ' ' }}
+                                            <a href="#" class="font-medium text-gray-900">{{
+                                                stickyNote.user?.name
+                                            }}</a>
+                                            {{ ' ' }}
+                                            in
+                                            {{ ' ' }}
+                                            <a href="#" class="font-medium text-gray-900">Customer Portal</a>
+                                        </p>
+                                    </div>
+                                </div>
+                                <StickyNoteMetaMobile :sticky-note="stickyNote" @edit="onEdit" />
+                                <div class="py-3 xl:pb-0 xl:pt-6">
+                                    <img
+                                        :src="stickyNote.image_url || '/img/FD_placeholder.png'"
+                                        class="mb-6 aspect-[16/9] h-52 w-full rounded bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
+                                        alt="" />
+                                    <h2 class="sr-only">Description</h2>
+                                    <div class="prose max-w-none" v-html="stickyNote.body"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <section aria-labelledby="activity-title" class="mt-8 xl:mt-10">
+                            <div>
+                                <div class="divide-y divide-gray-200">
+                                    <div class="pt-6">
+                                        <div class="mt-6">
+                                            <Comments
+                                                :comments="stickyNote.comments"
+                                                :toRoute="route('sticky-notes.comments.store', stickyNote)" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <StickyNoteMetaDesktop :sticky-note="stickyNote" @edit="onEdit" />
+                </div>
+            </div>
+        </main>
+    </AuthenticatedLayout>
+</template>

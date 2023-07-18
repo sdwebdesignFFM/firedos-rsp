@@ -1,0 +1,20 @@
+import { User } from './User';
+import { ForumCategory } from './forum-category';
+import { ForumPost } from './forum-posts';
+
+export interface ForumThread {
+    id: number;
+    category_id: number;
+    category?: ForumCategory;
+    title: string;
+    body: string;
+    posts?: ForumPost[];
+    posts_count?: number;
+    latest_post?: ForumPost;
+    user_id: number;
+    user?: User;
+    is_solved_at: string;
+    view_count: number;
+    created_at: string;
+    updated_at: string;
+}

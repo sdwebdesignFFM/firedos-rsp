@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreForumCategoryRequest;
+use App\Http\Requests\UpdateForumCategoryRequest;
+use App\Models\ForumCategory;
+use App\Models\ForumThread;
+use Inertia\Inertia;
+
+class ForumCategoryController extends Controller
+{
+    public function store(StoreForumCategoryRequest $request)
+    {
+        $category = ForumCategory::create($request->validated());
+
+        return to_route('forumCategory.show', $category);
+    }
+
+    public function show(ForumCategory $forumCategory)
+    {
+        return Inertia::render('Forum/Index', [
+            'threads' => ForumThread::with(['category', 'user', 'latestPost.user'])
+                ->where('forum_category_id', $forumCategory->id)
+                ->withCount('posts')
+                ->latest()
+                ->get(),
+            'categories' => ForumCategory::latest()->get(),
+        ]);
+    }
+
+    public function destroy(ForumCategory $forumCategory)
+    {
+        $forumCategory->delete();
+
+        return to_route('threads.index');
+    }
+}

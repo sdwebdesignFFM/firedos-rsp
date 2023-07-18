@@ -14,11 +14,58 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        // \App\Models\User::factory(10)->create();
+        if (app()->environment(['local', 'staging'])) {
+            \App\Models\User::factory()->create([
+                'name' => 'Max',
+                'email' => 'mnickl@pauly-it.com',
+            ]);
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+            \App\Models\User::factory()->create([
+                'name' => 'Steffen',
+                'email' => 'sfasselt@pauly-it.com',
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Frank',
+                'email' => 'frank.preiss@firedos.de',
+                'password' => bcrypt('FDpauly&87')
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Jacob',
+                'email' => 'daniel.jacob@firedos.de',
+                'password' => bcrypt('FDpauly&87')
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Christin',
+                'email' => 'christin.vohla@firedos.de',
+                'password' => bcrypt('FDpauly&87')
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Friedrich',
+                'email' => 'friedrich.bruenig@firedos.de',
+                'password' => bcrypt('FDpauly&87')
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Philipp',
+                'email' => 'philipp.hacke@firedos.de',
+                'password' => bcrypt('FDpauly&87')
+            ]);
+
+            \App\Models\User::factory()->create([
+                'name' => 'Markus',
+                'email' => 'mpauly@pauly-it.com',
+            ]);
+        }
+
+        $this->call([
+            UserSeeder::class,
+            BoardSeeder::class,
+            ForumThreadSeeder::class,
+            CalendarSeeder::class,
+        ]);
     }
 }

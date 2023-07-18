@@ -1,0 +1,37 @@
+{
+    "common": {
+        "heightMedium": "36px"
+    },
+    "Dialog": {
+        "titleFontWeight": "600"
+    },
+    "Button": {
+        "fontWeight": "bold",
+        "colorPrimary": "#e30613",
+        "colorHoverPrimary": "#d10512",
+        "colorPressedPrimary": "#b90411",
+        "colorFocusPrimary": "#d10512",
+        "colorDisabledPrimary": "#e30613",
+        "textColorPrimary": "#ffffff",
+        "textColorHoverPrimary": "#f2f2f2",
+        "textColorPressedPrimary": "#e0e0e0",
+        "textColorFocusPrimary": "#f2f2f2",
+        "textColorDisabledPrimary": "#a9a9a9",
+        "textColorTextPrimary": "#ffffff",
+        "textColorTextHoverPrimary": "#f2f2f2",
+        "textColorTextPressedPrimary": "#e0e0e0",
+        "textColorTextFocusPrimary": "#f2f2f2",
+        "textColorTextDisabledPrimary": "#a9a9a9",
+        "textColorGhostPrimary": "#e30613",
+        "textColorGhostHoverPrimary": "#d10512",
+        "textColorGhostPressedPrimary": "#b90411",
+        "textColorGhostFocusPrimary": "#d10512",
+        "textColorGhostDisabledPrimary": "#a9a9a9",
+        "borderPrimary": "#e30613",
+        "borderHoverPrimary": "#d10512",
+        "borderPressedPrimary": "#b90411",
+        "borderFocusPrimary": "#f20714",
+        "borderDisabledPrimary": "#c4c4c4",
+        "rippleColorPrimary": "#e30613"
+    }
+}

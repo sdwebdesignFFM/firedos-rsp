@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class StickyNoteResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'type' => $this->type,
+            'title' => $this->title,
+            'body' => $this->body,
+            'image_url' => $this->media->first()?->getUrl(),
+            'is_pinned' => $this->is_pinned,
+            'color' => $this->color,
+            'likes' => $this->whenLoaded('likes'),
+            'created_at' => $this->created_at,
+            'created_at_for_humans' => $this->created_at->diffForHumans(),
+            'updated_at' => $this->updated_at,
+        ];
+    }
+}

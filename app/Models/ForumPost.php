@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Traits\Likeable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ForumPost extends Model
+{
+    use HasFactory;
+    use Likeable;
+
+    protected $fillable = [
+        'body',
+        'user_id',
+        'parent_id',
+        'forum_thread_id',
+    ];
+
+    public function thread()
+    {
+        return $this->belongsTo(ForumThread::class, 'forum_thread_id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(ForumPost::class, 'parent_id');
+    }
+
+    public function replies()
+    {
+        return $this->hasMany(ForumPost::class, 'parent_id');
+    }
+}

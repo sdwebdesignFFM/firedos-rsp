@@ -2,7 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Enums\StickyNoteType;
 use App\Models\Traits\Commentable;
+use App\Models\Traits\Likeable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -13,12 +17,18 @@ class StickyNote extends Model implements HasMedia
     use HasFactory;
     use InteractsWithMedia;
     use Commentable;
+    use Likeable;
 
     protected $guarded = [];
+
+    protected $appends = [
+        'image_url',
+    ];
 
     protected $casts = [
         'is_public' => 'boolean',
         'is_pinned' => 'boolean',
+        'type' => StickyNoteType::class,
     ];
 
     public function board()
@@ -55,7 +65,41 @@ class StickyNote extends Model implements HasMedia
 
     public function pin()
     {
-        $this->is_pinned = true;
-        $this->save();
+        $this->update(['is_pinned' => true]);
+    }
+
+    public function unpin()
+    {
+        $this->update(['is_pinned' => false]);
+    }
+
+    public function imageUrl(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->getFirstMediaUrl());
+    }
+
+    public function scopeNews(Builder $query)
+    {
+        $query->where('type', StickyNoteType::NEWS);
+    }
+
+    public function scopeNotes(Builder $query)
+    {
+        $query->where('type', StickyNoteType::NOTE);
+    }
+
+    public function scopePinned(Builder $query)
+    {
+        $query->where('is_pinned', true);
+    }
+
+    public function scopeUnpinned(Builder $query)
+    {
+        $query->where('is_pinned', false);
+    }
+
+    public function scopePinnedFirst(Builder $query)
+    {
+        $query->orderByDesc('is_pinned');
     }
 }

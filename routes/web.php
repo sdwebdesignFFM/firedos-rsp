@@ -1,18 +1,95 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\ForumCategoryController;
+use App\Http\Controllers\ForumPostController;
+use App\Http\Controllers\ForumPostLikeController;
+use App\Http\Controllers\ForumThreadController;
+use App\Http\Controllers\LikeController;
+use App\Http\Controllers\PinnedStickyNoteController;
+use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
+use App\Http\Controllers\StickyNoteLikeController;
 use Illuminate\Support\Facades\Route;
 
-
-Route::group(['middleware' => ['auth']], function () {
-
+Route::middleware('auth')->group(function () {
+    Route::redirect('/', '/dashboard');
     // Dashboard
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    // Pinboard
-    Route::get('/pinboard', [StickyNoteController::class, 'index'])->name('pinboard');
+    // Boards
+    Route::get('/boards/{board}', BoardController::class)->name('boards.show');
+
+    // Sticky Notes
+    Route::get('/boards/{board}/sticky-notes', [StickyNoteController::class, 'index'])
+        ->name('sticky-notes.index');
+    Route::post('/boards/{board}/sticky-notes', [StickyNoteController::class, 'store'])
+        ->name('sticky-notes.store');
+    Route::get('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'show'])
+        ->name('sticky-notes.show');
+    Route::put('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'update'])
+        ->name('sticky-notes.update');
+    Route::delete('/sticky-notes/{stickyNote}', [StickyNoteController::class, 'destroy'])
+        ->name('sticky-notes.destroy');
+    Route::post('/sticky-notes/{stickyNote}/likes', StickyNoteLikeController::class, 'store')
+        ->name('sticky-notes.likes.store');
+
+    // Pinned Sticky Notes
+    Route::post('/sticky-notes/{stickyNote}/pin', [PinnedStickyNoteController::class, 'store'])
+        ->name('pinned-sticky-notes.store');
+    Route::delete('/sticky-notes/{stickyNote}/unpin', [PinnedStickyNoteController::class, 'destroy'])
+        ->name('pinned-sticky-notes.destroy');
+
+    // Sticky Notes Comments
+    Route::post('/sticky-notes/{stickyNote}/comments', [StickyNoteCommentController::class, 'store'])
+        ->name('sticky-notes.comments.store');
+
+    // Profile
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Forum
+    Route::get('/forum', [ForumThreadController::class, 'index'])
+        ->name('threads.index');
+    Route::post('/forum', [ForumThreadController::class, 'store'])
+        ->name('threads.store');
+    Route::get('/forum/{forumThread}', [ForumThreadController::class, 'show'])
+        ->name('threads.show');
+
+    // Forum Category
+    Route::get('/forum/categories/{forumCategory:slug}', [ForumCategoryController::class, 'show'])
+        ->name('forumCategory.show');
+    Route::post('forum-categories', [ForumCategoryController::class, 'store'])
+        ->name('categories.store');
+    Route::delete('forum-categories/{forumCategory}', [ForumCategoryController::class, 'destroy'])
+        ->name('categories.destroy');
+
+    // Forum Posts
+    Route::post('/forum/{forumThread}/posts', [ForumPostController::class, 'store'])
+        ->name('posts.store');
+    Route::patch('/forum/{forumThread}/posts/{forumPost}', [ForumPostController::class, 'update'])
+        ->name('posts.update');
+    Route::delete('/forum/{forumThread}/posts/{forumPost}', [ForumPostController::class, 'destroy'])
+        ->name('posts.destroy');
+    Route::post('/posts/{forumPost}/likes', ForumPostLikeController::class)
+        ->name('posts.likes.store');
+
+    // Comments
+    Route::patch('/comments/{comment}', [CommentController::class, 'update'])
+        ->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+        ->name('comments.destroy');
+    Route::post('/comments/{comment}/likes', CommentLikeController::class)
+        ->name('comments.likes.store');
+
+    // Likes
+    Route::delete('/likes/{like}', LikeController::class)
+        ->name('likes.destroy');
 });
 
 require __DIR__ . '/auth.php';
