@@ -9,7 +9,7 @@ const props = defineProps<{
     <div class="mb-8 flex items-center md:justify-between">
         <div class="min-w-0 flex-1">
             <div class="flex items-center">
-                <span class="mr-2 h-3 w-3 bg-red-500" v-if="!icon"></span>
+                <span class="mr-2 h-3.5 w-3.5 bg-red-500" v-if="!icon"></span>
                 <i class="mr-2" :class="icon" v-if="icon"></i>
                 <h2 class="text-xl font-bold uppercase leading-7 text-gray-900 sm:truncate sm:text-xl">
                     {{ title }}

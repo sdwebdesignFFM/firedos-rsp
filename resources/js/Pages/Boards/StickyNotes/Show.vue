@@ -7,21 +7,22 @@ import { ref } from 'vue';
 import StickyNoteMetaMobile from './Partials/StickyNoteMetaMobile.vue';
 import StickyNoteMetaDesktop from './Partials/StickyNoteMetaDesktop.vue';
 import Comments from '../../../Components/Comment/Comments.vue';
+import { BackendResource } from '../../../types/backend-resource';
 
 const props = defineProps<{
-    stickyNote: StickyNote;
+    stickyNote: BackendResource<StickyNote>;
 }>();
 
 const stickyNoteSlideOverRef = ref<InstanceType<typeof StickyNoteSlideOver>>();
 
 function onEdit() {
     if (stickyNoteSlideOverRef.value) {
-        stickyNoteSlideOverRef.value.form.id = props.stickyNote.id;
-        stickyNoteSlideOverRef.value.form.title = props.stickyNote.title;
-        stickyNoteSlideOverRef.value.form.body = props.stickyNote.body;
-        stickyNoteSlideOverRef.value.form.color = props.stickyNote.color;
-        stickyNoteSlideOverRef.value.form.is_pinned = props.stickyNote.is_pinned;
-        stickyNoteSlideOverRef.value.form.type = props.stickyNote.type;
+        stickyNoteSlideOverRef.value.form.id = props.stickyNote.data.id;
+        stickyNoteSlideOverRef.value.form.title = props.stickyNote.data.title;
+        stickyNoteSlideOverRef.value.form.body = props.stickyNote.data.body;
+        stickyNoteSlideOverRef.value.form.color = props.stickyNote.data.color;
+        stickyNoteSlideOverRef.value.form.is_pinned = props.stickyNote.data.is_pinned;
+        stickyNoteSlideOverRef.value.form.type = props.stickyNote.data.type;
         stickyNoteSlideOverRef.value.isEditMode = true;
 
         stickyNoteSlideOverRef.value.isOpenRef = true;
@@ -31,8 +32,8 @@ function onEdit() {
 
 <template>
     <AuthenticatedLayout>
-        <Head :title="stickyNote.title" />
-        <StickyNoteSlideOver ref="stickyNoteSlideOverRef" :boardId="stickyNote.board_id" />
+        <Head :title="stickyNote.data.title" />
+        <StickyNoteSlideOver ref="stickyNoteSlideOverRef" :boardId="stickyNote.data.board_id" />
         <main class="flex-1">
             <div class="py-8 xl:py-10">
                 <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 xl:grid xl:max-w-5xl xl:grid-cols-3">
@@ -44,17 +45,17 @@ function onEdit() {
                                     <div>
                                         <Link
                                             as="div"
-                                            :href="route('boards.show', stickyNote.board_id)"
+                                            :href="route('boards.show', stickyNote.data.board_id)"
                                             class="absolute -left-3 -top-8 cursor-pointer rounded px-3 py-1 text-red-500 hover:bg-gray-200">
                                             <i class="far fa-arrow-left"></i>
                                             Back to board
                                         </Link>
-                                        <h1 class="text-3xl font-bold text-gray-700">{{ stickyNote.title }}</h1>
+                                        <h1 class="text-3xl font-bold text-gray-700">{{ stickyNote.data.title }}</h1>
                                         <p class="mt-2 text-sm text-gray-500">
                                             created by
                                             {{ ' ' }}
                                             <a href="#" class="font-medium text-gray-900">{{
-                                                stickyNote.user?.name
+                                                stickyNote.data.user?.name
                                             }}</a>
                                             {{ ' ' }}
                                             in
@@ -63,14 +64,14 @@ function onEdit() {
                                         </p>
                                     </div>
                                 </div>
-                                <StickyNoteMetaMobile :sticky-note="stickyNote" @edit="onEdit" />
+                                <StickyNoteMetaMobile :sticky-note="stickyNote.data" @edit="onEdit" />
                                 <div class="py-3 xl:pb-0 xl:pt-6">
                                     <img
-                                        :src="stickyNote.image_url || '/img/FD_placeholder.png'"
+                                        :src="stickyNote.data.image_url || '/img/FD_placeholder.png'"
                                         class="mb-6 aspect-[16/9] h-52 w-full rounded bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
                                         alt="" />
                                     <h2 class="sr-only">Description</h2>
-                                    <div class="prose max-w-none" v-html="stickyNote.body"></div>
+                                    <div class="prose max-w-none" v-html="stickyNote.data.body"></div>
                                 </div>
                             </div>
                         </div>
@@ -80,15 +81,15 @@ function onEdit() {
                                     <div class="pt-6">
                                         <div class="mt-6">
                                             <Comments
-                                                :comments="stickyNote.comments"
-                                                :toRoute="route('sticky-notes.comments.store', stickyNote)" />
+                                                :comments="stickyNote.data.comments"
+                                                :toRoute="route('sticky-notes.comments.store', stickyNote.data)" />
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </section>
                     </div>
-                    <StickyNoteMetaDesktop :sticky-note="stickyNote" @edit="onEdit" />
+                    <StickyNoteMetaDesktop :sticky-note="stickyNote.data" @edit="onEdit" />
                 </div>
             </div>
         </main>
