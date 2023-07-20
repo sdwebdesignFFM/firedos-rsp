@@ -83,9 +83,9 @@ it('can show a sticky note', function () {
                 ->has(
                     'stickyNote',
                     fn (AssertableInertia $page) => $page
-                        ->where('id', $stickyNote->id)
-                        ->where('title', $stickyNote->title)
-                        ->where('body', $stickyNote->body)
+                        ->where('data.id', $stickyNote->id)
+                        ->where('data.title', $stickyNote->title)
+                        ->where('data.body', $stickyNote->body)
                         ->etc()
                 )
         );
