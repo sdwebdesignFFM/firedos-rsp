@@ -16,6 +16,8 @@ class StickyNoteResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'board_id' => $this->board_id,
+            'user' => $this->whenLoaded('user'),
             'type' => $this->type,
             'title' => $this->title,
             'body' => $this->body,
@@ -23,6 +25,7 @@ class StickyNoteResource extends JsonResource
             'is_pinned' => $this->is_pinned,
             'color' => $this->color,
             'likes' => $this->whenLoaded('likes'),
+            'comments' => $this->whenLoaded('comments'),
             'created_at' => $this->created_at,
             'created_at_for_humans' => $this->created_at->diffForHumans(),
             'updated_at' => $this->updated_at,

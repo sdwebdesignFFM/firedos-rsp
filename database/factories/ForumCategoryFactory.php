@@ -17,7 +17,7 @@ class ForumCategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => $this->faker->word,
+            'title' => $this->faker->unique()->word,
             'description' => $this->faker->paragraph,
         ];
     }

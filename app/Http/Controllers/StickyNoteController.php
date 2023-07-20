@@ -48,11 +48,11 @@ class StickyNoteController extends Controller
     public function show(StickyNote $stickyNote)
     {
         return inertia('Boards/StickyNotes/Show', [
-            'stickyNote' => $stickyNote->load([
+            'stickyNote' => StickyNoteResource::make($stickyNote->load([
                 'user',
                 'likes',
                 'comments' => fn ($query) => $query->where('parent_id', null)->oldest()
-            ]),
+            ])),
         ]);
     }
 
