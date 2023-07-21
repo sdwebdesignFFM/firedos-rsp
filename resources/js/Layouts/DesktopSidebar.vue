@@ -34,6 +34,12 @@ import NavLink from '../Components/NavLink.vue';
                                 :active="route().current('threads.*')">
                                 Forum
                             </NavLink>
+                            <NavLink
+                                :href="route('folders.index')"
+                                :icon="'fa-database'"
+                                :active="route().current('folders.*')">
+                                Data Storage
+                            </NavLink>
                         </ul>
                     </li>
                     <li>

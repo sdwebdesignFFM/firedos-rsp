@@ -3,14 +3,21 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
+use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasRelationships;
 
     /**
      * The attributes that are mass assignable.
@@ -42,38 +49,83 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    public function conversations()
+    public function conversations(): BelongsToMany
     {
         return $this->belongsToMany(Conversation::class);
     }
 
-    public function messages()
+    public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'sender_id');
     }
 
-    public function messageReads()
+    public function messageReads(): HasMany
     {
         return $this->hasMany(MessageRead::class);
     }
 
-    public function posts()
+    public function posts(): HasMany
     {
         return $this->hasMany(ForumPost::class);
     }
 
-    public function threads()
+    public function threads(): HasMany
     {
         return $this->hasMany(ForumThread::class);
     }
 
-    public function likes()
+    public function likes(): HasMany
     {
         return $this->hasMany(Like::class);
     }
 
-    public function invitee()
+    public function invitee(): HasOne
     {
         return $this->hasOne(Invitee::class);
+    }
+
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class);
+    }
+
+    public function ownedFolders(): HasMany
+    {
+        return $this->hasMany(Folder::class, 'user_id');
+    }
+
+    public function ownedFiles(): HasMany
+    {
+        return $this->hasMany(File::class, 'user_id');
+    }
+
+    public function shares(): HasMany
+    {
+        return $this->hasMany(Share::class, 'owner_id');
+    }
+
+    public function directlyAssignedShares(): HasMany
+    {
+        return $this->hasMany(Share::class, 'shared_with_id');
+    }
+
+    public function indirectlyAssignedShares()
+    {
+        return $this->hasManyDeepFromRelations($this->groups(), (new Group)->shares());
+    }
+
+    public function getAllAssignedShares(): Collection
+    {
+        return Share::where('shared_with_id', $this->id)
+            ->orWhereHas('sharedWithGroup.users', function ($query) {
+                $query->where('users.id', $this->id);
+            })->get();
+    }
+
+    public function canAccessFolder(Folder $folder): bool
+    {
+        return $this->id === $folder->user_id
+            || $this->directlyAssignedShares->contains('folder_id', $folder->id)
+            || $this->indirectlyAssignedShares->contains('folder_id', $folder->id);
     }
 }

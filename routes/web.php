@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\FolderController;
 use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
@@ -90,6 +91,13 @@ Route::middleware('auth')->group(function () {
     // Likes
     Route::delete('/likes/{like}', LikeController::class)
         ->name('likes.destroy');
+
+    // Data Storage
+    // Folders
+    Route::get('/folders', [FolderController::class, 'index'])
+        ->name('folders.index');
+    Route::get('/folders/{folder}', [FolderController::class, 'show'])
+        ->name('folders.show');
 });
 
 require __DIR__ . '/auth.php';

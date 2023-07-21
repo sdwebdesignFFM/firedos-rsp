@@ -1,10 +1,14 @@
 <?php
 
 use App\Models\Conversation;
+use App\Models\File;
+use App\Models\Folder;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
+use App\Models\Group;
 use App\Models\Invitee;
 use App\Models\Message;
+use App\Models\Share;
 use App\Models\User;
 
 it('has many messages', function () {
@@ -65,4 +69,82 @@ it('has one invitee', function () {
 
     expect($user->invitee)->toBeInstanceOf(Invitee::class);
     expect($user->invitee->id)->toEqual($invitee->id);
+});
+
+it('has many groups', function () {
+    $user = User::factory()->hasAttached(Group::factory())->create();
+
+    expect($user->groups)->toHaveCount(1);
+    expect($user->groups->first())->toBeInstanceOf(Group::class);
+});
+
+it('has many owned folders', function () {
+    $user = User::factory()->hasOwnedFolders(4)->create();
+
+    expect($user->ownedFolders)->toHaveCount(4);
+    expect($user->ownedFolders->first())->toBeInstanceOf(Folder::class);
+});
+
+it('has many owned files', function () {
+    $user = User::factory()->hasOwnedFiles(4)->create();
+
+    expect($user->ownedFiles)->toHaveCount(4);
+    expect($user->ownedFiles->first())->toBeInstanceOf(File::class);
+});
+
+it('has many shares', function () {
+    $user = User::factory()->hasShares(4)->create();
+
+    expect($user->shares)->toHaveCount(4);
+    expect($user->shares->first())->toBeInstanceOf(Share::class);
+});
+
+it('has many directly assigned shares', function () {
+    $user = User::factory()->hasDirectlyAssignedShares(2)->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    $files = File::factory(4)->create();
+
+    $shares = Share::factory()->count(4)->sequence(
+        ['group_id' => $group->id, 'file_id' => $files[0]->id],
+        ['group_id' => $group->id, 'file_id' => $files[1]->id],
+        ['group_id' => $group->id, 'file_id' => $files[2]->id],
+        ['group_id' => $group->id, 'file_id' => $files[3]->id],
+    )->create();
+
+    // Only 2 shares are directly assigned, the other 4 are indirectly assigned
+    expect($user->directlyAssignedShares)->toHaveCount(2);
+    expect($user->directlyAssignedShares->first())->toBeInstanceOf(Share::class);
+});
+
+it('has many indirectly assigned shares through a group', function () {
+    $user = User::factory()->hasDirectlyAssignedShares(4)->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    $files = File::factory(4)->create();
+
+    $shares = Share::factory()->count(2)->sequence(
+        ['group_id' => $group->id, 'file_id' => $files[0]->id],
+        ['group_id' => $group->id, 'file_id' => $files[1]->id],
+        ['group_id' => $group->id, 'file_id' => $files[2]->id],
+        ['group_id' => $group->id, 'file_id' => $files[3]->id],
+    )->create();
+
+    // Only 2 shares are indirectly assigned, the other 4 are directly assigned
+    expect($user->indirectlyAssignedShares)->toHaveCount(2);
+    expect($user->indirectlyAssignedShares->first())->toBeInstanceOf(Share::class);
+});
+
+it('has a collection of directly and indirectly assigned shares', function () {
+    $user = User::factory()->hasDirectlyAssignedShares(2)->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    $files = File::factory(4)->create();
+
+    $shares = Share::factory()->count(4)->sequence(
+        ['group_id' => $group->id, 'file_id' => $files[0]->id],
+        ['group_id' => $group->id, 'file_id' => $files[1]->id],
+        ['group_id' => $group->id, 'file_id' => $files[2]->id],
+        ['group_id' => $group->id, 'file_id' => $files[3]->id],
+    )->create();
+
+    expect($user->getAllAssignedShares())->toHaveCount(6);
+    expect($user->getAllAssignedShares()->first())->toBeInstanceOf(Share::class);
 });
