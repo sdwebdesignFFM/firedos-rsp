@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\GetAccessibleFolders;
+use App\Http\Requests\StoreFolderRequest;
 use App\Models\Folder;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class FolderController extends Controller
@@ -17,6 +17,21 @@ class FolderController extends Controller
         return Inertia::render('Folders/Index', [
             'folders' => $folders,
         ]);
+    }
+
+    public function store(StoreFolderRequest $request)
+    {
+        if ($request->filled('parentId')) {
+            $this->authorize('create', Folder::findOrFail($request->safe()->parentId));
+        }
+
+        Folder::create([
+            'name' => $request->safe()->name,
+            'parent_id' => $request->safe()?->parentId ?? null,
+            'owner_id' => auth()->id(),
+        ]);
+
+        return back();
     }
 
     /**
@@ -49,5 +64,17 @@ class FolderController extends Controller
             'folder' => $folder,
             'folders' => $folders,
         ]);
+    }
+
+    public function destroy(Folder $folder)
+    {
+        $this->authorize('delete', $folder);
+
+        // TODO: Delete files recursively. And add soft deletes.
+        DB::transaction(function () use ($folder) {
+            $folder->descendants()->delete();
+            $folder->delete();
+        });
+        return back();
     }
 }

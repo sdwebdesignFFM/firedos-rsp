@@ -96,8 +96,12 @@ Route::middleware('auth')->group(function () {
     // Folders
     Route::get('/folders', [FolderController::class, 'index'])
         ->name('folders.index');
+    Route::post('/folders', [FolderController::class, 'store'])
+        ->name('folders.store');
     Route::get('/folders/{virtualFolderPath}', [FolderController::class, 'show'])
-        ->name('folders.show')->where('virtualFolderPath', '.*');;
+        ->name('folders.show')->where('virtualFolderPath', '.*');
+    Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])
+        ->name('folders.destroy');
 });
 
 require __DIR__ . '/auth.php';

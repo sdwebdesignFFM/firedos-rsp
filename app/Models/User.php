@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Models\Enums\SharePermissionType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -91,7 +92,7 @@ class User extends Authenticatable
 
     public function ownedFolders(): HasMany
     {
-        return $this->hasMany(Folder::class, 'user_id');
+        return $this->hasMany(Folder::class, 'owner_id');
     }
 
     public function ownedFiles(): HasMany
@@ -124,8 +125,30 @@ class User extends Authenticatable
 
     public function canAccessFolder(Folder $folder): bool
     {
-        return $this->id === $folder->user_id
+        return $this->id === $folder->owner_id
             || $this->directlyAssignedShares->contains('folder_id', $folder->id)
             || $this->indirectlyAssignedShares->contains('folder_id', $folder->id);
+    }
+
+    public function canWriteFolder(Folder $folder): bool
+    {
+        return $this->id === $folder->owner_id
+            || $this->directlyAssignedShares->contains(function ($share) use ($folder) {
+                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::WRITE;
+            })
+            || $this->indirectlyAssignedShares->contains(function ($share) use ($folder) {
+                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::WRITE;
+            });
+    }
+
+    public function canDeleteFolder(Folder $folder): bool
+    {
+        return $this->id === $folder->owner_id
+            || $this->directlyAssignedShares->contains(function ($share) use ($folder) {
+                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::DELETE;
+            })
+            || $this->indirectlyAssignedShares->contains(function ($share) use ($folder) {
+                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::DELETE;
+            });
     }
 }

@@ -20,7 +20,7 @@ class FolderFactory extends Factory
         return [
             'name' => $this->faker->word,
             'parent_id' => null,
-            'user_id' => User::factory(),
+            'owner_id' => User::factory(),
         ];
     }
 }

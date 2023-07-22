@@ -9,7 +9,7 @@ use Inertia\Testing\AssertableInertia;
 it('has a list of accessible root folders', function () {
     $user = User::factory()->create();
     $ownRootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
     $unrelatedRootFolder = Folder::factory()->create([
@@ -46,10 +46,42 @@ it('has a list of accessible root folders', function () {
         );
 });
 
+it('can create a new root folder', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('folders.store'), [
+            'name' => 'New Folder',
+        ])
+        ->assertRedirect();
+});
+
+it('can create a new subfolder', function () {
+    $user = User::factory()->create();
+    $parentFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('folders.store'), [
+            'name' => 'New Folder',
+            'parentId' => $parentFolder->id,
+        ])
+        ->assertRedirect();
+});
+
+it('can not create a new subfolder if the user has no assignment to parent folder', function () {
+    $parentFolder = Folder::factory()->create();
+    $this->actingAs(User::factory()->create())
+        ->post(route('folders.store'), [
+            'name' => 'New Folder',
+            'parentId' => $parentFolder->id,
+        ])
+        ->assertForbidden();
+});
+
 it('has a list of accessible subfolders for a given folder', function () {
     $user = User::factory()->create();
     $ownRootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
 
@@ -70,7 +102,7 @@ it('has a list of accessible subfolders for a given folder', function () {
     ]);
 
     $assignedSubFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
     ]);
     $subFolderShare = Share::factory()->create([
@@ -101,7 +133,7 @@ it('has a list of accessible subfolders for a given folder', function () {
 it('should deny access to a given folder', function () {
     $user = User::factory()->create();
     $ownRootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
 
@@ -112,4 +144,15 @@ it('should deny access to a given folder', function () {
     $this->actingAs($user)
         ->get(route('folders.show', $unrelatedRootFolder->virtualPath))
         ->assertForbidden();
+});
+
+it('can delete a new folder', function () {
+    $user = User::factory()->create();
+    $rootFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('folders.destroy', $rootFolder->id))
+        ->assertRedirect();
 });

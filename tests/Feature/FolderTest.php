@@ -34,17 +34,17 @@ it('has many files', function () {
 it('has a virtual path', function () {
     $user = User::factory()->create();
     $rootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
 
     $subFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => $rootFolder->id,
     ]);
 
     $subSubFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => $subFolder->id,
     ]);
 
@@ -67,7 +67,7 @@ it('has a virtual path with no rootFolder access', function () {
     ]);
 
     $subSubFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => $subFolder->id,
     ]);
 
@@ -78,7 +78,7 @@ it('has a virtual path with no rootFolder access', function () {
 it('has a virtual path with rootFolder and subSubFolder access but no access to the folder in between', function () {
     $user = User::factory()->create();
     $rootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
 
@@ -87,7 +87,7 @@ it('has a virtual path with rootFolder and subSubFolder access but no access to 
     ]);
 
     $subSubFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => $subFolder->id,
     ]);
     $share = Share::factory()->create([

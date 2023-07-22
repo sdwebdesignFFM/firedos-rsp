@@ -24,7 +24,7 @@ it('returns the owners root folders', function () {
     $user = User::factory()->create();
     $rootFolders = Folder::factory()->count(3)->create([
         'parent_id' => null,
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
     ]);
     $unrelatedFolders = Folder::factory(3)->create([
         'parent_id' => null,
@@ -77,7 +77,7 @@ it('returns root folders for a all types of assignments', function () {
     $user = User::factory()->create();
     // Own root folder
     $ownRootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
 
@@ -117,7 +117,7 @@ it('returns root folders for a all types of assignments', function () {
 it('should return the accessible subfolder at root level', function () {
     $user = User::factory()->create();
     $ownRootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
 
@@ -147,11 +147,11 @@ it('should return the accessible subfolder at root level', function () {
 it('should return all accessible folders for a given rootFolder', function () {
     $user = User::factory()->create();
     $ownRootFolder = Folder::factory()->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => null,
     ]);
     $ownSubFolders = Folder::factory(4)->create([
-        'user_id' => $user->id,
+        'owner_id' => $user->id,
         'parent_id' => $ownRootFolder->id,
     ]);
 

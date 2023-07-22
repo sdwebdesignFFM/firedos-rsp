@@ -1,33 +1,148 @@
 <script setup lang="ts">
 import { Folder } from '@/types/Folder';
-import { Link } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
+import Breadcrumb from './Breadcrumb.vue';
+import { NButton, NModal, NInput } from 'naive-ui';
+import InputError from '@/Components/InputError.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import { ref } from 'vue';
 
-defineProps<{
+const props = defineProps<{
+    folder?: Folder;
     folders: Folder[];
 }>();
+const form = useForm({
+    name: '',
+    parentId: null,
+});
+
+const showModal = ref(false);
+const isShareable = ref(false);
+
+function submit() {
+    if (props.folder) {
+        form.parentId = props.folder.id;
+    }
+
+    form.post(route('folders.store'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            showModal.value = false;
+            form.reset();
+        },
+    });
+}
+
+function onClose() {
+    form.reset();
+    form.clearErrors();
+}
 </script>
 
 <template>
-    <div class="sm:flex sm:items-center">
+    <Breadcrumb :virtual_path="folder?.virtual_path" />
+    <n-modal
+        v-model:show="showModal"
+        preset="dialog"
+        title="Dialog"
+        transform-origin="center"
+        @before-leave="onClose()">
+        <template #header>
+            <div>Create Folder</div>
+        </template>
+        <div class="mt-6 flex flex-col">
+            <div class="flex flex-col">
+                <InputLabel for="name" value="Name" />
+                <n-input
+                    id="name"
+                    placeholder="Please enter folder name"
+                    :status="form.errors.name ? 'error' : 'success'"
+                    v-model:value="form.name" />
+                <InputError :message="form.errors.name" />
+            </div>
+            <fieldset class="mt-6">
+                <legend class="sr-only">Privacy setting</legend>
+                <div class="-space-y-px rounded bg-white">
+                    <label
+                        class="relative flex cursor-pointer rounded-tl rounded-tr border p-4 focus:outline-none"
+                        :class="!isShareable ? 'z-10 border-red-200 bg-red-50' : 'border-gray-200'">
+                        <input
+                            type="radio"
+                            name="privacy-setting"
+                            v-model="isShareable"
+                            :value="false"
+                            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer border-gray-300 text-red-600 focus:ring-red-600 active:ring-2 active:ring-red-600 active:ring-offset-2"
+                            aria-labelledby="privacy-setting-0-label"
+                            aria-describedby="privacy-setting-0-description" />
+                        <span class="ml-3 flex flex-col">
+                            <!-- Checked: "text-red-900", Not Checked: "text-gray-900" -->
+                            <span id="privacy-setting-0-label" class="block text-sm font-semibold text-gray-900"
+                                >Only you</span
+                            >
+                            <!-- Checked: "text-red-700", Not Checked: "text-gray-500" -->
+                            <span id="privacy-setting-0-description" class="block text-sm"
+                                >Only you can access this folder</span
+                            >
+                        </span>
+                    </label>
+                    <label
+                        class="relative flex cursor-pointer border p-4 focus:outline-none"
+                        :class="isShareable ? 'z-10 border-red-200 bg-red-50' : 'border-gray-200'">
+                        <input
+                            type="radio"
+                            name="privacy-setting"
+                            v-model="isShareable"
+                            :value="true"
+                            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer border-gray-300 text-red-600 focus:ring-red-600 active:ring-2 active:ring-red-600 active:ring-offset-2"
+                            aria-labelledby="privacy-setting-1-label"
+                            aria-describedby="privacy-setting-1-description" />
+                        <span class="ml-3 flex flex-col">
+                            <!-- Checked: "text-red-900", Not Checked: "text-gray-900" -->
+                            <span id="privacy-setting-1-label" class="block text-sm font-semibold text-gray-900"
+                                >Specific people or groups</span
+                            >
+                            <!-- Checked: "text-indigo-700", Not Checked: "text-gray-500" -->
+                            <span id="privacy-setting-1-description" class="block text-sm"
+                                >Choose who to share this folder with</span
+                            >
+                        </span>
+                    </label>
+                    <!-- Checked: "z-10 border-indigo-200 bg-indigo-50", Not Checked: "border-gray-200" -->
+                </div>
+            </fieldset>
+        </div>
+        <template #action>
+            <n-button type="primary" @click="submit()">
+                <span>Create</span>
+            </n-button>
+        </template>
+    </n-modal>
+    <div class="mt-4 sm:flex sm:items-center">
         <div class="sm:flex-auto">
-            <h1 class="text-base font-semibold leading-6 text-gray-900">Users</h1>
             <p class="mt-2 text-sm text-gray-700">
                 A list of all the users in your account including their name, title, email and role.
             </p>
         </div>
-        <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
-            <button
-                type="button"
-                class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-                Add user
-            </button>
+        <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">
+            <n-button @click="showModal = true">
+                <template #icon>
+                    <i class="far fa-plus text-sm"></i>
+                </template>
+                <span>Create Folder</span>
+            </n-button>
+            <n-button type="primary">
+                <template #icon>
+                    <i class="far fa-upload text-sm"></i>
+                </template>
+                <span>Upload</span>
+            </n-button>
         </div>
     </div>
     <div class="mt-8 flow-root overflow-hidden">
         <table class="w-full text-left">
             <thead class="bg-white">
                 <tr>
-                    <th scope="col" class="relative isolate py-3.5 pr-3 text-left text-sm font-semibold text-gray-900">
+                    <th scope="col" class="relative isolate px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Name
                         <div class="absolute inset-y-0 right-full -z-10 w-screen border-b border-b-gray-200" />
                         <div class="absolute inset-y-0 left-0 -z-10 w-screen border-b border-b-gray-200" />
@@ -43,21 +158,21 @@ defineProps<{
                         Email
                     </th>
                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Role</th>
-                    <th scope="col" class="relative py-3.5 pl-3">
+                    <th scope="col" class="relative px-3 py-3.5">
                         <span class="sr-only">Edit</span>
                     </th>
                 </tr>
             </thead>
             <tbody>
                 <tr v-for="folder in folders" :key="folder.email">
-                    <td class="relative py-4 pr-3 text-sm font-medium text-gray-900">
+                    <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
                         <Link
                             class="font-semibold text-gray-900 hover:underline"
                             :href="route('folders.show', folder.virtual_path)"
                             >{{ folder.name }}</Link
                         >
-                        <div class="absolute bottom-0 right-full h-px w-screen bg-gray-100" />
-                        <div class="absolute bottom-0 left-0 h-px w-screen bg-gray-100" />
+                        <div class="absolute bottom-0 right-full h-px w-screen bg-gray-300" />
+                        <div class="absolute bottom-0 left-0 h-px w-screen bg-gray-300" />
                     </td>
                     <td class="hidden px-3 py-4 text-sm text-gray-500 sm:table-cell">{{ folder.title }}</td>
                     <td class="hidden px-3 py-4 text-sm text-gray-500 md:table-cell">{{ folder.email }}</td>

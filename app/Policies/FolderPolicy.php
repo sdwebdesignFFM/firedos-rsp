@@ -29,9 +29,11 @@ class FolderPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user, ?Folder $folder): Response
     {
-        //
+        return $user->canWriteFolder($folder)
+            ? Response::allow()
+            : Response::deny('You do not have permission to edit this folder or create a subfolder.');
     }
 
     /**
@@ -45,24 +47,10 @@ class FolderPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Folder $folder): bool
+    public function delete(User $user, Folder $folder): Response
     {
-        //
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Folder $folder): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Folder $folder): bool
-    {
-        //
+        return $user->canDeleteFolder($folder)
+            ? Response::allow()
+            : Response::deny('You do not have permission to delete this folder.');
     }
 }
