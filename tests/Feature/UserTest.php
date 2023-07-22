@@ -148,3 +148,27 @@ it('has a collection of directly and indirectly assigned shares', function () {
     expect($user->getAllAssignedShares())->toHaveCount(6);
     expect($user->getAllAssignedShares()->first())->toBeInstanceOf(Share::class);
 });
+
+it('can check folder access', function () {
+    $user = User::factory()->create();
+    $ownFolder = Folder::factory()->create(['user_id' => $user->id]);
+    $unrelatedFolder = Folder::factory()->create();
+
+    $directlyAssignedFolder = Folder::factory()->create();
+    $share = Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'folder_id' => $directlyAssignedFolder->id,
+    ]);
+
+    $indirectlyAssignedFolder = Folder::factory()->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    $groupShare = Share::factory()->create([
+        'group_id' => $group->id,
+        'folder_id' => $indirectlyAssignedFolder->id,
+    ]);
+
+    expect($user->canAccessFolder($ownFolder))->toBeTrue();
+    expect($user->canAccessFolder($unrelatedFolder))->toBeFalse();
+    expect($user->canAccessFolder($directlyAssignedFolder))->toBeTrue();
+    expect($user->canAccessFolder($indirectlyAssignedFolder))->toBeTrue();
+});

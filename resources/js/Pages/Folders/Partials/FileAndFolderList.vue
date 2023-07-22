@@ -53,7 +53,7 @@ defineProps<{
                     <td class="relative py-4 pr-3 text-sm font-medium text-gray-900">
                         <Link
                             class="font-semibold text-gray-900 hover:underline"
-                            :href="route('folders.show', folder)"
+                            :href="route('folders.show', folder.virtual_path)"
                             >{{ folder.name }}</Link
                         >
                         <div class="absolute bottom-0 right-full h-px w-screen bg-gray-100" />

@@ -96,8 +96,8 @@ Route::middleware('auth')->group(function () {
     // Folders
     Route::get('/folders', [FolderController::class, 'index'])
         ->name('folders.index');
-    Route::get('/folders/{folder}', [FolderController::class, 'show'])
-        ->name('folders.show');
+    Route::get('/folders/{virtualFolderPath}', [FolderController::class, 'show'])
+        ->name('folders.show')->where('virtualFolderPath', '.*');;
 });
 
 require __DIR__ . '/auth.php';

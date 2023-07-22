@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Actions\GetAccessibleFolders;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
+use Illuminate\Support\Str;
 
 class Folder extends Model
 {
@@ -13,9 +16,23 @@ class Folder extends Model
 
     protected $fillable = [
         'name',
+        'slug',
         'parent_id',
         'user_id',
     ];
+
+    protected $appends = [
+        'virtual_path',
+    ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function (Folder $folder) {
+            $folder->slug = Str::slug($folder->name);
+        });
+    }
 
     public function owner()
     {
@@ -25,5 +42,29 @@ class Folder extends Model
     public function files()
     {
         return $this->hasMany(File::class);
+    }
+
+    protected function virtualPath(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                /** @var User $user */
+                $user = auth()->user();
+                $virtualPath = [];
+
+                $ancestors = $this->ancestors()->get();
+                $ancestors->each(function ($ancestor) use ($user, &$virtualPath) {
+                    if ($user->canAccessFolder($ancestor)) {
+                        $virtualPath[] = $ancestor->slug;
+                    } else {
+                        return false;
+                    }
+                });
+
+                $virtualPath = implode('/', array_reverse($virtualPath));
+
+                return empty($virtualPath) ? $this->slug : "{$virtualPath}/{$this->slug}";
+            }
+        );
     }
 }

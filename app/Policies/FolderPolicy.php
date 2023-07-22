@@ -23,7 +23,7 @@ class FolderPolicy
     {
         return $user->canAccessFolder($folder)
             ? Response::allow()
-            : Response::deny('You do not have access to this folder.');
+            : Response::deny('This folder does not exist.', 404);
     }
 
     /**

@@ -6,14 +6,20 @@ import { Link } from '@inertiajs/vue3';
 const props = defineProps<{
     folder: Folder;
     folders: Folder[];
-    files: File[];
+    // files: File[];
 }>();
 </script>
 
 <template>
     <AuthenticatedLayout>
-        <ul>
-            <Link as="li" :href="route('folders.show', folder)" v-for="folder in folders">{{ folder.name }}</Link>
+        <ul class="flex flex-col gap-y-3">
+            <Link
+                as="li"
+                class="flex cursor-pointer flex-col hover:underline"
+                :href="route('folders.show', childFolder.virtual_path)"
+                v-for="childFolder in folders"
+                >{{ childFolder.name }} <span>{{ childFolder.virtual_path }}</span></Link
+            >
         </ul>
         <!--  -->
     </AuthenticatedLayout>

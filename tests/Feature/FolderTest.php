@@ -2,6 +2,7 @@
 
 use App\Models\File;
 use App\Models\Folder;
+use App\Models\Share;
 use App\Models\User;
 
 it('has belongs to a parent folder', function () {
@@ -28,4 +29,72 @@ it('has many files', function () {
 
     expect($folder->files)->toHaveCount(4);
     expect($folder->files->first())->toBeInstanceOf(File::class);
+});
+
+it('has a virtual path', function () {
+    $user = User::factory()->create();
+    $rootFolder = Folder::factory()->create([
+        'user_id' => $user->id,
+        'parent_id' => null,
+    ]);
+
+    $subFolder = Folder::factory()->create([
+        'user_id' => $user->id,
+        'parent_id' => $rootFolder->id,
+    ]);
+
+    $subSubFolder = Folder::factory()->create([
+        'user_id' => $user->id,
+        'parent_id' => $subFolder->id,
+    ]);
+
+    $this->actingAs($user);
+    expect($subSubFolder->virtual_path)->toEqual("{$rootFolder->slug}/{$subFolder->slug}/{$subSubFolder->slug}");
+});
+
+it('has a virtual path with no rootFolder access', function () {
+    $user = User::factory()->create();
+    $rootFolder = Folder::factory()->create([
+        'parent_id' => null,
+    ]);
+
+    $subFolder = Folder::factory()->create([
+        'parent_id' => $rootFolder->id,
+    ]);
+    $share = Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'folder_id' => $subFolder->id,
+    ]);
+
+    $subSubFolder = Folder::factory()->create([
+        'user_id' => $user->id,
+        'parent_id' => $subFolder->id,
+    ]);
+
+    $this->actingAs($user);
+    expect($subSubFolder->virtual_path)->toEqual("{$subFolder->slug}/{$subSubFolder->slug}");
+});
+
+it('has a virtual path with rootFolder and subSubFolder access but no access to the folder in between', function () {
+    $user = User::factory()->create();
+    $rootFolder = Folder::factory()->create([
+        'user_id' => $user->id,
+        'parent_id' => null,
+    ]);
+
+    $subFolder = Folder::factory()->create([
+        'parent_id' => $rootFolder->id,
+    ]);
+
+    $subSubFolder = Folder::factory()->create([
+        'user_id' => $user->id,
+        'parent_id' => $subFolder->id,
+    ]);
+    $share = Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'folder_id' => $subSubFolder->id,
+    ]);
+
+    $this->actingAs($user);
+    expect($subSubFolder->virtual_path)->toEqual("{$subSubFolder->slug}");
 });

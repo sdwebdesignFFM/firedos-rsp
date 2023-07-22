@@ -28,12 +28,17 @@ class GetAccessibleFolders
             )
         );
 
+        if (count($folderIds) === 0) {
+            return collect();
+        }
+
         return Folder::query()->whereIn('id', $folderIds)
             ->with('owner')
             ->when(!$folder, function ($query) use ($folderIds) {
-                ray($folderIds);
-                $query->whereNull('parent_id')
-                    ->orWhereNotIn('parent_id', $folderIds);
+                $query->where(function ($query) use ($folderIds) {
+                    $query->whereNull('parent_id')
+                        ->orWhereNotIn('parent_id', $folderIds);
+                });
             })
             ->get();
     }
