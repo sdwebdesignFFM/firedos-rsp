@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Board;
+use App\Models\Enums\StickyNoteType;
+use App\Models\StickyNote;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -13,8 +15,14 @@ class BoardSeeder extends Seeder
      */
     public function run(): void
     {
-        Board::create([
+        $board = Board::create([
             'title' => 'Pinboard',
+        ]);
+
+        StickyNote::factory()->count(50)->create([
+            'board_id' => $board->id,
+            'type' => StickyNoteType::NOTE,
+            'color' => 'bg-white',
         ]);
     }
 }

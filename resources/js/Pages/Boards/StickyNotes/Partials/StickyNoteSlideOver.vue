@@ -147,10 +147,16 @@ function reset() {
         </form>
         <template #footer>
             <n-button @click="reset()" :disabled="form.processing">Cancel</n-button>
-            <n-button @click="submit()" attr-type="submit" type="primary" :disabled="form.processing">
+            <n-button
+                @click="submit()"
+                attr-type="submit"
+                type="primary"
+                :disabled="form.processing"
+                :loading="form.processing">
                 <span v-if="!isEditMode">Create</span>
                 <span v-else>Update</span>
             </n-button>
+            {{ form.processing }}
         </template>
     </SlideOver>
 </template>

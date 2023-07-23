@@ -2,12 +2,12 @@
 import { Link } from '@inertiajs/vue3';
 import { BackendResource } from '../../../../types/backend-resource';
 import { StickyNote } from '../../../../types/sticky-note';
-import { NTag, NDropdown } from 'naive-ui';
+import { NTag, NDropdown, NEmpty, NButton } from 'naive-ui';
 const props = defineProps<{
     pinnedNews: BackendResource<StickyNote[]>;
     unpinnedNews: BackendResource<StickyNote[]>;
 }>();
-const emit = defineEmits(['edit']);
+const emit = defineEmits(['edit', 'create']);
 
 function handleSelect(news: StickyNote) {
     emit('edit', news);
@@ -16,7 +16,9 @@ function handleSelect(news: StickyNote) {
 
 <template>
     <div class="pb-4 sm:pb-6">
-        <div class="grid grid-flow-dense grid-cols-1 justify-center gap-y-8 xl:grid-cols-12 xl:gap-x-8">
+        <div
+            class="grid grid-flow-dense grid-cols-1 justify-center gap-y-8 xl:grid-cols-12 xl:gap-x-8"
+            v-if="pinnedNews.data.length !== 0 && unpinnedNews.data.length !== 0">
             <div class="col-span-1 flex flex-col flex-wrap gap-8 md:flex-row xl:col-span-8">
                 <!-- Featured News -->
                 <article
@@ -128,5 +130,16 @@ function handleSelect(news: StickyNote) {
                 </article>
             </div>
         </div>
+        <n-empty class="rounded bg-white py-16 shadow-sm" size="large" :show-description="false">
+            <template #icon>
+                <i class="fal fa-newspaper text-gray-500"></i>
+            </template>
+            <template #extra>
+                <div class="flex flex-col">
+                    <span class="mb-2 text-gray-500">No news yet</span>
+                    <n-button size="small" @click="$emit('create')"> Create Something New </n-button>
+                </div>
+            </template>
+        </n-empty>
     </div>
 </template>

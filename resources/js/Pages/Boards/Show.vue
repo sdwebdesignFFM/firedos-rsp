@@ -143,7 +143,12 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
             <SectionHeading class="border-b-2 border-gray-300 pb-4" title="News">
                 <n-button type="primary" @click="openSlideOver('news')">Create News</n-button>
             </SectionHeading>
-            <News :pinnedNews="pinnedNews" :unpinnedNews="unpinnedNews" @edit="editNews($event)"></News>
+            <News
+                :pinnedNews="pinnedNews"
+                :unpinnedNews="unpinnedNews"
+                @edit="editNews($event)"
+                @create="openSlideOver('news')">
+            </News>
             <SectionHeading class="mt-24 border-b-2 border-gray-300 pb-4" title="Post-Its">
                 <template #filter>
                     <div class="flex items-center gap-x-3">

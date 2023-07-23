@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Enums\StickyNoteType;
 use App\Models\Traits\Commentable;
 use App\Models\Traits\Likeable;
+use App\Models\Traits\Translatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +19,7 @@ class StickyNote extends Model implements HasMedia
     use InteractsWithMedia;
     use Commentable;
     use Likeable;
+    use Translatable;
 
     protected $guarded = [];
 
@@ -30,6 +32,8 @@ class StickyNote extends Model implements HasMedia
         'is_pinned' => 'boolean',
         'type' => StickyNoteType::class,
     ];
+
+    protected $translatableFields = ['title', 'body'];
 
     public function board()
     {
