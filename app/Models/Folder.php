@@ -44,6 +44,11 @@ class Folder extends Model
         return $this->hasMany(File::class);
     }
 
+    public function shares()
+    {
+        return $this->hasMany(Share::class);
+    }
+
     protected function virtualPath(): Attribute
     {
         return Attribute::make(

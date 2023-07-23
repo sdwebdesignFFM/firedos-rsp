@@ -66,6 +66,7 @@ class DatabaseSeeder extends Seeder
             BoardSeeder::class,
             ForumThreadSeeder::class,
             CalendarSeeder::class,
+            FolderSeeder::class,
         ]);
     }
 }

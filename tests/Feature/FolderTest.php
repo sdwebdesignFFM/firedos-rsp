@@ -31,6 +31,13 @@ it('has many files', function () {
     expect($folder->files->first())->toBeInstanceOf(File::class);
 });
 
+it('has many shares', function () {
+    $folder = Folder::factory()->hasShares(4)->create();
+
+    expect($folder->shares)->toHaveCount(4);
+    expect($folder->shares->first())->toBeInstanceOf(Share::class);
+});
+
 it('has a virtual path', function () {
     $user = User::factory()->create();
     $rootFolder = Folder::factory()->create([

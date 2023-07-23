@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Folder } from '@/types/Folder';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import Breadcrumb from './Breadcrumb.vue';
 import { NButton, NModal, NInput } from 'naive-ui';
 import InputError from '@/Components/InputError.vue';
@@ -40,6 +40,7 @@ function onClose() {
 </script>
 
 <template>
+    <Head :title="folder?.name" v-if="folder" />
     <Breadcrumb :virtual_path="folder?.virtual_path" />
     <n-modal
         v-model:show="showModal"

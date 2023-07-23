@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import FileAndFolderList from './Partials/FileAndFolderList.vue';
 import { Folder } from '@/types/Folder';
+import { Head } from '@inertiajs/vue3';
 const props = defineProps<{
     folders: Folder[];
 }>();
@@ -9,6 +10,7 @@ const props = defineProps<{
 
 <template>
     <AuthenticatedLayout>
+        <Head title="Data Storage" />
         <FileAndFolderList :folders="folders" />
     </AuthenticatedLayout>
 </template>
