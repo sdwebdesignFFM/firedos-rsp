@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Board;
+use App\Models\Enums\LocaleType;
 use App\Models\Enums\StickyNoteType;
 use App\Models\StickyNote;
 use App\Models\User;
@@ -32,6 +33,7 @@ it('can create a sticky note', function () {
         'type' => StickyNoteType::NEWS->value,
         'title' => '::title::',
         'body' => '::body::',
+        'locale' => LocaleType::EN->value,
     ];
 
     $this->actingAs($user)
@@ -52,6 +54,7 @@ it('can create a sticky note with an image', function () {
         'title' => '::title::',
         'body' => '::body::',
         'image' => UploadedFile::fake()->image('image.jpg'),
+        'locale' => LocaleType::EN->value,
     ];
 
     $this->actingAs($user)

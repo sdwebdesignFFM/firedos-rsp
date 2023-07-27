@@ -2,12 +2,12 @@
 import { Link } from '@inertiajs/vue3';
 import { BackendResource } from '../../../../types/backend-resource';
 import { StickyNote } from '../../../../types/sticky-note';
-import { NTag, NDropdown } from 'naive-ui';
+import { NTag, NDropdown, NEmpty, NButton } from 'naive-ui';
 const props = defineProps<{
     pinnedNews: BackendResource<StickyNote[]>;
     unpinnedNews: BackendResource<StickyNote[]>;
 }>();
-const emit = defineEmits(['edit']);
+const emit = defineEmits(['edit', 'create']);
 
 function handleSelect(news: StickyNote) {
     emit('edit', news);
@@ -16,7 +16,9 @@ function handleSelect(news: StickyNote) {
 
 <template>
     <div class="pb-4 sm:pb-6">
-        <div class="grid grid-flow-dense grid-cols-1 justify-center gap-y-8 xl:grid-cols-12 xl:gap-x-8">
+        <div
+            class="grid grid-flow-dense grid-cols-1 justify-center gap-y-8 xl:grid-cols-12 xl:gap-x-8"
+            v-if="pinnedNews.data.length !== 0 || unpinnedNews.data.length !== 0">
             <div class="col-span-1 flex flex-col flex-wrap gap-8 md:flex-row xl:col-span-8">
                 <!-- Featured News -->
                 <article
@@ -63,10 +65,17 @@ function handleSelect(news: StickyNote) {
                                 :href="route('sticky-notes.show', newsItem.id)"
                                 class="mt-3 line-clamp-2 cursor-pointer text-3xl font-bold leading-8 text-gray-700 hover:underline group-hover:text-gray-600">
                                 <a class="">
-                                    {{ newsItem.title }}
+                                    {{
+                                        newsItem.translations?.find((t) => t.field === 'title')?.content ??
+                                        newsItem.title
+                                    }}
                                 </a>
                             </Link>
-                            <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
+                            <p
+                                class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600"
+                                v-html="
+                                    newsItem.translations?.find((t) => t.field === 'body')?.content ?? newsItem.body
+                                "></p>
                         </div>
                         <div class="relative mt-auto flex items-center gap-x-4">
                             <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
@@ -106,10 +115,17 @@ function handleSelect(news: StickyNote) {
                                 :href="route('sticky-notes.show', newsItem.id)"
                                 class="mt-1 cursor-pointer text-xl font-bold leading-6 text-gray-900 hover:underline group-hover:text-gray-600">
                                 <a class="">
-                                    {{ newsItem.title }}
+                                    {{
+                                        newsItem.translations?.find((t) => t.field === 'title')?.content ??
+                                        newsItem.title
+                                    }}
                                 </a>
                             </Link>
-                            <p class="mt-3 line-clamp-2 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
+                            <p
+                                class="mt-3 line-clamp-2 text-sm leading-6 text-gray-600"
+                                v-html="
+                                    newsItem.translations?.find((t) => t.field === 'body')?.content ?? newsItem.body
+                                "></p>
                         </div>
                         <div class="relative mt-2 flex items-center gap-x-4">
                             <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
@@ -128,5 +144,20 @@ function handleSelect(news: StickyNote) {
                 </article>
             </div>
         </div>
+        <n-empty
+            class="rounded bg-white py-16 shadow-sm"
+            size="large"
+            :show-description="false"
+            v-if="pinnedNews.data.length === 0 && unpinnedNews.data.length === 0">
+            <template #icon>
+                <i class="fal fa-newspaper text-gray-500"></i>
+            </template>
+            <template #extra>
+                <div class="flex flex-col">
+                    <span class="mb-2 text-gray-500">No news yet</span>
+                    <n-button size="small" @click="$emit('create')"> Create Something New </n-button>
+                </div>
+            </template>
+        </n-empty>
     </div>
 </template>

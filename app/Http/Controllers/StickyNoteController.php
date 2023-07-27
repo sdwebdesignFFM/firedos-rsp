@@ -18,6 +18,7 @@ class StickyNoteController extends Controller
     {
         $results = QueryBuilder::for(StickyNote::class)
             ->with('likes')
+            ->withTranslationsForUser()
             ->allowedFilters([
                 'type', 'title', 'body',
                 AllowedFilter::scope('news'),
@@ -49,6 +50,7 @@ class StickyNoteController extends Controller
     {
         return inertia('Boards/StickyNotes/Show', [
             'stickyNote' => StickyNoteResource::make($stickyNote->load([
+                'translations' => fn ($query) => $query->withUsersLocale(),
                 'user',
                 'likes',
                 'comments' => fn ($query) => $query->where('parent_id', null)->oldest()

@@ -143,7 +143,12 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
             <SectionHeading class="border-b-2 border-gray-300 pb-4" title="News">
                 <n-button type="primary" @click="openSlideOver('news')">Create News</n-button>
             </SectionHeading>
-            <News :pinnedNews="pinnedNews" :unpinnedNews="unpinnedNews" @edit="editNews($event)"></News>
+            <News
+                :pinnedNews="pinnedNews"
+                :unpinnedNews="unpinnedNews"
+                @edit="editNews($event)"
+                @create="openSlideOver('news')">
+            </News>
             <SectionHeading class="mt-24 border-b-2 border-gray-300 pb-4" title="Post-Its">
                 <template #filter>
                     <div class="flex items-center gap-x-3">
@@ -203,7 +208,10 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
                                 as="h2"
                                 :href="route('sticky-notes.show', stickyNote.id)"
                                 class="mb-2 line-clamp-2 cursor-pointer text-lg font-bold text-gray-700 hover:underline">
-                                {{ stickyNote.title }}
+                                {{
+                                    stickyNote.translations?.find((t) => t.field === 'title')?.content ??
+                                    stickyNote.title
+                                }}
                             </Link>
                             <div class="absolute right-2 top-2 flex items-center rounded-tr px-2 py-1">
                                 <n-tooltip>
@@ -245,7 +253,11 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
                                 </n-tooltip>
                             </div>
                         </div>
-                        <p class="line-clamp-3 text-sm text-gray-600" v-html="stickyNote.body"></p>
+                        <p
+                            class="line-clamp-3 text-sm text-gray-600"
+                            v-html="
+                                stickyNote.translations?.find((t) => t.field === 'body')?.content ?? stickyNote.body
+                            "></p>
                         <Link
                             :href="route('sticky-notes.show', stickyNote.id)"
                             class="mt-auto cursor-pointer text-red-500 hover:underline">

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Comment;
 use App\Models\ForumPost;
 use App\Models\StickyNote;
+use App\Services\DeepLService;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,7 +18,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->app->singleton(DeepLService::class, function () {
+            return new DeepLService(config('services.deepl.key'));
+        });
     }
 
     /**
