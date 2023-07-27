@@ -65,10 +65,17 @@ function handleSelect(news: StickyNote) {
                                 :href="route('sticky-notes.show', newsItem.id)"
                                 class="mt-3 line-clamp-2 cursor-pointer text-3xl font-bold leading-8 text-gray-700 hover:underline group-hover:text-gray-600">
                                 <a class="">
-                                    {{ newsItem.title }}
+                                    {{
+                                        newsItem.translations?.find((t) => t.field === 'title')?.content ??
+                                        newsItem.title
+                                    }}
                                 </a>
                             </Link>
-                            <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
+                            <p
+                                class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600"
+                                v-html="
+                                    newsItem.translations?.find((t) => t.field === 'body')?.content ?? newsItem.body
+                                "></p>
                         </div>
                         <div class="relative mt-auto flex items-center gap-x-4">
                             <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->
@@ -108,10 +115,17 @@ function handleSelect(news: StickyNote) {
                                 :href="route('sticky-notes.show', newsItem.id)"
                                 class="mt-1 cursor-pointer text-xl font-bold leading-6 text-gray-900 hover:underline group-hover:text-gray-600">
                                 <a class="">
-                                    {{ newsItem.title }}
+                                    {{
+                                        newsItem.translations?.find((t) => t.field === 'title')?.content ??
+                                        newsItem.title
+                                    }}
                                 </a>
                             </Link>
-                            <p class="mt-3 line-clamp-2 text-sm leading-6 text-gray-600" v-html="newsItem.body"></p>
+                            <p
+                                class="mt-3 line-clamp-2 text-sm leading-6 text-gray-600"
+                                v-html="
+                                    newsItem.translations?.find((t) => t.field === 'body')?.content ?? newsItem.body
+                                "></p>
                         </div>
                         <div class="relative mt-2 flex items-center gap-x-4">
                             <!-- <img :src="newsItem?.author?.imageUrl" alt="" class="h-10 w-10 rounded-full bg-gray-100" /> -->

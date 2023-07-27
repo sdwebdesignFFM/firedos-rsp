@@ -8,6 +8,8 @@ import { LocaleType } from '../../../../types/locale-type';
 
 const props = defineProps<{
     modelValue: string;
+    label?: string;
+    message?: string;
 }>();
 const emit = defineEmits(['update:modelValue']);
 
@@ -36,10 +38,10 @@ watch(
 
 <template>
     <div>
-        <InputLabel for="body" value="In which language do you want to write?" />
-        <p class="text-xs text-gray-500">
+        <InputLabel for="body" :value="label" v-if="label" />
+        <p class="text-xs text-gray-500" v-if="message">
             <i class="far fa-info-circle mr-1"></i>
-            <span>We will automatically translate your text into other languages.</span>
+            <span>{{ message }}</span>
         </p>
         <div class="mt-3 flex items-center">
             <i class="far fa-language mr-3"></i>

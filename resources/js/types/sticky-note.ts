@@ -1,6 +1,8 @@
 import { User } from './User';
 import { Comment } from './comment';
 import { Like } from './likes';
+import { LocaleType } from './locale-type';
+import { Translation } from './translation';
 
 export type StickyNoteType = 'news' | 'note';
 
@@ -10,7 +12,7 @@ export interface StickyNote {
     parent_id: number;
     user_id: number;
     user?: User;
-    locale: string;
+    locale: LocaleType;
     image_url: string;
     title: string;
     body: string;
@@ -19,6 +21,7 @@ export interface StickyNote {
     color: string;
     type: StickyNoteType;
     comments?: Comment[];
+    translations?: Translation[];
     likes?: Like[];
     created_at: string;
     created_at_for_humans: string;

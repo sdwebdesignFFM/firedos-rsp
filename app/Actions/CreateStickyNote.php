@@ -28,7 +28,7 @@ class CreateStickyNote
             $this->appendImage($stickyNote, $request);
         }
 
-        return $stickyNote;
+        return $stickyNote->load(['translations' => fn ($query) => $query->withUsersLocale()]);
     }
 
     private function appendImage(StickyNote $stickyNote): void

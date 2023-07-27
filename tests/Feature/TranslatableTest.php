@@ -43,9 +43,11 @@ it('saves translations when a model is created', function () {
 });
 
 it('updates translations when a model is updated', function () {
-    $stickyNote = StickyNote::factory()->create([
+    $user = User::factory()->create(['locale' => LocaleType::EN]);
+    $stickyNote = StickyNote::factory()->for($user)->create([
         'created_at' => now()->subDay(),
         'updated_at' => now()->subDay(),
+        'locale' => LocaleType::DE,
     ]);
 
     expect(Translation::query()->where('field', 'title')->first()->content)->toBe('::translated text::');
@@ -77,6 +79,23 @@ it('deletes translations when a model is deleted', function () {
         ->get();
 
     expect($translations)->toBeEmpty();
+});
+
+it('should scope for a users locale', function () {
+    $spanishUser = User::factory()->create(['locale' => LocaleType::ES]);
+    $user = User::factory()->create(['locale' => LocaleType::EN]);
+    $stickyNote = StickyNote::factory()->create([
+        'locale' => LocaleType::DE,
+    ]);
+
+    $this->actingAs($user);
+
+    expect(StickyNote::query()->withTranslationsForUser()->first()
+        ->translations->first())
+        ->content->toBe('::translated text::')
+        ->locale->toBe(LocaleType::EN);
+    expect(StickyNote::query()->withTranslationsForUser()->first()
+        ->translations)->toHaveCount(2);
 });
 
 // it('should create another translation for a model if a new locale is available', function () {

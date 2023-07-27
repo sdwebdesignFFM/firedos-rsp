@@ -118,7 +118,10 @@ function reset() {
                 <InputError class="mt-1" :message="form.errors.image" />
             </div>
             <div>
-                <LocaleSelect v-model="form.locale" />
+                <LocaleSelect
+                    v-model="form.locale"
+                    label="In which language do you want to write?"
+                    message="We will automatically translate your text into other languages." />
                 <InputError class="mt-1" :message="form.errors.locale" />
             </div>
             <div>

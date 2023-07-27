@@ -6,6 +6,7 @@ use App\Actions\Translate;
 use App\Models\Enums\LocaleType;
 use App\Models\Translation;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 trait Translatable
@@ -66,5 +67,10 @@ trait Translatable
     private function getAvailableLocales(): array
     {
         return User::query()->pluck('locale')->unique()->toArray();
+    }
+
+    public function scopeWithTranslationsForUser(Builder $query, $locale = null)
+    {
+        $query->with(['translations' => fn ($query) => $query->where('locale', $locale ?? auth()->user()->locale)]);
     }
 }
