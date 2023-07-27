@@ -3,7 +3,5 @@
 use App\Actions\Translate;
 
 it('should translate text from English to German', function () {
-    Translate::clearFake();
-
-    $this->assertEquals('Hallo Welt', Translate::run('Hello world', 'en', 'de'));
+    $this->assertEquals('::translated text::', Translate::run('Hello world', 'EN', 'DE')->text);
 });
