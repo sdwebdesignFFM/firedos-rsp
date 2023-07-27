@@ -17,6 +17,7 @@ class UpdateStickyNote
             'body' => $request->safe()->body,
             'color' => $request->safe()->color ?? null,
             'is_pinned' => $request->safe()->is_pinned ?? false,
+            'locale' => $request->safe()->locale,
         ]);
 
         if ($request->hasFile('image')) {

@@ -14,6 +14,7 @@ const props = defineProps<{
 }>();
 
 const stickyNoteSlideOverRef = ref<InstanceType<typeof StickyNoteSlideOver>>();
+const withTranslation = ref(true);
 
 function onEdit() {
     if (stickyNoteSlideOverRef.value) {
@@ -23,10 +24,15 @@ function onEdit() {
         stickyNoteSlideOverRef.value.form.color = props.stickyNote.data.color;
         stickyNoteSlideOverRef.value.form.is_pinned = props.stickyNote.data.is_pinned;
         stickyNoteSlideOverRef.value.form.type = props.stickyNote.data.type;
+        stickyNoteSlideOverRef.value.form.locale = props.stickyNote.data.locale;
         stickyNoteSlideOverRef.value.isEditMode = true;
 
         stickyNoteSlideOverRef.value.isOpenRef = true;
     }
+}
+
+function toggleTranslation() {
+    withTranslation.value = !withTranslation.value;
 }
 </script>
 
@@ -42,7 +48,7 @@ function onEdit() {
                             <div>
                                 <div
                                     class="relative md:flex md:items-center md:justify-between md:space-x-4 xl:border-b xl:pb-6">
-                                    <div>
+                                    <div class="w-full">
                                         <Link
                                             as="div"
                                             :href="route('boards.show', stickyNote.data.board_id)"
@@ -50,7 +56,28 @@ function onEdit() {
                                             <i class="far fa-arrow-left"></i>
                                             Back to board
                                         </Link>
-                                        <h1 class="text-3xl font-bold text-gray-700">{{ stickyNote.data.title }}</h1>
+                                        <div
+                                            class="my-2 flex w-full items-center rounded border border-gray-200 bg-gray-50 px-4 py-3 text-xs"
+                                            v-if="stickyNote.data.translations?.length !== 0">
+                                            <i class="far fa-info-circle mr-2"></i>
+                                            <div>
+                                                <span>The content of this post was translated.</span>
+                                                <button
+                                                    class="ml-1 font-semibold hover:underline"
+                                                    @click="toggleTranslation()">
+                                                    <span v-if="withTranslation">See original</span>
+                                                    <span v-else>See translation</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <h1 class="text-3xl font-bold text-gray-700">
+                                            {{
+                                                withTranslation
+                                                    ? stickyNote.data.translations?.find((t) => t.field === 'title')
+                                                          ?.content ?? stickyNote.data.title
+                                                    : stickyNote.data.title
+                                            }}
+                                        </h1>
                                         <p class="mt-2 text-sm text-gray-500">
                                             created by
                                             {{ ' ' }}
@@ -71,7 +98,14 @@ function onEdit() {
                                         class="mb-6 aspect-[16/9] h-52 w-full rounded bg-gray-100 object-cover sm:aspect-[2/1] lg:aspect-[3/2]"
                                         alt="" />
                                     <h2 class="sr-only">Description</h2>
-                                    <div class="prose max-w-none" v-html="stickyNote.data.body"></div>
+                                    <div
+                                        class="prose max-w-none"
+                                        v-html="
+                                            withTranslation
+                                                ? stickyNote.data.translations?.find((t) => t.field === 'body')
+                                                      ?.content ?? stickyNote.data.body
+                                                : stickyNote.data.body
+                                        "></div>
                                 </div>
                             </div>
                         </div>

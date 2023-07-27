@@ -21,13 +21,14 @@ class CreateStickyNote
             'color' => $request->safe()->color ?? null,
             'is_pinned' => $request->safe()->is_pinned ?? false,
             'user_id' => $user->id,
+            'locale' => $request->safe()->locale,
         ]);
 
         if ($request->hasFile('image')) {
             $this->appendImage($stickyNote, $request);
         }
 
-        return $stickyNote;
+        return $stickyNote->load(['translations' => fn ($query) => $query->withUsersLocale()]);
     }
 
     private function appendImage(StickyNote $stickyNote): void

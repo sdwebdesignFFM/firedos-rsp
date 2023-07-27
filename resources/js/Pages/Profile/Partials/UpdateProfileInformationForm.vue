@@ -4,6 +4,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import LocaleSelect from '../../Boards/StickyNotes/Partials/LocaleSelect.vue';
 
 defineProps<{
     mustVerifyEmail?: Boolean;
@@ -15,6 +16,7 @@ const user = usePage().props.auth.user;
 const form = useForm({
     name: user.name,
     email: user.email,
+    locale: user.locale,
 });
 </script>
 
@@ -53,6 +55,11 @@ const form = useForm({
                     required
                     autocomplete="username" />
 
+                <InputError class="mt-2" :message="form.errors.email" />
+            </div>
+
+            <div>
+                <LocaleSelect v-model="form.locale" />
                 <InputError class="mt-2" :message="form.errors.email" />
             </div>
 

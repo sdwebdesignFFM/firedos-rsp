@@ -33,7 +33,7 @@ return new class extends Migration
                 ->nullable()
                 ->constrained()
                 ->nullOnDelete();
-            $table->string('locale')->default('de');
+            $table->string('locale')->nullable();
             $table->string('type');
             $table->string('title');
             $table->text('body');

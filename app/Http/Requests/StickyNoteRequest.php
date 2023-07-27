@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Enums\LocaleType;
 use App\Models\Enums\StickyNoteType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -30,6 +31,7 @@ class StickyNoteRequest extends FormRequest
             'image' => 'nullable|image|max:6000',
             'color' => 'nullable|string|max:20',
             'is_pinned' => 'nullable|boolean',
+            'locale' => ['required', 'string', new Enum(LocaleType::class)],
         ];
     }
 }
