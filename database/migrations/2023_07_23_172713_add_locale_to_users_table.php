@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('locale')->default('de-DE')->after('password');
+            $table->string('locale')->default('DE')->after('password');
         });
     }
 

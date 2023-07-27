@@ -5,6 +5,7 @@ namespace App\Models\Traits;
 use App\Actions\Translate;
 use App\Models\Enums\LocaleType;
 use App\Models\Translation;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 trait Translatable
@@ -31,19 +32,30 @@ trait Translatable
 
     public function translateFields(): void
     {
+        abort_if(!isset($this->locale), 500, 'The model must have a locale attribute');
+
         $availableLocales = $this->getAvailableLocales();
 
         foreach ($availableLocales as $locale) {
+            if ($locale === $this->locale) {
+                continue;
+            }
+
             foreach ($this->translatableFields as $field) {
-                $translatedContent = Translate::run($this->$field, $locale);
-                $this->saveTranslation($field, $translatedContent, $locale);
+                $translationResults = Translate::run(
+                    text: $this->$field,
+                    sourceLang: $this->locale->value,
+                    targetLang: $locale->value,
+                );
+
+                $this->saveTranslation($field, $translationResults->text, $locale);
             }
         }
     }
 
-    public function saveTranslation(string $field, string $translatedContent, string $locale): void
+    public function saveTranslation(string $field, string $translatedContent, LocaleType $locale): void
     {
-        $this->translations()->firstOrCreate([
+        $this->translations()->updateOrCreate([
             'locale' => $locale,
             'field' => $field,
         ], [
@@ -53,6 +65,6 @@ trait Translatable
 
     private function getAvailableLocales(): array
     {
-        return LocaleType::values();
+        return User::query()->pluck('locale')->unique()->toArray();
     }
 }

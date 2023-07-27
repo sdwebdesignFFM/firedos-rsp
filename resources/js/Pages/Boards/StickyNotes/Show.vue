@@ -23,6 +23,7 @@ function onEdit() {
         stickyNoteSlideOverRef.value.form.color = props.stickyNote.data.color;
         stickyNoteSlideOverRef.value.form.is_pinned = props.stickyNote.data.is_pinned;
         stickyNoteSlideOverRef.value.form.type = props.stickyNote.data.type;
+        stickyNoteSlideOverRef.value.form.locale = props.stickyNote.data.locale;
         stickyNoteSlideOverRef.value.isEditMode = true;
 
         stickyNoteSlideOverRef.value.isOpenRef = true;

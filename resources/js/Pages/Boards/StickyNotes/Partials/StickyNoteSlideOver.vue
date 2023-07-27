@@ -8,6 +8,7 @@ import RichText from '../../../../Components/Richtext/RichText.vue';
 import { NSwitch, NRadioButton, NRadioGroup, NButton, NInput } from 'naive-ui';
 import { ref } from 'vue';
 import { StickyNote } from '../../../../types/sticky-note';
+import LocaleSelect from './LocaleSelect.vue';
 
 const props = defineProps<{
     boardId: number;
@@ -34,6 +35,7 @@ const form = useForm({
     color: colorPresets.value[0].value,
     is_pinned: false,
     image_url: '',
+    locale: '',
     image: undefined,
 });
 
@@ -76,6 +78,7 @@ function edit(stickyNote: StickyNote) {
     form.title = stickyNote.title;
     form.body = stickyNote.body;
     form.color = stickyNote.color;
+    form.locale = stickyNote.locale;
     form.is_pinned = stickyNote.is_pinned;
     form.type = 'news';
     form.image_url = stickyNote.image_url;
@@ -113,6 +116,10 @@ function reset() {
                 <InputLabel for="image" value="Image" />
                 <ImageUpload v-model="form.image" :imageUrl="form.image_url" maxPreviewHeight="h-40" />
                 <InputError class="mt-1" :message="form.errors.image" />
+            </div>
+            <div>
+                <LocaleSelect v-model="form.locale" />
+                <InputError class="mt-1" :message="form.errors.locale" />
             </div>
             <div>
                 <InputLabel for="body" value="Content" />

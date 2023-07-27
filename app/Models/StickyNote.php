@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Enums\LocaleType;
 use App\Models\Enums\StickyNoteType;
 use App\Models\Traits\Commentable;
 use App\Models\Traits\Likeable;
@@ -31,6 +32,7 @@ class StickyNote extends Model implements HasMedia
         'is_public' => 'boolean',
         'is_pinned' => 'boolean',
         'type' => StickyNoteType::class,
+        'locale' => LocaleType::class,
     ];
 
     protected $translatableFields = ['title', 'body'];

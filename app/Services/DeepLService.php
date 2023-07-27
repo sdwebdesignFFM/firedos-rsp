@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use DeepL\TextResult;
 use DeepL\Translator;
 
 class DeepLService
@@ -13,8 +14,8 @@ class DeepLService
         $this->translator = new Translator($key);
     }
 
-    public function translate(string | array $text, string $locale = 'en-US')
+    public function translate(string | array $text, string $sourceLang, string $targetLang): TextResult | array
     {
-        return $this->translator->translateText($text, null, $locale)->text;
+        return $this->translator->translateText($text, $sourceLang, $targetLang);
     }
 }

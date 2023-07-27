@@ -2,7 +2,9 @@
 
 namespace App\Actions;
 
+use App\Models\Enums\LocaleType;
 use App\Services\DeepLService;
+use DeepL\TextResult;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 class Translate
@@ -16,8 +18,12 @@ class Translate
         $this->service = $service;
     }
 
-    public function handle(string | array $text, string $locale = 'en-US')
+    public function handle(string | array $text, string $sourceLang, string $targetLang): TextResult | array
     {
-        return $this->service->translate($text, $locale);
+        if ($targetLang === LocaleType::EN->value) {
+            $targetLang = 'en-US';
+        }
+
+        return $this->service->translate($text, $sourceLang, $targetLang);
     }
 }

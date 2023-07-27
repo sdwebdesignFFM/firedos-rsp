@@ -4,11 +4,11 @@ namespace App\Models\Enums;
 
 enum LocaleType: string
 {
-    case en_US = 'en-US';
-    case de_DE = 'de-DE';
-    case fr_FR = 'fr-FR';
-    case es_ES = 'es-ES';
-    case it_IT = 'it-IT';
+    case EN = 'EN';
+    case DE = 'DE';
+    case FR = 'FR';
+    case ES = 'ES';
+    case IT = 'IT';
 
     public static function values()
     {
