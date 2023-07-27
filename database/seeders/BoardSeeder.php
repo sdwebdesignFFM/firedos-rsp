@@ -19,10 +19,12 @@ class BoardSeeder extends Seeder
             'title' => 'Pinboard',
         ]);
 
-        StickyNote::factory()->count(50)->create([
-            'board_id' => $board->id,
-            'type' => StickyNoteType::NOTE,
-            'color' => 'bg-white',
-        ]);
+        StickyNote::withoutEvents(function () use ($board) {
+            StickyNote::factory()->count(50)->create([
+                'board_id' => $board->id,
+                'type' => StickyNoteType::NOTE,
+                'color' => 'bg-white',
+            ]);
+        });
     }
 }
