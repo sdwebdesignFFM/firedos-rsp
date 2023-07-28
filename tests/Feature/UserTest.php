@@ -87,7 +87,7 @@ it('has many owned folders', function () {
 });
 
 it('has many owned files', function () {
-    $user = User::factory()->hasOwnedFiles(4)->create();
+    $user = User::factory()->has(File::factory(4), 'ownedFiles')->create();
 
     expect($user->ownedFiles)->toHaveCount(4);
     expect($user->ownedFiles->first())->toBeInstanceOf(File::class);

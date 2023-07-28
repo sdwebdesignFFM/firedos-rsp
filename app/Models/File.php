@@ -11,7 +11,7 @@ class File extends Model
 
     protected $fillable = [
         'folder_id',
-        'user_id',
+        'owner_id',
         'name',
         'path',
         'mime_type',
@@ -26,7 +26,7 @@ class File extends Model
 
     public function owner()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'owner_id');
     }
 
     public function shares()

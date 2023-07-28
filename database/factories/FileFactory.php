@@ -20,7 +20,7 @@ class FileFactory extends Factory
     {
         return [
             'folder_id' => Folder::factory(),
-            'user_id' => User::factory(),
+            'owner_id' => User::factory(),
             'name' => $this->faker->word,
             'size' => $this->faker->numberBetween(1, 1000000),
             'mime_type' => $this->faker->mimeType,

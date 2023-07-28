@@ -5,7 +5,9 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\FolderController;
+use App\Http\Controllers\FolderFileController;
 use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
@@ -102,6 +104,11 @@ Route::middleware('auth')->group(function () {
         ->name('folders.show')->where('virtualFolderPath', '.*');
     Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])
         ->name('folders.destroy');
+    // Files
+    Route::post('/files', FileController::class)
+        ->name('files.store');
+    Route::post('/folders/{folder}/files', FolderFileController::class)
+        ->name('folders.files.store');
 });
 
 require __DIR__ . '/auth.php';

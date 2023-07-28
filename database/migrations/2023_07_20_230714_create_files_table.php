@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,12 +14,12 @@ return new class extends Migration
     {
         Schema::create('files', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('folder_id')->constrained();
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('folder_id')->nullable()->constrained();
+            $table->foreignIdFor(User::class, 'owner_id')->constrained('users');
             $table->string('name');
             $table->string('path');
             $table->string('mime_type');
-            $table->string('size');
+            $table->bigInteger('size');
             $table->string('extension');
 
             $table->softDeletes();

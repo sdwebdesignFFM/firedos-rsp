@@ -100,7 +100,7 @@ class User extends Authenticatable
 
     public function ownedFiles(): HasMany
     {
-        return $this->hasMany(File::class, 'user_id');
+        return $this->hasMany(File::class, 'owner_id');
     }
 
     public function shares(): HasMany

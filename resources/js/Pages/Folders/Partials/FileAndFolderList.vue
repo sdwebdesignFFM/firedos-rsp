@@ -1,42 +1,43 @@
 <script setup lang="ts">
-import { Folder } from '@/types/Folder';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import Breadcrumb from './Breadcrumb.vue';
-import { NButton, NModal, NInput } from 'naive-ui';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import { ref } from 'vue';
+    import { Folder } from '@/types/folder';
+    import { Head, Link, useForm } from '@inertiajs/vue3';
+    import Breadcrumb from './Breadcrumb.vue';
+    import { NButton, NModal, NInput } from 'naive-ui';
+    import InputError from '@/Components/InputError.vue';
+    import InputLabel from '@/Components/InputLabel.vue';
+    import FileUploadVue from '@/Components/FileUpload.vue';
+    import { ref } from 'vue';
 
-const props = defineProps<{
-    folder?: Folder;
-    folders: Folder[];
-}>();
-const form = useForm({
-    name: '',
-    parentId: null,
-});
+    const props = defineProps<{
+        folder?: Folder;
+        folders: Folder[];
+    }>();
+    const form = useForm({
+        name: '',
+        parentId: null as number | null,
+    });
 
-const showModal = ref(false);
-const isShareable = ref(false);
+    const showModal = ref(false);
+    const isShareable = ref(false);
 
-function submit() {
-    if (props.folder) {
-        form.parentId = props.folder.id;
+    function submit() {
+        if (props.folder) {
+            form.parentId = props.folder.id;
+        }
+
+        form.post(route('folders.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                showModal.value = false;
+                form.reset();
+            },
+        });
     }
 
-    form.post(route('folders.store'), {
-        preserveScroll: true,
-        onSuccess: () => {
-            showModal.value = false;
-            form.reset();
-        },
-    });
-}
-
-function onClose() {
-    form.reset();
-    form.clearErrors();
-}
+    function onClose() {
+        form.reset();
+        form.clearErrors();
+    }
 </script>
 
 <template>
@@ -139,6 +140,7 @@ function onClose() {
             </n-button>
         </div>
     </div>
+    <FileUploadVue class="mt-6" :routeTo="folder ? route('folders.files.store', folder) : route('files.store')" />
     <div class="mt-8 flow-root overflow-hidden">
         <table class="w-full text-left">
             <thead class="bg-white">
@@ -165,8 +167,9 @@ function onClose() {
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="folder in folders" :key="folder.email">
+                <tr v-for="folder in folders" :key="folder.id">
                     <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
+                        <i class="fas fa-folders mr-2 text-xl text-red-500"></i>
                         <Link
                             class="font-semibold text-gray-900 hover:underline"
                             :href="route('folders.show', folder.virtual_path)"
@@ -175,7 +178,7 @@ function onClose() {
                         <div class="absolute bottom-0 right-full h-px w-screen bg-gray-300" />
                         <div class="absolute bottom-0 left-0 h-px w-screen bg-gray-300" />
                     </td>
-                    <td class="hidden px-3 py-4 text-sm text-gray-500 sm:table-cell">{{ folder.title }}</td>
+                    <td class="hidden px-3 py-4 text-sm text-gray-500 sm:table-cell">{{ folder.name }}</td>
                     <td class="hidden px-3 py-4 text-sm text-gray-500 md:table-cell">{{ folder.email }}</td>
                     <td class="px-3 py-4 text-sm text-gray-500">{{ folder.role }}</td>
                     <td class="relative py-4 pl-3 text-right text-sm font-medium">

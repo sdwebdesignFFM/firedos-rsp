@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\GetAccessibleFolders;
+use App\Models\File;
 use App\Models\Folder;
 use App\Models\Group;
 use App\Models\Share;
@@ -9,9 +10,6 @@ use App\Models\User;
 it('returns no folders if there is no assignment', function () {
     $user = User::factory()->create();
     $rootFolders = Folder::factory()->count(3)->create([
-        'parent_id' => null,
-    ]);
-    $unrelatedFolders = Folder::factory(3)->create([
         'parent_id' => null,
     ]);
 
@@ -48,9 +46,21 @@ it('returns root folders for a explicit assigned user', function () {
         'folder_id' => $rootFolder->id,
     ]);
 
+    // Assigned Files should not be returned
+    $assignedFile = File::factory()->create([
+        'folder_id' => null
+    ]);
+    $fileShare = Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'file_id' => $assignedFile->id,
+    ]);
+
+
     $accessibleFolders = GetAccessibleFolders::run($user);
 
     expect($accessibleFolders->pluck('id'))->toEqual(collect([$rootFolder->id]));
+    expect($accessibleFolders->count())->toEqual(1);
+    expect($accessibleFolders->doesntContain($assignedFile->folder))->toBeTrue();
 });
 
 it('returns root folders for a implicit assigned user through a group', function () {
@@ -61,16 +71,26 @@ it('returns root folders for a implicit assigned user through a group', function
     $unrelatedFolder = Folder::factory()->create([
         'parent_id' => null,
     ]);
-    $group = Group::factory()->hasAttached($user)->create();
 
+    $group = Group::factory()->hasAttached($user)->create();
     $share = Share::factory()->create([
         'group_id' => $group->id,
         'folder_id' => $rootFolder->id,
     ]);
 
+    $assignedFile = File::factory()->create([
+        'folder_id' => null
+    ]);
+    $fileShare = Share::factory()->create([
+        'group_id' => $group->id,
+        'file_id' => $assignedFile->id,
+    ]);
+
     $accessibleFolders = GetAccessibleFolders::run($user);
 
     expect($accessibleFolders->pluck('id'))->toEqual(collect([$rootFolder->id]));
+    expect($accessibleFolders->count())->toEqual(1);
+    expect($accessibleFolders->doesntContain($assignedFile->folder))->toBeTrue();
 });
 
 it('returns root folders for a all types of assignments', function () {

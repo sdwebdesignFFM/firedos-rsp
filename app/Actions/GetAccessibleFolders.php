@@ -54,6 +54,7 @@ class GetAccessibleFolders
     private function getDirectlyAssignedFolderIds(User $user, Folder $folder = null)
     {
         return $user->directlyAssignedShares()
+            ->whereHas('folder')
             ->when($folder, fn ($query) => $query->whereHas(
                 'folder',
                 fn ($query) => $query->where('parent_id', $folder->id)
@@ -66,6 +67,7 @@ class GetAccessibleFolders
     private function getIndirectlyAssignedFolderIds(User $user, Folder $folder = null)
     {
         return $user->indirectlyAssignedShares()
+            ->whereHas('folder')
             ->when($folder, fn ($query) => $query->whereHas(
                 'folder',
                 fn ($query) => $query->where('parent_id', $folder->id)

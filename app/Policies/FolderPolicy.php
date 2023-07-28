@@ -39,9 +39,11 @@ class FolderPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Folder $folder): bool
+    public function update(User $user, Folder $folder): Response
     {
-        //
+        return $user->canWriteFolder($folder)
+            ? Response::allow()
+            : Response::deny('You do not have permission to edit this folder or create a subfolder.');
     }
 
     /**

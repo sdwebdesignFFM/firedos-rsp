@@ -1,97 +1,97 @@
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
-import SlideOver from '../../../../Components/SlideOver.vue';
-import InputError from '../../../../Components/InputError.vue';
-import ImageUpload from '../../../../Components/ImageUpload.vue';
-import InputLabel from '../../../../Components/InputLabel.vue';
-import RichText from '../../../../Components/Richtext/RichText.vue';
-import { NSwitch, NRadioButton, NRadioGroup, NButton, NInput } from 'naive-ui';
-import { ref } from 'vue';
-import { StickyNote } from '../../../../types/sticky-note';
-import LocaleSelect from './LocaleSelect.vue';
+    import { router, useForm } from '@inertiajs/vue3';
+    import SlideOver from '../../../../Components/SlideOver.vue';
+    import InputError from '../../../../Components/InputError.vue';
+    import ImageUpload from '../../../../Components/ImageUpload.vue';
+    import InputLabel from '../../../../Components/InputLabel.vue';
+    import RichText from '../../../../Components/Richtext/RichText.vue';
+    import { NSwitch, NRadioButton, NRadioGroup, NButton, NInput } from 'naive-ui';
+    import { ref } from 'vue';
+    import { StickyNote } from '../../../../types/sticky-note';
+    import LocaleSelect from './LocaleSelect.vue';
 
-const props = defineProps<{
-    boardId: number;
-}>();
-const emit = defineEmits(['created']);
+    const props = defineProps<{
+        boardId: number;
+    }>();
+    const emit = defineEmits(['created']);
 
-const isOpenRef = ref(false);
-const isEditMode = ref(false);
+    const isOpenRef = ref(false);
+    const isEditMode = ref(false);
 
-const colorPresets = ref<{ label: string; value: string }[]>([
-    { label: 'White', value: 'bg-white' },
-    { label: 'Yellow', value: 'bg-yellow-100' },
-    { label: 'Green', value: 'bg-green-100' },
-    { label: 'Blue', value: 'bg-blue-100' },
-    { label: 'Teal', value: 'bg-teal-100' },
-    { label: 'Red', value: 'bg-red-100' },
-]);
+    const colorPresets = ref<{ label: string; value: string }[]>([
+        { label: 'White', value: 'bg-white' },
+        { label: 'Yellow', value: 'bg-yellow-100' },
+        { label: 'Green', value: 'bg-green-100' },
+        { label: 'Blue', value: 'bg-blue-100' },
+        { label: 'Teal', value: 'bg-teal-100' },
+        { label: 'Red', value: 'bg-red-100' },
+    ]);
 
-const form = useForm({
-    id: NaN,
-    title: '',
-    type: '',
-    body: '',
-    color: colorPresets.value[0].value,
-    is_pinned: false,
-    image_url: '',
-    locale: '',
-    image: undefined,
-});
+    const form = useForm({
+        id: NaN,
+        title: '',
+        type: '',
+        body: '',
+        color: colorPresets.value[0].value,
+        is_pinned: false,
+        image_url: '',
+        locale: '',
+        image: undefined,
+    });
 
-defineExpose({ submit, isOpenRef, isEditMode, edit, form });
+    defineExpose({ submit, isOpenRef, isEditMode, edit, form });
 
-function submit() {
-    if (isEditMode.value) {
-        router.post(
-            route('sticky-notes.update', form.id),
-            {
-                // Method spoofing see: https://inertiajs.com/file-uploads
-                _method: 'put',
-                title: form.title,
-                body: form.body,
-                color: form.color,
-                is_pinned: form.is_pinned,
-                image: form.image,
-            },
-            {
+    function submit() {
+        if (isEditMode.value) {
+            router.post(
+                route('sticky-notes.update', form.id),
+                {
+                    // Method spoofing see: https://inertiajs.com/file-uploads
+                    _method: 'put',
+                    title: form.title,
+                    body: form.body,
+                    color: form.color,
+                    is_pinned: form.is_pinned,
+                    image: form.image,
+                },
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        emit('created', form.type);
+                        reset();
+                    },
+                }
+            );
+        } else {
+            form.post(route('sticky-notes.store', props.boardId), {
                 preserveScroll: true,
                 onSuccess: () => {
                     emit('created', form.type);
                     reset();
                 },
-            }
-        );
-    } else {
-        form.post(route('sticky-notes.store', props.boardId), {
-            preserveScroll: true,
-            onSuccess: () => {
-                emit('created', form.type);
-                reset();
-            },
-        });
+            });
+        }
     }
-}
 
-function edit(stickyNote: StickyNote) {
-    form.id = stickyNote.id;
-    form.title = stickyNote.title;
-    form.body = stickyNote.body;
-    form.color = stickyNote.color;
-    form.locale = stickyNote.locale;
-    form.is_pinned = stickyNote.is_pinned;
-    form.type = 'news';
-    form.image_url = stickyNote.image_url;
-    isEditMode.value = true;
+    function edit(stickyNote: StickyNote) {
+        form.id = stickyNote.id;
+        form.title = stickyNote.title;
+        form.body = stickyNote.body;
+        form.color = stickyNote.color;
+        form.locale = stickyNote.locale;
+        form.is_pinned = stickyNote.is_pinned;
+        form.type = 'news';
+        form.image_url = stickyNote.image_url;
+        isEditMode.value = true;
 
-    isOpenRef.value = true;
-}
+        isOpenRef.value = true;
+    }
 
-function reset() {
-    isOpenRef.value = false;
-    isEditMode.value = false;
-    form.reset();
-}
+    function reset() {
+        isOpenRef.value = false;
+        isEditMode.value = false;
+        form.reset();
+    }
 </script>
 
 <template>

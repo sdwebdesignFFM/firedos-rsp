@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import FileAndFolderList from './Partials/FileAndFolderList.vue';
-import { Folder } from '@/types/Folder';
-import { Head } from '@inertiajs/vue3';
-const props = defineProps<{
-    folders: Folder[];
-}>();
+    import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+    import FileAndFolderList from './Partials/FileAndFolderList.vue';
+    import { Folder } from '@/types/folder';
+    import { Head } from '@inertiajs/vue3';
+    const props = defineProps<{
+        folders: Folder[];
+    }>();
 </script>
 
 <template>

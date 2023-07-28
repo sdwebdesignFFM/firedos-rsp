@@ -55,6 +55,10 @@ class Folder extends Model
             get: function () {
                 /** @var User $user */
                 $user = auth()->user();
+                if (!$user) {
+                    return null;
+                }
+
                 $virtualPath = [];
 
                 $ancestors = $this->ancestors()->get();
