@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// TODO: correct types
-const props = defineProps<{
-    icon?: string;
-    title?: string;
-    action?: () => void | any;
-    isActive?: () => boolean | any;
-}>();
-const emit = defineEmits<{}>();
+    // TODO: correct types
+    const props = defineProps<{
+        icon?: string;
+        title?: string;
+        action?: () => void | any;
+        isActive?: () => boolean | any;
+    }>();
+    const emit = defineEmits<{}>();
 </script>
 
 <template>
@@ -16,6 +16,6 @@ const emit = defineEmits<{}>();
         :class="{ 'is-active': isActive ? isActive() : null }"
         @click="action"
         :title="title">
-        <i class="fas" :class="icon"></i>
+        <fa-icon :icon="['fas', icon]" />
     </button>
 </template>

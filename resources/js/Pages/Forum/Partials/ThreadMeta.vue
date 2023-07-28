@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ForumThread } from '../../../types/forum-thread';
-import { NTooltip, NTag } from 'naive-ui';
+    import { ForumThread } from '../../../types/forum-thread';
+    import { NTooltip, NTag } from 'naive-ui';
 
-const props = defineProps<{
-    thread: ForumThread;
-}>();
-const emit = defineEmits<{}>();
+    const props = defineProps<{
+        thread: ForumThread;
+    }>();
+    const emit = defineEmits<{}>();
 </script>
 
 <template>
@@ -13,7 +13,7 @@ const emit = defineEmits<{}>();
         <n-tooltip trigger="hover">
             <template #trigger>
                 <div class="text-sm text-gray-400">
-                    <i class="fas fa-eye mr-1"></i>
+                    <fa-icon :icon="['fas', 'fa-eye']" class="mr-1" />
                     <span>{{ thread.view_count }}</span>
                 </div>
             </template>
@@ -22,7 +22,7 @@ const emit = defineEmits<{}>();
         <n-tooltip trigger="hover">
             <template #trigger>
                 <div class="text-sm text-gray-400">
-                    <i class="fas fa-comment mr-1"></i>
+                    <fa-icon :icon="['fas', 'fa-comment']" class="mr-1" />
                     <span>{{ thread.posts_count }}</span>
                 </div>
             </template>

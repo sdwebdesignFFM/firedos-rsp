@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from '@headlessui/vue';
-import { watch } from 'vue';
-import { ref } from 'vue';
+    import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from '@headlessui/vue';
+    import { watch } from 'vue';
+    import { ref } from 'vue';
 
-const props = defineProps<{
-    isOpen: boolean;
-}>();
-const emit = defineEmits(['close']);
+    const props = defineProps<{
+        isOpen: boolean;
+    }>();
+    const emit = defineEmits(['close']);
 
-const open = ref(props.isOpen);
+    const open = ref(props.isOpen);
 
-watch(
-    () => props.isOpen,
-    (isOpen) => {
-        open.value = isOpen;
-    }
-);
+    watch(
+        () => props.isOpen,
+        (isOpen) => {
+            open.value = isOpen;
+        }
+    );
 </script>
 
 <template>
@@ -58,7 +58,7 @@ watch(
                                             class="flex items-center justify-center rounded-md text-gray-300 hover:text-white focus:outline-none focus:ring-2 focus:ring-white"
                                             @click="$emit('close')">
                                             <span class="sr-only">Close panel</span>
-                                            <i class="far fa-times h-6 w-6"></i>
+                                            <fa-icon :icon="['fal', 'fa-times']" class="h-6 w-6" />
                                         </button>
                                     </div>
                                 </TransitionChild>

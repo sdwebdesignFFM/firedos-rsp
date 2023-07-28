@@ -1,68 +1,68 @@
 <script setup lang="ts">
-import { InputInst, NButton, NInput, NSelect } from 'naive-ui';
-import { onMounted } from 'vue';
-import { ref } from 'vue';
-import { ForumCategory } from '../../../types/forum-category';
-import { SelectData } from '../../../types/select-data';
-import { useForm } from '@inertiajs/vue3';
-import InputError from '../../../Components/InputError.vue';
-import { watch } from 'vue';
-const props = defineProps<{
-    show?: boolean;
-    categories?: ForumCategory[];
-}>();
-const emit = defineEmits(['update:show', 'reply']);
+    import { InputInst, NButton, NInput, NSelect } from 'naive-ui';
+    import { onMounted } from 'vue';
+    import { ref } from 'vue';
+    import { ForumCategory } from '../../../types/forum-category';
+    import { SelectData } from '../../../types/select-data';
+    import { useForm } from '@inertiajs/vue3';
+    import InputError from '../../../Components/InputError.vue';
+    import { watch } from 'vue';
+    const props = defineProps<{
+        show?: boolean;
+        categories?: ForumCategory[];
+    }>();
+    const emit = defineEmits(['update:show', 'reply']);
 
-const categoryTitles = ref<SelectData[]>([]);
-const inputRef = ref<InputInst | null>(null);
+    const categoryTitles = ref<SelectData[]>([]);
+    const inputRef = ref<InputInst | null>(null);
 
-const form = useForm({
-    title: '',
-    body: '',
-    categoryId: null,
-});
-
-function submit() {
-    form.post(route('threads.store'), {
-        preserveScroll: true,
-        onSuccess: () => {
-            form.reset();
-            close();
-        },
+    const form = useForm({
+        title: '',
+        body: '',
+        categoryId: null,
     });
-}
 
-onMounted(() => {
-    setTimeout(() => {
-        inputRef.value?.focus();
-    }, 1000);
-    prepareCategoryTitles();
-});
-
-watch(
-    () => props.categories,
-    () => {
-        prepareCategoryTitles();
-    }
-);
-
-function close() {
-    emit('update:show', false);
-}
-
-function prepareCategoryTitles() {
-    if (props.categories) {
-        const categories: { label: string; value: number }[] = [];
-        props.categories.forEach((category: ForumCategory) => {
-            categories.push({
-                label: category.title,
-                value: category.id,
-            });
+    function submit() {
+        form.post(route('threads.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+                close();
+            },
         });
-
-        categoryTitles.value = categories;
     }
-}
+
+    onMounted(() => {
+        setTimeout(() => {
+            inputRef.value?.focus();
+        }, 1000);
+        prepareCategoryTitles();
+    });
+
+    watch(
+        () => props.categories,
+        () => {
+            prepareCategoryTitles();
+        }
+    );
+
+    function close() {
+        emit('update:show', false);
+    }
+
+    function prepareCategoryTitles() {
+        if (props.categories) {
+            const categories: { label: string; value: number }[] = [];
+            props.categories.forEach((category: ForumCategory) => {
+                categories.push({
+                    label: category.title,
+                    value: category.id,
+                });
+            });
+
+            categoryTitles.value = categories;
+        }
+    }
 </script>
 
 <template>
@@ -102,7 +102,7 @@ function prepareCategoryTitles() {
                         </div>
                     </div>
                     <button class="icon h-5 w-5 hover:bg-gray-100" @click="close()">
-                        <i class="far fa-times text-sm"></i>
+                        <fa-icon :icon="['far', 'fa-times']" class="text-sm" />
                     </button>
                 </header>
                 <section class="mt-4 border-b border-gray-200 pb-3">

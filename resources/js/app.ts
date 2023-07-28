@@ -6,6 +6,7 @@ import { createApp, h, DefineComponent } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy/dist/vue.m';
+import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
 
@@ -18,7 +19,7 @@ createInertiaApp({
         const meta = document.createElement('meta');
         meta.name = 'naive-ui-style';
         document.head.appendChild(meta);
-        app.use(plugin).use(ZiggyVue, Ziggy).mount(el);
+        app.use(plugin).use(ZiggyVue, Ziggy).component('fa-icon', FontAwesomeIcon).mount(el);
     },
     progress: {
         color: '#4B5563',

@@ -69,7 +69,7 @@
             :class="[isDragging ? 'border-gray-500 bg-gray-100' : 'border-gray-200']">
             <label for="file-upload" class="h-full w-full cursor-pointer px-6 py-10">
                 <div class="space-y-1 text-center">
-                    <i class="fal fa-upload mx-auto h-12 w-12 text-gray-400"></i>
+                    <fa-icon :icon="['fal', 'fa-upload']" class="mx-auto h-12 w-12 text-gray-400" />
                     <div class="flex justify-center text-sm text-gray-600">
                         <input
                             ref="input"

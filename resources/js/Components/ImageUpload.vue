@@ -1,98 +1,98 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { watch, ref } from 'vue';
+    import { onMounted } from 'vue';
+    import { watch, ref } from 'vue';
 
-const props = defineProps({
-    modelValue: {
-        type: Object,
-        default: null,
-    },
-    label: {
-        type: String,
-        default: '',
-    },
-    isOptional: {
-        type: Boolean,
-        default: false,
-    },
-    maxPreviewHeight: {
-        type: String,
-        default: 'h-96',
-    },
-    allowedFileType: {
-        type: String,
-        default: 'image/*',
-    },
-    imageUrl: {
-        type: String,
-        default: '',
-    },
-});
-const emit = defineEmits(['update:modelValue']);
+    const props = defineProps({
+        modelValue: {
+            type: Object,
+            default: null,
+        },
+        label: {
+            type: String,
+            default: '',
+        },
+        isOptional: {
+            type: Boolean,
+            default: false,
+        },
+        maxPreviewHeight: {
+            type: String,
+            default: 'h-96',
+        },
+        allowedFileType: {
+            type: String,
+            default: 'image/*',
+        },
+        imageUrl: {
+            type: String,
+            default: '',
+        },
+    });
+    const emit = defineEmits(['update:modelValue']);
 
-const previewImage = ref<string | null>(null);
-const isDragging = ref(false);
-const input = ref<HTMLInputElement>();
+    const previewImage = ref<string | null>(null);
+    const isDragging = ref(false);
+    const input = ref<HTMLInputElement>();
 
-function onFileChange(event: any) {
-    const files = (event.target as HTMLInputElement).files as FileList;
-    setFile(files[0]);
-}
-
-function setFile(file?: File) {
-    if (!file) {
-        return;
-    }
-    emit('update:modelValue', file);
-    previewImage.value = null;
-    showPreview(file);
-}
-
-function showPreview(file: File) {
-    const reader = new FileReader();
-    reader.onload = (_event) => {
-        previewImage.value = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-}
-
-function onDragOver(event: DragEvent) {
-    event.preventDefault();
-    isDragging.value = true;
-}
-
-function onDragLeave(event: DragEvent) {
-    event.preventDefault();
-    isDragging.value = false;
-}
-
-function onDrop(event: DragEvent) {
-    event.preventDefault();
-    isDragging.value = false;
-
-    if (event.dataTransfer?.files[0].type.indexOf('image') === -1) {
-        // this.showErrorModal();
-        return;
+    function onFileChange(event: any) {
+        const files = (event.target as HTMLInputElement).files as FileList;
+        setFile(files[0]);
     }
 
-    setFile(event.dataTransfer?.files[0]);
-}
-
-function reset() {
-    previewImage.value = null;
-    emit('update:modelValue', null);
-}
-
-onMounted(() => {
-    previewImage.value = props.imageUrl;
-});
-
-watch(
-    () => props.imageUrl,
-    (imageUrl) => {
-        previewImage.value = imageUrl;
+    function setFile(file?: File) {
+        if (!file) {
+            return;
+        }
+        emit('update:modelValue', file);
+        previewImage.value = null;
+        showPreview(file);
     }
-);
+
+    function showPreview(file: File) {
+        const reader = new FileReader();
+        reader.onload = (_event) => {
+            previewImage.value = reader.result as string;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function onDragOver(event: DragEvent) {
+        event.preventDefault();
+        isDragging.value = true;
+    }
+
+    function onDragLeave(event: DragEvent) {
+        event.preventDefault();
+        isDragging.value = false;
+    }
+
+    function onDrop(event: DragEvent) {
+        event.preventDefault();
+        isDragging.value = false;
+
+        if (event.dataTransfer?.files[0].type.indexOf('image') === -1) {
+            // this.showErrorModal();
+            return;
+        }
+
+        setFile(event.dataTransfer?.files[0]);
+    }
+
+    function reset() {
+        previewImage.value = null;
+        emit('update:modelValue', null);
+    }
+
+    onMounted(() => {
+        previewImage.value = props.imageUrl;
+    });
+
+    watch(
+        () => props.imageUrl,
+        (imageUrl) => {
+            previewImage.value = imageUrl;
+        }
+    );
 </script>
 
 <template>
@@ -116,14 +116,14 @@ watch(
                                 class="icon hidden h-10 w-10 cursor-pointer rounded-full bg-gray-800 text-white shadow-sm hover:bg-gray-500 group-hover:inline-flex"
                                 matTooltip="Bild ändern"
                                 @click="input?.click()">
-                                <i class="far fa-arrow-up-arrow-down"></i>
+                                <fa-icon :icon="['far', 'fa-arrow-up-arrow-down']" />
                             </button>
                         </label>
                         <button
                             type="button"
                             class="icon hidden h-10 w-10 cursor-pointer rounded-full bg-gray-800 text-white shadow-sm hover:bg-gray-500 group-hover:inline-flex"
                             @click="reset()">
-                            <i class="far fa-trash-alt"></i>
+                            <fa-icon :icon="['far', 'fa-trash-alt']" />
                         </button>
                     </div>
                 </div>

@@ -19,8 +19,6 @@
           href="{{ asset('img/favicon.png') }}" />
 
     <!-- Scripts -->
-    <script src="https://kit.fontawesome.com/b8b14c8d67.js"
-            crossorigin="anonymous"></script>
     @routes
     @vite(['resources/js/app.ts', "resources/js/Pages/{$page['component']}.vue"])
     @inertiaHead

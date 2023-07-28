@@ -1,83 +1,83 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import { NDropdown } from 'naive-ui';
+    import { Link, router } from '@inertiajs/vue3';
+    import { computed } from 'vue';
+    import { NDropdown } from 'naive-ui';
 
-const props = defineProps<{
-    virtual_path?: string;
-}>();
+    const props = defineProps<{
+        virtual_path?: string;
+    }>();
 
-const folders = computed<string[]>(() => {
-    if (!props.virtual_path) {
-        return [];
-    }
+    const folders = computed<string[]>(() => {
+        if (!props.virtual_path) {
+            return [];
+        }
 
-    return props.virtual_path.split('/');
-});
-
-const hiddenLinks = computed(() => {
-    if (!props.virtual_path || folders.value.length < 4) {
-        return [];
-    }
-
-    const foldersToProcess = folders.value.slice(0, folders.value.length - 4);
-    const links = foldersToProcess?.map((folder, index) => {
-        const key = folders.value.slice(0, index + 1).join('/');
-        const label = folder
-            .split('-')
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
-
-        return {
-            key,
-            label,
-        };
+        return props.virtual_path.split('/');
     });
 
-    links.unshift({
-        key: 'root',
-        label: 'Data Storage',
+    const hiddenLinks = computed(() => {
+        if (!props.virtual_path || folders.value.length < 4) {
+            return [];
+        }
+
+        const foldersToProcess = folders.value.slice(0, folders.value.length - 4);
+        const links = foldersToProcess?.map((folder, index) => {
+            const key = folders.value.slice(0, index + 1).join('/');
+            const label = folder
+                .split('-')
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+
+            return {
+                key,
+                label,
+            };
+        });
+
+        links.unshift({
+            key: 'root',
+            label: 'Data Storage',
+        });
+
+        return links;
     });
 
-    return links;
-});
+    const visibleLinks = computed(() => {
+        if (!props.virtual_path) {
+            return [];
+        }
 
-const visibleLinks = computed(() => {
-    if (!props.virtual_path) {
-        return [];
-    }
+        let foldersToProcess: string[] = [];
+        if (folders.value.length >= 4) {
+            foldersToProcess = folders.value.slice(folders.value.length - 4);
+        } else {
+            foldersToProcess = folders.value;
+        }
+        const links = foldersToProcess?.map((folder, index) => {
+            const slug = folder;
+            const name = folder
+                .split('-')
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
 
-    let foldersToProcess: string[] = [];
-    if (folders.value.length >= 4) {
-        foldersToProcess = folders.value.slice(folders.value.length - 4);
-    } else {
-        foldersToProcess = folders.value;
-    }
-    const links = foldersToProcess?.map((folder, index) => {
-        const slug = folder;
-        const name = folder
-            .split('-')
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
+            return {
+                slug,
+                name,
+                path: folders.value.slice(0, index + 1).join('/'),
+            };
+        });
 
-        return {
-            slug,
-            name,
-            path: folders.value.slice(0, index + 1).join('/'),
-        };
+        return links;
     });
 
-    return links;
-});
+    function handleSelect(virtualPath: string) {
+        if (virtualPath === 'root') {
+            router.get(route('folders.index'));
+            return;
+        }
 
-function handleSelect(virtualPath: string) {
-    if (virtualPath === 'root') {
-        router.get(route('folders.index'));
-        return;
+        router.get(route('folders.show', virtualPath));
     }
-
-    router.get(route('folders.show', virtualPath));
-}
 </script>
 
 <template>
@@ -94,7 +94,7 @@ function handleSelect(virtualPath: string) {
                         @select="handleSelect"
                         v-if="hiddenLinks.length">
                         <button class="icon h-6 w-6 rounded hover:bg-gray-200">
-                            <i class="far fa-bars"></i>
+                            <fa-icon :icon="['far', 'fa-bars']" />
                         </button>
                     </n-dropdown>
                     <Link

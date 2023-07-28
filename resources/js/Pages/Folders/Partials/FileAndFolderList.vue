@@ -130,13 +130,13 @@
         <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">
             <n-button @click="showModal = true">
                 <template #icon>
-                    <i class="far fa-plus text-sm"></i>
+                    <fa-icon icon="far fa-plus" class="text-sm" />
                 </template>
                 <span>Create Folder</span>
             </n-button>
             <n-button type="primary">
                 <template #icon>
-                    <i class="far fa-upload text-sm"></i>
+                    <fa-icon icon="far fa-upload" class="text-sm" />
                 </template>
                 <span>Upload</span>
             </n-button>
@@ -171,7 +171,7 @@
             <tbody>
                 <tr v-for="folder in folders" :key="folder.id">
                     <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
-                        <i class="fas fa-folders mr-2 text-xl text-red-500"></i>
+                        <fa-icon icon="fas fa-folders" class="mr-2 text-xl text-red-500" />
                         <Link
                             class="font-semibold text-gray-900 hover:underline"
                             :href="route('folders.show', folder.virtual_path)"
@@ -192,7 +192,7 @@
                 <tr v-for="file in files" :key="file.id">
                     <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
                         <div class="flex items-center">
-                            <i class="fal fa-file mr-2 shrink-0 text-xl text-red-500"></i>
+                            <fa-icon icon="fal fa-file" class="mr-2 shrink-0 text-xl text-red-500" />
                             <Link class="truncate font-semibold text-gray-900 hover:underline" :href="''">{{
                                 file.name
                             }}</Link>

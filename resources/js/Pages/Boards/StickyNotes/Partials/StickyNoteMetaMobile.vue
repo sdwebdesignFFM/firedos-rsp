@@ -1,53 +1,53 @@
 <script setup lang="ts">
-import { useDialog, NButton } from 'naive-ui';
-import useDateFormat from '../../../../Composables/useDateFormat';
-import { StickyNote } from '../../../../types/sticky-note';
-import { router, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+    import { useDialog, NButton } from 'naive-ui';
+    import useDateFormat from '../../../../Composables/useDateFormat';
+    import { StickyNote } from '../../../../types/sticky-note';
+    import { router, usePage } from '@inertiajs/vue3';
+    import { computed } from 'vue';
 
-const props = defineProps<{
-    stickyNote: StickyNote;
-}>();
-const emit = defineEmits(['edit']);
-const dialog = useDialog();
-const page = usePage();
+    const props = defineProps<{
+        stickyNote: StickyNote;
+    }>();
+    const emit = defineEmits(['edit']);
+    const dialog = useDialog();
+    const page = usePage();
 
-const likedByMe = computed(() => {
-    return props.stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id);
-});
-
-function edit() {
-    emit('edit');
-}
-
-function deleteStickyNote() {
-    dialog.warning({
-        title: 'Delete Sticky Note',
-        content: 'Are you sure you want to delete this sticky note?',
-        transformOrigin: 'center',
-        positiveText: 'Delete',
-        positiveButtonProps: {
-            type: 'primary',
-            size: 'medium',
-        },
-        negativeButtonProps: {
-            size: 'medium',
-        },
-        negativeText: 'Cancel',
-        onPositiveClick: () => {
-            router.delete(route('sticky-notes.destroy', props.stickyNote.id));
-        },
+    const likedByMe = computed(() => {
+        return props.stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id);
     });
-}
 
-function toggleLike() {
-    if (!likedByMe.value) {
-        router.post(route('sticky-notes.likes.store', props.stickyNote.id));
-    } else {
-        const like = props.stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
-        router.delete(route('likes.destroy', like));
+    function edit() {
+        emit('edit');
     }
-}
+
+    function deleteStickyNote() {
+        dialog.warning({
+            title: 'Delete Sticky Note',
+            content: 'Are you sure you want to delete this sticky note?',
+            transformOrigin: 'center',
+            positiveText: 'Delete',
+            positiveButtonProps: {
+                type: 'primary',
+                size: 'medium',
+            },
+            negativeButtonProps: {
+                size: 'medium',
+            },
+            negativeText: 'Cancel',
+            onPositiveClick: () => {
+                router.delete(route('sticky-notes.destroy', props.stickyNote.id));
+            },
+        });
+    }
+
+    function toggleLike() {
+        if (!likedByMe.value) {
+            router.post(route('sticky-notes.likes.store', props.stickyNote.id));
+        } else {
+            const like = props.stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
+            router.delete(route('likes.destroy', like));
+        }
+    }
 </script>
 
 <template>
@@ -57,23 +57,27 @@ function toggleLike() {
             <div class="mt-4 flex space-x-3 md:mt-0">
                 <n-button type="primary" @click="edit()">Edit</n-button>
                 <n-button @click="deleteStickyNote()">
-                    <i class="far fa-trash"></i>
+                    <fa-icon :icon="['far', 'fa-trash']" />
                 </n-button>
                 <n-button type="tertiary" @click="toggleLike()">
-                    <span v-if="likedByMe"><i class="fas fa-star text-yellow-500"></i></span>
-                    <span v-else><i class="far fa-star text-yellow-500"></i></span>
+                    <span v-if="likedByMe">
+                        <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />
+                    </span>
+                    <span v-else>
+                        <fa-icon :icon="['far', 'fa-star']" class="text-yellow-500" />
+                    </span>
                 </n-button>
             </div>
             <div class="flex items-center space-x-2">
-                <i class="far fa-lock-open w-5 text-green-500"></i>
+                <fa-icon :icon="['far', 'fa-lock-open']" class="w-5 text-green-500" />
                 <span class="text-sm font-medium text-green-700">Published</span>
             </div>
             <div class="flex items-center space-x-2">
-                <i class="far fa-comments w-5 text-gray-400"></i>
+                <fa-icon :icon="['far', 'fa-comments']" class="w-5 text-gray-400" />
                 <span class="text-sm font-medium text-gray-900">{{ stickyNote.comments?.length }} comments</span>
             </div>
             <div class="flex items-center space-x-2">
-                <i class="far fa-calendar w-5 text-gray-400"></i>
+                <fa-icon :icon="['far', 'fa-calendar']" class="w-5 text-gray-400" />
                 <span class="text-sm font-medium text-gray-900"
                     >Created on
                     <time datetime="stickyNote.created_at"> {{ useDateFormat(stickyNote.created_at) }}</time></span

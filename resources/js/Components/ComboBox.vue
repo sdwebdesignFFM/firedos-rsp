@@ -1,59 +1,59 @@
 <script setup lang="ts">
-import {
-    Combobox,
-    ComboboxButton,
-    ComboboxInput,
-    ComboboxLabel,
-    ComboboxOption,
-    ComboboxOptions,
-} from '@headlessui/vue';
-import { watch } from 'vue';
-import { onMounted } from 'vue';
-import { computed } from 'vue';
-import { ref } from 'vue';
+    import {
+        Combobox,
+        ComboboxButton,
+        ComboboxInput,
+        ComboboxLabel,
+        ComboboxOption,
+        ComboboxOptions,
+    } from '@headlessui/vue';
+    import { watch } from 'vue';
+    import { onMounted } from 'vue';
+    import { computed } from 'vue';
+    import { ref } from 'vue';
 
-const props = withDefaults(
-    defineProps<{
-        modelValue: any;
-        label?: string;
-        bindLabel?: string;
-        bindValue?: string;
-        withImage?: boolean;
-        items: any[];
-    }>(),
-    {
-        modelValue: null,
-        label: '',
-        bindLabel: 'name',
-        bindValue: 'id',
-        withImage: false,
-        items: () => [],
-    }
-);
+    const props = withDefaults(
+        defineProps<{
+            modelValue: any;
+            label?: string;
+            bindLabel?: string;
+            bindValue?: string;
+            withImage?: boolean;
+            items: any[];
+        }>(),
+        {
+            modelValue: null,
+            label: '',
+            bindLabel: 'name',
+            bindValue: 'id',
+            withImage: false,
+            items: () => [],
+        }
+    );
 
-const emit = defineEmits(['update:modelValue']);
+    const emit = defineEmits(['update:modelValue']);
 
-const comboBox = ref(null);
-const query = ref('');
-const selectedItem = ref(null);
-const filteredItems = computed(() =>
-    query.value === ''
-        ? props.items
-        : props.items.filter((item) => {
-              return item[props.bindLabel].toLowerCase().includes(query.value.toLowerCase());
-          })
-);
+    const comboBox = ref(null);
+    const query = ref('');
+    const selectedItem = ref(null);
+    const filteredItems = computed(() =>
+        query.value === ''
+            ? props.items
+            : props.items.filter((item) => {
+                  return item[props.bindLabel].toLowerCase().includes(query.value.toLowerCase());
+              })
+    );
 
-watch(
-    () => selectedItem.value,
-    (value) => {
-        emit('update:modelValue', value?.[props.bindValue]);
-    }
-);
+    watch(
+        () => selectedItem.value,
+        (value) => {
+            emit('update:modelValue', value?.[props.bindValue]);
+        }
+    );
 
-onMounted(() => {
-    selectedItem.value = props.modelValue[props.bindValue];
-});
+    onMounted(() => {
+        selectedItem.value = props.modelValue[props.bindValue];
+    });
 </script>
 
 <template>
@@ -68,7 +68,7 @@ onMounted(() => {
                 :display-value="(item: any) => item?.[bindLabel]" />
             <ComboboxButton class="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                 <span class="icon h-5 w-5 text-sm text-gray-400">
-                    <i class="far fa-angle-down"></i>
+                    <fa-icon :icon="['far', 'fa-angle-down']" />
                 </span>
             </ComboboxButton>
 
@@ -104,7 +104,7 @@ onMounted(() => {
                                 active ? 'text-white' : 'text-indigo-600',
                             ]">
                             <span class="icon h-5 w-5 text-sm">
-                                <i class="far fa-check"></i>
+                                <fa-icon :icon="['far', 'fa-check']" />
                             </span>
                             <!-- <CheckIcon class="h-5 w-5" aria-hidden="true" /> -->
                         </span>
