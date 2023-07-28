@@ -55,12 +55,6 @@
     function onDrop(event: DragEvent) {
         event.preventDefault();
         isDragging.value = false;
-
-        if (event.dataTransfer?.files[0].type.indexOf('file') === -1) {
-            // this.showErrorModal();
-            return;
-        }
-
         setFile(event.dataTransfer?.files[0]);
     }
 </script>

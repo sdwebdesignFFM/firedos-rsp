@@ -7,10 +7,12 @@
     import InputLabel from '@/Components/InputLabel.vue';
     import FileUploadVue from '@/Components/FileUpload.vue';
     import { ref } from 'vue';
+    import { File } from '../../../types/file';
 
     const props = defineProps<{
         folder?: Folder;
         folders: Folder[];
+        files?: File[];
     }>();
     const form = useForm({
         name: '',
@@ -179,11 +181,31 @@
                         <div class="absolute bottom-0 left-0 h-px w-screen bg-gray-300" />
                     </td>
                     <td class="hidden px-3 py-4 text-sm text-gray-500 sm:table-cell">{{ folder.name }}</td>
-                    <td class="hidden px-3 py-4 text-sm text-gray-500 md:table-cell">{{ folder.email }}</td>
-                    <td class="px-3 py-4 text-sm text-gray-500">{{ folder.role }}</td>
+                    <!-- <td class="hidden px-3 py-4 text-sm text-gray-500 md:table-cell">{{ folder.email }}</td> -->
+                    <!-- <td class="px-3 py-4 text-sm text-gray-500">{{ folder.role }}</td> -->
                     <td class="relative py-4 pl-3 text-right text-sm font-medium">
                         <a href="#" class="text-indigo-600 hover:text-indigo-900"
                             >Edit<span class="sr-only">, {{ folder.name }}</span></a
+                        >
+                    </td>
+                </tr>
+                <tr v-for="file in files" :key="file.id">
+                    <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
+                        <div class="flex items-center">
+                            <i class="fal fa-file mr-2 shrink-0 text-xl text-red-500"></i>
+                            <Link class="truncate font-semibold text-gray-900 hover:underline" :href="''">{{
+                                file.name
+                            }}</Link>
+                        </div>
+                        <div class="absolute bottom-0 right-full h-px w-screen bg-gray-300" />
+                        <div class="absolute bottom-0 left-0 h-px w-screen bg-gray-300" />
+                    </td>
+                    <td class="hidden px-3 py-4 text-sm text-gray-500 sm:table-cell">{{ file.name }}</td>
+                    <!-- <td class="hidden px-3 py-4 text-sm text-gray-500 md:table-cell">{{ folder.email }}</td> -->
+                    <!-- <td class="px-3 py-4 text-sm text-gray-500">{{ folder.role }}</td> -->
+                    <td class="relative py-4 pl-3 text-right text-sm font-medium">
+                        <a href="#" class="text-indigo-600 hover:text-indigo-900"
+                            >Edit<span class="sr-only">, {{ file.name }}</span></a
                         >
                     </td>
                 </tr>

@@ -30,15 +30,28 @@ class GetAccessibleFiles
             return collect();
         }
 
+
+
         return File::query()->whereIn('id', $fileIds)
             ->with('owner')
+            ->when(!$folder, function ($query) use ($user) {
+                $query->where(function ($query) use ($user) {
+                    $accessibleFolderIds = GetAccessibleFolders::run($user)
+                        ->pluck('id');
+                    $query->whereNull('folder_id')
+                        ->orWhereNotIn('folder_id', $accessibleFolderIds);
+                });
+            })
             ->get();
     }
 
     private function getOwnFileIds(User $user, Folder $folder = null)
     {
         return File::where('owner_id', $user->id)
-            ->when($folder, fn ($query) => $query->where('folder_id', $folder->id))
+            ->when(
+                $folder,
+                fn ($query) => $query->where('folder_id', $folder->id)
+            )
             ->pluck('id')
             ->toArray();
     }

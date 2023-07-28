@@ -46,7 +46,10 @@ class GetAccessibleFolders
     private function getOwnFolderIds(User $user, Folder $folder = null)
     {
         return Folder::where('owner_id', $user->id)
-            ->when($folder, fn ($query) => $query->where('parent_id', $folder->id))
+            ->when(
+                $folder,
+                fn ($query) => $query->where('parent_id', $folder->id)
+            )
             ->pluck('id')
             ->toArray();
     }

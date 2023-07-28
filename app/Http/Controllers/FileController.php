@@ -10,7 +10,6 @@ class FileController extends Controller
 {
     public function __invoke(StoreFileRequest $request)
     {
-        // TODO
         $this->authorize('create', File::class);
 
         StoreFolderFile::run($request->file('file'));
