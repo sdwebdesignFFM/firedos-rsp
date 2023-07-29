@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\GetAccessibleFiles;
 use App\Actions\GetAccessibleFolders;
-use App\Http\Requests\StoreFolderRequest;
+use App\Http\Requests\FolderRequest;
 use App\Models\Folder;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -19,7 +19,7 @@ class FolderController extends Controller
         ]);
     }
 
-    public function store(StoreFolderRequest $request)
+    public function store(FolderRequest $request)
     {
         if ($request->filled('parentId')) {
             $this->authorize('create', Folder::findOrFail($request->safe()->parentId));
@@ -67,6 +67,17 @@ class FolderController extends Controller
             'folders' => $folders = GetAccessibleFolders::run(auth()->user(), $folder),
             'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder)
         ]);
+    }
+
+    public function update(FolderRequest $request, Folder $folder)
+    {
+        $this->authorize('update', $folder);
+
+        $folder->update([
+            'name' => $request->safe()->name,
+        ]);
+
+        return back();
     }
 
     public function destroy(Folder $folder)

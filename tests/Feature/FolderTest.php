@@ -105,3 +105,17 @@ it('has a virtual path with rootFolder and subSubFolder access but no access to 
     $this->actingAs($user);
     expect($subSubFolder->virtual_path)->toEqual("{$subSubFolder->slug}");
 });
+
+it('creates a slug when creating or updating', function () {
+    $folder = Folder::factory()->create([
+        'name' => 'My Folder',
+    ]);
+
+    expect($folder->slug)->toEqual('my-folder');
+
+    $folder->update([
+        'name' => 'My Folder 2',
+    ]);
+
+    expect($folder->slug)->toEqual('my-folder-2');
+});

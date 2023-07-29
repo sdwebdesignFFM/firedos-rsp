@@ -78,6 +78,23 @@ it('can not create a new subfolder if the user has no assignment to parent folde
         ->assertForbidden();
 });
 
+it('can update a folders name', function () {
+    $user = User::factory()->create();
+    $rootFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+    ]);
+
+    $data = [
+        'name' => 'New Folder Name',
+    ];
+
+    $this->actingAs($user)
+        ->put(route('folders.update', $rootFolder->id), $data)
+        ->assertRedirect();
+
+    expect($rootFolder->fresh()->name)->toBe($data['name']);
+});
+
 it('has a list of accessible subfolders for a given folder', function () {
     $user = User::factory()->create();
     $ownRootFolder = Folder::factory()->create([

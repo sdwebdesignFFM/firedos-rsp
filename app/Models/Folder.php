@@ -32,6 +32,10 @@ class Folder extends Model
         static::creating(function (Folder $folder) {
             $folder->slug = Str::slug($folder->name);
         });
+
+        static::updating(function (Folder $folder) {
+            $folder->slug = Str::slug($folder->name);
+        });
     }
 
     public function owner()

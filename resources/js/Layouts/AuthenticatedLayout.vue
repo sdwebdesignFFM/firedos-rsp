@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import DesktopSidebar from './DesktopSidebar.vue';
-import MobileSidebar from './MobileSidebar.vue';
-import MainHeader from './MainHeader.vue';
-import { NConfigProvider, NThemeEditor, NDialogProvider, NMessageProvider } from 'naive-ui';
-import naiveUiTheme from '../naive-ui-theme-overrides.json';
-import Conversations from '../Components/Chat/Conversations.vue';
+    import { ref } from 'vue';
+    import DesktopSidebar from './DesktopSidebar.vue';
+    import MobileSidebar from './MobileSidebar.vue';
+    import MainHeader from './MainHeader.vue';
+    import { NConfigProvider, NThemeEditor, NDialogProvider, NMessageProvider } from 'naive-ui';
+    import naiveUiTheme from '../naive-ui-theme-overrides.json';
+    import Conversations from '../Components/Chat/Conversations.vue';
 
-const themeOverrides = naiveUiTheme;
+    const themeOverrides = naiveUiTheme;
 
-const open = ref(false);
+    const open = ref(false);
 </script>
 
 <template>
@@ -29,7 +29,7 @@ const open = ref(false);
                     <div class="lg:pl-72">
                         <MainHeader :open="open" @update:open="open = $event"></MainHeader>
                         <!-- Page Content -->
-                        <main class="py-10">
+                        <main id="drawer-target" class="relative h-full py-10">
                             <div class="px-4 sm:px-6 lg:px-10">
                                 <slot />
                             </div>

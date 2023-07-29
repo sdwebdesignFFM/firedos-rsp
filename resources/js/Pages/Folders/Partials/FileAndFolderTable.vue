@@ -7,7 +7,7 @@
     import { File } from '../../../types/file';
     import { ref } from 'vue';
     import FileAndFolderItem from './FileAndFolderItem.vue';
-    import FolderCreationModal from './FolderCreationModal.vue';
+    import FolderModal from './FolderModal.vue';
 
     const props = defineProps<{
         folder?: Folder;
@@ -16,7 +16,7 @@
     }>();
 
     const fileUpload = ref<InstanceType<typeof FileUploadVue> | null>(null);
-    const folderCreationModal = ref<InstanceType<typeof FolderCreationModal>>();
+    const folderModal = ref<InstanceType<typeof FolderModal>>();
     const downloadAnchor = ref<HTMLElement | null>(null);
 
     function download(id: number, asFolder = false) {
@@ -32,15 +32,19 @@
         fileUpload.value?.input?.click();
     }
 
-    function openFolderCreationModal() {
-        folderCreationModal.value?.showModal();
+    function openFolderModal() {
+        folderModal.value?.showModal();
+    }
+
+    function renameFolder(folder: Folder) {
+        folderModal.value?.showModal(folder);
     }
 </script>
 
 <template>
     <Head :title="folder?.name" v-if="folder" />
     <Breadcrumb :virtual_path="folder?.virtual_path" />
-    <FolderCreationModal ref="folderCreationModal" :folder="folder" />
+    <FolderModal ref="folderModal" :folder="folder" />
     <div class="mt-4 sm:flex sm:items-center">
         <div class="sm:flex-auto">
             <p class="mt-2 text-sm text-gray-700">
@@ -48,7 +52,7 @@
             </p>
         </div>
         <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">
-            <n-button @click="openFolderCreationModal()">
+            <n-button @click="openFolderModal()">
                 <template #icon>
                     <fa-icon icon="far fa-plus" class="text-sm" />
                 </template>
@@ -98,7 +102,8 @@
                     :key="folder.id"
                     :item="folder"
                     :asFolder="true"
-                    @download="download" />
+                    @download="download"
+                    @rename="renameFolder" />
                 <FileAndFolderItem
                     v-for="file in files"
                     :key="file.id"

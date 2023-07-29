@@ -7,13 +7,14 @@
     import { useDialog, NDropdown } from 'naive-ui';
     import { Link, router } from '@inertiajs/vue3';
     import FileIcon from './FileIcon.vue';
+    import { onMounted } from 'vue';
 
     const props = defineProps<{
         item: File | Folder;
         asFolder: boolean;
     }>();
 
-    const emit = defineEmits(['download']);
+    const emit = defineEmits(['download', 'rename']);
     const dialog = useDialog();
 
     const renderIcon = (icon: string[]) => {
@@ -51,15 +52,24 @@
         },
     ];
 
-    function handleSelect(type: 'download' | 'delete' | 'rename', id: number) {
+    onMounted(() => {
+        if (props.asFolder) {
+            options.splice(0, 2);
+        }
+    });
+
+    function handleSelect(type: 'download' | 'delete' | 'rename', item: Folder | File) {
         switch (type) {
             case 'download':
-                emit('download', id, props.asFolder);
+                emit('download', item.id, props.asFolder);
                 break;
             case 'delete':
                 dialog.warning({
-                    title: 'Delete File?',
-                    content: 'Are you sure you want to delete this file? This action cannot be undone.',
+                    title: 'Delete ' + (props.asFolder ? ' Folder' : ' File') + '?',
+                    content:
+                        'Are you sure you want to delete this ' +
+                        (props.asFolder ? 'folder' : 'file') +
+                        '? This action cannot be undone.',
                     transformOrigin: 'center',
                     positiveText: 'Delete',
                     positiveButtonProps: {
@@ -71,12 +81,14 @@
                     },
                     negativeText: 'Cancel',
                     onPositiveClick: () => {
-                        router.delete(route(props.asFolder ? 'folders.destroy' : 'files.destroy', id), {
+                        router.delete(route(props.asFolder ? 'folders.destroy' : 'files.destroy', item.id), {
                             preserveScroll: true,
                         });
                     },
                 });
-
+                break;
+            case 'rename':
+                emit('rename', item);
                 break;
             default:
                 break;
@@ -111,7 +123,7 @@
                 trigger="click"
                 size="small"
                 :options="options"
-                @select="handleSelect($event, item.id)">
+                @select="handleSelect($event, item)">
                 <button
                     class="icon hidden h-6 w-6 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white group-hover:flex">
                     <fa-icon :icon="['far', 'fa-ellipsis']" class="text-lg" />

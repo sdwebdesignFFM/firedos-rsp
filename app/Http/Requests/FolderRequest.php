@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use App\Rules\UniqueFolderOnSameLevelRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreFolderRequest extends FormRequest
+class FolderRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.

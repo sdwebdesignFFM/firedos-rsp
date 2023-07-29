@@ -103,6 +103,8 @@ Route::middleware('auth')->group(function () {
         ->name('folders.store');
     Route::get('/folders/{virtualFolderPath}', [FolderController::class, 'show'])
         ->name('folders.show')->where('virtualFolderPath', '.*');
+    Route::put('/folders/{folder}', [FolderController::class, 'update'])
+        ->name('folders.update');
     Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])
         ->name('folders.destroy');
     // Files
