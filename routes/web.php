@@ -6,6 +6,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\FileDownloadController;
 use App\Http\Controllers\FolderController;
 use App\Http\Controllers\FolderFileController;
 use App\Http\Controllers\ForumCategoryController;
@@ -105,8 +106,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])
         ->name('folders.destroy');
     // Files
-    Route::post('/files', FileController::class)
+    Route::get('/files/{file}/download', FileDownloadController::class)
+        ->name('files.download');
+    Route::post('/files', [FileController::class, 'store'])
         ->name('files.store');
+    Route::delete('/files/{file}', [FileController::class, 'destroy'])
+        ->name('files.destroy');
     Route::post('/folders/{folder}/files', FolderFileController::class)
         ->name('folders.files.store');
 });

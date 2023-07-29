@@ -51,7 +51,7 @@ it('can create a new root folder', function () {
         ->post(route('folders.store'), [
             'name' => 'New Folder',
         ])
-        ->assertRedirect();
+        ->assertRedirect(route('folders.index'));
 });
 
 it('can create a new subfolder', function () {

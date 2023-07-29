@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-    import FileAndFolderList from './Partials/FileAndFolderList.vue';
+    import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
     import { Folder } from '@/types/folder';
     import { Head } from '@inertiajs/vue3';
     import { File } from '../../types/file';
@@ -13,6 +13,6 @@
 <template>
     <AuthenticatedLayout>
         <Head title="Data Storage" />
-        <FileAndFolderList :folders="folders" :files="files" />
+        <FileAndFolderTable :folders="folders" :files="files" />
     </AuthenticatedLayout>
 </template>

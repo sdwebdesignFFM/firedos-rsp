@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\UniqueFolderOnSameLevelRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreFolderRequest extends FormRequest
@@ -22,7 +23,12 @@ class StoreFolderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                new UniqueFolderOnSameLevelRule($this->parentId ?? null)
+            ],
             'parentId' => 'nullable|exists:folders,id',
         ];
     }

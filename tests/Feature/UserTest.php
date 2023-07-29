@@ -259,3 +259,89 @@ it('can check folder delete permission', function () {
     expect($user->canDeleteFolder($indirectlyAssignedFolderWithReadPermission))->toBeFalse();
     expect($user->canDeleteFolder($indirectlyAssignedFolderWithDeletePermission))->toBeTrue();
 });
+
+it('can check file write permission', function () {
+    $user = User::factory()->create();
+    $ownFile = File::factory()->create(['owner_id' => $user->id]);
+    $unrelatedFile = File::factory()->create();
+
+    $directlyAssignedFileWithReadPermission = File::factory()->create();
+    Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'file_id' => $directlyAssignedFileWithReadPermission->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    $directlyAssignedFileWithWritePermission = File::factory()->create();
+    Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'file_id' => $directlyAssignedFileWithWritePermission->id,
+        'permission' => SharePermissionType::WRITE,
+    ]);
+
+    $indirectlyAssignedFileWithReadPermission = File::factory()->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    Share::factory()->create([
+        'group_id' => $group->id,
+        'file_id' => $indirectlyAssignedFileWithReadPermission->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    $indirectlyAssignedFileWithWritePermission = File::factory()->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    Share::factory()->create([
+        'group_id' => $group->id,
+        'file_id' => $indirectlyAssignedFileWithWritePermission->id,
+        'permission' => SharePermissionType::WRITE,
+    ]);
+
+    expect($user->canWriteFile($ownFile))->toBeTrue();
+    expect($user->canWriteFile($unrelatedFile))->toBeFalse();
+    expect($user->canWriteFile($directlyAssignedFileWithReadPermission))->toBeFalse();
+    expect($user->canWriteFile($directlyAssignedFileWithWritePermission))->toBeTrue();
+    expect($user->canWriteFile($indirectlyAssignedFileWithReadPermission))->toBeFalse();
+    expect($user->canWriteFile($indirectlyAssignedFileWithWritePermission))->toBeTrue();
+});
+
+it('can check file delete permission', function () {
+    $user = User::factory()->create();
+    $ownFile = File::factory()->create(['owner_id' => $user->id]);
+    $unrelatedFile = File::factory()->create();
+
+    $directlyAssignedFileWithReadPermission = File::factory()->create();
+    Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'file_id' => $directlyAssignedFileWithReadPermission->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    $directlyAssignedFileWithDeletePermission = File::factory()->create();
+    Share::factory()->create([
+        'shared_with_id' => $user->id,
+        'file_id' => $directlyAssignedFileWithDeletePermission->id,
+        'permission' => SharePermissionType::DELETE,
+    ]);
+
+    $indirectlyAssignedFileWithReadPermission = File::factory()->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    Share::factory()->create([
+        'group_id' => $group->id,
+        'file_id' => $indirectlyAssignedFileWithReadPermission->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    $indirectlyAssignedFileWithDeletePermission = File::factory()->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    Share::factory()->create([
+        'group_id' => $group->id,
+        'file_id' => $indirectlyAssignedFileWithDeletePermission->id,
+        'permission' => SharePermissionType::DELETE,
+    ]);
+
+    expect($user->canDeleteFile($ownFile))->toBeTrue();
+    expect($user->canDeleteFile($unrelatedFile))->toBeFalse();
+    expect($user->canDeleteFile($directlyAssignedFileWithReadPermission))->toBeFalse();
+    expect($user->canDeleteFile($directlyAssignedFileWithDeletePermission))->toBeTrue();
+    expect($user->canDeleteFile($indirectlyAssignedFileWithReadPermission))->toBeFalse();
+    expect($user->canDeleteFile($indirectlyAssignedFileWithDeletePermission))->toBeTrue();
+});

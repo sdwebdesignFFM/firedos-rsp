@@ -25,13 +25,17 @@ class FolderController extends Controller
             $this->authorize('create', Folder::findOrFail($request->safe()->parentId));
         }
 
-        Folder::create([
+        $folder = Folder::create([
             'name' => $request->safe()->name,
             'parent_id' => $request->safe()?->parentId ?? null,
             'owner_id' => auth()->id(),
         ]);
 
-        return back();
+        if (!$request->filled('parentId')) {
+            return redirect()->route('folders.index');
+        }
+
+        return redirect()->route('folders.show', $folder->virtualPath);
     }
 
     /**

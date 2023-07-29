@@ -154,4 +154,26 @@ class User extends Authenticatable
                 return $share->folder_id === $folder->id && $share->permission === SharePermissionType::DELETE;
             });
     }
+
+    public function canWriteFile(File $file)
+    {
+        return $this->id === $file->owner_id
+            || $this->directlyAssignedShares->contains(function ($share) use ($file) {
+                return $share->file_id === $file->id && $share->permission === SharePermissionType::WRITE;
+            })
+            || $this->indirectlyAssignedShares->contains(function ($share) use ($file) {
+                return $share->file_id === $file->id && $share->permission === SharePermissionType::WRITE;
+            });
+    }
+
+    public function canDeleteFile(File $file)
+    {
+        return $this->id === $file->owner_id
+            || $this->directlyAssignedShares->contains(function ($share) use ($file) {
+                return $share->file_id === $file->id && $share->permission === SharePermissionType::DELETE;
+            })
+            || $this->indirectlyAssignedShares->contains(function ($share) use ($file) {
+                return $share->file_id === $file->id && $share->permission === SharePermissionType::DELETE;
+            });
+    }
 }

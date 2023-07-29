@@ -24,6 +24,10 @@
         file: null as File | null,
     });
 
+    defineExpose({
+        input,
+    });
+
     function onFileChange(event: any) {
         const files = (event.target as HTMLInputElement).files as FileList;
         setFile(files[0]);

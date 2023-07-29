@@ -35,32 +35,20 @@ class FilePolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, File $file): bool
+    public function update(User $user, File $file): Response
     {
-        //
+        return $user->canWriteFile($file)
+            ? Response::allow()
+            : Response::deny('You do not have permission to update this file.');
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, File $file): bool
+    public function delete(User $user, File $file): Response
     {
-        //
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, File $file): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, File $file): bool
-    {
-        //
+        return $user->canDeleteFile($file)
+            ? Response::allow()
+            : Response::deny('You do not have permission to delete this file.');
     }
 }

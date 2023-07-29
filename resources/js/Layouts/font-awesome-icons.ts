@@ -31,6 +31,11 @@ import {
     faLanguage,
     faStar,
     faFileImage,
+    faDownload,
+    faTrashAlt,
+    faEdit,
+    faFilePdf,
+    faArrowsUpDownLeftRight,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -131,6 +136,11 @@ const icons = [
     fasFaListOl,
     fasFaBroomWide,
     fasFaPaperPlane,
+    faDownload,
+    faTrashAlt,
+    faEdit,
+    faFilePdf,
+    faArrowsUpDownLeftRight,
 ];
 
 library.add(...icons);
