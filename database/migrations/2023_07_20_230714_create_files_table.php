@@ -14,8 +14,8 @@ return new class extends Migration
     {
         Schema::create('files', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('folder_id')->nullable()->constrained();
-            $table->foreignIdFor(User::class, 'owner_id')->constrained('users');
+            $table->foreignId('folder_id')->index()->nullable()->constrained();
+            $table->foreignIdFor(User::class, 'owner_id')->index()->constrained('users');
             $table->string('name');
             $table->string('path');
             $table->string('mime_type');

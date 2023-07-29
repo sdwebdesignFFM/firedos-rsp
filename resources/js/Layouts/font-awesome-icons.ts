@@ -30,6 +30,7 @@ import {
     faInfoCircle,
     faLanguage,
     faStar,
+    faFileImage,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -70,6 +71,7 @@ import {
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
+    faFileImage,
     faPlus,
     faUserSecret,
     faUser,

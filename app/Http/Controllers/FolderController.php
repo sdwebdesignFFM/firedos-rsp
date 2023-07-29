@@ -14,8 +14,8 @@ class FolderController extends Controller
     public function index()
     {
         return Inertia::render('Folders/Index', [
-            'folders' => GetAccessibleFolders::run(auth()->user()),
-            'files' => GetAccessibleFiles::run(auth()->user()),
+            'folders' => $folders = GetAccessibleFolders::run(auth()->user()),
+            'files' => GetAccessibleFiles::run(auth()->user(), $folders),
         ]);
     }
 
@@ -60,8 +60,8 @@ class FolderController extends Controller
 
         return Inertia::render('Folders/Show', [
             'folder' => $folder,
-            'folders' => GetAccessibleFolders::run(auth()->user(), $folder),
-            'files' => GetAccessibleFiles::run(auth()->user(), $folder)
+            'folders' => $folders = GetAccessibleFolders::run(auth()->user(), $folder),
+            'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder)
         ]);
     }
 

@@ -8,6 +8,7 @@
     import FileUploadVue from '@/Components/FileUpload.vue';
     import { ref } from 'vue';
     import { File } from '../../../types/file';
+    import FileIcon from './FileIcon.vue';
 
     const props = defineProps<{
         folder?: Folder;
@@ -171,7 +172,7 @@
             <tbody>
                 <tr v-for="folder in folders" :key="folder.id">
                     <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
-                        <fa-icon icon="fas fa-folders" class="mr-2 text-xl text-red-500" />
+                        <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" />
                         <Link
                             class="font-semibold text-gray-900 hover:underline"
                             :href="route('folders.show', folder.virtual_path)"
@@ -192,7 +193,7 @@
                 <tr v-for="file in files" :key="file.id">
                     <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
                         <div class="flex items-center">
-                            <fa-icon icon="fal fa-file" class="mr-2 shrink-0 text-xl text-red-500" />
+                            <FileIcon :file="file" class="mr-2 w-6 shrink-0 text-xl text-red-500" />
                             <Link class="truncate font-semibold text-gray-900 hover:underline" :href="''">{{
                                 file.name
                             }}</Link>

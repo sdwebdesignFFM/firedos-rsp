@@ -17,23 +17,19 @@ class GetAccessibleFolders
     public function handle(User $user, Folder $folder = null): Collection
     {
         $ownFolderIds = $this->getOwnFolderIds($user, $folder);
-        $directlyAssignedFolderIds = $this->getDirectlyAssignedFolderIds($user, $folder);
-        $indirectlyAssignedFolderIds = $this->getIndirectlyAssignedFolderIds($user, $folder);
+        $directlyAssignedFolderIds = $this->getAssignedFolderIds($user, $folder, 'directlyAssignedShares');
+        $indirectlyAssignedFolderIds = $this->getAssignedFolderIds($user, $folder, 'indirectlyAssignedShares');
 
-        $folderIds = array_unique(
-            array_merge(
-                $ownFolderIds,
-                $directlyAssignedFolderIds,
-                $indirectlyAssignedFolderIds
-            )
-        );
+        $folderIds = $ownFolderIds
+            ->concat($directlyAssignedFolderIds)
+            ->concat($indirectlyAssignedFolderIds)
+            ->unique();
 
-        if (count($folderIds) === 0) {
+        if ($folderIds->isEmpty()) {
             return collect();
         }
 
         return Folder::query()->whereIn('id', $folderIds)
-            ->with('owner')
             ->when(!$folder, function ($query) use ($folderIds) {
                 $query->where(function ($query) use ($folderIds) {
                     $query->whereNull('parent_id')
@@ -43,40 +39,25 @@ class GetAccessibleFolders
             ->get();
     }
 
-    private function getOwnFolderIds(User $user, Folder $folder = null)
+    private function getOwnFolderIds(User $user, Folder $folder = null): Collection
     {
-        return Folder::where('owner_id', $user->id)
+        return Folder::query()->where('owner_id', $user->id)
             ->when(
                 $folder,
                 fn ($query) => $query->where('parent_id', $folder->id)
             )
-            ->pluck('id')
-            ->toArray();
+            ->pluck('id');
     }
 
-    private function getDirectlyAssignedFolderIds(User $user, Folder $folder = null)
+    private function getAssignedFolderIds(User $user, Folder $folder = null, string $relation)
     {
-        return $user->directlyAssignedShares()
+        return $user->{$relation}()
             ->whereHas('folder')
             ->when($folder, fn ($query) => $query->whereHas(
                 'folder',
                 fn ($query) => $query->where('parent_id', $folder->id)
             ))
             ->get()
-            ->pluck('folder_id')
-            ->toArray();
-    }
-
-    private function getIndirectlyAssignedFolderIds(User $user, Folder $folder = null)
-    {
-        return $user->indirectlyAssignedShares()
-            ->whereHas('folder')
-            ->when($folder, fn ($query) => $query->whereHas(
-                'folder',
-                fn ($query) => $query->where('parent_id', $folder->id)
-            ))
-            ->get()
-            ->pluck('folder_id')
-            ->toArray();
+            ->pluck('folder_id');
     }
 }

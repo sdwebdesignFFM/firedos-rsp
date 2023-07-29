@@ -12,31 +12,29 @@ class GetAccessibleFiles
 {
     use AsAction;
 
-    public function handle(User $user, Folder $folder = null): Collection
+    public function handle(User $user, Collection $accessibleFolders = null, Folder $folder = null): Collection
     {
+        if ($accessibleFolders === null) {
+            $accessibleFolders = GetAccessibleFolders::run($user, $folder);
+        }
+
         $ownFileIds = $this->getOwnFileIds($user, $folder);
-        $directlyAssignedFileIds = $this->getDirectlyAssignedFileIds($user, $folder);
-        $indirectlyAssignedFileIds = $this->getIndirectlyAssignedFileIds($user, $folder);
+        $directlyAssignedFileIds = $this->getAssignedFileIds($user, $folder, 'directlyAssignedShares');
+        $indirectlyAssignedFileIds = $this->getAssignedFileIds($user, $folder, 'indirectlyAssignedShares');
 
-        $fileIds = array_unique(
-            array_merge(
-                $ownFileIds,
-                $directlyAssignedFileIds,
-                $indirectlyAssignedFileIds
-            )
-        );
+        $fileIds = $ownFileIds
+            ->concat($directlyAssignedFileIds)
+            ->concat($indirectlyAssignedFileIds)
+            ->unique();
 
-        if (count($fileIds) === 0) {
+        if ($fileIds->isEmpty()) {
             return collect();
         }
 
-
-
         return File::query()->whereIn('id', $fileIds)
-            ->with('owner')
-            ->when(!$folder, function ($query) use ($user) {
-                $query->where(function ($query) use ($user) {
-                    $accessibleFolderIds = GetAccessibleFolders::run($user)
+            ->when(!$folder, function ($query) use ($accessibleFolders) {
+                $query->where(function ($query) use ($accessibleFolders) {
+                    $accessibleFolderIds = $accessibleFolders
                         ->pluck('id');
                     $query->whereNull('folder_id')
                         ->orWhereNotIn('folder_id', $accessibleFolderIds);
@@ -52,33 +50,18 @@ class GetAccessibleFiles
                 $folder,
                 fn ($query) => $query->where('folder_id', $folder->id)
             )
-            ->pluck('id')
-            ->toArray();
+            ->pluck('id');
     }
 
-    private function getDirectlyAssignedFileIds(User $user, Folder $folder = null)
+    private function getAssignedFileIds(User $user, Folder $folder = null, string $relation)
     {
-        return $user->directlyAssignedShares()
+        return $user->{$relation}()
             ->whereHas('file')
             ->when($folder, fn ($query) => $query->whereHas(
                 'file',
                 fn ($query) => $query->where('folder_id', $folder->id)
             ))
             ->get()
-            ->pluck('file_id')
-            ->toArray();
-    }
-
-    private function getIndirectlyAssignedFileIds(User $user, Folder $folder = null)
-    {
-        return $user->indirectlyAssignedShares()
-            ->whereHas('file')
-            ->when($folder, fn ($query) => $query->whereHas(
-                'file',
-                fn ($query) => $query->where('folder_id', $folder->id)
-            ))
-            ->get()
-            ->pluck('file_id')
-            ->toArray();
+            ->pluck('file_id');
     }
 }

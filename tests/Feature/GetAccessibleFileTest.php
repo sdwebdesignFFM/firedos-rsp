@@ -184,7 +184,7 @@ it('should return all accessible files for a given rootFolder', function () {
         'folder_id' => $unrelatedRootFolder->id,
     ]);
 
-    $accessibleFiles = GetAccessibleFiles::run($user, $ownRootFolder);
+    $accessibleFiles = GetAccessibleFiles::run(user: $user, folder: $ownRootFolder);
 
     expect($accessibleFiles->pluck('id'))->toEqual(collect([
         $ownFilesFromRootFolder->pluck('id'),
@@ -222,7 +222,10 @@ it('should return all accessible files for a given subFolder', function () {
         'file_id' => $indirectlyAssignedSubFolderFile->id,
     ]);
 
-    $accessibleFiles = GetAccessibleFiles::run($user, $assignedSubFolderFromUnrelatedRootFolder);
+    $accessibleFiles = GetAccessibleFiles::run(
+        user: $user,
+        folder: $assignedSubFolderFromUnrelatedRootFolder
+    );
     expect($accessibleFiles->pluck('id'))->toEqual(collect([
         $assignedSubFolderFile->id,
         $indirectlyAssignedSubFolderFile->id,
