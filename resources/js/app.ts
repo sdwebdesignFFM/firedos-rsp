@@ -19,6 +19,7 @@ createInertiaApp({
         const meta = document.createElement('meta');
         meta.name = 'naive-ui-style';
         document.head.appendChild(meta);
+        el.classList.add('h-full');
         app.use(plugin).use(ZiggyVue, Ziggy).component('fa-icon', FontAwesomeIcon).mount(el);
     },
     progress: {

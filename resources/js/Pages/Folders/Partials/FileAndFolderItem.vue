@@ -14,7 +14,7 @@
         asFolder: boolean;
     }>();
 
-    const emit = defineEmits(['download', 'rename']);
+    const emit = defineEmits(['download', 'rename', 'select']);
     const dialog = useDialog();
 
     const renderIcon = (icon: string[]) => {
@@ -97,7 +97,7 @@
 </script>
 
 <template>
-    <tr class="group focus-within:bg-gray-200 hover:bg-gray-200">
+    <tr class="group focus-within:bg-gray-200 hover:bg-gray-200" @click="$emit('select')">
         <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
             <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" v-if="asFolder" />
             <FileIcon :file="(item as File)" class="mr-2 w-6 shrink-0 text-xl text-red-500" v-else />
