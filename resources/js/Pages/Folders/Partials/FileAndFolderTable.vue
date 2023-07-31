@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { Folder } from '@/types/folder';
-    import { Head } from '@inertiajs/vue3';
+    import { Head, Link, router } from '@inertiajs/vue3';
     import Breadcrumb from './Breadcrumb.vue';
     import { NButton } from 'naive-ui';
     import FileUploadVue from '@/Components/FileUpload.vue';
@@ -51,6 +51,67 @@
             selectedItem.value = item as File;
         }
         isActiveInlayDrawer.value = true;
+    }
+
+    function dragStart(e: DragEvent, fileOrFolder: Folder | File) {
+        if (!e.dataTransfer || !e.target) {
+            return;
+        }
+        e.dataTransfer.setData('text/plain', JSON.stringify(fileOrFolder));
+    }
+
+    function dragEnd(e: DragEvent) {
+        e.preventDefault();
+    }
+
+    function dragOver(e: DragEvent) {
+        e.preventDefault();
+
+        if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+            (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
+        }
+    }
+
+    function dragLeave(e: DragEvent) {
+        e.preventDefault();
+
+        if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+            (e.target as HTMLElement).parentElement?.classList.remove('bg-gray-200');
+        }
+    }
+
+    function drop(e: DragEvent, target: Folder | File) {
+        e.preventDefault();
+
+        if (!e.dataTransfer) {
+            return;
+        }
+
+        const fileOrFolder = JSON.parse(e.dataTransfer.getData('text/plain')) as Folder | File;
+
+        if (!fileOrFolder) {
+            return;
+        }
+
+        if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+            (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
+        }
+
+        moveFileOrFolder(fileOrFolder, target);
+    }
+
+    function moveFileOrFolder(item: Folder | File, target: Folder | File) {
+        if ('folder_id' in item) {
+            router.put(route('files.update', item.id), {
+                name: item.name,
+                folderId: target.id,
+            });
+        } else {
+            router.put(route('folders.update', item.id), {
+                name: item.name,
+                parentId: target.id,
+            });
+        }
     }
 </script>
 
@@ -111,8 +172,31 @@
                     </tr>
                 </thead>
                 <tbody>
+                    <!-- <tr
+                        class="hover:bg-gray-200"
+                        v-if="folder"
+                        @click="showMetaData(folder, 'folder')"
+                        @drop="drop($event, folder)"
+                        @dragover="dragOver"
+                        @dragleave="dragLeave">
+                        <td class="px-3 py-4" colspan="4">
+                            <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" />
+                            <Link
+                                @click="$event.stopPropagation()"
+                                class="font-semibold text-gray-900 hover:underline"
+                                :href="route('folders.show', (folder as Folder).virtual_path)"
+                                >...</Link
+                            >
+                        </td>
+                    </tr> -->
                     <FileAndFolderItem
                         v-for="folder in folders"
+                        draggable="true"
+                        @dragstart="dragStart($event, folder)"
+                        @dragend="dragEnd($event)"
+                        @dragover="dragOver"
+                        @dragleave="dragLeave"
+                        @drop="drop($event, folder)"
                         :key="folder.id"
                         :item="folder"
                         :asFolder="true"
@@ -121,6 +205,12 @@
                         @select="showMetaData(folder, 'folder')" />
                     <FileAndFolderItem
                         v-for="file in files"
+                        draggable="true"
+                        @dragstart="dragStart($event, file)"
+                        @dragend="dragEnd($event)"
+                        @dragover="dragOver"
+                        @dragleave="dragLeave"
+                        @drop="drop($event, file)"
                         :key="file.id"
                         :item="file"
                         :asFolder="false"

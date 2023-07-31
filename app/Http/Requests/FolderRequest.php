@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Rules\UniqueFolderOnSameLevelRule;
+use App\Rules\WritableParentFolderRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class FolderRequest extends FormRequest
@@ -27,9 +28,14 @@ class FolderRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
+                'regex:/^[a-zA-Z0-9_\- ]+$/',
                 new UniqueFolderOnSameLevelRule($this->parentId ?? null)
             ],
-            'parentId' => 'nullable|exists:folders,id',
+            'parentId' => [
+                'nullable',
+                'exists:folders,id',
+                new WritableParentFolderRule()
+            ]
         ];
     }
 }

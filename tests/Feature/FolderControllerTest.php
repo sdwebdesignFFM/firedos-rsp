@@ -75,7 +75,7 @@ it('can not create a new subfolder if the user has no assignment to parent folde
             'name' => 'New Folder',
             'parentId' => $parentFolder->id,
         ])
-        ->assertForbidden();
+        ->assertInvalid('parentId');
 });
 
 it('can update a folders name', function () {

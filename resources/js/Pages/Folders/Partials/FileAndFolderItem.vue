@@ -102,6 +102,7 @@
             <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" v-if="asFolder" />
             <FileIcon :file="(item as File)" class="mr-2 w-6 shrink-0 text-xl text-red-500" v-else />
             <Link
+                @click="$event.stopPropagation()"
                 class="font-semibold text-gray-900 hover:underline"
                 :href="route('folders.show', (item as Folder).virtual_path)"
                 v-if="asFolder"

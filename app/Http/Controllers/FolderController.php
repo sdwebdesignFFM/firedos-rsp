@@ -75,6 +75,7 @@ class FolderController extends Controller
 
         $folder->update([
             'name' => $request->safe()->name,
+            'parent_id' => $request->safe()->parentId ?? $folder->parent_id,
         ]);
 
         return back();

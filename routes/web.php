@@ -112,6 +112,8 @@ Route::middleware('auth')->group(function () {
         ->name('files.download');
     Route::post('/files', [FileController::class, 'store'])
         ->name('files.store');
+    Route::put('/files/{file}', [FileController::class, 'update'])
+        ->name('files.update');
     Route::delete('/files/{file}', [FileController::class, 'destroy'])
         ->name('files.destroy');
     Route::post('/folders/{folder}/files', FolderFileController::class)
