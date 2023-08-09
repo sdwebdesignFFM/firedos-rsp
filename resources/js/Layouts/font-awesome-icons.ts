@@ -35,6 +35,7 @@ import {
     faTrashAlt,
     faEdit,
     faFilePdf,
+    faFile,
     faArrowsUpDownLeftRight,
 } from '@fortawesome/pro-regular-svg-icons';
 
@@ -140,6 +141,7 @@ const icons = [
     faTrashAlt,
     faEdit,
     faFilePdf,
+    faFile,
     faArrowsUpDownLeftRight,
 ];
 

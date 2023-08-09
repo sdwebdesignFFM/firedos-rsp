@@ -11,6 +11,8 @@
         item: File | Folder | null;
     }>();
 
+    const emit = defineEmits(['close']);
+
     const isMounted = ref(false);
     const isFolder = ref(false);
 
@@ -43,7 +45,10 @@
             <div
                 class="fixed bottom-0 right-0 top-16 flex h-full w-80 bg-white shadow-xl ring-1 ring-black ring-opacity-5"
                 v-if="isActiveInlayDrawer">
-                <div class="flex w-full flex-col gap-y-10 border border-gray-100 px-4 py-6">
+                <div class="relative flex w-full flex-col gap-y-10 border border-gray-100 px-4 py-6">
+                    <button class="absolute right-4 top-4 h-5 w-5 rounded hover:bg-gray-100" @click="$emit('close')">
+                        <fa-icon :icon="['far', 'fa-times']" />
+                    </button>
                     <h2 class="text-base font-semibold text-gray-900">{{ item?.name }}</h2>
                     <div class="flex justify-center">
                         <fa-icon :icon="['fas', 'fa-folders']" class="text-7xl text-red-500" v-if="isFolder" />

@@ -8,7 +8,7 @@
     import { ref, inject, Ref } from 'vue';
     import FileAndFolderItem from './FileAndFolderItem.vue';
     import FolderModal from './FolderModal.vue';
-    import {} from 'vue';
+    import FileModal from './FileModal.vue';
     import FileAndFolderMeta from './FileAndFolderMeta.vue';
 
     const props = defineProps<{
@@ -19,8 +19,11 @@
 
     const fileUpload = ref<InstanceType<typeof FileUploadVue> | null>(null);
     const folderModal = ref<InstanceType<typeof FolderModal>>();
+    const fileModal = ref<InstanceType<typeof FileModal>>();
+
     const downloadAnchor = ref<HTMLElement | null>(null);
     const isActiveInlayDrawer = inject<Ref<boolean>>('isActiveInlayDrawer')!;
+    const toggleInlayDrawer = inject<(isActive: boolean) => void>('toggleInlayDrawer');
     const selectedItem = ref<Folder | File | null>(null);
 
     function download(id: number, asFolder = false) {
@@ -42,6 +45,12 @@
 
     function renameFolder(folder: Folder) {
         folderModal.value?.showModal(folder);
+    }
+
+    function renameFile(file: File) {
+        console.log(file);
+
+        fileModal.value?.showModal(file);
     }
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
@@ -113,11 +122,17 @@
             });
         }
     }
+
+    function closeDrawer() {
+        toggleInlayDrawer!(false);
+        selectedItem.value = null;
+    }
 </script>
 
 <template>
     <Head :title="folder?.name" v-if="folder" />
     <FolderModal ref="folderModal" :folder="folder" />
+    <FileModal ref="fileModal" />
     <div class="flex h-full flex-1 flex-col">
         <Breadcrumb :virtual_path="folder?.virtual_path" />
         <div class="mt-4 sm:flex sm:items-center">
@@ -215,11 +230,12 @@
                         :item="file"
                         :asFolder="false"
                         @download="download"
+                        @rename="renameFile"
                         @select="showMetaData(file, 'file')" />
                 </tbody>
             </table>
         </div>
         <a ref="downloadAnchor" href="" class="hidden"></a>
     </div>
-    <FileAndFolderMeta :item="selectedItem" :is-active-inlay-drawer="!!selectedItem" />
+    <FileAndFolderMeta :item="selectedItem" :is-active-inlay-drawer="!!selectedItem" @close="closeDrawer()" />
 </template>

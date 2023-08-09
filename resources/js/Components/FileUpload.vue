@@ -1,5 +1,7 @@
 <script setup lang="ts">
     import { useForm } from '@inertiajs/vue3';
+    import { useDialog } from 'naive-ui';
+    import { h } from 'vue';
     import { ref } from 'vue';
 
     const props = defineProps({
@@ -18,6 +20,7 @@
         },
     });
 
+    const dialog = useDialog();
     const isDragging = ref(false);
     const input = ref<HTMLInputElement>();
     const form = useForm({
@@ -43,6 +46,24 @@
             onSuccess: () => {
                 form.reset();
             },
+            onError: (err) => {
+                form.reset();
+                console.log(err);
+                showErrorDialog(err);
+            },
+        });
+    }
+
+    function showErrorDialog(err: any) {
+        dialog.error({
+            title: 'Error',
+            content: () =>
+                h(
+                    'ul',
+                    {},
+                    Object.values(err).map((error: any) => h('li', { class: 'list-disc ml-6' }, error))
+                ),
+            positiveText: "OK, I'm sorry",
         });
     }
 
@@ -94,7 +115,7 @@
                 </div>
                 <div class="text-center">
                     <strong class="hover:underline">Click here</strong> to upload a file or drag and drop a file from
-                    your computer.
+                    your computer. (max 50MB)
                 </div>
             </label>
         </div>

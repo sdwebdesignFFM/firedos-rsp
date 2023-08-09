@@ -126,7 +126,8 @@
                 :options="options"
                 @select="handleSelect($event, item)">
                 <button
-                    class="icon hidden h-6 w-6 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white group-hover:flex">
+                    class="icon hidden h-6 w-6 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white group-hover:flex"
+                    @click="$event.stopPropagation()">
                     <fa-icon :icon="['far', 'fa-ellipsis']" class="text-lg" />
                 </button>
             </n-dropdown>

@@ -22,7 +22,7 @@ class StoreFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => 'required|file|max:5000',
+            'file' => 'required|file|max:50000|mimes:pdf,docx,doc,xlsx,xls,pptx,ppt,txt,zip',
         ];
     }
 }
