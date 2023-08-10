@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Comment;
+use App\Models\File;
 use App\Models\ForumPost;
 use App\Models\StickyNote;
 use App\Services\DeepLService;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
             'sticky_note' => StickyNote::class,
             'comment' => Comment::class,
             'post' => ForumPost::class,
+            'file' => File::class,
         ]);
     }
 }

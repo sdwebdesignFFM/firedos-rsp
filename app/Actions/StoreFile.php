@@ -7,7 +7,7 @@ use App\Models\Folder;
 use Illuminate\Http\UploadedFile;
 use Lorisleiva\Actions\Concerns\AsAction;
 
-class StoreFolderFile
+class StoreFile
 {
     use AsAction;
 

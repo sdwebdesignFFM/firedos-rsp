@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\StoreFolderFile;
+use App\Actions\AssignTagsToModel;
+use App\Actions\StoreFile;
 use App\Http\Requests\StoreFileRequest;
 use App\Models\Folder;
 
@@ -12,7 +13,9 @@ class FolderFileController extends Controller
     {
         $this->authorize('update', $folder);
 
-        StoreFolderFile::run($request->file('file'), $folder);
+        $file = StoreFile::run($request->file('file'), $folder);
+
+        $request->whenFilled('tags', fn ($tags) => AssignTagsToModel::run($tags, $file));
 
         return back();
     }

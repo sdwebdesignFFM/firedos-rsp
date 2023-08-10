@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\StoreFolderFile;
+use App\Actions\AssignTagsToModel;
+use App\Actions\StoreFile;
 use Illuminate\Support\Str;
 use App\Http\Requests\StoreFileRequest;
 use App\Http\Requests\UpdateFileRequest;
@@ -14,7 +15,9 @@ class FileController extends Controller
     {
         $this->authorize('create', File::class);
 
-        StoreFolderFile::run($request->file('file'));
+        $file = StoreFile::run($request->file('file'));
+
+        $request->whenFilled('tags', fn ($tags) => AssignTagsToModel::run($tags, $file));
 
         return back();
     }

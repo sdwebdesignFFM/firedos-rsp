@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Taggable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 class File extends Model
 {
     use HasFactory;
+    use Taggable;
 
     protected $fillable = [
         'folder_id',
@@ -19,6 +21,8 @@ class File extends Model
         'size',
         'extension',
     ];
+
+    protected $with = ['tags'];
 
     protected static function boot()
     {

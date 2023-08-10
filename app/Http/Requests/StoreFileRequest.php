@@ -23,6 +23,8 @@ class StoreFileRequest extends FormRequest
     {
         return [
             'file' => 'required|file|max:50000|mimes:pdf,docx,doc,xlsx,xls,pptx,ppt,txt,zip',
+            'tags' => 'nullable|array',
+            'tags.*' => 'string|max:255',
         ];
     }
 }
