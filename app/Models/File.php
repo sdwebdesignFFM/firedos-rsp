@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Shareable;
 use App\Models\Traits\Taggable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ class File extends Model
 {
     use HasFactory;
     use Taggable;
+    use Shareable;
 
     protected $fillable = [
         'folder_id',
@@ -41,10 +43,5 @@ class File extends Model
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');
-    }
-
-    public function shares()
-    {
-        return $this->hasMany(Share::class);
     }
 }

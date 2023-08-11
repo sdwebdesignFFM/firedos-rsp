@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\GetAccessibleFolders;
+use App\Models\Traits\Shareable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ class Folder extends Model
 {
     use HasFactory;
     use HasRecursiveRelationships;
+    use Shareable;
 
     protected $fillable = [
         'name',
@@ -46,11 +48,6 @@ class Folder extends Model
     public function files()
     {
         return $this->hasMany(File::class);
-    }
-
-    public function shares()
-    {
-        return $this->hasMany(Share::class);
     }
 
     protected function virtualPath(): Attribute

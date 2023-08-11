@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
 use App\Models\Share;
@@ -32,8 +33,7 @@ it('has many files', function () {
 });
 
 it('has many shares', function () {
-    $folder = Folder::factory()->hasShares(4)->create();
-
+    $folder = Folder::factory()->has(Share::factory(4))->create();
     expect($folder->shares)->toHaveCount(4);
     expect($folder->shares->first())->toBeInstanceOf(Share::class);
 });
@@ -68,9 +68,9 @@ it('has a virtual path with no rootFolder access', function () {
     $subFolder = Folder::factory()->create([
         'parent_id' => $rootFolder->id,
     ]);
-    $share = Share::factory()->create([
+    $subFolder->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $subFolder->id,
+        'permission' => SharePermissionType::READ,
     ]);
 
     $subSubFolder = Folder::factory()->create([
@@ -97,9 +97,9 @@ it('has a virtual path with rootFolder and subSubFolder access but no access to 
         'owner_id' => $user->id,
         'parent_id' => $subFolder->id,
     ]);
-    $share = Share::factory()->create([
+    $subSubFolder->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $subSubFolder->id,
+        'permission' => SharePermissionType::READ,
     ]);
 
     $this->actingAs($user);

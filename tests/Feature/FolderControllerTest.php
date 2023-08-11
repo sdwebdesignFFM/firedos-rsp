@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Enums\SharePermissionType;
 use App\Models\Folder;
 use App\Models\Group;
 use App\Models\Share;
@@ -19,18 +20,18 @@ it('has a list of accessible root folders', function () {
     $assignedRootFolder = Folder::factory()->create([
         'parent_id' => null,
     ]);
-    $share = Share::factory()->create([
+    $assignedRootFolder->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $assignedRootFolder->id,
+        'permission' => SharePermissionType::READ,
     ]);
 
     $groupAssignedRootFolder = Folder::factory()->create([
         'parent_id' => null,
     ]);
     $group = Group::factory()->hasAttached($user)->create();
-    $groupShare = Share::factory()->create([
+    $groupAssignedRootFolder->shares()->create([
         'group_id' => $group->id,
-        'folder_id' => $groupAssignedRootFolder->id,
+        'permission' => SharePermissionType::READ,
     ]);
 
     $this->actingAs($user)
@@ -66,6 +67,50 @@ it('can create a new subfolder', function () {
             'parentId' => $parentFolder->id,
         ])
         ->assertRedirect();
+});
+
+it('can create a new folder and share it with internal users and groups', function () {
+    $user = User::factory()->create();
+    $parentFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+    ]);
+
+    $anotherUser = User::factory()->create();
+    $group = Group::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('folders.store'), [
+            'name' => 'New Folder',
+            'parentId' => $parentFolder->id,
+            'shareWithUsers' => [
+                [
+                    'id' => $anotherUser->id,
+                    'permission' => SharePermissionType::READ->value,
+                ]
+            ],
+            'shareWithGroups' => [
+                [
+                    'id' => $group->id,
+                    'permission' => SharePermissionType::READ->value,
+                ]
+            ],
+        ])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('folders', [
+        'name' => 'New Folder',
+        'parent_id' => $parentFolder->id,
+    ]);
+
+    $this->assertDatabaseHas('shares', [
+        'shareable_id' => $parentFolder->children()->first()->id,
+        'shared_with_id' => $anotherUser->id,
+    ]);
+
+    $this->assertDatabaseHas('shares', [
+        'shareable_id' => $parentFolder->children()->first()->id,
+        'group_id' => $group->id,
+    ]);
 });
 
 it('can not create a new subfolder if the user has no assignment to parent folder', function () {
@@ -113,19 +158,21 @@ it('has a list of accessible subfolders for a given folder', function () {
     $assignedSubFolderFromUnrelatedRootFolder = Folder::factory()->create([
         'parent_id' => $unrelatedRootFolder->id,
     ]);
-    $share = Share::factory()->create([
-        'shared_with_id' => $user->id,
-        'folder_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
-    ]);
+    $share = Share::factory()
+        ->for($assignedSubFolderFromUnrelatedRootFolder, 'shareable')
+        ->create([
+            'shared_with_id' => $user->id,
+        ]);
 
     $assignedSubFolder = Folder::factory()->create([
         'owner_id' => $user->id,
         'parent_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
     ]);
-    $subFolderShare = Share::factory()->create([
-        'shared_with_id' => $user->id,
-        'folder_id' => $assignedSubFolder->id,
-    ]);
+    $subFolderShare = Share::factory()
+        ->for($assignedSubFolder, 'shareable')
+        ->create([
+            'shared_with_id' => $user->id,
+        ]);
 
     $this->actingAs($user)
         ->get(route('folders.show', $assignedSubFolderFromUnrelatedRootFolder->virtualPath))

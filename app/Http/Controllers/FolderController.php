@@ -31,6 +31,13 @@ class FolderController extends Controller
             'owner_id' => auth()->id(),
         ]);
 
+        if ($request->filled('shareWithUsers') || $request->filled('shareWithGroups')) {
+            $folder->share(
+                users: $request->safe()->shareWithUsers ?? [],
+                groups: $request->safe()->shareWithGroups ?? []
+            );
+        }
+
         if (!$request->filled('parentId')) {
             return redirect()->route('folders.index');
         }

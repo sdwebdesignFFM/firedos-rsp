@@ -56,12 +56,13 @@ class GetAccessibleFiles
     private function getAssignedFileIds(User $user, Folder $folder = null, string $relation)
     {
         return $user->{$relation}()
-            ->whereHas('file')
-            ->when($folder, fn ($query) => $query->whereHas(
-                'file',
+            ->whereHasMorph('shareable', File::class)
+            ->when($folder, fn ($query) => $query->whereHasMorph(
+                'shareable',
+                File::class,
                 fn ($query) => $query->where('folder_id', $folder->id)
             ))
             ->get()
-            ->pluck('file_id');
+            ->pluck('shareable_id');
     }
 }

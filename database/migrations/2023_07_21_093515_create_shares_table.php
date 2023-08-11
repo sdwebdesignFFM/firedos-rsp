@@ -14,14 +14,7 @@ return new class extends Migration
     {
         Schema::create('shares', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('file_id')
-                ->nullable()
-                ->constrained()
-                ->cascadeOnDelete();
-            $table->foreignId('folder_id')
-                ->nullable()
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->morphs('shareable');
             $table->foreignIdFor(User::class, 'owner_id')
                 ->nullable()
                 ->constrained('users')

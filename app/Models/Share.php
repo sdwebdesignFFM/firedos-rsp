@@ -6,14 +6,13 @@ use App\Models\Enums\SharePermissionType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Share extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'file_id',
-        'folder_id',
         'owner_id',
         'group_id',
         'shared_with_id',
@@ -30,16 +29,13 @@ class Share extends Model
 
     protected $hidden = ['token'];
 
-    protected $with = ['file', 'folder', 'sharedWithGroup', 'sharedWithUser', 'sharedWithExternalUser'];
+    protected $with = [
+        'shareable', 'sharedWithGroup', 'sharedWithUser', 'sharedWithExternalUser'
+    ];
 
-    public function file(): BelongsTo
+    public function shareable(): MorphTo
     {
-        return $this->belongsTo(File::class);
-    }
-
-    public function folder(): BelongsTo
-    {
-        return $this->belongsTo(Folder::class);
+        return $this->morphTo();
     }
 
     public function owner(): BelongsTo

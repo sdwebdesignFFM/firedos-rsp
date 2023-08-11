@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\File;
 use App\Models\Group;
 use App\Models\Share;
 use App\Models\User;
@@ -12,7 +13,9 @@ it('has many users', function () {
 });
 
 it('has many shares', function () {
-    $group = Group::factory()->hasShares(4)->create();
+    $group = Group::factory()
+        ->has(Share::factory(4)->for(File::factory(), 'shareable'))
+        ->create();
 
     expect($group->shares)->toHaveCount(4);
     expect($group->shares->first())->toBeInstanceOf(Share::class);

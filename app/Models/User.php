@@ -129,51 +129,80 @@ class User extends Authenticatable
     public function canAccessFolder(Folder $folder): bool
     {
         return $this->id === $folder->owner_id
-            || $this->directlyAssignedShares->contains('folder_id', $folder->id)
-            || $this->indirectlyAssignedShares->contains('folder_id', $folder->id);
+            || $this->directlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
+            )
+            || $this->indirectlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
+            );
     }
 
     public function canWriteFolder(Folder $folder): bool
     {
         return $this->id === $folder->owner_id
-            || $this->directlyAssignedShares->contains(function ($share) use ($folder) {
-                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::WRITE;
-            })
-            || $this->indirectlyAssignedShares->contains(function ($share) use ($folder) {
-                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::WRITE;
-            });
+            || $this->directlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $folder->id &&
+                    $share->shareable_type === 'folder' &&
+                    $share->permission === SharePermissionType::WRITE
+            )
+            || $this->indirectlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $folder->id &&
+                    $share->shareable_type === 'folder' &&
+                    $share->permission === SharePermissionType::WRITE
+            );
     }
 
     public function canDeleteFolder(Folder $folder): bool
     {
         return $this->id === $folder->owner_id
-            || $this->directlyAssignedShares->contains(function ($share) use ($folder) {
-                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::DELETE;
-            })
-            || $this->indirectlyAssignedShares->contains(function ($share) use ($folder) {
-                return $share->folder_id === $folder->id && $share->permission === SharePermissionType::DELETE;
-            });
+            || $this->directlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $folder->id &&
+                    $share->shareable_type === 'folder' &&
+                    $share->permission === SharePermissionType::DELETE
+            )
+            || $this->indirectlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $folder->id &&
+                    $share->shareable_type === 'folder' &&
+                    $share->permission === SharePermissionType::DELETE
+            );
     }
 
     public function canWriteFile(File $file)
     {
         return $this->id === $file->owner_id
-            || $this->directlyAssignedShares->contains(function ($share) use ($file) {
-                return $share->file_id === $file->id && $share->permission === SharePermissionType::WRITE;
-            })
-            || $this->indirectlyAssignedShares->contains(function ($share) use ($file) {
-                return $share->file_id === $file->id && $share->permission === SharePermissionType::WRITE;
-            });
+            || $this->directlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $file->id &&
+                    $share->shareable_type === 'file' &&
+                    $share->permission === SharePermissionType::WRITE
+            )
+            || $this->indirectlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $file->id &&
+                    $share->permission === SharePermissionType::WRITE
+            );
     }
 
     public function canDeleteFile(File $file)
     {
         return $this->id === $file->owner_id
-            || $this->directlyAssignedShares->contains(function ($share) use ($file) {
-                return $share->file_id === $file->id && $share->permission === SharePermissionType::DELETE;
-            })
-            || $this->indirectlyAssignedShares->contains(function ($share) use ($file) {
-                return $share->file_id === $file->id && $share->permission === SharePermissionType::DELETE;
-            });
+            || $this->directlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $file->id &&
+                    $share->shareable_type === 'file' &&
+                    $share->permission === SharePermissionType::DELETE
+            )
+            || $this->indirectlyAssignedShares->contains(
+                fn ($share) =>
+                $share->shareable_id === $file->id &&
+                    $share->shareable_type === 'file' &&
+                    $share->permission === SharePermissionType::DELETE
+            );
     }
 }

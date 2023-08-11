@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Enums\SharePermissionType;
+use App\Models\File;
+use App\Models\Folder;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,8 +21,6 @@ class ShareFactory extends Factory
     public function definition(): array
     {
         return [
-            'file_id' => null,
-            'folder_id' => null,
             'owner_id' => User::factory(),
             'group_id' => null,
             'shared_with_id' => null,

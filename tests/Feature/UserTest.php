@@ -94,22 +94,43 @@ it('has many owned files', function () {
 });
 
 it('has many shares', function () {
-    $user = User::factory()->hasShares(4)->create();
+    $user = User::factory()
+        ->has(Share::factory(4)->for(File::factory(), 'shareable'))
+        ->create();
 
     expect($user->shares)->toHaveCount(4);
     expect($user->shares->first())->toBeInstanceOf(Share::class);
 });
 
 it('has many directly assigned shares', function () {
-    $user = User::factory()->hasDirectlyAssignedShares(2)->create();
+    $user = User::factory()
+        ->has(Share::factory(2)->for(File::factory(), 'shareable'), 'directlyAssignedShares')
+        ->create();
+
     $group = Group::factory()->hasAttached($user)->create();
     $files = File::factory(4)->create();
 
     $shares = Share::factory()->count(4)->sequence(
-        ['group_id' => $group->id, 'file_id' => $files[0]->id],
-        ['group_id' => $group->id, 'file_id' => $files[1]->id],
-        ['group_id' => $group->id, 'file_id' => $files[2]->id],
-        ['group_id' => $group->id, 'file_id' => $files[3]->id],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[0]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[1]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[2]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[3]->id,
+            'shareable_type' => 'file'
+        ],
     )->create();
 
     // Only 2 shares are directly assigned, the other 4 are indirectly assigned
@@ -118,32 +139,71 @@ it('has many directly assigned shares', function () {
 });
 
 it('has many indirectly assigned shares through a group', function () {
-    $user = User::factory()->hasDirectlyAssignedShares(4)->create();
+    $user = User::factory()
+        ->has(Share::factory(4)->for(File::factory(), 'shareable'), 'directlyAssignedShares')
+        ->create();
+
     $group = Group::factory()->hasAttached($user)->create();
     $files = File::factory(4)->create();
 
     $shares = Share::factory()->count(2)->sequence(
-        ['group_id' => $group->id, 'file_id' => $files[0]->id],
-        ['group_id' => $group->id, 'file_id' => $files[1]->id],
-        ['group_id' => $group->id, 'file_id' => $files[2]->id],
-        ['group_id' => $group->id, 'file_id' => $files[3]->id],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[0]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[1]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[2]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[3]->id,
+            'shareable_type' => 'file'
+        ],
     )->create();
 
     // Only 2 shares are indirectly assigned, the other 4 are directly assigned
+    expect($user->directlyAssignedShares)->toHaveCount(4);
     expect($user->indirectlyAssignedShares)->toHaveCount(2);
     expect($user->indirectlyAssignedShares->first())->toBeInstanceOf(Share::class);
 });
 
 it('has a collection of directly and indirectly assigned shares', function () {
-    $user = User::factory()->hasDirectlyAssignedShares(2)->create();
+    $user = User::factory()
+        ->has(Share::factory(2)->for(File::factory(), 'shareable'), 'directlyAssignedShares')
+        ->create();
+
     $group = Group::factory()->hasAttached($user)->create();
     $files = File::factory(4)->create();
 
     $shares = Share::factory()->count(4)->sequence(
-        ['group_id' => $group->id, 'file_id' => $files[0]->id],
-        ['group_id' => $group->id, 'file_id' => $files[1]->id],
-        ['group_id' => $group->id, 'file_id' => $files[2]->id],
-        ['group_id' => $group->id, 'file_id' => $files[3]->id],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[0]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[1]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[2]->id,
+            'shareable_type' => 'file'
+        ],
+        [
+            'group_id' => $group->id,
+            'shareable_id' => $files[3]->id,
+            'shareable_type' => 'file'
+        ],
     )->create();
 
     expect($user->getAllAssignedShares())->toHaveCount(6);
@@ -156,16 +216,16 @@ it('can check folder access', function () {
     $unrelatedFolder = Folder::factory()->create();
 
     $directlyAssignedFolder = Folder::factory()->create();
-    $share = Share::factory()->create([
+    $directlyAssignedFolder->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $directlyAssignedFolder->id,
+        'permission' => SharePermissionType::READ,
     ]);
 
     $indirectlyAssignedFolder = Folder::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    $groupShare = Share::factory()->create([
+    $indirectlyAssignedFolder->shares()->create([
         'group_id' => $group->id,
-        'folder_id' => $indirectlyAssignedFolder->id,
+        'permission' => SharePermissionType::READ,
     ]);
 
     expect($user->canAccessFolder($ownFolder))->toBeTrue();
@@ -180,32 +240,28 @@ it('can check folder write permission', function () {
     $unrelatedFolder = Folder::factory()->create();
 
     $directlyAssignedFolderWithReadPermission = Folder::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFolderWithReadPermission->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $directlyAssignedFolderWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $directlyAssignedFolderWithWritePermission = Folder::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFolderWithWritePermission->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $directlyAssignedFolderWithWritePermission->id,
         'permission' => SharePermissionType::WRITE,
     ]);
 
     $indirectlyAssignedFolderWithReadPermission = Folder::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFolderWithReadPermission->shares()->create([
         'group_id' => $group->id,
-        'folder_id' => $indirectlyAssignedFolderWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $indirectlyAssignedFolderWithWritePermission = Folder::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFolderWithWritePermission->shares()->create([
         'group_id' => $group->id,
-        'folder_id' => $indirectlyAssignedFolderWithWritePermission->id,
         'permission' => SharePermissionType::WRITE,
     ]);
 
@@ -223,32 +279,28 @@ it('can check folder delete permission', function () {
     $unrelatedFolder = Folder::factory()->create();
 
     $directlyAssignedFolderWithReadPermission = Folder::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFolderWithReadPermission->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $directlyAssignedFolderWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $directlyAssignedFolderWithDeletePermission = Folder::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFolderWithDeletePermission->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $directlyAssignedFolderWithDeletePermission->id,
         'permission' => SharePermissionType::DELETE,
     ]);
 
     $indirectlyAssignedFolderWithReadPermission = Folder::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFolderWithReadPermission->shares()->create([
         'group_id' => $group->id,
-        'folder_id' => $indirectlyAssignedFolderWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $indirectlyAssignedFolderWithDeletePermission = Folder::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFolderWithDeletePermission->shares()->create([
         'group_id' => $group->id,
-        'folder_id' => $indirectlyAssignedFolderWithDeletePermission->id,
         'permission' => SharePermissionType::DELETE,
     ]);
 
@@ -266,32 +318,28 @@ it('can check file write permission', function () {
     $unrelatedFile = File::factory()->create();
 
     $directlyAssignedFileWithReadPermission = File::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFileWithReadPermission->shares()->create([
         'shared_with_id' => $user->id,
-        'file_id' => $directlyAssignedFileWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $directlyAssignedFileWithWritePermission = File::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFileWithWritePermission->shares()->create([
         'shared_with_id' => $user->id,
-        'file_id' => $directlyAssignedFileWithWritePermission->id,
         'permission' => SharePermissionType::WRITE,
     ]);
 
     $indirectlyAssignedFileWithReadPermission = File::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFileWithReadPermission->shares()->create([
         'group_id' => $group->id,
-        'file_id' => $indirectlyAssignedFileWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $indirectlyAssignedFileWithWritePermission = File::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFileWithWritePermission->shares()->create([
         'group_id' => $group->id,
-        'file_id' => $indirectlyAssignedFileWithWritePermission->id,
         'permission' => SharePermissionType::WRITE,
     ]);
 
@@ -309,32 +357,28 @@ it('can check file delete permission', function () {
     $unrelatedFile = File::factory()->create();
 
     $directlyAssignedFileWithReadPermission = File::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFileWithReadPermission->shares()->create([
         'shared_with_id' => $user->id,
-        'file_id' => $directlyAssignedFileWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $directlyAssignedFileWithDeletePermission = File::factory()->create();
-    Share::factory()->create([
+    $directlyAssignedFileWithDeletePermission->shares()->create([
         'shared_with_id' => $user->id,
-        'file_id' => $directlyAssignedFileWithDeletePermission->id,
         'permission' => SharePermissionType::DELETE,
     ]);
 
     $indirectlyAssignedFileWithReadPermission = File::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFileWithReadPermission->shares()->create([
         'group_id' => $group->id,
-        'file_id' => $indirectlyAssignedFileWithReadPermission->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $indirectlyAssignedFileWithDeletePermission = File::factory()->create();
     $group = Group::factory()->hasAttached($user)->create();
-    Share::factory()->create([
+    $indirectlyAssignedFileWithDeletePermission->shares()->create([
         'group_id' => $group->id,
-        'file_id' => $indirectlyAssignedFileWithDeletePermission->id,
         'permission' => SharePermissionType::DELETE,
     ]);
 

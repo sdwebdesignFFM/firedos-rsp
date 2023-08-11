@@ -1,7 +1,7 @@
 <?php
 
 use App\Actions\GetAccessibleFiles;
-use App\Actions\GetAccessibleFolders;
+use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
 use App\Models\Group;
@@ -40,23 +40,22 @@ it('returns root files for a explicit assigned user', function () {
     $file = File::factory()->create([
         'folder_id' => null,
     ]);
+    $file->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ
+    ]);
     $unrelatedFile = File::factory()->create([
         'folder_id' => null,
-    ]);
-    $share = Share::factory()->create([
-        'shared_with_id' => $user->id,
-        'file_id' => $file->id,
     ]);
 
     // Assigned Folder should not be returned
     $assignedFolder = Folder::factory()->create([
         'parent_id' => null
     ]);
-    $folderShare = Share::factory()->create([
+    $assignedFolder->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $assignedFolder->id,
+        'permission' => SharePermissionType::READ
     ]);
-
 
     $accessibleFiles = GetAccessibleFiles::run($user);
 
@@ -75,17 +74,17 @@ it('returns root files for a implicit assigned user through a group', function (
     ]);
 
     $group = Group::factory()->hasAttached($user)->create();
-    $share = Share::factory()->create([
+    $file->shares()->create([
         'group_id' => $group->id,
-        'file_id' => $file->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     $assignedFolder = Folder::factory()->create([
         'parent_id' => null
     ]);
-    $folderShare = Share::factory()->create([
+    $assignedFolder->shares()->create([
         'group_id' => $group->id,
-        'folder_id' => $assignedFolder->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     $accessibleFiles = GetAccessibleFiles::run($user);
@@ -107,9 +106,9 @@ it('returns root files for a all types of assignments', function () {
     $assignedRootFile = File::factory()->create([
         'folder_id' => null,
     ]);
-    $share = Share::factory()->create([
+    $assignedRootFile->shares()->create([
         'shared_with_id' => $user->id,
-        'file_id' => $assignedRootFile->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     // Implicitly assigned root file
@@ -117,15 +116,14 @@ it('returns root files for a all types of assignments', function () {
         'folder_id' => null,
     ]);
     $group = Group::factory()->hasAttached($user)->create();
-    $groupShare = Share::factory()->create([
+    $groupAssignedRootFile->shares()->create([
         'group_id' => $group->id,
-        'file_id' => $groupAssignedRootFile->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     $unrelatedFile = File::factory()->create([
         'folder_id' => null,
     ]);
-
 
     $accessibleFiles = GetAccessibleFiles::run($user);
 
@@ -153,9 +151,9 @@ it('lists assigned files from inaccessible subfolders at root level', function (
     $assignedFileFromUnrelatedRootFolder = File::factory()->create([
         'folder_id' => $unrelatedRootFolder->id,
     ]);
-    $share = Share::factory()->create([
+    $assignedFileFromUnrelatedRootFolder->shares()->create([
         'shared_with_id' => $user->id,
-        'file_id' => $assignedFileFromUnrelatedRootFolder->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     $accessibleFiles = GetAccessibleFiles::run($user);
@@ -200,26 +198,26 @@ it('should return all accessible files for a given subFolder', function () {
     $assignedSubFolderFromUnrelatedRootFolder = Folder::factory()->create([
         'parent_id' => $inaccessibleRootFolder->id,
     ]);
-    $share = Share::factory()->create([
+    $assignedSubFolderFromUnrelatedRootFolder->shares()->create([
         'shared_with_id' => $user->id,
-        'folder_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     $assignedSubFolderFile = File::factory()->create([
         'folder_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
     ]);
-    $subFolderFileShare = Share::factory()->create([
+    $assignedSubFolderFile->shares()->create([
         'shared_with_id' => $user->id,
-        'file_id' => $assignedSubFolderFile->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     $indirectlyAssignedSubFolderFile = File::factory()->create([
         'folder_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
     ]);
     $group = Group::factory()->hasAttached($user)->create();
-    $subFolderFileShare = Share::factory()->create([
+    $indirectlyAssignedSubFolderFile->shares()->create([
         'group_id' => $group->id,
-        'file_id' => $indirectlyAssignedSubFolderFile->id,
+        'permission' => SharePermissionType::READ
     ]);
 
     $accessibleFiles = GetAccessibleFiles::run(

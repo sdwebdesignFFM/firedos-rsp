@@ -52,12 +52,13 @@ class GetAccessibleFolders
     private function getAssignedFolderIds(User $user, Folder $folder = null, string $relation)
     {
         return $user->{$relation}()
-            ->whereHas('folder')
-            ->when($folder, fn ($query) => $query->whereHas(
-                'folder',
+            ->whereHasMorph('shareable', Folder::class)
+            ->when($folder, fn ($query) => $query->whereHasMorph(
+                'shareable',
+                Folder::class,
                 fn ($query) => $query->where('parent_id', $folder->id)
             ))
             ->get()
-            ->pluck('folder_id');
+            ->pluck('shareable_id');
     }
 }
