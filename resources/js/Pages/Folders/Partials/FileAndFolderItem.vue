@@ -36,11 +36,6 @@
             key: 'd1',
         },
         {
-            label: 'Delete',
-            key: 'delete',
-            icon: renderIcon(['far', 'fa-trash-alt']),
-        },
-        {
             label: 'Rename',
             key: 'rename',
             icon: renderIcon(['far', 'fa-edit']),
@@ -49,6 +44,11 @@
             label: 'Move',
             key: 'move',
             icon: renderIcon(['far', 'fa-arrows-up-down-left-right']),
+        },
+        {
+            label: 'Delete',
+            key: 'delete',
+            icon: renderIcon(['far', 'fa-trash-alt']),
         },
     ];
 
@@ -116,7 +116,10 @@
             <span v-if="asFolder">Folder</span>
             <span v-else>File</span>
         </td>
-        <td class="px-3 py-4 text-sm text-gray-500">Only you</td>
+        <td class="px-3 py-4 text-sm text-gray-500">
+            <span v-if="item.shares?.length === 0">Only you</span>
+            <span v-else>Shared</span>
+        </td>
         <td class="relative py-3 pl-3 text-sm font-medium">
             <span class="group-focus-within:hidden group-hover:hidden">{{ useDateFormat(item.updated_at) }}</span>
             <n-dropdown

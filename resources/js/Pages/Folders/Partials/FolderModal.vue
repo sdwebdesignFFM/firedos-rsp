@@ -1,21 +1,38 @@
 <script setup lang="ts">
-    import { useForm } from '@inertiajs/vue3';
+    import { useForm } from 'laravel-precognition-vue-inertia';
     import { ref } from 'vue';
     import { Folder } from '@/types/folder';
-    import { NModal, NInput, NButton } from 'naive-ui';
+    import { SharePermission } from '@/types/share';
+    import { NModal, NInput, NButton, NPopselect } from 'naive-ui';
     import InputError from '../../../Components/InputError.vue';
     import InputLabel from '../../../Components/InputLabel.vue';
+    import DynamicTags from '../../../Components/DynamicTags.vue';
+    import { User } from '../../../types/User';
 
     const props = defineProps<{
         folder?: Folder;
     }>();
 
-    const emit = defineEmits<{}>();
-
     const isShareable = ref(false);
+    const showShareForm = ref(false);
     const showModal = ref(false);
     const isEditMode = ref(false);
     const folderRef = ref<Folder | null>(null);
+    const users = ref<User[]>([]);
+    const permissionOptions = ref<{ value: string; label: string }[]>([
+        { value: 'read', label: 'Read' },
+        { value: 'write', label: 'Write' },
+        { value: 'delete', label: 'Delete' },
+    ]);
+
+    const form = useForm('post', route('folders.store'), {
+        name: '',
+        parentId: null as number | null,
+        shareWithUsers: [] as string[],
+        shareWithGroups: [] as number[],
+        permission: 'read' as SharePermission,
+        message: '',
+    });
 
     defineExpose({
         showModal: (folder?: Folder) => {
@@ -29,30 +46,12 @@
         },
     });
 
-    const form = useForm({
-        name: '',
-        parentId: null as number | null,
-    });
-
-    function onClose() {
-        form.reset();
-        form.clearErrors();
-    }
-
-    function submit() {
-        if (isEditMode.value) {
-            update();
-        } else {
-            create();
-        }
-    }
-
-    function create() {
+    function create(): void {
         if (props.folder) {
             form.parentId = props.folder.id;
         }
 
-        form.post(route('folders.store'), {
+        form.submit({
             preserveScroll: true,
             onSuccess: () => {
                 showModal.value = false;
@@ -61,7 +60,7 @@
         });
     }
 
-    function update() {
+    function update(): void {
         if (!folderRef.value || folderRef.value.name === form.name) {
             showModal.value = false;
             return;
@@ -75,6 +74,41 @@
             },
         });
     }
+
+    function onClose(): void {
+        form.reset();
+        form.clearErrors();
+        isEditMode.value = false;
+        isShareable.value = false;
+        showShareForm.value = false;
+    }
+
+    function next() {
+        showShareForm.value = true;
+    }
+
+    function back() {
+        showShareForm.value = false;
+    }
+
+    const fetchUsers = window._.debounce((q = '') => {
+        if (q === '' || q.length < 2) {
+            return [];
+        } else {
+            window.axios
+                .get(route('users.search.index', { q }))
+                .then((response) => {
+                    users.value = response.data.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+        }
+    }, 300);
+
+    function fetchGroups() {
+        //
+    }
 </script>
 
 <template>
@@ -85,20 +119,29 @@
         transform-origin="center"
         @before-leave="onClose()">
         <template #header>
-            <div v-if="!isEditMode">Create Folder</div>
-            <div v-else>Edit Folders Name</div>
+            <div v-if="showShareForm">
+                <fa-icon :icon="['fas', 'fa-folders']" class="mr-2 cursor-pointer text-red-500" /> {{ form.name }}
+            </div>
+            <div v-if="!isEditMode && !showShareForm">Create Folder</div>
+            <div v-if="isEditMode && !showShareForm">Edit Folders Name</div>
         </template>
         <div class="mt-6 flex flex-col">
-            <div class="flex flex-col">
-                <InputLabel for="name" value="Name" />
+            <div class="flex flex-col" v-if="!showShareForm">
+                <InputLabel for="name" value="Name" :required="true" />
                 <n-input
                     id="name"
                     placeholder="Please enter folder name"
                     :status="form.errors.name ? 'error' : 'success'"
-                    v-model:value="form.name" />
+                    v-model:value="form.name"
+                    @update:value="
+                        form.validate('name');
+                        form.forgetError('name');
+                    "
+                    required />
+                <div v-if="form.validating">Validating...</div>
                 <InputError :message="form.errors.name" />
             </div>
-            <fieldset class="mt-6" v-if="!isEditMode">
+            <fieldset class="mt-6" v-if="!isEditMode && !showShareForm">
                 <legend class="sr-only">Privacy setting</legend>
                 <div class="-space-y-px rounded bg-white">
                     <label
@@ -148,11 +191,75 @@
                     <!-- Checked: "z-10 border-indigo-200 bg-indigo-50", Not Checked: "border-gray-200" -->
                 </div>
             </fieldset>
+
+            <!-- ShareForm -->
+            <div class="flex flex-col" v-if="showShareForm">
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-x-3 border-b border-t border-gray-200 py-2">
+                        <DynamicTags
+                            v-model="form.shareWithUsers"
+                            bind-label="email"
+                            bind-value="id"
+                            :items="users"
+                            @search="fetchUsers" />
+
+                        <n-popselect
+                            v-model:value="form.permission"
+                            :options="permissionOptions"
+                            size="medium"
+                            trigger="click">
+                            <n-button>
+                                <span>{{
+                                    permissionOptions.find((permission) => permission.value === form.permission)
+                                        ?.label || 'Permission'
+                                }}</span>
+                                <fa-icon :icon="['far', 'fa-angle-down']" class="ml-2" />
+                            </n-button>
+                        </n-popselect>
+                    </div>
+                    <InputError :message="form.errors.name" />
+                </div>
+                <div class="mt-6 flex flex-col">
+                    <InputLabel for="message" value="Message" />
+                    <n-input
+                        id="name"
+                        type="textarea"
+                        placeholder="Add a message (optional)"
+                        :status="form.errors.message ? 'error' : 'success'"
+                        v-model:value="form.message"
+                        required />
+                    <InputError :message="form.errors.message" />
+                </div>
+            </div>
         </div>
         <template #action>
-            <n-button type="primary" @click="submit()">
-                <span v-if="!isEditMode">Create</span>
-                <span v-else>Update</span>
+            <n-button @click="back()" v-if="showShareForm">
+                <span>Back</span>
+            </n-button>
+            <n-button
+                type="primary"
+                :disabled="form.name === '' || form.hasErrors"
+                @click="create()"
+                v-if="!isEditMode && !isShareable">
+                <span>Create</span>
+            </n-button>
+
+            <n-button
+                type="primary"
+                :disabled="form.name === '' || form.hasErrors"
+                @click="next()"
+                v-else-if="!isEditMode && isShareable && !showShareForm">
+                <span>Next</span>
+            </n-button>
+            <n-button
+                type="primary"
+                :disabled="form.name === ''"
+                @click="create()"
+                v-else-if="!isEditMode && isShareable && showShareForm">
+                <span>Create and Share</span>
+            </n-button>
+            <n-button type="primary" @click="update()" v-if="isEditMode">
+                <span>Update</span>
             </n-button>
         </template>
     </n-modal>

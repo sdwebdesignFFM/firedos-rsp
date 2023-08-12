@@ -1,4 +1,5 @@
 import { File } from './file';
+import { Share } from './share';
 
 export interface Folder {
     id: number;
@@ -8,6 +9,7 @@ export interface Folder {
     user_id: number;
     children: Folder[];
     files: File[];
+    shares: Share[];
     created_at: string;
     updated_at: string;
 }

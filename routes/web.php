@@ -18,6 +18,8 @@ use App\Http\Controllers\PinnedStickyNoteController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
+use App\Http\Controllers\UserController;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -100,7 +102,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/folders', [FolderController::class, 'index'])
         ->name('folders.index');
     Route::post('/folders', [FolderController::class, 'store'])
-        ->name('folders.store');
+        ->name('folders.store')
+        ->middleware([HandlePrecognitiveRequests::class]);
     Route::get('/folders/{virtualFolderPath}', [FolderController::class, 'show'])
         ->name('folders.show')->where('virtualFolderPath', '.*');
     Route::put('/folders/{folder}', [FolderController::class, 'update'])
@@ -118,6 +121,10 @@ Route::middleware('auth')->group(function () {
         ->name('files.destroy');
     Route::post('/folders/{folder}/files', FolderFileController::class)
         ->name('folders.files.store');
+
+    // User Search
+    Route::get('/users/search', UserController::class)
+        ->name('users.search.index');
 });
 
 require __DIR__ . '/auth.php';

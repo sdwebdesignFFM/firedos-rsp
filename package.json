@@ -44,6 +44,7 @@
         "@tiptap/starter-kit": "^2.0.3",
         "@tiptap/vue-3": "^2.0.3",
         "@types/lodash": "^4.14.195",
-        "dayjs": "^1.11.9"
+        "dayjs": "^1.11.9",
+        "laravel-precognition-vue-inertia": "^0.4.1"
     }
 }

@@ -21,15 +21,14 @@ it('can share a model with users and groups', function () {
         [
             [
                 'id' => $anotherUser->id,
-                'permission' => SharePermissionType::READ->value
             ]
         ],
         [
             [
                 'id' => $group->id,
-                'permission' => SharePermissionType::WRITE->value
             ]
         ],
+        SharePermissionType::WRITE->value
     );
 
     expect($shares)->toHaveCount(2);

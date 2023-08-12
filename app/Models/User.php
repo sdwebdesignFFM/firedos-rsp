@@ -15,11 +15,13 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use App\Models\Enums\LocaleType;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Scout\Searchable;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRelationships;
+    use Searchable;
 
     /**
      * The attributes that are mass assignable.
@@ -52,6 +54,15 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'locale' => LocaleType::class
     ];
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'email' => $this->email,
+        ];
+    }
 
     public function conversations(): BelongsToMany
     {

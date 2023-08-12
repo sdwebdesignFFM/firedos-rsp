@@ -1,3 +1,5 @@
+import { Share } from './share';
+
 export interface File {
     id: number;
     folder_id: number;
@@ -7,6 +9,7 @@ export interface File {
     mime_type: string;
     size: number;
     extension: string;
+    shares: Share[];
     deleted_at: string;
     created_at: string;
     updated_at: string;

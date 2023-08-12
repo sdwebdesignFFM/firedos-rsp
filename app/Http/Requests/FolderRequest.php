@@ -42,11 +42,11 @@ class FolderRequest extends FormRequest
 
             'shareWithUsers' => 'nullable|array',
             'shareWithUsers.*.id' => 'exists:users,id',
-            'shareWithUsers.*.permission' => ['required', new Enum(SharePermissionType::class)],
 
             'shareWithGroups' => 'nullable|array',
             'shareWithGroups.*.id' => 'exists:groups,id',
-            'shareWithGroups.*.permission' => ['required', new Enum(SharePermissionType::class)],
+
+            'permission' => ['nullable', 'required_with:shareWithUsers,shareWithGroups', new Enum(SharePermissionType::class)],
         ];
     }
 }

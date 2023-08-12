@@ -34,7 +34,8 @@ class FolderController extends Controller
         if ($request->filled('shareWithUsers') || $request->filled('shareWithGroups')) {
             $folder->share(
                 users: $request->safe()->shareWithUsers ?? [],
-                groups: $request->safe()->shareWithGroups ?? []
+                groups: $request->safe()->shareWithGroups ?? [],
+                permission: $request->safe()->permission ?? 'read'
             );
         }
 

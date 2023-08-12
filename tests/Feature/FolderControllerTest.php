@@ -85,15 +85,14 @@ it('can create a new folder and share it with internal users and groups', functi
             'shareWithUsers' => [
                 [
                     'id' => $anotherUser->id,
-                    'permission' => SharePermissionType::READ->value,
                 ]
             ],
             'shareWithGroups' => [
                 [
                     'id' => $group->id,
-                    'permission' => SharePermissionType::READ->value,
                 ]
             ],
+            'permission' => SharePermissionType::READ->value,
         ])
         ->assertRedirect();
 
