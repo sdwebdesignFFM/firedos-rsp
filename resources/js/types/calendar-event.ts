@@ -1,0 +1,17 @@
+export type CalendarEventType = 'default' | 'webinar' | 'training' | 'vacation';
+
+export interface CalendarEvent {
+    id: number;
+    calendar_id: number;
+    user_id: number;
+    title: string;
+    description: string | null;
+    type: CalendarEventType;
+    starts_at: string;
+    ends_at: string;
+    location: string | null;
+    link: string | null;
+    reminder_time_in_minutes: number | null;
+    created_at: string;
+    updated_at: string;
+}

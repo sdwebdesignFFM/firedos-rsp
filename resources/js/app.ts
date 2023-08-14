@@ -7,6 +7,15 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy/dist/vue.m';
 import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
+import weekOfYear from 'dayjs/plugin/weekOfYear';
+
+import dayjs from 'dayjs';
+const customEnglishLocale = {
+    ...dayjs.Ls.en,
+    weekStart: 1,
+};
+dayjs.extend(weekOfYear);
+dayjs.locale('custom-en', customEnglishLocale);
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
 

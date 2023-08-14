@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import ApplicationLogo from '../Components/ApplicationLogo.vue';
-import NavLink from '../Components/NavLink.vue';
+    import { Link } from '@inertiajs/vue3';
+    import ApplicationLogo from '../Components/ApplicationLogo.vue';
+    import NavLink from '../Components/NavLink.vue';
 </script>
 <template>
     <div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
@@ -33,6 +33,12 @@ import NavLink from '../Components/NavLink.vue';
                                 :icon="'fa-comments'"
                                 :active="route().current('threads.*')">
                                 Forum
+                            </NavLink>
+                            <NavLink
+                                :href="route('calendars.index')"
+                                :icon="'fa-calendar'"
+                                :active="route().current('calendars.*')">
+                                Calendar
                             </NavLink>
                             <NavLink
                                 :href="route('folders.index')"

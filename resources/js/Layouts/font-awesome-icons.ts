@@ -17,6 +17,8 @@ import {
     faArrowLeft,
     faUpload,
     faAngleDown,
+    faAngleLeft,
+    faAngleRight,
     faCheck,
     faComments,
     faBell,
@@ -37,6 +39,7 @@ import {
     faFilePdf,
     faFile,
     faArrowsUpDownLeftRight,
+    faChevronLeft,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -54,6 +57,7 @@ import {
     faStar as falFaStar,
     faAngleUp as falFaAngleUp,
     faFile as falFaFile,
+    faCalendar as falFaCalendar,
 } from '@fortawesome/pro-light-svg-icons';
 
 import {
@@ -74,6 +78,8 @@ import {
     faListOl as fasFaListOl,
     faBroomWide as fasFaBroomWide,
     faPaperPlane as fasFaPaperPlane,
+    faCalendarAlt as fasFaCalendarAlt,
+    faMapMarkerAlt as fasFaMapMarkerAlt,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -88,6 +94,7 @@ const icons = [
     faSearch,
     faFolderPlus,
     faChevronRight,
+    faChevronLeft,
     faArrowUpArrowDown,
     faArrowRight,
     faArrowLeft,
@@ -143,6 +150,11 @@ const icons = [
     faFilePdf,
     faFile,
     faArrowsUpDownLeftRight,
+    falFaCalendar,
+    faAngleRight,
+    faAngleLeft,
+    fasFaCalendarAlt,
+    fasFaMapMarkerAlt,
 ];
 
 library.add(...icons);

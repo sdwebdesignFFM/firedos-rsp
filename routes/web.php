@@ -3,6 +3,10 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CalendarDayController;
+use App\Http\Controllers\CalendarMonthController;
+use App\Http\Controllers\CalendarWeekController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\FileController;
@@ -125,6 +129,18 @@ Route::middleware('auth')->group(function () {
     // User Search
     Route::get('/users/search', UserController::class)
         ->name('users.search.index');
+
+    // Calendar
+    Route::get('/calendar', [CalendarController::class, 'index'])
+        ->name('calendars.index');
+    Route::get('/calendar/{calendar}', [CalendarController::class, 'show'])
+        ->name('calendars.show');
+    Route::get('/calendar/{calendar}/day/{year}/{month}/{day}', CalendarDayController::class)
+        ->name('calendars.day.index');
+    Route::get('/calendar/{calendar}/week/{year}/{month}/{day}', CalendarWeekController::class)
+        ->name('calendars.week.index');
+    Route::get('/calendar/{calendar}/month/{year}/{month}/{day}', CalendarMonthController::class)
+        ->name('calendars.month.index');
 });
 
 require __DIR__ . '/auth.php';
