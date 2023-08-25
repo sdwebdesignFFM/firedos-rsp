@@ -14,6 +14,7 @@ class FolderController extends Controller
     public function index()
     {
         return Inertia::render('Folders/Index', [
+            'folder' => auth()->user()->getRootFolder(),
             'folders' => $folders = GetAccessibleFolders::run(auth()->user()),
             'files' => GetAccessibleFiles::run(auth()->user(), $folders),
         ]);

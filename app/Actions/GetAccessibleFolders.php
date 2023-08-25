@@ -16,7 +16,7 @@ class GetAccessibleFolders
      */
     public function handle(User $user, Folder $folder = null): Collection
     {
-        $ownFolderIds = $this->getOwnFolderIds($user, $folder);
+        $ownFolderIds = $this->getOwnFolderIds($user, $folder ?? $user->getRootFolder());
         $directlyAssignedFolderIds = $this->getAssignedFolderIds($user, $folder, 'directlyAssignedShares');
         $indirectlyAssignedFolderIds = $this->getAssignedFolderIds($user, $folder, 'indirectlyAssignedShares');
 

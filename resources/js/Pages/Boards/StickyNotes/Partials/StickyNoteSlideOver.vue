@@ -166,7 +166,6 @@
                 <span v-if="!isEditMode">Create</span>
                 <span v-else>Update</span>
             </n-button>
-            {{ form.processing }}
         </template>
     </SlideOver>
 </template>

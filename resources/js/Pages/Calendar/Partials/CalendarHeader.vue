@@ -4,6 +4,7 @@
     import dayjs from 'dayjs';
     import { NPopselect, NButton, NButtonGroup } from 'naive-ui';
     import { router } from '@inertiajs/vue3';
+    import EventSlideOver from './EventSlideOver.vue';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -11,6 +12,7 @@
         selectedStartDate: string;
     }>();
 
+    const eventSlideOver = ref<InstanceType<typeof EventSlideOver>>();
     const today = ref(new Date());
     const currentView = ref<CalendarViewType>(props.currentView);
     const date = ref<any>(null);
@@ -117,6 +119,10 @@
                 break;
         }
     }
+
+    function createEvent() {
+        eventSlideOver.value?.open();
+    }
 </script>
 
 <template>
@@ -146,7 +152,7 @@
                     }}</n-button>
                 </n-popselect>
                 <div class="ml-6 h-6 w-px bg-gray-300" />
-                <n-button type="primary">Add Event</n-button>
+                <n-button type="primary" @click="createEvent()">Add Event</n-button>
             </div>
             <!-- <Menu as="div" class="relative ml-6 md:hidden">
                 <MenuButton
@@ -235,4 +241,5 @@
             </Menu> -->
         </div>
     </header>
+    <event-slide-over ref="eventSlideOver" :calendar="calendar" />
 </template>

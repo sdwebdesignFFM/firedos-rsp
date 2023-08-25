@@ -6,13 +6,10 @@ use App\Rules\WritableParentFolderRule;
 
 it('passes when user has writeable access to parent folder', function () {
     $user = User::factory()->create();
-    $parentFolder = Folder::factory()->create([
-        'owner_id' => $user->id,
-    ]);
 
     $subFolder = Folder::factory()->create([
         'owner_id' => $user->id,
-        'parent_id' => $parentFolder->id,
+        'parent_id' => $user->getRootFolder()->id,
     ]);
 
     $rule = new WritableParentFolderRule();
@@ -29,13 +26,8 @@ it('passes when user has writeable access to parent folder', function () {
 
 it('fails when user does not have writeable access to parent folder', function () {
     $user = User::factory()->create();
-    $parentFolder = Folder::factory()->create([
-        'owner_id' => $user->id,
-    ]);
 
-    $subFolder = Folder::factory()->create([
-        'parent_id' => $parentFolder->id,
-    ]);
+    $unassignedFolder = Folder::factory()->create();
 
     $rule = new WritableParentFolderRule();
     $failed = false;
@@ -44,7 +36,7 @@ it('fails when user does not have writeable access to parent folder', function (
     };
 
     $this->actingAs($user);
-    $rule->validate('parentId', $subFolder->id, $callback);
+    $rule->validate('parentId', $unassignedFolder->id, $callback);
 
     expect($failed)->toBeTrue();
 });

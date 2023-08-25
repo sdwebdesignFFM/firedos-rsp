@@ -5,7 +5,6 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Models\Enums\SharePermissionType;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use App\Models\Enums\LocaleType;
+use App\Models\Traits\HasFolder;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
@@ -22,6 +22,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRelationships;
     use Searchable;
+    use HasFolder;
 
     /**
      * The attributes that are mass assignable.
@@ -104,11 +105,6 @@ class User extends Authenticatable
         return $this->belongsToMany(Group::class);
     }
 
-    public function ownedFolders(): HasMany
-    {
-        return $this->hasMany(Folder::class, 'owner_id');
-    }
-
     public function ownedFiles(): HasMany
     {
         return $this->hasMany(File::class, 'owner_id');
@@ -135,53 +131,6 @@ class User extends Authenticatable
             ->orWhereHas('sharedWithGroup.users', function ($query) {
                 $query->where('users.id', $this->id);
             })->get();
-    }
-
-    public function canAccessFolder(Folder $folder): bool
-    {
-        return $this->id === $folder->owner_id
-            || $this->directlyAssignedShares->contains(
-                fn ($share) =>
-                $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
-            )
-            || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
-                $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
-            );
-    }
-
-    public function canWriteFolder(Folder $folder): bool
-    {
-        return $this->id === $folder->owner_id
-            || $this->directlyAssignedShares->contains(
-                fn ($share) =>
-                $share->shareable_id === $folder->id &&
-                    $share->shareable_type === 'folder' &&
-                    $share->permission === SharePermissionType::WRITE
-            )
-            || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
-                $share->shareable_id === $folder->id &&
-                    $share->shareable_type === 'folder' &&
-                    $share->permission === SharePermissionType::WRITE
-            );
-    }
-
-    public function canDeleteFolder(Folder $folder): bool
-    {
-        return $this->id === $folder->owner_id
-            || $this->directlyAssignedShares->contains(
-                fn ($share) =>
-                $share->shareable_id === $folder->id &&
-                    $share->shareable_type === 'folder' &&
-                    $share->permission === SharePermissionType::DELETE
-            )
-            || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
-                $share->shareable_id === $folder->id &&
-                    $share->shareable_type === 'folder' &&
-                    $share->permission === SharePermissionType::DELETE
-            );
     }
 
     public function canWriteFile(File $file)

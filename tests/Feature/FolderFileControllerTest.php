@@ -8,11 +8,9 @@ use Illuminate\Support\Facades\Storage;
 it('should store a file for a subFolder', function () {
     Storage::fake();
     $folderOwner = User::factory()->create();
-    $rootFolder = Folder::factory()->for($folderOwner, 'owner')->create([
-        'parent_id' => null,
-    ]);
+
     $subFolder = Folder::factory()->for($folderOwner, 'owner')->create([
-        'parent_id' => $rootFolder->id,
+        'parent_id' => $folderOwner->getRootFolder()->id,
     ]);
 
     $this->actingAs($folderOwner)

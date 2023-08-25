@@ -78,7 +78,7 @@
                                         ? 'flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white'
                                         : undefined
                                 "
-                                >{{ day.date.format('YYYY-MM-DD').split('-').pop().replace(/^0/, '') }}</time
+                                >{{ day.date?.format('YYYY-MM-DD')?.split('-')?.pop()?.replace(/^0/, '') }}</time
                             >
                             <ol v-if="day.events.length > 0" class="mt-2">
                                 <li v-for="event in day.events.slice(0, 2)" :key="event.id">

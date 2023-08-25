@@ -6,6 +6,7 @@
     import { File } from '../../types/file';
     const props = defineProps<{
         folders: Folder[];
+        folder: Folder;
         files: File[];
     }>();
 </script>
@@ -13,6 +14,6 @@
 <template>
     <AuthenticatedLayout>
         <Head title="Data Storage" />
-        <FileAndFolderTable :folders="folders" :files="files" />
+        <FileAndFolderTable :folders="folders" :folder="folder" :files="files" :isRootFolder="true" />
     </AuthenticatedLayout>
 </template>

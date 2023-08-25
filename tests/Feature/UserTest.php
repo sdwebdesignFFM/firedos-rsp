@@ -3,7 +3,6 @@
 use App\Models\Conversation;
 use App\Models\Enums\SharePermissionType;
 use App\Models\File;
-use App\Models\Folder;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
 use App\Models\Group;
@@ -77,13 +76,6 @@ it('has many groups', function () {
 
     expect($user->groups)->toHaveCount(1);
     expect($user->groups->first())->toBeInstanceOf(Group::class);
-});
-
-it('has many owned folders', function () {
-    $user = User::factory()->hasOwnedFolders(4)->create();
-
-    expect($user->ownedFolders)->toHaveCount(4);
-    expect($user->ownedFolders->first())->toBeInstanceOf(Folder::class);
 });
 
 it('has many owned files', function () {
@@ -208,108 +200,6 @@ it('has a collection of directly and indirectly assigned shares', function () {
 
     expect($user->getAllAssignedShares())->toHaveCount(6);
     expect($user->getAllAssignedShares()->first())->toBeInstanceOf(Share::class);
-});
-
-it('can check folder access', function () {
-    $user = User::factory()->create();
-    $ownFolder = Folder::factory()->create(['owner_id' => $user->id]);
-    $unrelatedFolder = Folder::factory()->create();
-
-    $directlyAssignedFolder = Folder::factory()->create();
-    $directlyAssignedFolder->shares()->create([
-        'shared_with_id' => $user->id,
-        'permission' => SharePermissionType::READ,
-    ]);
-
-    $indirectlyAssignedFolder = Folder::factory()->create();
-    $group = Group::factory()->hasAttached($user)->create();
-    $indirectlyAssignedFolder->shares()->create([
-        'group_id' => $group->id,
-        'permission' => SharePermissionType::READ,
-    ]);
-
-    expect($user->canAccessFolder($ownFolder))->toBeTrue();
-    expect($user->canAccessFolder($unrelatedFolder))->toBeFalse();
-    expect($user->canAccessFolder($directlyAssignedFolder))->toBeTrue();
-    expect($user->canAccessFolder($indirectlyAssignedFolder))->toBeTrue();
-});
-
-it('can check folder write permission', function () {
-    $user = User::factory()->create();
-    $ownFolder = Folder::factory()->create(['owner_id' => $user->id]);
-    $unrelatedFolder = Folder::factory()->create();
-
-    $directlyAssignedFolderWithReadPermission = Folder::factory()->create();
-    $directlyAssignedFolderWithReadPermission->shares()->create([
-        'shared_with_id' => $user->id,
-        'permission' => SharePermissionType::READ,
-    ]);
-
-    $directlyAssignedFolderWithWritePermission = Folder::factory()->create();
-    $directlyAssignedFolderWithWritePermission->shares()->create([
-        'shared_with_id' => $user->id,
-        'permission' => SharePermissionType::WRITE,
-    ]);
-
-    $indirectlyAssignedFolderWithReadPermission = Folder::factory()->create();
-    $group = Group::factory()->hasAttached($user)->create();
-    $indirectlyAssignedFolderWithReadPermission->shares()->create([
-        'group_id' => $group->id,
-        'permission' => SharePermissionType::READ,
-    ]);
-
-    $indirectlyAssignedFolderWithWritePermission = Folder::factory()->create();
-    $group = Group::factory()->hasAttached($user)->create();
-    $indirectlyAssignedFolderWithWritePermission->shares()->create([
-        'group_id' => $group->id,
-        'permission' => SharePermissionType::WRITE,
-    ]);
-
-    expect($user->canWriteFolder($ownFolder))->toBeTrue();
-    expect($user->canWriteFolder($unrelatedFolder))->toBeFalse();
-    expect($user->canWriteFolder($directlyAssignedFolderWithReadPermission))->toBeFalse();
-    expect($user->canWriteFolder($directlyAssignedFolderWithWritePermission))->toBeTrue();
-    expect($user->canWriteFolder($indirectlyAssignedFolderWithReadPermission))->toBeFalse();
-    expect($user->canWriteFolder($indirectlyAssignedFolderWithWritePermission))->toBeTrue();
-});
-
-it('can check folder delete permission', function () {
-    $user = User::factory()->create();
-    $ownFolder = Folder::factory()->create(['owner_id' => $user->id]);
-    $unrelatedFolder = Folder::factory()->create();
-
-    $directlyAssignedFolderWithReadPermission = Folder::factory()->create();
-    $directlyAssignedFolderWithReadPermission->shares()->create([
-        'shared_with_id' => $user->id,
-        'permission' => SharePermissionType::READ,
-    ]);
-
-    $directlyAssignedFolderWithDeletePermission = Folder::factory()->create();
-    $directlyAssignedFolderWithDeletePermission->shares()->create([
-        'shared_with_id' => $user->id,
-        'permission' => SharePermissionType::DELETE,
-    ]);
-
-    $indirectlyAssignedFolderWithReadPermission = Folder::factory()->create();
-    $group = Group::factory()->hasAttached($user)->create();
-    $indirectlyAssignedFolderWithReadPermission->shares()->create([
-        'group_id' => $group->id,
-        'permission' => SharePermissionType::READ,
-    ]);
-
-    $indirectlyAssignedFolderWithDeletePermission = Folder::factory()->create();
-    $group = Group::factory()->hasAttached($user)->create();
-    $indirectlyAssignedFolderWithDeletePermission->shares()->create([
-        'group_id' => $group->id,
-        'permission' => SharePermissionType::DELETE,
-    ]);
-
-    expect($user->canDeleteFolder($ownFolder))->toBeTrue();
-    expect($user->canDeleteFolder($unrelatedFolder))->toBeFalse();
-    expect($user->canDeleteFolder($directlyAssignedFolderWithReadPermission))->toBeFalse();
-    expect($user->canDeleteFolder($directlyAssignedFolderWithDeletePermission))->toBeTrue();
-    expect($user->canDeleteFolder($indirectlyAssignedFolderWithReadPermission))->toBeFalse();
-    expect($user->canDeleteFolder($indirectlyAssignedFolderWithDeletePermission))->toBeTrue();
 });
 
 it('can check file write permission', function () {

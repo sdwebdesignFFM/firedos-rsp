@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CalendarDayController;
+use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\CalendarMonthController;
 use App\Http\Controllers\CalendarWeekController;
 use App\Http\Controllers\CommentController;
@@ -141,6 +142,10 @@ Route::middleware('auth')->group(function () {
         ->name('calendars.week.index');
     Route::get('/calendar/{calendar}/month/{year}/{month}/{day}', CalendarMonthController::class)
         ->name('calendars.month.index');
+
+    // Events
+    Route::post('/calendars/{calendar}/events', [CalendarEventController::class, 'store'])
+        ->name('calendars.events.store');
 });
 
 require __DIR__ . '/auth.php';

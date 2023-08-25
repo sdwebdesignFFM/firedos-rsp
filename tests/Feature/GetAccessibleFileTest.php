@@ -166,13 +166,10 @@ it('lists assigned files from inaccessible subfolders at root level', function (
 
 it('should return all accessible files for a given rootFolder', function () {
     $user = User::factory()->create();
-    $ownRootFolder = Folder::factory()->create([
-        'owner_id' => $user->id,
-        'parent_id' => null,
-    ]);
+
     $ownFilesFromRootFolder = File::factory(4)->create([
         'owner_id' => $user->id,
-        'folder_id' => $ownRootFolder->id,
+        'folder_id' => $user->getRootFolder()->id,
     ]);
 
     $unrelatedRootFolder = Folder::factory()->create([
@@ -182,7 +179,7 @@ it('should return all accessible files for a given rootFolder', function () {
         'folder_id' => $unrelatedRootFolder->id,
     ]);
 
-    $accessibleFiles = GetAccessibleFiles::run(user: $user, folder: $ownRootFolder);
+    $accessibleFiles = GetAccessibleFiles::run(user: $user, folder: $user->getRootFolder());
 
     expect($accessibleFiles->pluck('id'))->toEqual(collect([
         $ownFilesFromRootFolder->pluck('id'),

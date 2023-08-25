@@ -32,10 +32,16 @@ class Folder extends Model
         parent::boot();
 
         static::creating(function (Folder $folder) {
+            throw_if(!$folder->parent_id && $folder->owner->getRootFolder(), new \Exception('Root folder already exists'));
+
             $folder->slug = Str::slug($folder->name);
         });
 
         static::updating(function (Folder $folder) {
+            if (!$folder->parent_id && $folder->owner->getRootFolder()) {
+                return false;
+            }
+
             $folder->slug = Str::slug($folder->name);
         });
     }

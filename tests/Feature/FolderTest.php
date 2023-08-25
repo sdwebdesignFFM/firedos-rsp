@@ -6,21 +6,21 @@ use App\Models\Folder;
 use App\Models\Share;
 use App\Models\User;
 
-it('has belongs to a parent folder', function () {
-    $folder = Folder::factory()->forParent()->create();
+it('belongs to a parent folder', function () {
+    $folder = Folder::factory()->create();
 
     expect($folder->parent)->toBeInstanceOf(Folder::class);
 });
 
-it('has has many folders', function () {
+it('has many folders', function () {
     $folder = Folder::factory()->hasChildren()->create();
 
     expect($folder->children)->toHaveCount(1);
     expect($folder->children->first())->toBeInstanceOf(Folder::class);
 });
 
-it('has belongs to an owner', function () {
-    $folder = Folder::factory()->forOwner()->create();
+it('belongs to an owner', function () {
+    $folder = Folder::factory()->create();
 
     expect($folder->owner)->toBeInstanceOf(User::class);
 });
@@ -40,14 +40,10 @@ it('has many shares', function () {
 
 it('has a virtual path', function () {
     $user = User::factory()->create();
-    $rootFolder = Folder::factory()->create([
-        'owner_id' => $user->id,
-        'parent_id' => null,
-    ]);
 
     $subFolder = Folder::factory()->create([
         'owner_id' => $user->id,
-        'parent_id' => $rootFolder->id,
+        'parent_id' => $user->getRootFolder()->id,
     ]);
 
     $subSubFolder = Folder::factory()->create([
@@ -56,7 +52,7 @@ it('has a virtual path', function () {
     ]);
 
     $this->actingAs($user);
-    expect($subSubFolder->virtual_path)->toEqual("{$rootFolder->slug}/{$subFolder->slug}/{$subSubFolder->slug}");
+    expect($subSubFolder->virtual_path)->toEqual("{$user->getRootFolder()->slug}/{$subFolder->slug}/{$subSubFolder->slug}");
 });
 
 it('has a virtual path with no rootFolder access', function () {
@@ -84,18 +80,13 @@ it('has a virtual path with no rootFolder access', function () {
 
 it('has a virtual path with rootFolder and subSubFolder access but no access to the folder in between', function () {
     $user = User::factory()->create();
-    $rootFolder = Folder::factory()->create([
-        'owner_id' => $user->id,
-        'parent_id' => null,
-    ]);
 
-    $subFolder = Folder::factory()->create([
-        'parent_id' => $rootFolder->id,
-    ]);
+
+    $someonesSubFolder = Folder::factory()->create();
 
     $subSubFolder = Folder::factory()->create([
         'owner_id' => $user->id,
-        'parent_id' => $subFolder->id,
+        'parent_id' => $someonesSubFolder->id,
     ]);
     $subSubFolder->shares()->create([
         'shared_with_id' => $user->id,

@@ -13,6 +13,7 @@
 
     const props = defineProps<{
         folder?: Folder;
+        isRootFolder?: boolean;
         folders: Folder[];
         files?: File[];
     }>();
@@ -130,7 +131,7 @@
 </script>
 
 <template>
-    <Head :title="folder?.name" v-if="folder" />
+    <Head :title="folder?.name" v-if="!isRootFolder" />
     <FolderModal ref="folderModal" :folder="folder" />
     <FileModal ref="fileModal" />
     <div class="flex h-full flex-1 flex-col">
@@ -156,10 +157,7 @@
                 </n-button>
             </div>
         </div>
-        <FileUploadVue
-            ref="fileUpload"
-            class="mt-6"
-            :routeTo="folder ? route('folders.files.store', folder) : route('files.store')" />
+        <FileUploadVue ref="fileUpload" class="mt-6" :routeTo="route('folders.files.store', folder)" />
         <div class="mt-8 flow-root overflow-hidden">
             <table class="w-full text-left">
                 <thead class="bg-white">

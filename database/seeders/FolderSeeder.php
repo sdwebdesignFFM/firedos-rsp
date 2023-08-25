@@ -17,20 +17,12 @@ class FolderSeeder extends Seeder
     public function run(): void
     {
         $users = User::all();
-        $folders = Folder::factory()->for($users->first(), 'owner')
-            ->count(10)
-            ->create();
-
-        $folders->each(function ($folder) use ($users) {
-            $randomUsers = $users->random(rand(1, $users->count()));
-
-            foreach ($randomUsers as $user) {
-                $folder->shares()->create([
-                    'shared_with_id' => $user->id,
-                    'owner_id' => $users->first()->id,
-                    'permission' => SharePermissionType::WRITE
-                ]);
-            }
-        });
+        // dd($users[0]->getRootFolder());
+        // foreach ($users as $user) {
+        //     $user->ownedFolders()->create([
+        //         'name' => 'My Subfolder',
+        //         'parent_id' => $user->getRootFolder()->id,
+        //     ]);
+        // }
     }
 }

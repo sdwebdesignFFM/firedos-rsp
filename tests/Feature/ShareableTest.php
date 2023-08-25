@@ -13,9 +13,7 @@ it('can share a model with users and groups', function () {
         ->hasAttached(User::factory())
         ->create();
 
-    $folder = Folder::factory()->create([
-        'owner_id' => $owner->id,
-    ]);
+    $folder = $owner->getRootFolder();
 
     $shares = $folder->share(
         [

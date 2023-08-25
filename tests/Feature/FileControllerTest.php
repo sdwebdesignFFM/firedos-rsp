@@ -31,6 +31,7 @@ it('should update a file by name and folder_id', function () {
 
     $folder = Folder::factory()->create([
         'owner_id' => $fileOwner->id,
+        'parent_id' => $fileOwner->getRootFolder()->id,
     ]);
 
     $file = File::factory()->create([
@@ -61,6 +62,7 @@ it('should update a file by name and append the extension if necessary', functio
 
     $folder = Folder::factory()->create([
         'owner_id' => $fileOwner->id,
+        'parent_id' => $fileOwner->getRootFolder()->id,
     ]);
 
     $file = File::factory()->create([
