@@ -38,7 +38,7 @@ it('has many shares', function () {
     expect($folder->shares->first())->toBeInstanceOf(Share::class);
 });
 
-it('has a virtual path', function () {
+it('has breadcrumbs', function () {
     $user = User::factory()->create();
 
     $subFolder = Folder::factory()->create([
@@ -52,10 +52,25 @@ it('has a virtual path', function () {
     ]);
 
     $this->actingAs($user);
-    expect($subSubFolder->virtual_path)->toEqual("{$user->getRootFolder()->slug}/{$subFolder->slug}/{$subSubFolder->slug}");
+
+    expect($subSubFolder->breadcrumbs)
+        ->toBeArray()
+        ->toHaveCount(2)
+        ->toEqual([
+            [
+                'id' => $subFolder->id,
+                'name' => $subFolder->name,
+                'slug' => $subFolder->slug,
+            ],
+            [
+                'id' => $subSubFolder->id,
+                'name' => $subSubFolder->name,
+                'slug' => $subSubFolder->slug,
+            ],
+        ]);
 });
 
-it('has a virtual path with no rootFolder access', function () {
+it('has breadcrumbs with no rootFolder access', function () {
     $user = User::factory()->create();
     $rootFolder = Folder::factory()->create([
         'parent_id' => null,
@@ -75,10 +90,25 @@ it('has a virtual path with no rootFolder access', function () {
     ]);
 
     $this->actingAs($user);
-    expect($subSubFolder->virtual_path)->toEqual("{$subFolder->slug}/{$subSubFolder->slug}");
+
+    expect($subSubFolder->breadcrumbs)
+        ->toBeArray()
+        ->toHaveCount(2)
+        ->toEqual([
+            [
+                'id' => $subFolder->id,
+                'name' => $subFolder->name,
+                'slug' => $subFolder->slug,
+            ],
+            [
+                'id' => $subSubFolder->id,
+                'name' => $subSubFolder->name,
+                'slug' => $subSubFolder->slug,
+            ],
+        ]);
 });
 
-it('has a virtual path with rootFolder and subSubFolder access but no access to the folder in between', function () {
+it('has breadcrumbs with rootFolder and subSubFolder access but no access to the folder in between', function () {
     $user = User::factory()->create();
 
 
@@ -94,7 +124,16 @@ it('has a virtual path with rootFolder and subSubFolder access but no access to 
     ]);
 
     $this->actingAs($user);
-    expect($subSubFolder->virtual_path)->toEqual("{$subSubFolder->slug}");
+    expect($subSubFolder->breadcrumbs)
+        ->toBeArray()
+        ->toHaveCount(1)
+        ->toEqual([
+            [
+                'id' => $subSubFolder->id,
+                'name' => $subSubFolder->name,
+                'slug' => $subSubFolder->slug,
+            ],
+        ]);
 });
 
 it('creates a slug when creating or updating', function () {

@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('shares', function (Blueprint $table) {
             $table->id();
-            $table->morphs('shareable');
+            $table->ulidMorphs('shareable');
             $table->foreignIdFor(User::class, 'owner_id')
                 ->nullable()
                 ->constrained('users')

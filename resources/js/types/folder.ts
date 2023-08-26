@@ -4,7 +4,7 @@ import { Share } from './share';
 export interface Folder {
     id: number;
     name: string;
-    virtual_path: string;
+    breadcrumbs: string;
     parent_id: number;
     user_id: number;
     children: Folder[];

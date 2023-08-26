@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use App\Actions\GetAccessibleFolders;
+use App\Actions\GenerateBreadcrumbs;
 use App\Models\Traits\Shareable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 class Folder extends Model
 {
     use HasFactory;
+    use HasUlids;
     use HasRecursiveRelationships;
     use Shareable;
 
@@ -24,7 +26,7 @@ class Folder extends Model
     ];
 
     protected $appends = [
-        'virtual_path',
+        'breadcrumbs',
     ];
 
     protected static function boot()
@@ -56,30 +58,11 @@ class Folder extends Model
         return $this->hasMany(File::class);
     }
 
-    protected function virtualPath(): Attribute
+    protected function breadcrumbs(): Attribute
     {
         return Attribute::make(
             get: function () {
-                /** @var User $user */
-                $user = auth()->user();
-                if (!$user) {
-                    return null;
-                }
-
-                $virtualPath = [];
-
-                $ancestors = $this->ancestors()->get();
-                $ancestors->each(function ($ancestor) use ($user, &$virtualPath) {
-                    if ($user->canAccessFolder($ancestor)) {
-                        $virtualPath[] = $ancestor->slug;
-                    } else {
-                        return false;
-                    }
-                });
-
-                $virtualPath = implode('/', array_reverse($virtualPath));
-
-                return empty($virtualPath) ? $this->slug : "{$virtualPath}/{$this->slug}";
+                return GenerateBreadcrumbs::run($this);
             }
         );
     }

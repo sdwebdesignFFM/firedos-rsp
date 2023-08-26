@@ -18,7 +18,7 @@ class GetAccessibleFiles
             $accessibleFolders = GetAccessibleFolders::run($user, $folder);
         }
 
-        $ownFileIds = $this->getOwnFileIds($user, $folder);
+        $ownFileIds = $this->getOwnFileIds($user, $folder ?? $user->getRootFolder());
         $directlyAssignedFileIds = $this->getAssignedFileIds($user, $folder, 'directlyAssignedShares');
         $indirectlyAssignedFileIds = $this->getAssignedFileIds($user, $folder, 'indirectlyAssignedShares');
 

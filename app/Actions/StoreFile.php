@@ -14,7 +14,7 @@ class StoreFile
     public function handle(UploadedFile $file, Folder $folder = null): File
     {
         $path = $file->store('data-storage');
-        // TODO: Set permissions on the file for users.
+        // TODO: inherit shares and permission from parent folder
         // e.g. inherit from parent folder or set explicitly.
         if (!$folder) {
             return $this->createRootFile($file, $path);
@@ -37,7 +37,7 @@ class StoreFile
 
     private function createFileWithinFolder(UploadedFile $file, Folder $folder, string $path)
     {
-        return $folder->files()->create([
+        $file = $folder->files()->create([
             'owner_id' => auth()->id(),
             'name' => $file->getClientOriginalName(),
             'mime_type' => $file->getMimeType(),
@@ -45,5 +45,22 @@ class StoreFile
             'size' => $file->getSize(),
             'path' => $path,
         ]);
+
+        $this->inheritSharesAndPermissions($file, $folder);
+
+        return $file;
+    }
+
+    private function inheritSharesAndPermissions(File $file, Folder $folder)
+    {
+        $folder->shares()->each(function ($share) use ($file) {
+            $file->shares()->create([
+                'owner_id' => $share->owner_id,
+                'shared_with_id' => $share->shared_with_id,
+                'group_id' => $share->group_id,
+                'external_user_id' => $share->external_user_id,
+                'permission' => $share->permission,
+            ]);
+        });
     }
 }

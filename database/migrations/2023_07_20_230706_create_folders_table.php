@@ -13,12 +13,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('folders', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id');
+            $table->primary('id');
             $table->string('name');
             $table->string('slug');
-            $table->foreignId('parent_id')->nullable()->constrained('folders');
+            $table->ulid('parent_id')->nullable()->index();
             $table->foreignIdFor(User::class, 'owner_id')->constrained('users');
             $table->timestamps();
+
+            $table->foreign('parent_id')->references('id')->on('folders')->onDelete('cascade');
         });
     }
 

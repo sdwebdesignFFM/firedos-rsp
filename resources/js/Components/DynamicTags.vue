@@ -21,6 +21,8 @@
                     @keydown.up="decrementIndex"
                     @keydown.backspace="onBackspace"
                     @keydown.enter="onEnter"
+                    autocomplete="off"
+                    aria-autocomplete="none"
                     :placeholder="selectedItems.length ? '' : 'Type a name or email address'"
                     class="w-full flex-grow border-none bg-transparent px-0 py-1 text-sm outline-none focus:ring-0" />
                 <div

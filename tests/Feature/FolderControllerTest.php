@@ -150,7 +150,7 @@ it('has a list of accessible subfolders for a given folder', function () {
         ]);
 
     $this->actingAs($user)
-        ->get(route('folders.show', $assignedSubFolderFromUnrelatedRootFolder->virtualPath))
+        ->get(route('folders.show', $assignedSubFolderFromUnrelatedRootFolder->id))
         ->assertOk()
         ->assertInertia(
             fn (AssertableInertia $page) => $page
@@ -177,7 +177,7 @@ it('should deny access to a given folder', function () {
     ]);
 
     $this->actingAs($user)
-        ->get(route('folders.show', $unrelatedRootFolder->virtualPath))
+        ->get(route('folders.show', $unrelatedRootFolder->id))
         ->assertForbidden();
 });
 
@@ -191,4 +191,6 @@ it('can delete a folder', function () {
     $this->actingAs($user)
         ->delete(route('folders.destroy', $folder->id))
         ->assertRedirect();
+
+    $this->assertModelMissing($folder);
 });

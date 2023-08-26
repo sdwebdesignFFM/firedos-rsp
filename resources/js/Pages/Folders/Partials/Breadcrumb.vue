@@ -1,36 +1,24 @@
 <script setup lang="ts">
+    import { Breadcrumb } from '@/types/breadcrumb';
     import { Link, router } from '@inertiajs/vue3';
     import { computed } from 'vue';
     import { NDropdown } from 'naive-ui';
 
     const props = defineProps<{
-        virtual_path?: string;
+        breadcrumbs?: Breadcrumb[];
     }>();
 
-    const folders = computed<string[]>(() => {
-        if (!props.virtual_path) {
-            return [];
-        }
-
-        return props.virtual_path.split('/');
-    });
-
     const hiddenLinks = computed(() => {
-        if (!props.virtual_path || folders.value.length < 4) {
+        if (!props.breadcrumbs || props.breadcrumbs.length < 4) {
             return [];
         }
 
-        const foldersToProcess = folders.value.slice(0, folders.value.length - 4);
-        const links = foldersToProcess?.map((folder, index) => {
-            const key = folders.value.slice(0, index + 1).join('/');
-            const label = folder
-                .split('-')
-                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                .join(' ');
+        const foldersToProcess = props.breadcrumbs.slice(0, props.breadcrumbs.length - 4);
 
+        const links = foldersToProcess?.map((folder) => {
             return {
-                key,
-                label,
+                key: folder.id,
+                label: folder.name,
             };
         });
 
@@ -43,40 +31,34 @@
     });
 
     const visibleLinks = computed(() => {
-        if (!props.virtual_path) {
+        if (!props.breadcrumbs) {
             return [];
         }
 
-        let foldersToProcess: string[] = [];
-        if (folders.value.length >= 4) {
-            foldersToProcess = folders.value.slice(folders.value.length - 4);
+        let visibleFolders: Breadcrumb[] = [];
+        if (props.breadcrumbs.length >= 4) {
+            visibleFolders = props.breadcrumbs.slice(props.breadcrumbs.length - 4);
         } else {
-            foldersToProcess = folders.value;
+            visibleFolders = props.breadcrumbs;
         }
-        const links = foldersToProcess?.map((folder, index) => {
-            const slug = folder;
-            const name = folder
-                .split('-')
-                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                .join(' ');
 
+        const links = visibleFolders?.map((folder) => {
             return {
-                slug,
-                name,
-                path: folders.value.slice(0, index + 1).join('/'),
+                name: folder.name,
+                id: folder.id,
             };
         });
 
         return links;
     });
 
-    function handleSelect(virtualPath: string) {
-        if (virtualPath === 'root') {
+    function handleSelect(breadcrumbs: string) {
+        if (breadcrumbs === 'root') {
             router.get(route('folders.index'));
             return;
         }
 
-        router.get(route('folders.show', virtualPath));
+        router.get(route('folders.show', breadcrumbs));
     }
 </script>
 
@@ -120,7 +102,7 @@
                         <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
                     </svg>
                     <Link
-                        :href="route('folders.show', link.path)"
+                        :href="route('folders.show', link.id)"
                         class="ml-1 text-base font-medium text-gray-500 hover:text-gray-700 hover:underline"
                         v-if="index !== visibleLinks?.length - 1">
                         {{ link.name }}
@@ -134,8 +116,8 @@
             </li>
         </ol>
     </nav>
-    <!-- <div v-if="virtual_path">
-        {{ virtual_path }}
+    <!-- <div v-if="breadcrumbs">
+        {{ breadcrumbs }}
     </div>
     <div v-else>Root</div> -->
 </template>

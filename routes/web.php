@@ -109,7 +109,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/folders', [FolderController::class, 'store'])
         ->name('folders.store')
         ->middleware([HandlePrecognitiveRequests::class]);
-    Route::get('/folders/{virtualFolderPath}', [FolderController::class, 'show'])
+    Route::get('/folders/{folder}', [FolderController::class, 'show'])
         ->name('folders.show')->where('virtualFolderPath', '.*');
     Route::put('/folders/{folder}', [FolderController::class, 'update'])
         ->name('folders.update');

@@ -104,7 +104,7 @@
             <Link
                 @click="$event.stopPropagation()"
                 class="font-semibold text-gray-900 hover:underline"
-                :href="route('folders.show', (item as Folder).virtual_path)"
+                :href="route('folders.show', (item as Folder).id)"
                 v-if="asFolder"
                 >{{ item.name }}</Link
             >

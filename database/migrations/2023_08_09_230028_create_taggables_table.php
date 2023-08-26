@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('taggables', function (Blueprint $table) {
             $table->id();
             $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
-            $table->morphs('taggable');
+            $table->ulidMorphs('taggable');
         });
     }
 

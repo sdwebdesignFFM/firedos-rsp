@@ -12,7 +12,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class UniqueFolderOnSameLevelRule implements ValidationRule
 {
 
-    public function __construct(private ?int $parentId)
+    public function __construct(private ?string $parentId)
     {
         //
     }

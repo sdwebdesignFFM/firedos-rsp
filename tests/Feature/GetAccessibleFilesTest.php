@@ -5,7 +5,6 @@ use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
 use App\Models\Group;
-use App\Models\Share;
 use App\Models\User;
 
 it('returns no files if there is no assignment', function () {
@@ -22,7 +21,7 @@ it('returns no files if there is no assignment', function () {
 it('returns the owners root files', function () {
     $user = User::factory()->create();
     $files = File::factory(3)->create([
-        'folder_id' => null,
+        'folder_id' => $user->getRootFolder()->id,
         'owner_id' => $user->id,
     ]);
 
@@ -99,7 +98,7 @@ it('returns root files for a all types of assignments', function () {
     // Own root file
     $ownRootFile = File::factory()->create([
         'owner_id' => $user->id,
-        'folder_id' => null,
+        'folder_id' => $user->getRootFolder()->id,
     ]);
 
     // Explicitly assigned root file
@@ -138,7 +137,7 @@ it('lists assigned files from inaccessible subfolders at root level', function (
     $user = User::factory()->create();
     $ownRootFile = File::factory()->create([
         'owner_id' => $user->id,
-        'folder_id' => null,
+        'folder_id' => $user->getRootFolder()->id,
     ]);
 
     $unrelatedRootFolder = Folder::factory()->create([
@@ -225,4 +224,32 @@ it('should return all accessible files for a given subFolder', function () {
         $assignedSubFolderFile->id,
         $indirectlyAssignedSubFolderFile->id,
     ]));
+});
+
+it('should not return a file at from a subSubfolder in the root folder', function () {
+    $user = User::factory()->create();
+
+    $subFolder = Folder::factory()->create([
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $deeplyNestedFolder = Folder::factory()->create([
+        'parent_id' => $subFolder->id,
+    ]);
+
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $deeplyNestedFolder->id,
+    ]);
+
+    $accessibleFilesInSubfolder = GetAccessibleFiles::run(
+        user: $user,
+        folder: $deeplyNestedFolder
+    );
+    expect($accessibleFilesInSubfolder->pluck('id'))->toEqual(collect([
+        $file->id,
+    ]));
+
+    $accessibleFilesInRootFolder = GetAccessibleFiles::run($user);
+    expect($accessibleFilesInRootFolder->pluck('id'))->toEqual(collect([]));
 });

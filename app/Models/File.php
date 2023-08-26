@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Traits\Shareable;
 use App\Models\Traits\Taggable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 class File extends Model
 {
     use HasFactory;
+    use HasUlids;
     use Taggable;
     use Shareable;
 

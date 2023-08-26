@@ -9,6 +9,13 @@ use Illuminate\Support\Collection;
 
 trait Shareable
 {
+    protected static function bootShareable()
+    {
+        static::deleting(function ($model) {
+            $model->shares()->delete();
+        });
+    }
+
     public function shares(): MorphMany
     {
         return $this->morphMany(Share::class, 'shareable');

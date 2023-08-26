@@ -135,7 +135,7 @@
     <FolderModal ref="folderModal" :folder="folder" />
     <FileModal ref="fileModal" />
     <div class="flex h-full flex-1 flex-col">
-        <Breadcrumb :virtual_path="folder?.virtual_path" />
+        <Breadcrumb :breadcrumbs="folder?.breadcrumbs" />
         <div class="mt-4 sm:flex sm:items-center">
             <div class="sm:flex-auto">
                 <p class="mt-2 text-sm text-gray-700">
@@ -197,7 +197,7 @@
                             <Link
                                 @click="$event.stopPropagation()"
                                 class="font-semibold text-gray-900 hover:underline"
-                                :href="route('folders.show', (folder as Folder).virtual_path)"
+                                :href="route('folders.show', (folder as Folder).breadcrumbs)"
                                 >...</Link
                             >
                         </td>
