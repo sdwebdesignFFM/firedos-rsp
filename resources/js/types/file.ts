@@ -6,6 +6,7 @@ export interface File {
     owner_id: number;
     name: string;
     path: string;
+    signed_url?: string;
     mime_type: string;
     size: number;
     extension: string;

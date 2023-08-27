@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Traits\Shareable;
 use App\Models\Traits\Taggable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,8 @@ class File extends Model
 
     protected $with = ['tags'];
 
+    protected $appends = ['signed_url'];
+
     protected static function boot()
     {
         parent::boot();
@@ -45,5 +48,17 @@ class File extends Model
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    protected function signedUrl(): Attribute
+    {
+        $expirationDuration = now()->addMinutes(5);
+
+        return Attribute::make(
+            get: fn () => Storage::temporaryUrl(
+                $this->path,
+                $expirationDuration
+            )
+        );
     }
 }

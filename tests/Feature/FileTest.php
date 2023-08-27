@@ -43,3 +43,20 @@ it('should delete the file from storage when deleting the model', function () {
 
     Storage::assertMissing($file->path);
 });
+
+it('should append a signedUrl for an image', function () {
+    Storage::fake();
+
+    $uploadedFile = UploadedFile::fake()->create('test.pdf', 1024, 'application/pdf');
+    $file = File::factory()->create([
+        'name' => 'test.pdf',
+        'mime_type' => 'application/pdf',
+        'extension' => 'pdf',
+        'path' => $uploadedFile->store('data-storage'),
+    ]);
+
+    Storage::assertExists($file->path);
+
+    expect($file->signed_url)->toBeString()
+        ->toContain('data-storage');
+});

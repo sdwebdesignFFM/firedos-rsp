@@ -166,7 +166,11 @@
                 </n-button>
             </div>
         </div>
-        <FileUploadVue ref="fileUpload" class="mt-6" :routeTo="route('folders.files.store', folder)" />
+        <FileUploadVue
+            ref="fileUpload"
+            class="mt-6"
+            :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
+            :routeTo="route('folders.files.store', folder)" />
         <div class="mt-8 flow-root overflow-hidden">
             <table class="w-full text-left">
                 <thead class="bg-white">

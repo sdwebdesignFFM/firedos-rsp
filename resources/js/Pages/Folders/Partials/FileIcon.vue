@@ -6,6 +6,10 @@
         file: File;
     }>();
 
+    const isImage = computed(() => {
+        return ['jpg', 'jpeg', 'png', 'gif'].includes(props.file.extension);
+    });
+
     const icon = computed(() => {
         switch (props.file.extension) {
             case 'pdf':
@@ -41,5 +45,6 @@
 </script>
 
 <template>
-    <fa-icon :icon="['far', icon]" />
+    <fa-icon :icon="['far', icon]" v-if="!isImage" />
+    <img :src="file.signed_url" class="inline-block" alt="" v-else />
 </template>
