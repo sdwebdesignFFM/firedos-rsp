@@ -14,6 +14,7 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\FileDownloadController;
 use App\Http\Controllers\FolderController;
 use App\Http\Controllers\FolderFileController;
+use App\Http\Controllers\FolderShareController;
 use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
@@ -126,6 +127,11 @@ Route::middleware('auth')->group(function () {
         ->name('files.destroy');
     Route::post('/folders/{folder}/files', FolderFileController::class)
         ->name('folders.files.store');
+
+    // Shares
+    // Create or Update Shares
+    Route::post('/folders/{folder}/shares', FolderShareController::class)
+        ->name('folders.shares.upsert');
 
     // User Search
     Route::get('/users/search', UserController::class)

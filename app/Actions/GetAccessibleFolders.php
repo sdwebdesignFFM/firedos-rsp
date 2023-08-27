@@ -30,7 +30,7 @@ class GetAccessibleFolders
         }
 
         return Folder::query()->whereIn('id', $folderIds)
-            ->with('shares')
+            ->with(['shares.sharedWithUser', 'owner'])
             ->when(!$folder, function ($query) use ($folderIds) {
                 $query->where(function ($query) use ($folderIds) {
                     $query->whereNull('parent_id')

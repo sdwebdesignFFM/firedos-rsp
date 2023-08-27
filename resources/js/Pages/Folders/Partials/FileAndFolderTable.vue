@@ -10,6 +10,7 @@
     import FolderModal from './FolderModal.vue';
     import FileModal from './FileModal.vue';
     import FileAndFolderMeta from './FileAndFolderMeta.vue';
+    import ShareModal from './ShareModal.vue';
 
     const props = defineProps<{
         folder?: Folder;
@@ -20,6 +21,7 @@
 
     const fileUpload = ref<InstanceType<typeof FileUploadVue> | null>(null);
     const folderModal = ref<InstanceType<typeof FolderModal>>();
+    const shareModal = ref<InstanceType<typeof ShareModal>>();
     const fileModal = ref<InstanceType<typeof FileModal>>();
 
     const downloadAnchor = ref<HTMLElement | null>(null);
@@ -49,9 +51,15 @@
     }
 
     function renameFile(file: File) {
-        console.log(file);
-
         fileModal.value?.showModal(file);
+    }
+
+    function shareFolder(folder: Folder) {
+        shareModal.value?.showModal(folder);
+    }
+
+    function shareFile(file: File) {
+        console.log('share file', file);
     }
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
@@ -134,6 +142,7 @@
     <Head :title="folder?.name" v-if="!isRootFolder" />
     <FolderModal ref="folderModal" :folder="folder" />
     <FileModal ref="fileModal" />
+    <ShareModal ref="shareModal" :folder="folder" />
     <div class="flex h-full flex-1 flex-col">
         <Breadcrumb :breadcrumbs="folder?.breadcrumbs" />
         <div class="mt-4 sm:flex sm:items-center">
@@ -215,6 +224,7 @@
                         :asFolder="true"
                         @download="download"
                         @rename="renameFolder"
+                        @share="shareFolder"
                         @select="showMetaData(folder, 'folder')" />
                     <FileAndFolderItem
                         v-for="file in files"
@@ -229,6 +239,7 @@
                         :asFolder="false"
                         @download="download"
                         @rename="renameFile"
+                        @share="shareFile"
                         @select="showMetaData(file, 'file')" />
                 </tbody>
             </table>
