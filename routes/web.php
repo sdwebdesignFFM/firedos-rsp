@@ -152,6 +152,8 @@ Route::middleware('auth')->group(function () {
     // Events
     Route::post('/calendars/{calendar}/events', [CalendarEventController::class, 'store'])
         ->name('calendars.events.store');
+    Route::put('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'update'])
+        ->name('calendars.events.update');
 });
 
 require __DIR__ . '/auth.php';

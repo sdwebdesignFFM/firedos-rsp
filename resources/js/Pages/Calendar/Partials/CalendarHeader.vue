@@ -5,6 +5,7 @@
     import { NPopselect, NButton, NButtonGroup } from 'naive-ui';
     import { router } from '@inertiajs/vue3';
     import EventSlideOver from './EventSlideOver.vue';
+    import { CalendarEvent } from '../../../types/calendar-event';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -123,6 +124,12 @@
     function createEvent() {
         eventSlideOver.value?.open();
     }
+
+    function editEvent(event: CalendarEvent) {
+        eventSlideOver.value?.open(event);
+    }
+
+    defineExpose({ createEvent, editEvent });
 </script>
 
 <template>
@@ -241,5 +248,5 @@
             </Menu> -->
         </div>
     </header>
-    <event-slide-over ref="eventSlideOver" :calendar="calendar" />
+    <event-slide-over ref="eventSlideOver" :calendar="calendar" :currentDate="selectedStartDate" />
 </template>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\EventRequest;
 use App\Models\Calendar;
+use App\Models\CalendarEvent;
 
 class CalendarEventController extends Controller
 {
@@ -13,6 +14,13 @@ class CalendarEventController extends Controller
             ...$request->validated(),
             'user_id' => auth()->id(),
         ]);
+
+        return back();
+    }
+
+    public function update(EventRequest $request, Calendar $calendar, CalendarEvent $event)
+    {
+        $event->update($request->validated());
 
         return back();
     }

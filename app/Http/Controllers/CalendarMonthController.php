@@ -18,6 +18,7 @@ class CalendarMonthController extends Controller
         $events = $calendar->events()
             ->where('user_id', $request->user()->id)
             ->whereBetween('starts_at', [$firstDayOfMonth, $lastDayOfMonth])
+            ->orderBy('starts_at')
             ->get();
 
         return inertia('Calendar/Month', [

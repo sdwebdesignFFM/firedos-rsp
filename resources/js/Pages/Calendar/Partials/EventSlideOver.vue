@@ -4,21 +4,28 @@
     import SlideOver from '../../../Components/SlideOver.vue';
     import { CalendarEvent } from '../../../types/calendar-event';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NDatePicker } from 'naive-ui';
+    import { NButton, NInput, NDatePicker, NTimePicker } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import RichText from '../../../Components/Richtext/RichText.vue';
     import { watch } from 'vue';
+    import dayjs from 'dayjs';
 
     const props = defineProps<{
         calendar: Calendar;
-        isEditMode?: boolean;
+        currentDate: string;
     }>();
 
     const isOpen = ref(false);
+    const isEditMode = ref(false);
     const event = ref<CalendarEvent | null>(null);
-    const range = ref<[number, number] | null>(null);
+    const startDate = ref<number | null>(null);
+    const startTime = ref<number | null>(null);
+    const endDate = ref<Date | null>(null);
+    const endTime = ref<number | null>(null);
+
     const form = useForm({
+        id: null as number | null,
         title: '',
         description: '',
         type: 'default',
@@ -26,10 +33,22 @@
         ends_at: '',
         location: '',
         link: '',
-        reminder_time_in_minutes: null,
+        reminder_time_in_minutes: null as number | null,
     });
 
-    function open() {
+    function open(event?: CalendarEvent) {
+        if (event) {
+            form.id = event.id;
+            form.title = event.title;
+            form.description = event.description ?? '';
+            form.type = event.type;
+            form.starts_at = event.starts_at;
+            form.ends_at = event.ends_at;
+            form.location = event.location ?? '';
+            form.link = event.link ?? '';
+            form.reminder_time_in_minutes = event.reminder_time_in_minutes;
+            isEditMode.value = true;
+        }
         isOpen.value = true;
     }
 
@@ -40,6 +59,18 @@
     defineExpose({ isOpen, form, event, open, close });
 
     onMounted(() => {
+        if (props.currentDate) {
+            startDate.value = dayjs(props.currentDate).valueOf();
+
+            const now = dayjs();
+            const currentStartTime = dayjs(now)
+                .minute(Math.ceil(now.minute() / 30) * 30)
+                .valueOf();
+
+            startTime.value = currentStartTime;
+            endTime.value = dayjs(currentStartTime).add(30, 'minute').valueOf();
+        }
+
         if (event.value) {
             form.title = event.value.title;
             form.description = event.value.description ?? '';
@@ -52,19 +83,26 @@
         }
     });
 
-    // watch range and update form.starts_at and form.ends_at to ISO string
     watch(
-        () => range.value,
-        (range) => {
-            if (range) {
-                form.starts_at = new Date(range[0]).toISOString();
-                form.ends_at = new Date(range[1]).toISOString();
+        () => [startDate.value, startTime.value, endDate.value, endTime.value],
+        () => {
+            if (startDate.value && startTime.value) {
+                form.starts_at = dayjs(startDate.value)
+                    .hour(dayjs(startTime.value).hour())
+                    .minute(dayjs(startTime.value).minute())
+                    .toISOString();
+            }
+            if (endTime.value) {
+                form.ends_at = dayjs(startDate.value)
+                    .hour(dayjs(endTime.value).hour())
+                    .minute(dayjs(endTime.value).minute())
+                    .toISOString();
             }
         }
     );
 
     function submit() {
-        if (!props.isEditMode) {
+        if (!isEditMode.value) {
             create();
         } else {
             update();
@@ -81,7 +119,7 @@
     }
 
     function update() {
-        form.put(route('calendars.events.update', [props.calendar.id]), {
+        form.put(route('calendars.events.update', { calendar: props.calendar.id, event: form.id! }), {
             preserveScroll: true,
             onSuccess: () => {
                 close();
@@ -91,6 +129,7 @@
 
     function reset() {
         form.reset();
+        isEditMode.value = false;
         close();
     }
 </script>
@@ -114,12 +153,36 @@
             </div>
             <div>
                 <InputLabel for="range" value="Date and Time" />
-                <n-date-picker
-                    v-model:value="range"
-                    type="datetimerange"
-                    :first-day-of-week="0"
-                    :shortcuts="{ Today: () => new Date().getTime() }"
-                    clearable />
+                <div class="grid grid-cols-12 gap-x-3">
+                    <n-date-picker
+                        class="col-span-3"
+                        v-model:value="startDate"
+                        type="date"
+                        :first-day-of-week="0"
+                        :shortcuts="{ Today: () => new Date().getTime() }"
+                        clearable />
+                    <div class="col-span-3 flex items-center gap-x-1">
+                        From:
+                        <n-time-picker
+                            class="border-none p-0"
+                            v-model:value="startTime"
+                            type="time"
+                            format="H:mm"
+                            :minutes="15"
+                            clearable />
+                    </div>
+
+                    <div class="col-span-3 flex items-center gap-x-1">
+                        To:
+                        <n-time-picker
+                            class="border-none p-0"
+                            v-model:value="endTime"
+                            type="time"
+                            format="H:mm"
+                            :minutes="15"
+                            clearable />
+                    </div>
+                </div>
                 <div class="mt-1 grid grid-cols-2">
                     <InputError class="col-span-1" :message="form.errors.starts_at" />
                     <InputError class="col-span-1" :message="form.errors.ends_at" />

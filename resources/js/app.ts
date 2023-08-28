@@ -10,12 +10,18 @@ import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 const customEnglishLocale = {
     ...dayjs.Ls.en,
     weekStart: 1,
 };
+
 dayjs.extend(weekOfYear);
 dayjs.locale('custom-en', customEnglishLocale);
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.tz.setDefault('Europe/Berlin');
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
 
