@@ -41,10 +41,11 @@
             const dayEvents = props.events?.filter((event) => dayjs(event.starts_at).isSame(cursor, 'day')) ?? [];
 
             days.value.push({
-                date: cursor.format('YYYY-MM-DD'),
+                date: cursor,
                 isToday: cursor.isSame(dayjs(), 'day'),
                 isCurrentMonth: cursor.isSame(firstDayOfMonth, 'month'),
-                isSelected: cursor.isSame(selectedDay, 'day'),
+                // isSelected: cursor.isSame(selectedDay.value, 'day'),
+                isSelected: false,
                 events: dayEvents,
             });
             cursor = cursor.add(1, 'day');
@@ -90,7 +91,7 @@
                         class="isolate mt-2 grid grid-cols-7 gap-px rounded-lg bg-gray-200 text-sm shadow ring-1 ring-gray-200">
                         <button
                             v-for="(day, dayIdx) in days"
-                            :key="day.date"
+                            :key="day.date.format('YYYY-MM-DD')"
                             type="button"
                             :class="[
                                 'py-1.5 hover:bg-gray-100 focus:z-10',
@@ -106,13 +107,13 @@
                                 dayIdx === days.length - 1 && 'rounded-br-lg',
                             ]">
                             <time
-                                :datetime="day.date"
+                                :datetime="day.date.format('YYYY-MM-DD')"
                                 :class="[
                                     'mx-auto flex h-7 w-7 items-center justify-center rounded-full',
                                     day.isSelected && day.isToday && 'bg-indigo-600',
                                     day.isSelected && !day.isToday && 'bg-gray-900',
                                 ]"
-                                >{{ day.date.split('-').pop().replace(/^0/, '') }}</time
+                                >{{ day.date.format('YYYY-MM-DD').split('-').pop()?.replace(/^0/, '') }}</time
                             >
                         </button>
                     </div>

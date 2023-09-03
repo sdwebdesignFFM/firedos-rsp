@@ -54,7 +54,8 @@
                 date: cursor,
                 isToday: cursor.isSame(dayjs(), 'day'),
                 isCurrentMonth: cursor.isSame(firstDayOfMonth, 'month'),
-                isSelected: cursor.isSame(selectedDay, 'day'),
+                // isSelected: cursor.isSame(selectedDay, 'day'),
+                isSelected: false,
                 events: dayEvents,
             });
             cursor = cursor.add(1, 'day');
@@ -141,7 +142,7 @@
                                     day.isSelected && !day.isToday && 'bg-gray-900',
                                     'ml-auto',
                                 ]"
-                                >{{ day.date.format('YYYY-MM-DD').split('-').pop().replace(/^0/, '') }}</time
+                                >{{ day.date.format('YYYY-MM-DD').split('-').pop()?.replace(/^0/, '') }}</time
                             >
                             <span class="sr-only">{{ day.events.length }} events</span>
                             <span v-if="day.events.length > 0" class="-mx-0.5 mt-auto flex flex-wrap-reverse">
@@ -163,13 +164,13 @@
                         class="group flex p-4 pr-6 focus-within:bg-gray-50 hover:bg-gray-50">
                         <div class="flex-auto">
                             <p class="font-semibold text-gray-900">{{ event.title }}</p>
-                            <time :datetime="event.datetime" class="mt-2 flex items-center text-gray-700">
+                            <time :datetime="event.created_at" class="mt-2 flex items-center text-gray-700">
                                 <fa-icon :icon="['far', 'clock']" class="mr-2 h-5 w-5 text-gray-400" />
-                                {{ event.time }}
+                                {{ event.created_at }}
                             </time>
                         </div>
                         <a
-                            :href="event.href"
+                            href="#"
                             class="ml-6 flex-none self-center rounded-md bg-white px-3 py-2 font-semibold text-gray-900 opacity-0 shadow-sm ring-1 ring-inset ring-gray-300 hover:ring-gray-400 focus:opacity-100 group-hover:opacity-100"
                             >Edit<span class="sr-only">, {{ event.title }}</span></a
                         >
