@@ -21,7 +21,6 @@ dayjs.extend(weekOfYear);
 dayjs.locale('custom-en', customEnglishLocale);
 dayjs.extend(utc);
 dayjs.extend(timezone);
-dayjs.tz.setDefault('Europe/Berlin');
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
 

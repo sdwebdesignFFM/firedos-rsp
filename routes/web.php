@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminCenterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
@@ -154,6 +155,12 @@ Route::middleware('auth')->group(function () {
         ->name('calendars.events.store');
     Route::put('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'update'])
         ->name('calendars.events.update');
+    Route::delete('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'destroy'])
+        ->name('calendars.events.destroy');
+
+    // Admin Center
+    Route::get('/admin-center', AdminCenterController::class)
+        ->name('admin-center.index');
 });
 
 require __DIR__ . '/auth.php';

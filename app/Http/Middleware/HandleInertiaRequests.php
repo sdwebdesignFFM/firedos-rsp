@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Http\Resources\ConversationResource;
+use App\Models\Calendar;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tightenco\Ziggy\Ziggy;
@@ -40,6 +41,7 @@ class HandleInertiaRequests extends Middleware
                     'location' => $request->url(),
                 ]);
             },
+            'calendars' => Calendar::all(),
             'conversations' => ConversationResource::collection(
                 $request->user()
                     ?->conversations()

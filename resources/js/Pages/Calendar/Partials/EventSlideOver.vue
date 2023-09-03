@@ -48,6 +48,10 @@
             form.link = event.link ?? '';
             form.reminder_time_in_minutes = event.reminder_time_in_minutes;
             isEditMode.value = true;
+            startDate.value = dayjs(event.starts_at).valueOf();
+            startTime.value = dayjs(event.starts_at).valueOf();
+            endDate.value = dayjs(event.ends_at).toDate();
+            endTime.value = dayjs(event.ends_at).valueOf();
         }
         isOpen.value = true;
     }
@@ -59,28 +63,7 @@
     defineExpose({ isOpen, form, event, open, close });
 
     onMounted(() => {
-        if (props.currentDate) {
-            startDate.value = dayjs(props.currentDate).valueOf();
-
-            const now = dayjs();
-            const currentStartTime = dayjs(now)
-                .minute(Math.ceil(now.minute() / 30) * 30)
-                .valueOf();
-
-            startTime.value = currentStartTime;
-            endTime.value = dayjs(currentStartTime).add(30, 'minute').valueOf();
-        }
-
-        if (event.value) {
-            form.title = event.value.title;
-            form.description = event.value.description ?? '';
-            form.type = event.value.type;
-            form.starts_at = event.value.starts_at;
-            form.ends_at = event.value.ends_at;
-            form.location = event.value.location ?? '';
-            form.link = event.value.link ?? '';
-            form.reminder_time_in_minutes = event.value.reminder_time_in_minutes;
-        }
+        setDefaultDateSelection();
     });
 
     watch(
@@ -88,12 +71,14 @@
         () => {
             if (startDate.value && startTime.value) {
                 form.starts_at = dayjs(startDate.value)
+                    .utc(true)
                     .hour(dayjs(startTime.value).hour())
                     .minute(dayjs(startTime.value).minute())
                     .toISOString();
             }
             if (endTime.value) {
                 form.ends_at = dayjs(startDate.value)
+                    .utc(true)
                     .hour(dayjs(endTime.value).hour())
                     .minute(dayjs(endTime.value).minute())
                     .toISOString();
@@ -113,7 +98,7 @@
         form.post(route('calendars.events.store', props.calendar.id), {
             preserveScroll: true,
             onSuccess: () => {
-                close();
+                reset();
             },
         });
     }
@@ -122,14 +107,30 @@
         form.put(route('calendars.events.update', { calendar: props.calendar.id, event: form.id! }), {
             preserveScroll: true,
             onSuccess: () => {
-                close();
+                reset();
             },
         });
     }
 
+    function setDefaultDateSelection() {
+        if (props.currentDate) {
+            startDate.value = dayjs(props.currentDate).valueOf();
+
+            const now = dayjs();
+            const currentStartTime = dayjs(now)
+                .minute(Math.ceil(now.minute() / 30) * 30)
+                .valueOf();
+
+            startTime.value = currentStartTime;
+            endTime.value = dayjs(currentStartTime).add(30, 'minute').valueOf();
+        }
+    }
+
     function reset() {
         form.reset();
+        event.value = null;
         isEditMode.value = false;
+        setDefaultDateSelection();
         close();
     }
 </script>
@@ -203,7 +204,7 @@
                     v-model:value="form.link"
                     @update-value="form.errors.link = ''"
                     type="text"
-                    placeholder="Enter link..." />
+                    placeholder="e.g. https://example.com" />
                 <InputError class="mt-1" :message="form.errors.link" />
             </div>
             <div>

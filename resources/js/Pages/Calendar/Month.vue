@@ -7,8 +7,8 @@
     import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
     import { Head } from '@inertiajs/vue3';
     import CalendarHeader from './Partials/CalendarHeader.vue';
-    import { NPopover } from 'naive-ui';
-    import useDateFormat from '../../Composables/useDateFormat';
+    import { onUpdated } from 'vue';
+    import EventPopover from '../Folders/Partials/EventPopover.vue';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -22,13 +22,25 @@
             const year = dateInstance.value.year();
             const month = dateInstance.value.month() + 1;
             prepareDaysForMonthView(year, month);
+        } else {
+            dateInstance.value = dayjs();
+            const year = dateInstance.value.year();
+            const month = dateInstance.value.month() + 1;
+            prepareDaysForMonthView(year, month);
         }
+    });
+
+    onUpdated(() => {
+        days.value = [];
+        const year = dateInstance.value.year();
+        const month = dateInstance.value.month() + 1;
+        prepareDaysForMonthView(year, month);
     });
 
     const dateInstance = ref<any>(null);
     const days = ref<Day[]>([]);
     const selectedDay = days.value.find((day) => day.isSelected);
-    const showPopover = ref<number | null>(null);
+
     const calendarHeader = ref<InstanceType<typeof CalendarHeader> | null>(null);
 
     function prepareDaysForMonthView(year: number, month: number) {
@@ -49,22 +61,8 @@
         }
     }
 
-    function openPopover(eventId: number) {
-        showPopover.value = eventId;
-    }
-
-    function closePopover() {
-        showPopover.value = null;
-    }
-
-    function editEvent(event: CalendarEvent) {
+    function onEditEvent(event: CalendarEvent) {
         calendarHeader.value?.editEvent(event);
-        closePopover();
-    }
-
-    function deleteEvent(event: CalendarEvent) {
-        console.log(event);
-        closePopover();
     }
 </script>
 
@@ -97,60 +95,23 @@
                                 :datetime="day.date.format('YYYY-MM-DD')"
                                 :class="
                                     day.isToday
-                                        ? 'flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white'
+                                        ? 'flex h-6 w-6 items-center justify-center rounded-full bg-red-600 font-semibold text-white'
                                         : undefined
                                 "
                                 >{{ day.date?.format('YYYY-MM-DD')?.split('-')?.pop()?.replace(/^0/, '') }}</time
                             >
                             <ol v-if="day.events.length > 0" class="mt-2">
                                 <li v-for="event in day.events.slice(0, 3)" :key="event.id">
-                                    <n-popover
-                                        placement="right"
-                                        trigger="manual"
-                                        class="w-full max-w-md"
-                                        :show="showPopover === event.id"
-                                        @clickoutside="showPopover = null">
-                                        <template #trigger>
-                                            <button
-                                                class="group -ml-1 flex w-full rounded px-1 text-left hover:bg-gray-50 focus:bg-gray-100 focus:ring-1 focus:ring-gray-200"
-                                                @click="openPopover(event.id)">
-                                                <p
-                                                    class="flex-auto truncate font-semibold text-gray-900 group-hover:text-indigo-600">
-                                                    {{ event.title }}
-                                                </p>
-                                            </button>
-                                        </template>
-                                        <template #header>
-                                            <div class="flex w-full items-center justify-end gap-x-2 text-sm">
-                                                <button
-                                                    class="icon h-5 w-5 hover:bg-gray-100"
-                                                    @click="editEvent(event)">
-                                                    <fa-icon :icon="['far', 'edit']" class="text-gray-400" />
-                                                </button>
-                                                <button
-                                                    class="icon h-5 w-5 hover:bg-gray-100"
-                                                    @click="deleteEvent(event)">
-                                                    <fa-icon :icon="['far', 'trash']" class="text-gray-400" />
-                                                </button>
-                                                <button class="icon h-5 w-5 hover:bg-gray-100" @click="closePopover()">
-                                                    <fa-icon :icon="['far', 'times']" class="text-gray-400" />
-                                                </button>
-                                            </div>
-                                        </template>
-                                        <div class="flex flex-col">
-                                            <h2 class="text-lg font-bold text-gray-800">{{ event.title }}</h2>
-                                            <span class="font-semibold text-gray-600"
-                                                >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} -
-                                                {{ useDateFormat(event.starts_at, 'HH:mm') }} to
-                                                {{ useDateFormat(event.ends_at, 'HH:mm') }}</span
-                                            >
-                                            <p class="mt-6 text-gray-600" v-if="event.description">
-                                                {{ event.description }}
+                                    <EventPopover :calendar="calendar" :event="event" @edit="onEditEvent">
+                                        <button
+                                            class="group -ml-1 flex w-full items-center rounded px-1 text-left hover:bg-gray-50 focus:bg-gray-100 focus:ring-1 focus:ring-gray-200">
+                                            <span class="mr-2 h-2 w-2 rounded-full bg-red-400"></span>
+                                            <p
+                                                class="flex-auto truncate font-semibold text-gray-900 group-hover:text-indigo-600">
+                                                {{ event.title }}
                                             </p>
-                                            <a :href="event.link" class="mt-6" v-if="event.link"></a>
-                                            <p class="mt-6" v-if="event.location">{{ event.location }}</p>
-                                        </div>
-                                    </n-popover>
+                                        </button>
+                                    </EventPopover>
                                 </li>
                                 <li v-if="day.events.length > 2" class="text-gray-500">
                                     + {{ day.events.length - 2 }} more

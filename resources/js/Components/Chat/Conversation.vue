@@ -10,7 +10,6 @@
     import { Message } from '../../types/message';
     import { User } from '../../types/User';
     import Avatar from '../Avatar.vue';
-    import { useDiffForHumans } from '../../Composables/useDiffForHumans';
     import useDateFormat from '../../Composables/useDateFormat';
     import { nextTick } from 'vue';
 

@@ -133,7 +133,7 @@
 </script>
 
 <template>
-    <header class="flex items-center justify-between border-b border-gray-200 px-6 py-4 lg:flex-none">
+    <header class="flex items-center justify-between border-b border-gray-200 px-6 pb-4 lg:flex-none">
         <h1 class="text-base font-semibold leading-6 text-gray-900">
             <time datetime="2022-01" v-if="currentView === 'monthly'">{{ date?.format('MMMM YYYY') }}</time>
             <time datetime="2022-01" v-if="currentView === 'daily'">{{ date?.format('MMMM D, YYYY') }}</time>

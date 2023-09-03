@@ -9,6 +9,10 @@ class CalendarController extends Controller
 {
     public function index()
     {
+        if (request()->wantsJson()) {
+            return Calendar::all();
+        }
+
         return inertia('Calendar/Index', [
             'calendars' => Calendar::all(),
         ]);

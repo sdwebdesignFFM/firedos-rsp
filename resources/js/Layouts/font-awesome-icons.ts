@@ -40,6 +40,9 @@ import {
     faFile,
     faArrowsUpDownLeftRight,
     faChevronLeft,
+    faLink,
+    faLocationDot,
+    faSubtitles,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -155,6 +158,9 @@ const icons = [
     faAngleLeft,
     fasFaCalendarAlt,
     fasFaMapMarkerAlt,
+    faLink,
+    faLocationDot,
+    faSubtitles,
 ];
 
 library.add(...icons);

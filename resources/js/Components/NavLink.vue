@@ -6,6 +6,7 @@
         href: string;
         active?: boolean;
         icon?: string;
+        secondaryLinks?: { label: string; href: string }[];
     }>();
 
     const classes = computed(() =>
@@ -22,4 +23,13 @@
         </span>
         <slot />
     </Link>
+    <ul class="ml-8 flex flex-col text-gray-400" v-if="secondaryLinks && secondaryLinks.length !== 0">
+        <Link
+            as="li"
+            :href="secondaryLink.href"
+            class="cursor-pointer px-3 py-1.5 hover:bg-gray-800"
+            v-for="secondaryLink in secondaryLinks"
+            >{{ secondaryLink.label }}</Link
+        >
+    </ul>
 </template>

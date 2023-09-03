@@ -24,4 +24,11 @@ class CalendarEventController extends Controller
 
         return back();
     }
+
+    public function destroy(Calendar $calendar, CalendarEvent $event)
+    {
+        $event->delete();
+
+        return back();
+    }
 }

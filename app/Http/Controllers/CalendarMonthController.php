@@ -12,12 +12,14 @@ class CalendarMonthController extends Controller
     {
         $firstDayOfMonth = now()->setDate($year, $month, $day)->startOfMonth() ??
             now()->startOfMonth();
+        $startOfWeek = $firstDayOfMonth->copy()->startOfWeek();
         $lastDayOfMonth = $firstDayOfMonth->copy()->endOfMonth() ??
             now()->endOfMonth();
+        $endOfWeek = $lastDayOfMonth->copy()->endOfWeek();
 
         $events = $calendar->events()
             ->where('user_id', $request->user()->id)
-            ->whereBetween('starts_at', [$firstDayOfMonth, $lastDayOfMonth])
+            ->whereBetween('starts_at', [$startOfWeek, $endOfWeek])
             ->orderBy('starts_at')
             ->get();
 
