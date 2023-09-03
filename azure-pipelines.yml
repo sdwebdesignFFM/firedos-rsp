@@ -23,11 +23,11 @@ steps:
 - script: php artisan key:generate
   displayName: 'Generate application key'
 
-- script: npm ci
-  displayName: 'Install Node.js dependencies'
-
 - script: touch .npmrc && echo "@fortawesome:registry=https://npm.fontawesome.com/" >> .npmrc && echo "//npm.fontawesome.com/:_authToken" $(FONTAWESOME)" >> .npmrc
   displayName: 'Create .npmrc file'
+
+- script: npm ci
+  displayName: 'Install Node.js dependencies'
 
 - script: npm run build
   displayName: 'Build front-end assets'
