@@ -1,7 +1,25 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import ApplicationLogo from '../Components/ApplicationLogo.vue';
-import NavLink from '../Components/NavLink.vue';
+    import { Link, usePage } from '@inertiajs/vue3';
+    import ApplicationLogo from '../Components/ApplicationLogo.vue';
+    import NavLink from '../Components/NavLink.vue';
+    import { onMounted } from 'vue';
+    import { ref } from 'vue';
+
+    const page = usePage();
+    const secondaryCalendarLinks = ref<{ label: string; href: string }[]>([]);
+
+    onMounted(() => {
+        setSecondaryCalendarLinks();
+    });
+
+    function setSecondaryCalendarLinks() {
+        page.props.calendars.forEach((calendar: any) => {
+            secondaryCalendarLinks.value.push({
+                label: calendar.title,
+                href: route('calendars.show', calendar.id),
+            });
+        });
+    }
 </script>
 <template>
     <div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
@@ -34,29 +52,25 @@ import NavLink from '../Components/NavLink.vue';
                                 :active="route().current('threads.*')">
                                 Forum
                             </NavLink>
-                        </ul>
-                    </li>
-                    <li>
-                        <div class="text-xs font-semibold leading-6 text-gray-400">Secondary</div>
-                        <!-- Secondary Navigation -->
-                        <ul role="list" class="-mx-2 mt-2 space-y-1">
-                            <li>
-                                <!-- Current: "bg-gray-800 text-white", Default: "text-gray-400 hover:text-white hover:bg-gray-800" -->
-                                <a
-                                    href="#"
-                                    class="group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-gray-400 hover:bg-gray-800 hover:text-white">
-                                    <span
-                                        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 text-[0.625rem] font-medium text-gray-400 group-hover:text-white"
-                                        >D</span
-                                    >
-                                    <span class="truncate">Demo</span>
-                                </a>
-                            </li>
+                            <NavLink
+                                :href="route('calendars.index')"
+                                :secondary-links="secondaryCalendarLinks"
+                                :icon="'fa-calendar'"
+                                :active="route().current('calendars.*')">
+                                Calendar / Events
+                            </NavLink>
+                            <NavLink
+                                :href="route('folders.index')"
+                                :icon="'fa-database'"
+                                :active="route().current('folders.*')">
+                                Data Storage
+                            </NavLink>
                         </ul>
                     </li>
                     <li class="mt-auto">
-                        <a
-                            href="#"
+                        <Link
+                            as="a"
+                            :href="route('admin-center.index')"
                             class="group -mx-2 flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-gray-400 hover:bg-gray-800 hover:text-white">
                             <svg
                                 class="h-6 w-6 shrink-0"
@@ -75,7 +89,7 @@ import NavLink from '../Components/NavLink.vue';
                                     d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             Settings
-                        </a>
+                        </Link>
                     </li>
                 </ul>
             </nav>

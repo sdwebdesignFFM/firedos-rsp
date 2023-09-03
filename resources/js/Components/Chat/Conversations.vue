@@ -1,77 +1,77 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import Conversation from './Conversation.vue';
-import { onMounted } from 'vue';
-import { usePage } from '@inertiajs/vue3';
-import Avatar from '../Avatar.vue';
-import { Message } from '../../types/message';
+    import { ref } from 'vue';
+    import Conversation from './Conversation.vue';
+    import { onMounted } from 'vue';
+    import { usePage } from '@inertiajs/vue3';
+    import Avatar from '../Avatar.vue';
+    import { Message } from '../../types/message';
 
-const page = usePage();
-const maxConversations = 3;
-const showConversations = ref(false);
-const openConversationIds = ref<(string | number)[]>([]);
+    const page = usePage();
+    const maxConversations = 3;
+    const showConversations = ref(false);
+    const openConversationIds = ref<(string | number)[]>([]);
 
-onMounted(() => {
-    listenForConversationChanges();
-});
-
-function toggle() {
-    showConversations.value = !showConversations.value;
-}
-
-function createNewConversation() {
-    if (openConversationIds.value.length >= maxConversations) {
-        return;
-    }
-
-    openConversationIds.value.push('new-conversation-' + Math.random().toString(36).substr(2, 9));
-}
-
-function openConversation(conversationId: string | number) {
-    if (!openConversationIds.value.includes(conversationId)) {
-        openConversationIds.value.push(conversationId);
-    }
-}
-
-function destroyConversation(conversationId: string) {
-    const index = openConversationIds.value.indexOf(conversationId);
-
-    if (index > -1) {
-        openConversationIds.value.splice(index, 1);
-    }
-}
-
-function listenForConversationChanges() {
-    window.Echo.private('conversationForUser.' + page.props?.auth.user.id).listen(
-        'ConversationUpdated',
-        (event: { conversationId: number; participantIds: number[] }) => {
-            fetchConversations();
-        }
-    );
-}
-
-function fetchConversations() {
-    window.axios.get(route('conversations.index')).then((response) => {
-        page.props.conversations = response.data;
+    onMounted(() => {
+        listenForConversationChanges();
     });
-}
 
-function readMessage(conversationId: number) {
-    const conversation = page.props.conversations.data.find((c) => c.id === conversationId);
-    console.log(conversation, conversationId);
+    function toggle() {
+        showConversations.value = !showConversations.value;
+    }
 
-    if (!wasReadByUser(conversation?.latestMessage)) {
-        conversation?.latestMessage?.messageReads.push({
-            message_id: conversation.latestMessage.id,
-            user_id: page.props.auth.user.id!,
-            created_at: new Date().toISOString(),
+    function createNewConversation() {
+        if (openConversationIds.value.length >= maxConversations) {
+            return;
+        }
+
+        openConversationIds.value.push('new-conversation-' + Math.random().toString(36).substr(2, 9));
+    }
+
+    function openConversation(conversationId: string | number) {
+        if (!openConversationIds.value.includes(conversationId)) {
+            openConversationIds.value.push(conversationId);
+        }
+    }
+
+    function destroyConversation(conversationId: string) {
+        const index = openConversationIds.value.indexOf(conversationId);
+
+        if (index > -1) {
+            openConversationIds.value.splice(index, 1);
+        }
+    }
+
+    function listenForConversationChanges() {
+        window.Echo.private('conversationForUser.' + page.props?.auth.user.id).listen(
+            'ConversationUpdated',
+            (event: { conversationId: number; participantIds: number[] }) => {
+                fetchConversations();
+            }
+        );
+    }
+
+    function fetchConversations() {
+        window.axios.get(route('conversations.index')).then((response) => {
+            page.props.conversations = response.data;
         });
     }
-}
 
-function wasReadByUser(message?: Message) {
-    return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
-}
+    function readMessage(conversationId: number) {
+        const conversation = page.props.conversations.data.find((c) => c.id === conversationId);
+        console.log(conversation, conversationId);
+
+        if (!wasReadByUser(conversation?.latestMessage)) {
+            conversation?.latestMessage?.messageReads.push({
+                message_id: conversation.latestMessage.id,
+                user_id: page.props.auth.user.id!,
+                created_at: new Date().toISOString(),
+            });
+        }
+    }
+
+    function wasReadByUser(message?: Message) {
+        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
+    }
 </script>
 
 <template>
@@ -104,14 +104,14 @@ function wasReadByUser(message?: Message) {
                     <button
                         class="icon h-8 w-8 rounded-md text-base hover:bg-gray-200"
                         @click.stop="createNewConversation()">
-                        <i class="fal fa-plus"></i>
+                        <fa-icon :icon="['fal', 'fa-plus']" />
                     </button>
                     <button class="icon h-8 w-8 rounded-md text-base hover:bg-gray-200" @click.stop="toggle()">
                         <span v-if="showConversations">
-                            <i class="fal fa-angle-down"></i>
+                            <fa-icon :icon="['fal', 'fa-angle-down']" />
                         </span>
                         <span v-else>
-                            <i class="fal fa-angle-up"></i>
+                            <fa-icon :icon="['fal', 'fa-angle-up']" />
                         </span>
                     </button>
                 </div>

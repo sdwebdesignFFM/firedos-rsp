@@ -62,10 +62,12 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call([
+            TagSeeder::class,
             UserSeeder::class,
             BoardSeeder::class,
             ForumThreadSeeder::class,
             CalendarSeeder::class,
+            FolderSeeder::class,
         ]);
     }
 }

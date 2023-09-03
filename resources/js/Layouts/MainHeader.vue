@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import Avatar from '../Components/Avatar.vue';
-import Dropdown from '../Components/Dropdown.vue';
-import DropdownLink from '../Components/DropdownLink.vue';
+    import Avatar from '../Components/Avatar.vue';
+    import Dropdown from '../Components/Dropdown.vue';
+    import DropdownLink from '../Components/DropdownLink.vue';
 
-defineProps<{
-    open: boolean;
-}>();
+    defineProps<{
+        open: boolean;
+    }>();
 
-let emit = defineEmits(['update:open']);
+    let emit = defineEmits(['update:open']);
 </script>
 <template>
     <div
@@ -33,7 +33,7 @@ let emit = defineEmits(['update:open']);
                 <label for="search-field" class="sr-only">Search</label>
                 <span
                     class="pointer-events-none absolute inset-y-0 left-0 flex h-full w-5 items-center justify-center text-gray-400">
-                    <i class="far fa-search text-lg"></i>
+                    <fa-icon :icon="['far', 'fa-search']" class="text-lg" />
                 </span>
                 <input
                     id="search-field"
@@ -46,7 +46,7 @@ let emit = defineEmits(['update:open']);
                 <button type="button" class="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
                     <span class="sr-only">View notifications</span>
                     <span class="flex h-6 w-6 items-center justify-center text-xl">
-                        <i class="far fa-bell"></i>
+                        <fa-icon :icon="['far', 'fa-bell']" />
                     </span>
                 </button>
 
@@ -68,7 +68,7 @@ let emit = defineEmits(['update:open']);
                                             >{{ $page.props.auth.user.name }}</span
                                         >
                                         <span class="ml-2 h-5 w-5 text-base text-gray-400">
-                                            <i class="far fa-angle-down"></i>
+                                            <fa-icon :icon="['far', 'fa-angle-down']" />
                                         </span>
                                     </span>
                                 </button>

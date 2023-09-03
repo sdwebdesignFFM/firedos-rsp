@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BackendResource } from '../../../../types/backend-resource';
-import { StickyNote } from '../../../../types/sticky-note';
-import { NTag, NDropdown, NEmpty, NButton } from 'naive-ui';
-const props = defineProps<{
-    pinnedNews: BackendResource<StickyNote[]>;
-    unpinnedNews: BackendResource<StickyNote[]>;
-}>();
-const emit = defineEmits(['edit', 'create']);
+    import { Link } from '@inertiajs/vue3';
+    import { BackendResource } from '../../../../types/backend-resource';
+    import { StickyNote } from '../../../../types/sticky-note';
+    import { NTag, NDropdown, NEmpty, NButton } from 'naive-ui';
+    const props = defineProps<{
+        pinnedNews: BackendResource<StickyNote[]>;
+        unpinnedNews: BackendResource<StickyNote[]>;
+    }>();
+    const emit = defineEmits(['edit', 'create']);
 
-function handleSelect(news: StickyNote) {
-    emit('edit', news);
-}
+    function handleSelect(news: StickyNote) {
+        emit('edit', news);
+    }
 </script>
 
 <template>
@@ -49,7 +49,7 @@ function handleSelect(news: StickyNote) {
                                     :options="[{ label: 'Edit', key: newsItem.id }]"
                                     @select="handleSelect(newsItem)">
                                     <button class="icon h-6 w-6 rounded hover:bg-gray-200">
-                                        <i class="far fa-ellipsis"></i>
+                                        <fa-icon :icon="['far', 'fa-ellipsis']" />
                                     </button>
                                 </n-dropdown>
                             </div>
@@ -85,7 +85,7 @@ function handleSelect(news: StickyNote) {
                                     :href="route('sticky-notes.show', newsItem.id)"
                                     class="cursor-pointer text-red-500 hover:underline">
                                     <span>Continue reading</span>
-                                    <i class="far fa-arrow-right ml-2"></i>
+                                    <fa-icon :icon="['far', 'fa-arrow-right']" class="ml-2" />
                                 </Link>
                                 <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
                             </div>
@@ -135,7 +135,7 @@ function handleSelect(news: StickyNote) {
                                     :href="route('sticky-notes.show', newsItem.id)"
                                     class="cursor-pointer text-red-500 hover:underline">
                                     <span>Continue reading</span>
-                                    <i class="far fa-arrow-right ml-2"></i>
+                                    <fa-icon :icon="['far', 'fa-arrow-right']" class="ml-2" />
                                 </Link>
                                 <!-- <p class="text-gray-600">{{ newsItem?.author?.role }}</p> -->
                             </div>
@@ -150,7 +150,7 @@ function handleSelect(news: StickyNote) {
             :show-description="false"
             v-if="pinnedNews.data.length === 0 && unpinnedNews.data.length === 0">
             <template #icon>
-                <i class="fal fa-newspaper text-gray-500"></i>
+                <fa-icon :icon="['fal', 'fa-newspaper']" class="text-gray-500" />
             </template>
             <template #extra>
                 <div class="flex flex-col">

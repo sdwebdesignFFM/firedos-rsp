@@ -1,10 +1,21 @@
 <?php
 
+use App\Http\Controllers\AdminCenterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CalendarDayController;
+use App\Http\Controllers\CalendarEventController;
+use App\Http\Controllers\CalendarMonthController;
+use App\Http\Controllers\CalendarWeekController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\FileController;
+use App\Http\Controllers\FileDownloadController;
+use App\Http\Controllers\FolderController;
+use App\Http\Controllers\FolderFileController;
+use App\Http\Controllers\FolderShareController;
 use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
@@ -14,6 +25,8 @@ use App\Http\Controllers\PinnedStickyNoteController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
+use App\Http\Controllers\UserController;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -90,6 +103,64 @@ Route::middleware('auth')->group(function () {
     // Likes
     Route::delete('/likes/{like}', LikeController::class)
         ->name('likes.destroy');
+
+    // Data Storage
+    // Folders
+    Route::get('/folders', [FolderController::class, 'index'])
+        ->name('folders.index');
+    Route::post('/folders', [FolderController::class, 'store'])
+        ->name('folders.store')
+        ->middleware([HandlePrecognitiveRequests::class]);
+    Route::get('/folders/{folder}', [FolderController::class, 'show'])
+        ->name('folders.show')->where('virtualFolderPath', '.*');
+    Route::put('/folders/{folder}', [FolderController::class, 'update'])
+        ->name('folders.update');
+    Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])
+        ->name('folders.destroy');
+    // Files
+    Route::get('/files/{file}/download', FileDownloadController::class)
+        ->name('files.download');
+    Route::post('/files', [FileController::class, 'store'])
+        ->name('files.store');
+    Route::put('/files/{file}', [FileController::class, 'update'])
+        ->name('files.update');
+    Route::delete('/files/{file}', [FileController::class, 'destroy'])
+        ->name('files.destroy');
+    Route::post('/folders/{folder}/files', FolderFileController::class)
+        ->name('folders.files.store');
+
+    // Shares
+    // Create or Update Shares
+    Route::post('/folders/{folder}/shares', FolderShareController::class)
+        ->name('folders.shares.upsert');
+
+    // User Search
+    Route::get('/users/search', UserController::class)
+        ->name('users.search.index');
+
+    // Calendar
+    Route::get('/calendar', [CalendarController::class, 'index'])
+        ->name('calendars.index');
+    Route::get('/calendar/{calendar}', [CalendarController::class, 'show'])
+        ->name('calendars.show');
+    Route::get('/calendar/{calendar}/day/{year}/{month}/{day}', CalendarDayController::class)
+        ->name('calendars.day.index');
+    Route::get('/calendar/{calendar}/week/{year}/{month}/{day}', CalendarWeekController::class)
+        ->name('calendars.week.index');
+    Route::get('/calendar/{calendar}/month/{year}/{month}/{day}', CalendarMonthController::class)
+        ->name('calendars.month.index');
+
+    // Events
+    Route::post('/calendars/{calendar}/events', [CalendarEventController::class, 'store'])
+        ->name('calendars.events.store');
+    Route::put('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'update'])
+        ->name('calendars.events.update');
+    Route::delete('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'destroy'])
+        ->name('calendars.events.destroy');
+
+    // Admin Center
+    Route::get('/admin-center', AdminCenterController::class)
+        ->name('admin-center.index');
 });
 
 require __DIR__ . '/auth.php';

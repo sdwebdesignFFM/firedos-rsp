@@ -1,96 +1,96 @@
 <script setup lang="ts">
-import { NButton, NDropdown, useMessage, useDialog } from 'naive-ui';
+    import { NButton, NDropdown, useMessage, useDialog } from 'naive-ui';
 
-import { ForumPost } from '../../../types/forum-posts';
-import { ForumThread } from '../../../types/forum-thread';
-import { useDiffForHumans } from '../../../Composables/useDiffForHumans';
-import { router, usePage } from '@inertiajs/vue3';
-import { inject } from 'vue';
-import Avatar from '../../../Components/Avatar.vue';
+    import { ForumPost } from '../../../types/forum-posts';
+    import { ForumThread } from '../../../types/forum-thread';
+    import { useDiffForHumans } from '../../../Composables/useDiffForHumans';
+    import { router, usePage } from '@inertiajs/vue3';
+    import { inject } from 'vue';
+    import Avatar from '../../../Components/Avatar.vue';
 
-// Inputs
-const props = defineProps<{
-    thread?: ForumThread;
-    post?: ForumPost;
-}>();
+    // Inputs
+    const props = defineProps<{
+        thread?: ForumThread;
+        post?: ForumPost;
+    }>();
 
-// Variables
-const openPostForm: any = inject('openPostForm');
-const message = useMessage();
-const dialog = useDialog();
-const page = usePage();
+    // Variables
+    const openPostForm: any = inject('openPostForm');
+    const message = useMessage();
+    const dialog = useDialog();
+    const page = usePage();
 
-// Methods
-function handleSelect(action: 'edit' | 'delete', postOrReply?: ForumPost) {
-    if (action === 'edit') {
-        editPost(postOrReply);
+    // Methods
+    function handleSelect(action: 'edit' | 'delete', postOrReply?: ForumPost) {
+        if (action === 'edit') {
+            editPost(postOrReply);
+        }
+
+        if (action === 'delete') {
+            deletePost(postOrReply);
+        }
     }
 
-    if (action === 'delete') {
-        deletePost(postOrReply);
-    }
-}
+    function editPost(postOrReply?: ForumPost) {
+        if (!postOrReply) {
+            return;
+        }
 
-function editPost(postOrReply?: ForumPost) {
-    if (!postOrReply) {
-        return;
+        openPostForm(postOrReply, true);
     }
 
-    openPostForm(postOrReply, true);
-}
-
-function deletePost(postOrReply?: ForumPost) {
-    dialog.info({
-        transformOrigin: 'center',
-        title: 'Delete Post?',
-        positiveText: 'Delete',
-        positiveButtonProps: {
-            type: 'primary',
-            size: 'medium',
-        },
-        negativeText: 'Cancel',
-        negativeButtonProps: {
-            type: 'tertiary',
-            size: 'medium',
-        },
-        content: 'Are you sure you want to delete this post?',
-        onPositiveClick: () => {
-            router.delete(route('posts.destroy', [props.post!.forum_thread_id, postOrReply!.id]), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    message.success('Post deleted successfully');
-                },
-            });
-        },
-    });
-}
-
-function toggleLike(postOrReply?: ForumPost) {
-    if (!postOrReply) {
-        return;
-    }
-
-    const existingLike = postOrReply.likes?.find((like) => like.user_id === page.props.auth.user.id);
-    if (existingLike) {
-        router.delete(route('likes.destroy', existingLike.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                message.success('Post unliked successfully');
+    function deletePost(postOrReply?: ForumPost) {
+        dialog.info({
+            transformOrigin: 'center',
+            title: 'Delete Post?',
+            positiveText: 'Delete',
+            positiveButtonProps: {
+                type: 'primary',
+                size: 'medium',
+            },
+            negativeText: 'Cancel',
+            negativeButtonProps: {
+                type: 'tertiary',
+                size: 'medium',
+            },
+            content: 'Are you sure you want to delete this post?',
+            onPositiveClick: () => {
+                router.delete(route('posts.destroy', [props.post!.forum_thread_id, postOrReply!.id]), {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Post deleted successfully');
+                    },
+                });
             },
         });
-    } else {
-        router.post(
-            route('posts.likes.store', postOrReply.id),
-            {},
-            {
+    }
+
+    function toggleLike(postOrReply?: ForumPost) {
+        if (!postOrReply) {
+            return;
+        }
+
+        const existingLike = postOrReply.likes?.find((like) => like.user_id === page.props.auth.user.id);
+        if (existingLike) {
+            router.delete(route('likes.destroy', existingLike.id), {
                 preserveScroll: true,
                 onSuccess: () => {
-                    message.success('Post liked successfully');
+                    message.success('Post unliked successfully');
                 },
-            }
-        );
+            });
+        } else {
+            router.post(
+                route('posts.likes.store', postOrReply.id),
+                {},
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Post liked successfully');
+                    },
+                }
+            );
+        }
     }
-}
 </script>
 
 <template>
@@ -109,7 +109,7 @@ function toggleLike(postOrReply?: ForumPost) {
                 <div class="mt-4 flex items-center justify-between">
                     <div class="flex items-center gap-x-3" v-if="post">
                         <n-button class="" @click="toggleLike(post)">
-                            <i class="far fa-thumbs-up"></i>
+                            <fa-icon :icon="['far', 'fa-thumbs-up']" />
                             <span class="ml-2">{{ post?.likes?.length ?? '' }}</span>
                         </n-button>
                         <n-button class="invisible group-hover:visible" @click="openPostForm(post)">Reply</n-button>
@@ -124,7 +124,7 @@ function toggleLike(postOrReply?: ForumPost) {
                         @select="handleSelect($event, post)"
                         v-if="!thread">
                         <n-button class="invisible focus:visible group-hover:visible">
-                            <i class="far fa-ellipsis"></i>
+                            <fa-icon :icon="['far', 'fa-ellipsis']" />
                         </n-button>
                     </n-dropdown>
                 </div>
@@ -144,7 +144,7 @@ function toggleLike(postOrReply?: ForumPost) {
                     <div class="mt-4 flex items-center justify-between pr-4">
                         <div class="flex items-center gap-x-3">
                             <n-button class="" @click="toggleLike(reply)">
-                                <i class="far fa-thumbs-up"></i>
+                                <fa-icon :icon="['far', 'fa-thumbs-up']" />
                                 <span class="ml-2">{{ reply?.likes?.length ?? '' }}</span>
                             </n-button>
                             <n-button class="invisible group-hover:visible" @click="openPostForm(post)" v-if="post"
@@ -160,7 +160,7 @@ function toggleLike(postOrReply?: ForumPost) {
                             ]"
                             @select="handleSelect($event, reply)">
                             <n-button class="invisible focus:visible group-hover:visible">
-                                <i class="far fa-ellipsis"></i>
+                                <fa-icon :icon="['far', 'fa-ellipsis']" />
                             </n-button>
                         </n-dropdown>
                     </div>

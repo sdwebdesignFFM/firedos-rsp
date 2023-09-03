@@ -6,6 +6,21 @@ import { createApp, h, DefineComponent } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy/dist/vue.m';
+import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
+import weekOfYear from 'dayjs/plugin/weekOfYear';
+
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+const customEnglishLocale = {
+    ...dayjs.Ls.en,
+    weekStart: 1,
+};
+
+dayjs.extend(weekOfYear);
+dayjs.locale('custom-en', customEnglishLocale);
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
 
@@ -18,7 +33,8 @@ createInertiaApp({
         const meta = document.createElement('meta');
         meta.name = 'naive-ui-style';
         document.head.appendChild(meta);
-        app.use(plugin).use(ZiggyVue, Ziggy).mount(el);
+        el.classList.add('h-full');
+        app.use(plugin).use(ZiggyVue, Ziggy).component('fa-icon', FontAwesomeIcon).mount(el);
     },
     progress: {
         color: '#4B5563',

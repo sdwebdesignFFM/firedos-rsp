@@ -1,84 +1,84 @@
 <script setup lang="ts">
-import { inject } from 'vue';
-import { useDiffForHumans } from '../../Composables/useDiffForHumans';
-import { Comment } from '../../types/comment';
-import Avatar from '../Avatar.vue';
-import { NButton, NDropdown, useDialog, useMessage } from 'naive-ui';
-import { router, usePage } from '@inertiajs/vue3';
+    import { inject } from 'vue';
+    import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+    import { Comment } from '../../types/comment';
+    import Avatar from '../Avatar.vue';
+    import { NButton, NDropdown, useDialog, useMessage } from 'naive-ui';
+    import { router, usePage } from '@inertiajs/vue3';
 
-const props = defineProps<{
-    comment: Comment;
-}>();
-const emit = defineEmits<{}>();
+    const props = defineProps<{
+        comment: Comment;
+    }>();
+    const emit = defineEmits<{}>();
 
-const commentForm: any = inject('commentForm');
-const dialog = useDialog();
-const message = useMessage();
-const page = usePage();
+    const commentForm: any = inject('commentForm');
+    const dialog = useDialog();
+    const message = useMessage();
+    const page = usePage();
 
-function toggleLike(comment: Comment) {
-    const existingLike = comment.likes?.find((like) => like.user_id === page.props.auth.user.id);
+    function toggleLike(comment: Comment) {
+        const existingLike = comment.likes?.find((like) => like.user_id === page.props.auth.user.id);
 
-    if (existingLike) {
-        router.delete(route('likes.destroy', existingLike.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                message.success('Post unliked successfully');
-            },
-        });
-    } else {
-        router.post(
-            route('comments.likes.store', comment.id),
-            {},
-            {
+        if (existingLike) {
+            router.delete(route('likes.destroy', existingLike.id), {
                 preserveScroll: true,
                 onSuccess: () => {
-                    message.success('Post liked successfully');
-                },
-            }
-        );
-    }
-}
-
-function handleSelect(key: 'edit' | 'delete', comment: Comment) {
-    if (key === 'edit') {
-        openCommentForm(comment, true);
-    }
-
-    if (key === 'delete') {
-        deleteComment(comment);
-    }
-}
-
-function openCommentForm(comment: Comment, isEditMode?: boolean) {
-    commentForm(comment, isEditMode);
-}
-
-function deleteComment(comment: Comment) {
-    dialog.warning({
-        title: 'Delete Comment?',
-        content: 'Are you sure you want to delete this comment?',
-        transformOrigin: 'center',
-        positiveText: 'Delete',
-        positiveButtonProps: {
-            type: 'primary',
-            size: 'medium',
-        },
-        onPositiveClick: () => {
-            router.delete(route('comments.destroy', comment.id), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    message.success('Comment deleted successfully.');
+                    message.success('Post unliked successfully');
                 },
             });
-        },
-        negativeButtonProps: {
-            type: 'tertiary',
-            size: 'medium',
-        },
-        negativeText: 'Cancel',
-    });
-}
+        } else {
+            router.post(
+                route('comments.likes.store', comment.id),
+                {},
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Post liked successfully');
+                    },
+                }
+            );
+        }
+    }
+
+    function handleSelect(key: 'edit' | 'delete', comment: Comment) {
+        if (key === 'edit') {
+            openCommentForm(comment, true);
+        }
+
+        if (key === 'delete') {
+            deleteComment(comment);
+        }
+    }
+
+    function openCommentForm(comment: Comment, isEditMode?: boolean) {
+        commentForm(comment, isEditMode);
+    }
+
+    function deleteComment(comment: Comment) {
+        dialog.warning({
+            title: 'Delete Comment?',
+            content: 'Are you sure you want to delete this comment?',
+            transformOrigin: 'center',
+            positiveText: 'Delete',
+            positiveButtonProps: {
+                type: 'primary',
+                size: 'medium',
+            },
+            onPositiveClick: () => {
+                router.delete(route('comments.destroy', comment.id), {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Comment deleted successfully.');
+                    },
+                });
+            },
+            negativeButtonProps: {
+                type: 'tertiary',
+                size: 'medium',
+            },
+            negativeText: 'Cancel',
+        });
+    }
 </script>
 
 <template>
@@ -92,7 +92,7 @@ function deleteComment(comment: Comment) {
                 <div class="mt-4 flex items-center justify-between">
                     <div class="flex items-center gap-x-3" v-if="comment">
                         <n-button size="small" @click="toggleLike(comment)">
-                            <i class="far fa-thumbs-up"></i>
+                            <fa-icon :icon="['far', 'fa-thumbs-up']" />
                             <span class="ml-2">{{ comment?.likes?.length ?? '' }}</span>
                         </n-button>
                         <n-button size="small" class="invisible group-hover:visible" @click="openCommentForm(comment)"
@@ -108,7 +108,7 @@ function deleteComment(comment: Comment) {
                         ]"
                         @select="handleSelect($event, comment)">
                         <n-button size="small" class="invisible focus:visible group-hover:visible">
-                            <i class="far fa-ellipsis"></i>
+                            <fa-icon :icon="['far', 'fa-ellipsis']" />
                         </n-button>
                     </n-dropdown>
                 </div>
@@ -128,7 +128,7 @@ function deleteComment(comment: Comment) {
                     <div class="mt-4 flex items-center justify-between pr-4">
                         <div class="flex items-center gap-x-3">
                             <n-button size="small" @click="toggleLike(reply)">
-                                <i class="far fa-thumbs-up"></i>
+                                <fa-icon :icon="['far', 'fa-thumbs-up']" />
                                 <span class="ml-2">{{ reply?.likes?.length ?? '' }}</span>
                             </n-button>
                             <n-button
@@ -147,7 +147,7 @@ function deleteComment(comment: Comment) {
                             ]"
                             @select="handleSelect($event, reply)">
                             <n-button size="small" class="invisible focus:visible group-hover:visible">
-                                <i class="far fa-ellipsis"></i>
+                                <fa-icon :icon="['far', 'fa-ellipsis']" />
                             </n-button>
                         </n-dropdown>
                     </div>

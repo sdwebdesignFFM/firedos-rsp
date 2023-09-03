@@ -1,0 +1,92 @@
+<script setup lang="ts">
+    import { NPopover, useDialog } from 'naive-ui';
+    import { CalendarEvent } from '../../../types/calendar-event';
+    import { router } from '@inertiajs/vue3';
+    import { ref } from 'vue';
+    import useDateFormat from '../../../Composables/useDateFormat';
+    import { Calendar } from '../../../types/calendar';
+    const props = defineProps<{
+        calendar: Calendar;
+        event: CalendarEvent;
+    }>();
+    const emit = defineEmits(['edit']);
+
+    const dialog = useDialog();
+    const showPopover = ref<number | null>(null);
+
+    function openPopover(eventId: number) {
+        showPopover.value = eventId;
+    }
+
+    function closePopover() {
+        showPopover.value = null;
+    }
+
+    function editEvent(event: CalendarEvent) {
+        emit('edit', event);
+        closePopover();
+    }
+
+    function deleteEvent(event: CalendarEvent) {
+        dialog.warning({
+            title: 'Delete Event',
+            content: 'Are you sure you want to delete this event?',
+            transformOrigin: 'center',
+            positiveButtonProps: { type: 'error' },
+            positiveText: 'Delete',
+            onPositiveClick: () => {
+                router.delete(route('calendars.events.destroy', { calendar: props.calendar.id, event: event.id }));
+                closePopover();
+            },
+            negativeText: 'Cancel',
+        });
+    }
+</script>
+
+<template>
+    <n-popover
+        placement="right"
+        trigger="manual"
+        class="w-full max-w-md"
+        header-style="padding: 0;"
+        :show="showPopover === event.id"
+        @clickoutside="showPopover = null">
+        <template #trigger>
+            <div class="w-full" @click="openPopover(event.id)">
+                <slot />
+            </div>
+        </template>
+        <template #header>
+            <div class="flex w-full items-center justify-end gap-x-2 rounded-t bg-gray-600 px-2 py-1.5 text-sm">
+                <button class="icon h-5 w-5 hover:bg-gray-500" @click="editEvent(event)">
+                    <fa-icon :icon="['far', 'edit']" class="text-gray-100" />
+                </button>
+                <button class="icon h-5 w-5 hover:bg-gray-500" @click="deleteEvent(event)">
+                    <fa-icon :icon="['far', 'trash']" class="text-gray-100" />
+                </button>
+                <button class="icon h-5 w-5 hover:bg-gray-500" @click="closePopover()">
+                    <fa-icon :icon="['far', 'times']" class="text-gray-100" />
+                </button>
+            </div>
+        </template>
+        <div class="flex flex-col p-2">
+            <h2 class="text-lg font-bold text-gray-800">{{ event.title }}</h2>
+            <span class="font-semibold text-gray-600"
+                >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} -
+                {{ useDateFormat(event.starts_at, 'HH:mm') }} to {{ useDateFormat(event.ends_at, 'HH:mm') }}</span
+            >
+            <div class="mt-4 flex items-start" v-if="event.description">
+                <fa-icon :icon="['far', 'subtitles']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
+                <p class="prose text-sm text-gray-600" v-html="event.description"></p>
+            </div>
+            <div class="mt-4 flex items-start" v-if="event.link">
+                <fa-icon :icon="['far', 'link']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
+                <a :href="event.link" target="_blank" class="text-red-500 hover:underline">{{ event.link }}</a>
+            </div>
+            <div class="mt-4 flex items-start" v-if="event.location">
+                <fa-icon :icon="['far', 'location-dot']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
+                {{ event.location }}
+            </div>
+        </div>
+    </n-popover>
+</template>

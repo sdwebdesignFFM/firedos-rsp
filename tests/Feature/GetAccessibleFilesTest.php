@@ -1,0 +1,255 @@
+<?php
+
+use App\Actions\GetAccessibleFiles;
+use App\Models\Enums\SharePermissionType;
+use App\Models\File;
+use App\Models\Folder;
+use App\Models\Group;
+use App\Models\User;
+
+it('returns no files if there is no assignment', function () {
+    $user = User::factory()->create();
+    $file = File::factory(3)->create([
+        'folder_id' => null,
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles)->toBeEmpty();
+});
+
+it('returns the owners root files', function () {
+    $user = User::factory()->create();
+    $files = File::factory(3)->create([
+        'folder_id' => $user->getRootFolder()->id,
+        'owner_id' => $user->id,
+    ]);
+
+    $unrelatedFiles = File::factory(3)->create([
+        'folder_id' => null,
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles->pluck('id'))->toEqual($files->pluck('id'));
+});
+
+it('returns root files for a explicit assigned user', function () {
+    $user = User::factory()->create();
+    $file = File::factory()->create([
+        'folder_id' => null,
+    ]);
+    $file->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ
+    ]);
+    $unrelatedFile = File::factory()->create([
+        'folder_id' => null,
+    ]);
+
+    // Assigned Folder should not be returned
+    $assignedFolder = Folder::factory()->create([
+        'parent_id' => null
+    ]);
+    $assignedFolder->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([$file->id]));
+    expect($accessibleFiles->count())->toEqual(1);
+    expect($accessibleFiles->doesntContain($assignedFolder->folder))->toBeTrue();
+});
+
+it('returns root files for a implicit assigned user through a group', function () {
+    $user = User::factory()->create();
+    $file = File::factory()->create([
+        'folder_id' => null,
+    ]);
+    $unrelatedFile = File::factory()->create([
+        'folder_id' => null,
+    ]);
+
+    $group = Group::factory()->hasAttached($user)->create();
+    $file->shares()->create([
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $assignedFolder = Folder::factory()->create([
+        'parent_id' => null
+    ]);
+    $assignedFolder->shares()->create([
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([$file->id]));
+    expect($accessibleFiles->count())->toEqual(1);
+    expect($accessibleFiles->doesntContain($assignedFolder->folder))->toBeTrue();
+});
+
+it('returns root files for a all types of assignments', function () {
+    $user = User::factory()->create();
+    // Own root file
+    $ownRootFile = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    // Explicitly assigned root file
+    $assignedRootFile = File::factory()->create([
+        'folder_id' => null,
+    ]);
+    $assignedRootFile->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    // Implicitly assigned root file
+    $groupAssignedRootFile = File::factory()->create([
+        'folder_id' => null,
+    ]);
+    $group = Group::factory()->hasAttached($user)->create();
+    $groupAssignedRootFile->shares()->create([
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $unrelatedFile = File::factory()->create([
+        'folder_id' => null,
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([
+        $ownRootFile->id,
+        $assignedRootFile->id,
+        $groupAssignedRootFile->id,
+    ]));
+});
+
+it('lists assigned files from inaccessible subfolders at root level', function () {
+    $user = User::factory()->create();
+    $ownRootFile = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    $unrelatedRootFolder = Folder::factory()->create([
+        'parent_id' => null,
+    ]);
+    $unrelatedFileFromUnrelatedRootFolder = File::factory()->create([
+        'folder_id' => $unrelatedRootFolder->id,
+    ]);
+
+    $assignedFileFromUnrelatedRootFolder = File::factory()->create([
+        'folder_id' => $unrelatedRootFolder->id,
+    ]);
+    $assignedFileFromUnrelatedRootFolder->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([
+        $ownRootFile->id,
+        $assignedFileFromUnrelatedRootFolder->id,
+    ]));
+});
+
+it('should return all accessible files for a given rootFolder', function () {
+    $user = User::factory()->create();
+
+    $ownFilesFromRootFolder = File::factory(4)->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    $unrelatedRootFolder = Folder::factory()->create([
+        'parent_id' => null,
+    ]);
+    $unrelatedSubFoldersFromUnrelatedRootFolder = File::factory(4)->create([
+        'folder_id' => $unrelatedRootFolder->id,
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run(user: $user, folder: $user->getRootFolder());
+
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([
+        $ownFilesFromRootFolder->pluck('id'),
+    ])->flatten());
+});
+
+it('should return all accessible files for a given subFolder', function () {
+    $user = User::factory()->create();
+    $inaccessibleRootFolder = Folder::factory()->create([
+        'parent_id' => null,
+    ]);
+
+    $assignedSubFolderFromUnrelatedRootFolder = Folder::factory()->create([
+        'parent_id' => $inaccessibleRootFolder->id,
+    ]);
+    $assignedSubFolderFromUnrelatedRootFolder->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $assignedSubFolderFile = File::factory()->create([
+        'folder_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
+    ]);
+    $assignedSubFolderFile->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $indirectlyAssignedSubFolderFile = File::factory()->create([
+        'folder_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
+    ]);
+    $group = Group::factory()->hasAttached($user)->create();
+    $indirectlyAssignedSubFolderFile->shares()->create([
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run(
+        user: $user,
+        folder: $assignedSubFolderFromUnrelatedRootFolder
+    );
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([
+        $assignedSubFolderFile->id,
+        $indirectlyAssignedSubFolderFile->id,
+    ]));
+});
+
+it('should not return a file at from a subSubfolder in the root folder', function () {
+    $user = User::factory()->create();
+
+    $subFolder = Folder::factory()->create([
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $deeplyNestedFolder = Folder::factory()->create([
+        'parent_id' => $subFolder->id,
+    ]);
+
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $deeplyNestedFolder->id,
+    ]);
+
+    $accessibleFilesInSubfolder = GetAccessibleFiles::run(
+        user: $user,
+        folder: $deeplyNestedFolder
+    );
+    expect($accessibleFilesInSubfolder->pluck('id'))->toEqual(collect([
+        $file->id,
+    ]));
+
+    $accessibleFilesInRootFolder = GetAccessibleFiles::run($user);
+    expect($accessibleFilesInRootFolder->pluck('id'))->toEqual(collect([]));
+});

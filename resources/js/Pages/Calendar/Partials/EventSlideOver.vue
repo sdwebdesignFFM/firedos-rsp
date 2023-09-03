@@ -1,0 +1,234 @@
+<script setup lang="ts">
+    import { useForm } from '@inertiajs/vue3';
+    import { Calendar } from '../../../types/calendar';
+    import SlideOver from '../../../Components/SlideOver.vue';
+    import { CalendarEvent } from '../../../types/calendar-event';
+    import { onMounted, ref } from 'vue';
+    import { NButton, NInput, NDatePicker, NTimePicker } from 'naive-ui';
+    import InputLabel from '../../../Components/InputLabel.vue';
+    import InputError from '../../../Components/InputError.vue';
+    import RichText from '../../../Components/Richtext/RichText.vue';
+    import { watch } from 'vue';
+    import dayjs from 'dayjs';
+
+    const props = defineProps<{
+        calendar: Calendar;
+        currentDate: string;
+    }>();
+
+    const isOpen = ref(false);
+    const isEditMode = ref(false);
+    const event = ref<CalendarEvent | null>(null);
+    const startDate = ref<number | null>(null);
+    const startTime = ref<number | null>(null);
+    const endDate = ref<Date | null>(null);
+    const endTime = ref<number | null>(null);
+
+    const form = useForm({
+        id: null as number | null,
+        title: '',
+        description: '',
+        type: 'default',
+        starts_at: '',
+        ends_at: '',
+        location: '',
+        link: '',
+        reminder_time_in_minutes: null as number | null,
+    });
+
+    function open(event?: CalendarEvent) {
+        if (event) {
+            form.id = event.id;
+            form.title = event.title;
+            form.description = event.description ?? '';
+            form.type = event.type;
+            form.starts_at = event.starts_at;
+            form.ends_at = event.ends_at;
+            form.location = event.location ?? '';
+            form.link = event.link ?? '';
+            form.reminder_time_in_minutes = event.reminder_time_in_minutes;
+            isEditMode.value = true;
+            startDate.value = dayjs(event.starts_at).valueOf();
+            startTime.value = dayjs(event.starts_at).valueOf();
+            endDate.value = dayjs(event.ends_at).toDate();
+            endTime.value = dayjs(event.ends_at).valueOf();
+        }
+        isOpen.value = true;
+    }
+
+    function close() {
+        isOpen.value = false;
+    }
+
+    defineExpose({ isOpen, form, event, open, close });
+
+    onMounted(() => {
+        setDefaultDateSelection();
+    });
+
+    watch(
+        () => [startDate.value, startTime.value, endDate.value, endTime.value],
+        () => {
+            if (startDate.value && startTime.value) {
+                form.starts_at = dayjs(startDate.value)
+                    .utc(true)
+                    .hour(dayjs(startTime.value).hour())
+                    .minute(dayjs(startTime.value).minute())
+                    .toISOString();
+            }
+            if (endTime.value) {
+                form.ends_at = dayjs(startDate.value)
+                    .utc(true)
+                    .hour(dayjs(endTime.value).hour())
+                    .minute(dayjs(endTime.value).minute())
+                    .toISOString();
+            }
+        }
+    );
+
+    function submit() {
+        if (!isEditMode.value) {
+            create();
+        } else {
+            update();
+        }
+    }
+
+    function create() {
+        form.post(route('calendars.events.store', props.calendar.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                reset();
+            },
+        });
+    }
+
+    function update() {
+        form.put(route('calendars.events.update', { calendar: props.calendar.id, event: form.id! }), {
+            preserveScroll: true,
+            onSuccess: () => {
+                reset();
+            },
+        });
+    }
+
+    function setDefaultDateSelection() {
+        if (props.currentDate) {
+            startDate.value = dayjs(props.currentDate).valueOf();
+
+            const now = dayjs();
+            const currentStartTime = dayjs(now)
+                .minute(Math.ceil(now.minute() / 30) * 30)
+                .valueOf();
+
+            startTime.value = currentStartTime;
+            endTime.value = dayjs(currentStartTime).add(30, 'minute').valueOf();
+        }
+    }
+
+    function reset() {
+        form.reset();
+        event.value = null;
+        isEditMode.value = false;
+        setDefaultDateSelection();
+        close();
+    }
+</script>
+
+<template>
+    <SlideOver :isOpen="isOpen" @close="reset()">
+        <template #header-title>
+            <span v-if="!isEditMode">Create Event</span>
+            <span v-else>Update Event</span>
+        </template>
+
+        <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
+            <div>
+                <InputLabel for="title" value="Title" />
+                <n-input
+                    v-model:value="form.title"
+                    @update-value="form.errors.title = ''"
+                    type="text"
+                    placeholder="Enter Title..." />
+                <InputError class="mt-1" :message="form.errors.title" />
+            </div>
+            <div>
+                <InputLabel for="range" value="Date and Time" />
+                <div class="grid grid-cols-12 gap-x-3">
+                    <n-date-picker
+                        class="col-span-3"
+                        v-model:value="startDate"
+                        type="date"
+                        :first-day-of-week="0"
+                        :shortcuts="{ Today: () => new Date().getTime() }"
+                        clearable />
+                    <div class="col-span-3 flex items-center gap-x-1">
+                        From:
+                        <n-time-picker
+                            class="border-none p-0"
+                            v-model:value="startTime"
+                            type="time"
+                            format="H:mm"
+                            :minutes="15"
+                            clearable />
+                    </div>
+
+                    <div class="col-span-3 flex items-center gap-x-1">
+                        To:
+                        <n-time-picker
+                            class="border-none p-0"
+                            v-model:value="endTime"
+                            type="time"
+                            format="H:mm"
+                            :minutes="15"
+                            clearable />
+                    </div>
+                </div>
+                <div class="mt-1 grid grid-cols-2">
+                    <InputError class="col-span-1" :message="form.errors.starts_at" />
+                    <InputError class="col-span-1" :message="form.errors.ends_at" />
+                </div>
+            </div>
+            <div>
+                <InputLabel for="location" value="Location" optional />
+                <n-input
+                    v-model:value="form.location"
+                    @update-value="form.errors.location = ''"
+                    type="text"
+                    placeholder="Enter Location..." />
+                <InputError class="mt-1" :message="form.errors.location" />
+            </div>
+            <div>
+                <InputLabel for="link" value="Link" optional />
+                <n-input
+                    v-model:value="form.link"
+                    @update-value="form.errors.link = ''"
+                    type="text"
+                    placeholder="e.g. https://example.com" />
+                <InputError class="mt-1" :message="form.errors.link" />
+            </div>
+            <div>
+                <InputLabel for="description" value="Description" />
+                <RichText
+                    class="mt-1 block w-full"
+                    @update:model-value="form.errors.description = ''"
+                    v-model="form.description"
+                    required />
+                <InputError class="mt-1" :message="form.errors.description" />
+            </div>
+        </form>
+
+        <template #footer>
+            <n-button @click="reset()" :disabled="form.processing">Cancel</n-button>
+            <n-button
+                @click="submit()"
+                attr-type="submit"
+                type="primary"
+                :disabled="form.processing"
+                :loading="form.processing">
+                <span v-if="!isEditMode">Create</span>
+                <span v-else>Update</span>
+            </n-button>
+        </template>
+    </SlideOver>
+</template>

@@ -1,135 +1,135 @@
 <script setup lang="ts">
-import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
-import { StickyNote } from '../../types/sticky-note';
-import { Board } from '../../types/board';
-import { BackendResource } from '../../types/backend-resource';
-import { ref } from 'vue';
-import { Head, Link, usePage } from '@inertiajs/vue3';
-import SectionHeading from '../../Layouts/SectionHeading.vue';
-import News from './StickyNotes/Partials/News.vue';
-import StickyNoteSlideOver from './StickyNotes/Partials/StickyNoteSlideOver.vue';
-import { useInfiniteScroll } from '@/Composables/useInfiniteScroll';
+    import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
+    import { StickyNote } from '../../types/sticky-note';
+    import { Board } from '../../types/board';
+    import { BackendResource } from '../../types/backend-resource';
+    import { ref } from 'vue';
+    import { Head, Link, usePage } from '@inertiajs/vue3';
+    import SectionHeading from '../../Layouts/SectionHeading.vue';
+    import News from './StickyNotes/Partials/News.vue';
+    import StickyNoteSlideOver from './StickyNotes/Partials/StickyNoteSlideOver.vue';
+    import { useInfiniteScroll } from '@/Composables/useInfiniteScroll';
 
-import { NButton, NTooltip } from 'naive-ui';
+    import { NButton, NTooltip } from 'naive-ui';
 
-const props = defineProps<{
-    board: Board;
-    pinnedNews: BackendResource<StickyNote[]>;
-    unpinnedNews: BackendResource<StickyNote[]>;
-}>();
+    const props = defineProps<{
+        board: Board;
+        pinnedNews: BackendResource<StickyNote[]>;
+        unpinnedNews: BackendResource<StickyNote[]>;
+    }>();
 
-const stickyNoteSlideOverRef = ref<InstanceType<typeof StickyNoteSlideOver>>();
-const currentFilter = ref<'latest' | 'oldest' | 'likedByMe'>('latest');
-const page = usePage();
+    const stickyNoteSlideOverRef = ref<InstanceType<typeof StickyNoteSlideOver>>();
+    const currentFilter = ref<'latest' | 'oldest' | 'likedByMe'>('latest');
+    const page = usePage();
 
-const loadingTrigger = ref(null);
-const { items, canLoadMoreItems, resetInfiniteScroll } = useInfiniteScroll(
-    route('sticky-notes.index', {
-        board: props.board,
-        'filter[type]': 'note',
-        'filter[pinnedFirst]': 1,
-        sort: '-created_at',
-    }),
-    loadingTrigger
-);
+    const loadingTrigger = ref(null);
+    const { items, canLoadMoreItems, resetInfiniteScroll } = useInfiniteScroll(
+        route('sticky-notes.index', {
+            board: props.board,
+            'filter[type]': 'note',
+            'filter[pinnedFirst]': 1,
+            sort: '-created_at',
+        }),
+        loadingTrigger
+    );
 
-function openSlideOver(type: 'news' | 'note') {
-    if (stickyNoteSlideOverRef.value) {
-        stickyNoteSlideOverRef.value.form.type = type;
-        stickyNoteSlideOverRef.value.isOpenRef = true;
+    function openSlideOver(type: 'news' | 'note') {
+        if (stickyNoteSlideOverRef.value) {
+            stickyNoteSlideOverRef.value.form.type = type;
+            stickyNoteSlideOverRef.value.isOpenRef = true;
+        }
     }
-}
 
-function editNews(news: StickyNote) {
-    if (stickyNoteSlideOverRef.value) {
-        stickyNoteSlideOverRef.value.edit(news);
+    function editNews(news: StickyNote) {
+        if (stickyNoteSlideOverRef.value) {
+            stickyNoteSlideOverRef.value.edit(news);
+        }
     }
-}
 
-function togglePin(stickyNote: StickyNote) {
-    if (!stickyNote.is_pinned) {
-        window.axios.post(route('pinned-sticky-notes.store', stickyNote)).then(() => {
-            stickyNote.is_pinned = true;
-            sortItemsByPinnedFirst();
-        });
-    } else {
-        window.axios.delete(route('pinned-sticky-notes.destroy', stickyNote)).then(() => {
-            stickyNote.is_pinned = false;
-            sortItemsByPinnedFirst();
-        });
+    function togglePin(stickyNote: StickyNote) {
+        if (!stickyNote.is_pinned) {
+            window.axios.post(route('pinned-sticky-notes.store', stickyNote)).then(() => {
+                stickyNote.is_pinned = true;
+                sortItemsByPinnedFirst();
+            });
+        } else {
+            window.axios.delete(route('pinned-sticky-notes.destroy', stickyNote)).then(() => {
+                stickyNote.is_pinned = false;
+                sortItemsByPinnedFirst();
+            });
+        }
     }
-}
 
-function toggleLike(stickyNote: StickyNote) {
-    if (!stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id)) {
-        window.axios
-            .post(
-                route('sticky-notes.likes.store', stickyNote),
-                {},
-                {
+    function toggleLike(stickyNote: StickyNote) {
+        if (!stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id)) {
+            window.axios
+                .post(
+                    route('sticky-notes.likes.store', stickyNote),
+                    {},
+                    {
+                        headers: {
+                            'X-No-Redirect': true,
+                        },
+                    }
+                )
+                .then((like) => {
+                    stickyNote.likes?.push(like.data);
+                });
+        } else {
+            const like = stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
+            window.axios
+                .delete(route('likes.destroy', like), {
                     headers: {
                         'X-No-Redirect': true,
                     },
-                }
-            )
-            .then((like) => {
-                stickyNote.likes?.push(like.data);
-            });
-    } else {
-        const like = stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
-        window.axios
-            .delete(route('likes.destroy', like), {
-                headers: {
-                    'X-No-Redirect': true,
-                },
-            })
-            .then(() => {
-                stickyNote.likes = stickyNote.likes?.filter((like) => like.user_id !== page.props.auth.user.id);
-            });
-    }
-}
-
-function sortItemsByPinnedFirst() {
-    items.value.sort((a, b) => {
-        if (a.is_pinned && !b.is_pinned) {
-            return -1;
+                })
+                .then(() => {
+                    stickyNote.likes = stickyNote.likes?.filter((like) => like.user_id !== page.props.auth.user.id);
+                });
         }
-        if (!a.is_pinned && b.is_pinned) {
-            return 1;
+    }
+
+    function sortItemsByPinnedFirst() {
+        items.value.sort((a, b) => {
+            if (a.is_pinned && !b.is_pinned) {
+                return -1;
+            }
+            if (!a.is_pinned && b.is_pinned) {
+                return 1;
+            }
+            return b.created_at.localeCompare(a.created_at);
+        });
+    }
+
+    function filterBy(type: 'latest' | 'oldest' | 'likedByMe') {
+        currentFilter.value = type;
+        const query: { [key: string]: any } = {
+            board: props.board,
+            'filter[type]': 'note',
+            'filter[pinnedFirst]': 1,
+        };
+
+        if (type === 'latest') {
+            query.sort = '-created_at';
         }
-        return b.created_at.localeCompare(a.created_at);
-    });
-}
 
-function filterBy(type: 'latest' | 'oldest' | 'likedByMe') {
-    currentFilter.value = type;
-    const query: { [key: string]: any } = {
-        board: props.board,
-        'filter[type]': 'note',
-        'filter[pinnedFirst]': 1,
-    };
+        if (type === 'oldest') {
+            query.sort = 'created_at';
+        }
 
-    if (type === 'latest') {
-        query.sort = '-created_at';
+        if (type === 'likedByMe') {
+            query['filter[likedByMe]'] = 1;
+        }
+
+        resetInfiniteScroll(route('sticky-notes.index', query));
     }
 
-    if (type === 'oldest') {
-        query.sort = 'created_at';
+    function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
+        if (type === 'news') {
+            return;
+        }
+        filterBy('latest');
     }
-
-    if (type === 'likedByMe') {
-        query['filter[likedByMe]'] = 1;
-    }
-
-    resetInfiniteScroll(route('sticky-notes.index', query));
-}
-
-function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
-    if (type === 'news') {
-        return;
-    }
-    filterBy('latest');
-}
 </script>
 
 <template>
@@ -180,7 +180,7 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
                                     : 'border-dashed hover:bg-gray-500 hover:text-gray-100'
                             "
                             @click="filterBy('likedByMe')">
-                            <i class="fas fa-star text-yellow-500"></i>
+                            <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />
                             My Favorites
                         </button>
                     </div>
@@ -224,12 +224,14 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
                                                     stickyNote.likes?.some(
                                                         (like) => like.user_id === $page.props.auth.user.id
                                                     )
-                                                "
-                                                ><i class="fas fa-star text-yellow-500"></i
-                                            ></span>
+                                                ">
+                                                <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />
+                                            </span>
                                             <span v-else
-                                                ><i class="far fa-star text-yellow-500 group-hover:text-red-500"></i
-                                            ></span>
+                                                ><fa-icon
+                                                    :icon="['far', 'fa-star']"
+                                                    class="text-yellow-500 group-hover:text-red-500"
+                                            /></span>
                                         </button>
                                     </template>
                                     <span v-if="stickyNote.is_pinned">My Favorite</span>
@@ -241,11 +243,13 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
                                             class="icon group h-6 w-6 rounded hover:bg-gray-100"
                                             @click="togglePin(stickyNote)">
                                             <span v-if="stickyNote.is_pinned"
-                                                ><i class="fas fa-thumbtack text-red-500"></i
-                                            ></span>
+                                                ><fa-icon :icon="['fas', 'fa-thumbtack']" class="text-red-500"
+                                            /></span>
                                             <span v-else
-                                                ><i class="fas fa-thumbtack text-gray-500 group-hover:text-red-500"></i
-                                            ></span>
+                                                ><fa-icon
+                                                    :icon="['fas', 'fa-thumbtack']"
+                                                    class="text-gray-500 group-hover:text-red-500"
+                                            /></span>
                                         </button>
                                     </template>
                                     <span v-if="stickyNote.is_pinned">Pinned</span>
@@ -262,7 +266,7 @@ function resetInfiniteScrollAfterCreatingNewStickyNote(type: 'note' | 'news') {
                             :href="route('sticky-notes.show', stickyNote.id)"
                             class="mt-auto cursor-pointer text-red-500 hover:underline">
                             <span>Continue reading</span>
-                            <i class="far fa-arrow-right ml-2"></i>
+                            <fa-icon :icon="['far', 'fa-arrow-right']" class="ml-2" />
                         </Link>
                     </div>
                 </div>

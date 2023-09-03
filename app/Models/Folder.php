@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use App\Actions\GenerateBreadcrumbs;
+use App\Models\Traits\Shareable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
+use Illuminate\Support\Str;
+
+class Folder extends Model
+{
+    use HasFactory;
+    use HasUlids;
+    use HasRecursiveRelationships;
+    use Shareable;
+
+    protected $fillable = [
+        'name',
+        'slug',
+        'parent_id',
+        'owner_id',
+    ];
+
+    protected $appends = [
+        'breadcrumbs',
+    ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function (Folder $folder) {
+            throw_if(!$folder->parent_id && $folder->owner->getRootFolder(), new \Exception('Root folder already exists'));
+
+            $folder->slug = Str::slug($folder->name);
+        });
+
+        static::updating(function (Folder $folder) {
+            if (!$folder->parent_id && $folder->owner->getRootFolder()) {
+                return false;
+            }
+
+            $folder->slug = Str::slug($folder->name);
+        });
+    }
+
+    public function owner()
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function files()
+    {
+        return $this->hasMany(File::class);
+    }
+
+    protected function breadcrumbs(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                return GenerateBreadcrumbs::run($this);
+            }
+        );
+    }
+}

@@ -8,6 +8,7 @@
     "arrowParens": "always",
     "bracketSameLine": true,
     "sortTailwindcssClasses": true,
+    "vueIndentScriptAndStyle": true,
     "overrides": [
         {
             "files": ["*.blade.php"],

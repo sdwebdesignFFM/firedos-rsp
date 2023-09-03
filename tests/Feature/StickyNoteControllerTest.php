@@ -22,10 +22,6 @@ it('can list sticky notes', function () {
         ->assertJsonCount(12, 'data');
 });
 
-it('can list sticky notes by type', function () {
-    //
-})->todo();
-
 it('can create a sticky note', function () {
     $user = User::factory()->create();
     $board = Board::factory()->create();

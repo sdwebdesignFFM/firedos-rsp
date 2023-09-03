@@ -1,0 +1,123 @@
+<script setup lang="ts">
+    import { useForm } from '@inertiajs/vue3';
+    import { useDialog } from 'naive-ui';
+    import { h } from 'vue';
+    import { ref } from 'vue';
+
+    const props = defineProps({
+        label: {
+            type: String,
+            default: '',
+        },
+        isOptional: {
+            type: Boolean,
+            default: false,
+        },
+        routeTo: {
+            type: String,
+            default: '',
+            required: true,
+        },
+    });
+
+    const dialog = useDialog();
+    const isDragging = ref(false);
+    const input = ref<HTMLInputElement>();
+    const form = useForm({
+        file: null as File | null,
+    });
+
+    defineExpose({
+        input,
+    });
+
+    function onFileChange(event: any) {
+        const files = (event.target as HTMLInputElement).files as FileList;
+        setFile(files[0]);
+    }
+
+    function setFile(file?: File) {
+        if (!file) {
+            return;
+        }
+        form.file = file;
+        form.post(props.routeTo, {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+            },
+            onError: (err) => {
+                form.reset();
+                console.log(err);
+                showErrorDialog(err);
+            },
+        });
+    }
+
+    function showErrorDialog(err: any) {
+        dialog.error({
+            title: 'Error',
+            content: () =>
+                h(
+                    'ul',
+                    {},
+                    Object.values(err).map((error: any) => h('li', { class: 'list-disc ml-6' }, error))
+                ),
+            positiveText: "OK, I'm sorry",
+        });
+    }
+
+    function onDragOver(event: DragEvent) {
+        event.preventDefault();
+        isDragging.value = true;
+    }
+
+    function onDragLeave(event: DragEvent) {
+        event.preventDefault();
+        isDragging.value = false;
+    }
+
+    function onDrop(event: DragEvent) {
+        event.preventDefault();
+        isDragging.value = false;
+        setFile(event.dataTransfer?.files[0]);
+    }
+</script>
+
+<template>
+    <div class="block" @dragover="onDragOver($event)" @dragleave="onDragLeave($event)" @drop="onDrop($event)">
+        <div class="block text-left text-sm font-medium text-gray-700">
+            {{ label }} <small v-if="isOptional">(optional)</small>
+        </div>
+        <div
+            class="relative mt-1 flex cursor-pointer justify-center rounded-md border-2 border-dashed bg-white transition-colors duration-150 ease-in-out hover:bg-gray-50"
+            :class="[isDragging ? 'border-gray-500 bg-gray-100' : 'border-gray-200']">
+            <label for="file-upload" class="h-full w-full cursor-pointer px-6 py-6">
+                <div class="space-y-1 text-center">
+                    <fa-icon :icon="['fal', 'fa-upload']" class="mx-auto h-12 w-12 text-gray-400" />
+                    <div class="flex justify-center text-sm text-gray-600">
+                        <input
+                            ref="input"
+                            id="file-upload"
+                            name="file-upload"
+                            type="file"
+                            class="sr-only"
+                            @input="onFileChange($event)" />
+                        <!-- <p class="pl-1">
+                            <span
+                                class="relative cursor-pointer font-medium text-gray-700 hover:text-gray-500 hover:underline"
+                                >{{ t('upload_info.drag_and_drop_message_1') }}</span
+                            >
+                            {{ t('upload_info.drag_and_drop_message_2') }}
+                        </p> -->
+                    </div>
+                    <!-- <p class="text-xs text-gray-500">{{ t('upload_info.upload_restriction') }}</p> -->
+                </div>
+                <div class="text-center">
+                    <strong class="hover:underline">Click here</strong> to upload a file or drag and drop a file from
+                    your computer. (max 50MB)
+                </div>
+            </label>
+        </div>
+    </div>
+</template>
