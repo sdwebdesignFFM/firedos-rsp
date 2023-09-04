@@ -154,7 +154,7 @@ it('has a list of accessible subfolders for a given folder', function () {
         ->assertOk()
         ->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->component('Folders/Show')
+                ->component('Folders/Index')
                 ->has(
                     'folder',
                     fn (AssertableInertia $page) => $page

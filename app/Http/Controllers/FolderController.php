@@ -17,6 +17,7 @@ class FolderController extends Controller
             'folder' => auth()->user()->getRootFolder(),
             'folders' => $folders = GetAccessibleFolders::run(auth()->user()),
             'files' => GetAccessibleFiles::run(auth()->user(), $folders),
+            'isRootFolder' => true,
         ]);
     }
 
@@ -51,7 +52,7 @@ class FolderController extends Controller
     {
         $this->authorize('view', $folder);
 
-        return Inertia::render('Folders/Show', [
+        return Inertia::render('Folders/Index', [
             'folder' => $folder->load('owner'),
             'folders' => $folders = GetAccessibleFolders::run(auth()->user(), $folder),
             'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder)

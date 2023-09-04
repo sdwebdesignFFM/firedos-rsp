@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\File;
+use Illuminate\Support\Facades\Storage;
 
 class FileDownloadController extends Controller
 {
     public function __invoke(File $file)
     {
-        return response()->download(storage_path('/app/' . $file->path), $file->name);
+        return Storage::download($file->path, $file->name);
     }
 }
