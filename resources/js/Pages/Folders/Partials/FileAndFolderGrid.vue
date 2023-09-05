@@ -1,0 +1,132 @@
+<script setup lang="ts">
+    import { Folder } from '@/types/folder';
+    import { router } from '@inertiajs/vue3';
+    import { File } from '../../../types/file';
+    import FileAndFolderGridItem from './FileAndFolderGridItem.vue';
+    import { inject, ref, Ref } from 'vue';
+    import FileAndFolderMeta from './FileAndFolderMeta.vue';
+
+    const props = defineProps<{
+        folder?: Folder;
+        isRootFolder?: boolean;
+        folders: Folder[];
+        files?: File[];
+    }>();
+
+    const selectedItem = ref<Folder | File | null>(null);
+    const toggleInlayDrawer = inject<(isActive: boolean) => void>('toggleInlayDrawer');
+    const isActiveInlayDrawer = inject<Ref<boolean>>('isActiveInlayDrawer')!;
+
+    const emit = defineEmits(['download', 'renameFolder', 'renameFile', 'shareFolder', 'shareFile']);
+
+    function showMetaData(item: Folder | File, type: 'folder' | 'file') {
+        if (type === 'folder') {
+            selectedItem.value = item as Folder;
+        } else {
+            selectedItem.value = item as File;
+        }
+        isActiveInlayDrawer.value = true;
+    }
+
+    function dragStart(e: DragEvent, fileOrFolder: Folder | File) {
+        if (!e.dataTransfer || !e.target) {
+            return;
+        }
+        e.dataTransfer.setData('text/plain', JSON.stringify(fileOrFolder));
+    }
+
+    function dragEnd(e: DragEvent) {
+        e.preventDefault();
+    }
+
+    function dragOver(e: DragEvent) {
+        e.preventDefault();
+
+        if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+            (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
+        }
+    }
+
+    function dragLeave(e: DragEvent) {
+        e.preventDefault();
+
+        if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+            (e.target as HTMLElement).parentElement?.classList.remove('bg-gray-200');
+        }
+    }
+
+    function drop(e: DragEvent, target: Folder | File) {
+        e.preventDefault();
+
+        if (!e.dataTransfer) {
+            return;
+        }
+
+        const fileOrFolder = JSON.parse(e.dataTransfer.getData('text/plain')) as Folder | File;
+
+        if (!fileOrFolder) {
+            return;
+        }
+
+        if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+            (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
+        }
+
+        moveFileOrFolder(fileOrFolder, target);
+    }
+
+    function moveFileOrFolder(item: Folder | File, target: Folder | File) {
+        if ('folder_id' in item) {
+            router.put(route('files.update', item.id), {
+                name: item.name,
+                folderId: target.id,
+            });
+        } else {
+            router.put(route('folders.update', item.id), {
+                name: item.name,
+                parentId: target.id,
+            });
+        }
+    }
+
+    function closeDrawer() {
+        toggleInlayDrawer!(false);
+        selectedItem.value = null;
+    }
+</script>
+
+<template>
+    <div class="mt-8 flex flex-wrap gap-4 overflow-hidden">
+        <FileAndFolderGridItem
+            v-for="folder in folders"
+            draggable="true"
+            @dragstart="dragStart($event, folder)"
+            @dragend="dragEnd($event)"
+            @dragover="dragOver"
+            @dragleave="dragLeave"
+            @drop="drop($event, folder)"
+            :key="folder.id"
+            :item="folder"
+            :asFolder="true"
+            @download="$emit('download', $event, true)"
+            @rename="$emit('renameFolder', folder)"
+            @share="$emit('shareFolder', folder)"
+            @select="showMetaData(folder, 'folder')" />
+        <FileAndFolderGridItem
+            v-for="file in files"
+            draggable="true"
+            @dragstart="dragStart($event, file)"
+            @dragend="dragEnd($event)"
+            @dragover="dragOver"
+            @dragleave="dragLeave"
+            @drop="drop($event, file)"
+            :key="file.id"
+            :item="file"
+            :asFolder="false"
+            @download="$emit('download', file.id, false)"
+            @rename="$emit('renameFile', file)"
+            @share="$emit('shareFile', file)"
+            @select="showMetaData(file, 'file')" />
+    </div>
+    <FileAndFolderMeta :item="selectedItem" :is-active-inlay-drawer="!!selectedItem" @close="closeDrawer()" />
+</template>

@@ -46,5 +46,5 @@
 
 <template>
     <fa-icon :icon="['far', icon]" v-if="!isImage" />
-    <img :src="file.signed_url" class="inline-block" alt="" v-else />
+    <img :src="file.signed_url" class="inline-block max-h-full" alt="" v-else />
 </template>

@@ -2,7 +2,7 @@
     import { Folder } from '@/types/folder';
     import { router } from '@inertiajs/vue3';
     import { File } from '../../../types/file';
-    import FileAndFolderItem from './FileAndFolderItem.vue';
+    import FileAndFolderTableItem from './FileAndFolderTableItem.vue';
     import { inject, ref, Ref } from 'vue';
     import FileAndFolderMeta from './FileAndFolderMeta.vue';
 
@@ -123,7 +123,7 @@
                 </tr>
             </thead>
             <tbody>
-                <FileAndFolderItem
+                <FileAndFolderTableItem
                     v-for="folder in folders"
                     draggable="true"
                     @dragstart="dragStart($event, folder)"
@@ -138,7 +138,7 @@
                     @rename="$emit('renameFolder', folder)"
                     @share="$emit('shareFolder', folder)"
                     @select="showMetaData(folder, 'folder')" />
-                <FileAndFolderItem
+                <FileAndFolderTableItem
                     v-for="file in files"
                     draggable="true"
                     @dragstart="dragStart($event, file)"

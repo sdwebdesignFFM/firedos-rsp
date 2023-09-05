@@ -1,10 +1,11 @@
 <script setup lang="ts">
     import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
     import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
+    import FileAndFolderGrid from './Partials/FileAndFolderGrid.vue';
     import { Folder } from '@/types/folder';
     import { Head } from '@inertiajs/vue3';
     import { File } from '../../types/file';
-    import { ref } from 'vue';
+    import { ref, onMounted } from 'vue';
     import FolderModal from './Partials/FolderModal.vue';
     import ShareModal from './Partials/ShareModal.vue';
     import FileModal from './Partials/FileModal.vue';
@@ -25,6 +26,10 @@
     const fileModal = ref<InstanceType<typeof FileModal>>();
     const downloadAnchor = ref<HTMLElement | null>(null);
     const isGridView = ref<boolean>(false);
+
+    onMounted(() => {
+        isGridView.value = localStorage.getItem('isGridView') === 'true';
+    });
 
     function download(id: number, asFolder = false) {
         if (!asFolder) {
@@ -58,6 +63,16 @@
     function uploadFile() {
         fileUpload.value?.input?.click();
     }
+
+    function enableGridView() {
+        isGridView.value = true;
+        localStorage.setItem('isGridView', 'true');
+    }
+
+    function enableTableView() {
+        isGridView.value = false;
+        localStorage.setItem('isGridView', 'false');
+    }
 </script>
 
 <template>
@@ -75,6 +90,30 @@
                     </p>
                 </div>
                 <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">
+                    <div class="flex space-x-1 rounded border-gray-300 bg-gray-200 p-0.5 text-gray-400">
+                        <button
+                            class="rounded p-1.5"
+                            :class="isGridView ? 'bg-gray-50 shadow-sm' : 'hover:bg-gray-50'"
+                            matTooltip="Gallery View"
+                            @click="enableGridView()">
+                            <svg
+                                class="h-5 w-5"
+                                x-description="Heroicon name: solid/view-grid"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                aria-hidden="true">
+                                <path
+                                    d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                        </button>
+                        <button
+                            class="icon h-8 w-8 text-xl hover:bg-gray-50"
+                            :class="!isGridView ? 'bg-gray-50 shadow-sm' : 'hover:bg-gray-50'"
+                            @click="enableTableView()">
+                            <fa-icon :icon="['far', 'fa-th-list']" class="text-xl" />
+                        </button>
+                    </div>
                     <n-button @click="openFolderModal">
                         <template #icon>
                             <fa-icon icon="far fa-plus" class="text-sm" />
@@ -94,6 +133,8 @@
                 class="mt-6"
                 :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
                 :routeTo="route('folders.files.store', folder)" />
+
+            <!-- TableView -->
             <FileAndFolderTable
                 :folders="folders"
                 :folder="folder"
@@ -105,6 +146,19 @@
                 @shareFile="shareFile"
                 @shareFolder="shareFolder"
                 v-if="!isGridView" />
+
+            <!-- GridView -->
+            <FileAndFolderGrid
+                :folders="folders"
+                :folder="folder"
+                :files="files"
+                :isRootFolder="true"
+                @download="download"
+                @renameFile="renameFile"
+                @renameFolder="renameFolder"
+                @shareFile="shareFile"
+                @shareFolder="shareFolder"
+                v-if="isGridView" />
         </div>
         <a ref="downloadAnchor" href="" class="hidden"></a>
     </AuthenticatedLayout>
