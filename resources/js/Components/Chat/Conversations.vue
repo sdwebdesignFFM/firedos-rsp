@@ -64,7 +64,7 @@
             conversation?.latestMessage?.messageReads.push({
                 message_id: conversation.latestMessage.id,
                 user_id: page.props.auth.user.id!,
-                created_at: new Date().toISOString(),
+                created_at: new Date().toString(),
             });
         }
     }

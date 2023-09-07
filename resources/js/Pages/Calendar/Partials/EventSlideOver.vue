@@ -73,13 +73,13 @@
                 form.starts_at = dayjs(startDate.value)
                     .hour(dayjs(startTime.value).hour())
                     .minute(dayjs(startTime.value).minute())
-                    .toISOString();
+                    .toString();
             }
             if (endTime.value) {
                 form.ends_at = dayjs(startDate.value)
                     .hour(dayjs(endTime.value).hour())
                     .minute(dayjs(endTime.value).minute())
-                    .toISOString();
+                    .toString();
             }
         }
     );
