@@ -73,13 +73,15 @@
                 form.starts_at = dayjs(startDate.value)
                     .hour(dayjs(startTime.value).hour())
                     .minute(dayjs(startTime.value).minute())
-                    .toString();
+                    .utc()
+                    .format('YYYY-MM-DD HH:mm:ss');
             }
             if (endTime.value) {
                 form.ends_at = dayjs(startDate.value)
                     .hour(dayjs(endTime.value).hour())
                     .minute(dayjs(endTime.value).minute())
-                    .toString();
+                    .utc()
+                    .format('YYYY-MM-DD HH:mm:ss');
             }
         }
     );

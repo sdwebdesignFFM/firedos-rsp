@@ -18,14 +18,14 @@ class DatabaseSeeder extends Seeder
             \App\Models\User::factory()->create([
                 'name' => 'Max',
                 'email' => 'mnickl@pauly-it.com',
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
 
             \App\Models\User::factory()->create([
                 'name' => 'Steffen',
                 'email' => 'sfasselt@pauly-it.com',
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
 
@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Frank',
                 'email' => 'frank.preiss@firedos.de',
                 'password' => bcrypt('FDpauly&87'),
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
 
@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Jacob',
                 'email' => 'daniel.jacob@firedos.de',
                 'password' => bcrypt('FDpauly&87'),
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
 
@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Christin',
                 'email' => 'christin.vohla@firedos.de',
                 'password' => bcrypt('FDpauly&87'),
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
 
@@ -57,7 +57,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Friedrich',
                 'email' => 'friedrich.bruenig@firedos.de',
                 'password' => bcrypt('FDpauly&87'),
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
 
@@ -65,14 +65,14 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Philipp',
                 'email' => 'philipp.hacke@firedos.de',
                 'password' => bcrypt('FDpauly&87'),
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
 
             \App\Models\User::factory()->create([
                 'name' => 'Markus',
                 'email' => 'mpauly@pauly-it.com',
-                'locale' => 'de',
+                'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
         }
