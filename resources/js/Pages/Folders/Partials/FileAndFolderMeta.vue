@@ -49,7 +49,7 @@
                     <button class="absolute right-4 top-4 h-5 w-5 rounded hover:bg-gray-100" @click="$emit('close')">
                         <fa-icon :icon="['far', 'fa-times']" />
                     </button>
-                    <h2 class="text-base font-semibold text-gray-900">{{ item?.name }}</h2>
+                    <h2 class="w-10/12 break-words text-base font-semibold text-gray-900">{{ item?.name }}</h2>
                     <div class="flex justify-center">
                         <fa-icon :icon="['fas', 'fa-folders']" class="text-7xl text-red-500" v-if="isFolder" />
                         <FileIcon :file="(item as File)" v-if="!isFolder" class="text-7xl" />

@@ -151,6 +151,8 @@ Route::middleware('auth')->group(function () {
         ->name('calendars.month.index');
 
     // Events
+    Route::get('/calendars/{calendar}/events', [CalendarEventController::class, 'index'])
+        ->name('calendars.events.index');
     Route::post('/calendars/{calendar}/events', [CalendarEventController::class, 'store'])
         ->name('calendars.events.store');
     Route::put('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'update'])

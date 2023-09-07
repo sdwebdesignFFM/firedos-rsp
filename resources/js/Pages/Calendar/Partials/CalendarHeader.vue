@@ -18,9 +18,9 @@
     const currentView = ref<CalendarViewType>(props.currentView);
     const date = ref<any>(null);
     const options = [
-        { label: 'Month View', value: 'monthly' },
+        { label: 'Upcoming Events', value: 'daily' },
         { label: 'Week View', value: 'weekly' },
-        { label: 'Day View', value: 'daily' },
+        { label: 'Month View', value: 'monthly' },
     ];
 
     onMounted(() => {
@@ -133,14 +133,17 @@
 </script>
 
 <template>
-    <header class="flex items-center justify-between border-b border-gray-200 px-6 pb-4 lg:flex-none">
-        <h1 class="text-base font-semibold leading-6 text-gray-900">
+    <header class="flex items-center justify-between border-b border-gray-200 px-2 pb-4 lg:flex-none">
+        <h1 class="flex items-center text-base font-semibold leading-6 text-gray-900">
+            <span class="mr-2 h-3.5 w-3.5 bg-red-500"></span>
+            <span class="text-xl font-bold">{{ calendar.title }}</span>
+            <span class="mx-2 text-base font-bold">-</span>
             <time datetime="2022-01" v-if="currentView === 'monthly'">{{ date?.format('MMMM YYYY') }}</time>
             <time datetime="2022-01" v-if="currentView === 'daily'">{{ date?.format('MMMM D, YYYY') }}</time>
             <time datetime="2022-01" v-if="currentView === 'weekly'"> Calendar Week {{ date?.week() }} </time>
         </h1>
         <div class="flex items-center">
-            <div class="relative flex items-center md:items-stretch">
+            <div class="relative flex items-center md:items-stretch" v-if="currentView !== 'daily'">
                 <div class="pointer-events-none absolute inset-0 rounded-md" aria-hidden="true" />
                 <n-button-group class="bg-white">
                     <n-button ghost @click="previous()">

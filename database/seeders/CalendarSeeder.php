@@ -15,6 +15,10 @@ class CalendarSeeder extends Seeder
     {
         Calendar::factory(2)
             ->has(CalendarEvent::factory()->count(3), 'events')
+            ->sequence(
+                ['name' => 'Fairs'],
+                ['name' => 'Webinars/Trainings'],
+            )
             ->create();
     }
 }

@@ -3,6 +3,7 @@
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 it('belongs to a calendar', function () {
     $event = CalendarEvent::factory()->create();
@@ -60,4 +61,35 @@ it('has a scope to get events for a user', function () {
         ->create();
 
     expect(CalendarEvent::forUser($user)->get())->toHaveCount(1);
+});
+
+it('has a scope to get events between two dates', function () {
+    $event = CalendarEvent::factory()
+        ->create([
+            'starts_at' => now()->addDays(3),
+        ]);
+
+    expect(CalendarEvent::between(now(), now()->addDays(4))->get())->toHaveCount(1);
+});
+
+it('should convert a starts_at and ends_at to the users timezone', function () {
+    Carbon::setTestNow();
+
+    $user = User::factory()->create([
+        'timezone' => 'Europe/Berlin',
+    ]);
+
+    $calendar = Calendar::factory()
+        ->has(CalendarEvent::factory([
+            'starts_at' => now(),
+            'ends_at' => now()->addHour(),
+        ]), 'events')
+        ->create();
+
+    expect($calendar->events->first()->fresh()->starts_at->timezoneName)->toBe('UTC');
+    expect($calendar->events->first()->fresh()->ends_at->timezoneName)->toBe('UTC');
+
+    $this->actingAs($user);
+    expect($calendar->events->first()->fresh()->starts_at->timezoneName)->toBe('Europe/Berlin');
+    expect($calendar->events->first()->fresh()->ends_at->timezoneName)->toBe('Europe/Berlin');
 });

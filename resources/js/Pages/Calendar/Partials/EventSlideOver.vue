@@ -71,14 +71,12 @@
         () => {
             if (startDate.value && startTime.value) {
                 form.starts_at = dayjs(startDate.value)
-                    .utc(true)
                     .hour(dayjs(startTime.value).hour())
                     .minute(dayjs(startTime.value).minute())
                     .toISOString();
             }
             if (endTime.value) {
                 form.ends_at = dayjs(startDate.value)
-                    .utc(true)
                     .hour(dayjs(endTime.value).hour())
                     .minute(dayjs(endTime.value).minute())
                     .toISOString();

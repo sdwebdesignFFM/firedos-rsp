@@ -43,6 +43,8 @@ import {
     faLink,
     faLocationDot,
     faSubtitles,
+    faThList,
+    faCalendarAlt,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -66,6 +68,7 @@ import {
 import {
     faUserSecret as fasFaUserSecret,
     faFolders as fasFaFolders,
+    faFolder as fasFaFolder,
     faThumbtack as fasFaThumbtack,
     faComment as fasFaComment,
     faStar as fasFaStar,
@@ -132,6 +135,7 @@ const icons = [
     falFaFile,
     fasFaUserSecret,
     fasFaFolders,
+    fasFaFolder,
     fasFaThumbtack,
     fasFaComment,
     fasFaStar,
@@ -161,6 +165,8 @@ const icons = [
     faLink,
     faLocationDot,
     faSubtitles,
+    faThList,
+    faCalendarAlt,
 ];
 
 library.add(...icons);
