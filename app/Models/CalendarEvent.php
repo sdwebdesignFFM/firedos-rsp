@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Models\Enums\CalendarEventType;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class CalendarEvent extends Model
 {
@@ -25,8 +27,6 @@ class CalendarEvent extends Model
     ];
 
     protected $casts = [
-        'starts_at' => 'datetime',
-        'ends_at' => 'datetime',
         'type' => CalendarEventType::class,
     ];
 
@@ -45,6 +45,25 @@ class CalendarEvent extends Model
         return $this->belongsToMany(Invitee::class)->withPivot('invitation_status');
     }
 
+    protected function startsAt(): Attribute
+    {
+        $userTimezone = auth()->user()?->timezone ?? 'UTC';
+
+        return Attribute::make(
+            get: fn ($value) => Carbon::parse($value)->timezone($userTimezone)
+        );
+    }
+
+    protected function endsAt(): Attribute
+    {
+        $userTimezone = auth()->user()?->timezone ?? 'UTC';
+
+        return Attribute::make(
+            get: fn ($value) => Carbon::parse($value)->timezone($userTimezone)
+        );
+    }
+
+
     public function scopeUpcoming(Builder $query)
     {
         return $query->where('starts_at', '>=', now());
@@ -58,5 +77,10 @@ class CalendarEvent extends Model
     public function scopeForUser(Builder $query, User $user)
     {
         return $query->where('user_id', $user->id);
+    }
+
+    public function scopeBetween(Builder $query, string $start, string $end)
+    {
+        return $query->whereBetween('starts_at', [$start, $end]);
     }
 }

@@ -44,6 +44,7 @@ import {
     faLocationDot,
     faSubtitles,
     faThList,
+    faCalendarAlt,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -165,6 +166,7 @@ const icons = [
     faLocationDot,
     faSubtitles,
     faThList,
+    faCalendarAlt,
 ];
 
 library.add(...icons);

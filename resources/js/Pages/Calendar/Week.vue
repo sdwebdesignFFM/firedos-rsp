@@ -385,8 +385,8 @@
                                                     <p class="order-1 font-semibold text-red-700">{{ event.title }}</p>
                                                     <p class="text-red-500 group-hover:text-red-700">
                                                         <time datetime="2022-01-12T06:00">
-                                                            {{ useDateFormat(event.starts_at, 'hh:mm') }} to
-                                                            {{ useDateFormat(event.ends_at, 'hh:mm') }}
+                                                            {{ useDateFormat(event.starts_at, 'HH:mm') }} to
+                                                            {{ useDateFormat(event.ends_at, 'HH:mm') }}
                                                         </time>
                                                     </p>
                                                 </a>

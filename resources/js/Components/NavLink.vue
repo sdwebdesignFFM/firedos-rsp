@@ -23,11 +23,11 @@
         </span>
         <slot />
     </Link>
-    <ul class="ml-8 flex flex-col text-gray-400" v-if="secondaryLinks && secondaryLinks.length !== 0">
+    <ul class="ml-14 flex flex-col gap-y-1 text-gray-400" v-if="secondaryLinks && secondaryLinks.length !== 0">
         <Link
             as="li"
             :href="secondaryLink.href"
-            class="cursor-pointer px-3 py-1.5 hover:bg-gray-800"
+            class="relative cursor-pointer px-3 py-1.5 before:absolute before:-left-3 before:bottom-4 before:h-5 before:w-3 before:border-b before:border-l before:border-gray-600 hover:bg-gray-800"
             v-for="secondaryLink in secondaryLinks"
             >{{ secondaryLink.label }}</Link
         >

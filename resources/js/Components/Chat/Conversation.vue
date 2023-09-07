@@ -158,7 +158,7 @@
                         :class="isOwnMessage(message) ? 'items-end' : 'items-baseline'">
                         <div class="flex items-center space-x-2 pl-10 text-xs text-gray-500">
                             <span v-if="!isOwnMessage(message)">{{ message['sender']['name'] }}</span>
-                            <span class="text-xs">{{ useDateFormat(message.created_at, 'MM/DD hh:mm') }}</span>
+                            <span class="text-xs">{{ useDateFormat(message.created_at, 'MM/DD HH:mm') }}</span>
                         </div>
                         <div class="flex items-start">
                             <Avatar
