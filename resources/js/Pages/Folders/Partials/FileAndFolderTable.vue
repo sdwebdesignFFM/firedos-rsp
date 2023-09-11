@@ -17,7 +17,7 @@
     const toggleInlayDrawer = inject<(isActive: boolean) => void>('toggleInlayDrawer');
     const isActiveInlayDrawer = inject<Ref<boolean>>('isActiveInlayDrawer')!;
 
-    const emit = defineEmits(['download', 'renameFolder', 'renameFile', 'shareFolder', 'shareFile']);
+    const emit = defineEmits(['download', 'renameFolder', 'renameFile', 'shareFolder', 'shareFile', 'move']);
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
         if (type === 'folder') {
@@ -137,7 +137,8 @@
                     @download="$emit('download', $event, true)"
                     @rename="$emit('renameFolder', folder)"
                     @share="$emit('shareFolder', folder)"
-                    @select="showMetaData(folder, 'folder')" />
+                    @select="showMetaData(folder, 'folder')"
+                    @move="$emit('move', folder)" />
                 <FileAndFolderTableItem
                     v-for="file in files"
                     draggable="true"
@@ -152,7 +153,8 @@
                     @download="$emit('download', file.id, false)"
                     @rename="$emit('renameFile', file)"
                     @share="$emit('shareFile', file)"
-                    @select="showMetaData(file, 'file')" />
+                    @select="showMetaData(file, 'file')"
+                    @move="$emit('move', file, 'file')" />
             </tbody>
         </table>
     </div>

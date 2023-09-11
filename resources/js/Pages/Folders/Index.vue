@@ -12,6 +12,7 @@
     import Breadcrumb from './Partials/Breadcrumb.vue';
     import FileUpload from '../../Components/FileUpload.vue';
     import { NButton } from 'naive-ui';
+    import MoveFileOrFolderModal from './Partials/MoveFileOrFolderModal.vue';
 
     const props = defineProps<{
         folders: Folder[];
@@ -24,6 +25,7 @@
     const folderModal = ref<InstanceType<typeof FolderModal>>();
     const shareModal = ref<InstanceType<typeof ShareModal>>();
     const fileModal = ref<InstanceType<typeof FileModal>>();
+    const moveFileOrFolderModal = ref<InstanceType<typeof MoveFileOrFolderModal>>();
     const downloadAnchor = ref<HTMLElement | null>(null);
     const isGridView = ref<boolean>(false);
 
@@ -73,6 +75,10 @@
         isGridView.value = false;
         localStorage.setItem('isGridView', 'false');
     }
+
+    function moveFileOrFolder(item: Folder | File, type: 'folder' | 'file' = 'folder') {
+        moveFileOrFolderModal.value?.open(props.folder, item, type);
+    }
 </script>
 
 <template>
@@ -81,6 +87,7 @@
         <FolderModal ref="folderModal" :folder="folder" />
         <FileModal ref="fileModal" />
         <ShareModal ref="shareModal" :folder="folder" />
+        <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
         <div class="flex h-full flex-1 flex-col">
             <Breadcrumb :breadcrumbs="folder?.breadcrumbs" />
             <div class="mt-4 sm:flex sm:items-center">
@@ -145,6 +152,7 @@
                 @renameFolder="renameFolder"
                 @shareFile="shareFile"
                 @shareFolder="shareFolder"
+                @move="moveFileOrFolder"
                 v-if="!isGridView" />
 
             <!-- GridView -->
@@ -158,6 +166,7 @@
                 @renameFolder="renameFolder"
                 @shareFile="shareFile"
                 @shareFolder="shareFolder"
+                @move="moveFileOrFolder"
                 v-if="isGridView" />
         </div>
         <a ref="downloadAnchor" href="" class="hidden"></a>

@@ -15,7 +15,7 @@
         asFolder: boolean;
     }>();
 
-    const emit = defineEmits(['download', 'rename', 'select', 'share']);
+    const emit = defineEmits(['download', 'rename', 'select', 'share', 'move']);
     const dialog = useDialog();
 
     const renderIcon = (icon: string[]) => {
@@ -68,7 +68,7 @@
         }
     });
 
-    function handleSelect(type: 'download' | 'delete' | 'rename' | 'share', item: Folder | File) {
+    function handleSelect(type: 'download' | 'delete' | 'rename' | 'share' | 'move', item: Folder | File) {
         switch (type) {
             case 'download':
                 emit('download', item.id, props.asFolder);
@@ -102,6 +102,9 @@
                 break;
             case 'share':
                 emit('share', item);
+                break;
+            case 'move':
+                emit('move', item);
                 break;
             default:
                 break;

@@ -16,7 +16,7 @@
         "autoprefixer": "^10.4.12",
         "axios": "^0.27",
         "laravel-echo": "^1.15.1",
-        "laravel-vite-plugin": "^0.7.5",
+        "laravel-vite-plugin": "^0.8.0",
         "lodash": "^4.17.19",
         "naive-ui": "^2.34.4",
         "postcss": "^8.4.18",
@@ -45,6 +45,6 @@
         "@tiptap/vue-3": "^2.0.3",
         "@types/lodash": "^4.14.195",
         "dayjs": "^1.11.9",
-        "laravel-precognition-vue-inertia": "^0.4.1"
+        "laravel-precognition-vue-inertia": "^0.5.1"
     }
 }

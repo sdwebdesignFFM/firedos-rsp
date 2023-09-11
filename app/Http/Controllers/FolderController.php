@@ -52,10 +52,19 @@ class FolderController extends Controller
     {
         $this->authorize('view', $folder);
 
+        $folders = $folders = GetAccessibleFolders::run(auth()->user(), $folder);
+
+        if (request()->wantsJson()) {
+            return [
+                'folder' => $folder->load('owner'),
+                'folders' => $folders
+            ];
+        }
+
         return Inertia::render('Folders/Index', [
             'folder' => $folder->load('owner'),
-            'folders' => $folders = GetAccessibleFolders::run(auth()->user(), $folder),
-            'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder)
+            'folders' => $folders,
+            'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder),
         ]);
     }
 

@@ -4,7 +4,7 @@ import { File } from './file';
 import { Share } from './share';
 
 export interface Folder {
-    id: number;
+    id: string;
     name: string;
     breadcrumbs: Breadcrumb[];
     parent_id: number;

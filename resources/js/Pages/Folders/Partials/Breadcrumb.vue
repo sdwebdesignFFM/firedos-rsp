@@ -4,9 +4,19 @@
     import { computed } from 'vue';
     import { NDropdown } from 'naive-ui';
 
-    const props = defineProps<{
-        breadcrumbs?: Breadcrumb[];
-    }>();
+    const props = withDefaults(
+        defineProps<{
+            breadcrumbs?: Breadcrumb[];
+            size?: 'sm' | 'md';
+            withRouting?: boolean;
+        }>(),
+        {
+            withRouting: true,
+            size: 'md',
+        }
+    );
+
+    const emit = defineEmits(['select']);
 
     const hiddenLinks = computed(() => {
         if (!props.breadcrumbs || props.breadcrumbs.length < 4) {
@@ -67,7 +77,7 @@
         <ol role="list" class="flex items-center space-x-1">
             <li>
                 <div class="flex items-center">
-                    <span class="mr-2 h-3.5 w-3.5 bg-red-500"></span>
+                    <span class="mr-2 h-3.5 w-3.5 bg-red-500" v-if="size !== 'sm'"></span>
                     <n-dropdown
                         placement="bottom-start"
                         trigger="click"
@@ -82,11 +92,19 @@
                     <Link
                         :href="route('folders.index')"
                         class="text-xl text-gray-400 hover:text-gray-500 hover:underline"
-                        v-if="visibleLinks?.length !== 0 && hiddenLinks.length === 0">
+                        v-if="withRouting && visibleLinks?.length !== 0 && hiddenLinks.length === 0">
                         Data Storage
                     </Link>
                     <span
-                        class="text-xl font-semibold text-gray-700 hover:text-gray-700"
+                        class="cursor-pointer text-gray-400 hover:text-gray-500 hover:underline"
+                        :class="size === 'sm' ? 'text-sm' : 'text-xl'"
+                        v-if="!withRouting && visibleLinks?.length !== 0 && hiddenLinks.length === 0"
+                        @click="$emit('select')">
+                        Data Storage
+                    </span>
+                    <span
+                        class="font-semibold text-gray-700 hover:text-gray-700"
+                        :class="size === 'sm' ? 'text-sm' : 'text-xl'"
                         v-if="visibleLinks?.length === 0 && hiddenLinks.length === 0">
                         Data Storage
                     </span>
@@ -103,12 +121,21 @@
                     </svg>
                     <Link
                         :href="route('folders.show', link.id)"
-                        class="ml-1 text-base font-medium text-gray-500 hover:text-gray-700 hover:underline"
-                        v-if="index !== visibleLinks?.length - 1">
+                        class="ml-1 font-medium text-gray-500 hover:text-gray-700 hover:underline"
+                        :class="size === 'sm' ? 'text-sm' : 'text-base'"
+                        v-if="withRouting && index !== visibleLinks?.length - 1">
                         {{ link.name }}
                     </Link>
                     <span
-                        class="ml-1 text-base font-semibold text-gray-700 hover:text-gray-700"
+                        class="ml-1 cursor-pointer font-medium text-gray-500 hover:text-gray-700 hover:underline"
+                        :class="size === 'sm' ? 'text-sm' : 'text-base'"
+                        v-if="!withRouting && index !== visibleLinks?.length - 1"
+                        @click="$emit('select', link)">
+                        {{ link.name }}
+                    </span>
+                    <span
+                        class="ml-1 font-semibold text-gray-700 hover:text-gray-700"
+                        :class="size === 'sm' ? 'text-sm' : 'text-base'"
                         v-if="index === visibleLinks?.length - 1">
                         {{ link.name }}
                     </span>
@@ -116,8 +143,4 @@
             </li>
         </ol>
     </nav>
-    <!-- <div v-if="breadcrumbs">
-        {{ breadcrumbs }}
-    </div>
-    <div v-else>Root</div> -->
 </template>
