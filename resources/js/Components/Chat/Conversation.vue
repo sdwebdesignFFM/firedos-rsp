@@ -72,8 +72,8 @@
         }
     }
 
-    function fetchUsers() {
-        window.axios.get<BackendResource<User[]>>(route('users.index')).then((response) => {
+    const fetchUsers = window._.debounce((query?: string) => {
+        window.axios.get<BackendResource<User[]>>(route('users.index', { q: query ?? '' })).then((response) => {
             users.value = response.data.data
                 .map((user) => {
                     return {
@@ -83,7 +83,7 @@
                 })
                 .filter((data) => data.value !== page.props?.auth.user.id);
         });
-    }
+    }, 500);
 
     function listenForNewMessages() {
         window.Echo.private('conversation.' + (conversation.value?.id ?? props.conversationId)).listen(
@@ -145,6 +145,8 @@
                 filterable
                 :clearable="true"
                 :options="users"
+                remote
+                @search="fetchUsers"
                 placeholder="Please select a user">
             </n-select>
         </section>

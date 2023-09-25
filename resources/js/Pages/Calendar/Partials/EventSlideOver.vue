@@ -4,12 +4,13 @@
     import SlideOver from '../../../Components/SlideOver.vue';
     import { CalendarEvent } from '../../../types/calendar-event';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NDatePicker, NTimePicker } from 'naive-ui';
+    import { NButton, NInput, NDatePicker, NTimePicker, NSelect, SelectRenderTag, NTag } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import RichText from '../../../Components/Richtext/RichText.vue';
     import { watch } from 'vue';
     import dayjs from 'dayjs';
+    import { h } from 'vue';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -24,11 +25,19 @@
     const endDate = ref<Date | null>(null);
     const endTime = ref<number | null>(null);
 
+    const participants = ref<{ value: string; label: string }[]>([
+        { value: 'foo@example.com', label: 'John Doe' },
+        { value: '2', label: 'Jane Foo' },
+        { value: '3', label: 'John Smith' },
+        { value: '4', label: 'Jane Bar' },
+    ]);
+
     const form = useForm({
         id: null as number | null,
         title: '',
         description: '',
         type: 'default',
+        selectedParticipants: [] as string[],
         starts_at: '',
         ends_at: '',
         location: '',
@@ -133,6 +142,30 @@
         setDefaultDateSelection();
         close();
     }
+
+    const renderParticipants: SelectRenderTag = ({ option, handleClose }) => {
+        // check if option is an email
+        if ((option.value as string)?.includes('@')) {
+            option.type = 'success';
+        } else {
+            option.type = 'error';
+        }
+        return h(
+            NTag,
+            {
+                type: option.type as 'success' | 'warning' | 'error',
+                closable: true,
+                onMousedown: (e: FocusEvent) => {
+                    e.preventDefault();
+                },
+                onClose: (e: MouseEvent) => {
+                    e.stopPropagation();
+                    handleClose();
+                },
+            },
+            { default: () => option.label }
+        );
+    };
 </script>
 
 <template>
@@ -188,6 +221,21 @@
                     <InputError class="col-span-1" :message="form.errors.starts_at" />
                     <InputError class="col-span-1" :message="form.errors.ends_at" />
                 </div>
+            </div>
+            <div>
+                <InputLabel for="range" value="Participants" />
+                <n-select
+                    v-model:value="form.selectedParticipants"
+                    :options="participants"
+                    tag
+                    filterable
+                    multiple
+                    :render-tag="renderParticipants"
+                    placeholder="Input, press enter to create participant" />
+                <InputError
+                    class="mt-1"
+                    :message="(form.errors as any)['selectedParticipants.' + index]"
+                    v-for="(_, index) in form.selectedParticipants" />
             </div>
             <div>
                 <InputLabel for="location" value="Location" optional />

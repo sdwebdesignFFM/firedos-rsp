@@ -14,6 +14,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use App\Models\Enums\LocaleType;
 use App\Models\Traits\HasFolder;
+use Illuminate\Database\Eloquent\Builder;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
@@ -124,6 +125,31 @@ class User extends Authenticatable
     public function indirectlyAssignedShares()
     {
         return $this->hasManyDeepFromRelations($this->groups(), (new Group)->shares());
+    }
+
+    public function scopeSearch(Builder $query, string $search, bool $withTrashed = false)
+    {
+        $ids = self::search($search)
+            ->when($withTrashed, fn ($query) => $query->withTrashed())
+            ->get()
+            ->pluck('id')
+            ->toArray();
+
+        $orders = array_map(function ($item) {
+            return "id = {$item} desc";
+        }, $ids);
+        $rawOrder = implode(', ', $orders);
+
+        return $query->whereIn('id', $ids)->orderByRaw($rawOrder);
+    }
+
+
+    public function scopeWithUsedStorageVolume(Builder $query)
+    {
+        $query->addSelect([
+            'used_storage_volume' => File::selectRaw('sum(size)')
+                ->whereColumn('owner_id', 'users.id')
+        ]);
     }
 
     public function getAllAssignedShares(): Collection

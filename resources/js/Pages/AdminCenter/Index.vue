@@ -4,9 +4,11 @@
     import SectionHeading from '@/Layouts/SectionHeading.vue';
     import { Head } from '@inertiajs/vue3';
     import { NTabs, NTabPane } from 'naive-ui';
+    import UserList from './Partials/UserList.vue';
 
     const navigation = [
         { label: 'Calendars', key: 'calendars', component: CalendarList },
+        { label: 'Users', key: 'users', component: UserList },
         // { label: 'Notifications', key: 'notifications' },
         // { label: 'Billing', key: 'billing' },
         // { label: 'Teams', key: 'teams' },
