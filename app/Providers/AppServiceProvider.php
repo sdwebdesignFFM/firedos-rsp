@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Models\File;
 use App\Models\Folder;
 use App\Models\ForumPost;
+use App\Models\Product;
 use App\Models\StickyNote;
 use App\Services\DeepLService;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
             'post' => ForumPost::class,
             'file' => File::class,
             'folder' => Folder::class,
+            'product' => Product::class,
         ]);
     }
 }
