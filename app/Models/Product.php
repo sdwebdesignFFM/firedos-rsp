@@ -34,6 +34,16 @@ class Product extends Model implements HasMedia
         );
     }
 
+    public function featuredImage()
+    {
+        return $this->media()->where('collection_name', 'featured');
+    }
+
+    public function gallery()
+    {
+        return $this->media()->where('collection_name', 'gallery');
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('featured')

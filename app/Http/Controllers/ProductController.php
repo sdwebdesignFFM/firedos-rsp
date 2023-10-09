@@ -2,9 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreProductRequest;
+use App\Actions\CreateProduct;
+use App\Actions\UpdateProduct;
+use App\Http\Requests\ProductRequest;
 use App\Http\Requests\UpdateProductRequest;
+use App\Http\Resources\OrderResource;
+use App\Http\Resources\ProductCategoryResource;
+use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Models\ProductCategory;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ProductController extends Controller
 {
@@ -13,23 +21,29 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $results = QueryBuilder::for(Product::class)
+            ->with(['featuredImage', 'gallery'])
+            ->allowedFilters([
+                AllowedFilter::exact('productCategories.slug')
+            ])->paginate();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
+        return inertia('Products/Index', [
+            'products' => ProductResource::collection($results),
+            'productCategories' => ProductCategoryResource::collection(ProductCategory::all()),
+            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder) : null,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreProductRequest $request)
+    public function store(ProductRequest $request)
     {
-        //
+        $this->authorize('create', Product::class);
+
+        $product = CreateProduct::run($request);
+
+        return back();
     }
 
     /**
@@ -37,23 +51,22 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Product $product)
-    {
-        //
+        return inertia('Products/Show', [
+            'product' => ProductResource::make($product->load([
+                'featuredImage', 'gallery', 'productCategories'
+            ])),
+            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder) : null,
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateProductRequest $request, Product $product)
+    public function update(ProductRequest $request, Product $product)
     {
-        //
+        $product = UpdateProduct::run($request, $product);
+
+        return back();
     }
 
     /**
@@ -61,6 +74,10 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        //
+        $this->authorize('delete', $product);
+
+        $product->delete();
+
+        return back();
     }
 }

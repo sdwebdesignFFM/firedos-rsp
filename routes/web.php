@@ -21,7 +21,9 @@ use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\PinnedStickyNoteController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -163,6 +165,14 @@ Route::middleware('auth')->group(function () {
     // Admin Center
     Route::get('/admin-center', AdminCenterController::class)
         ->name('admin-center.index');
+
+    // Marketing WebShop
+    Route::resource('products', ProductController::class)
+        ->only(['index', 'store', 'show', 'update', 'destroy']);
+
+    // Order Items (Assign Products to OrdersItem/Order)
+    Route::post('/order-items', [OrderItemController::class, 'store'])
+        ->name('order-items.store');
 });
 
 require __DIR__ . '/auth.php';

@@ -13,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use App\Models\Enums\LocaleType;
+use App\Models\Enums\OrderStatus;
 use App\Models\Traits\HasFolder;
 use Illuminate\Database\Eloquent\Builder;
 use Laravel\Sanctum\HasApiTokens;
@@ -125,6 +126,17 @@ class User extends Authenticatable
     public function indirectlyAssignedShares()
     {
         return $this->hasManyDeepFromRelations($this->groups(), (new Group)->shares());
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function activeOrder()
+    {
+        return $this->hasOne(Order::class)
+            ->where('status', OrderStatus::DRAFT);
     }
 
     public function scopeSearch(Builder $query, string $search, bool $withTrashed = false)

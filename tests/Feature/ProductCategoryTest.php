@@ -11,3 +11,23 @@ it('belongs to many products', function () {
 
     expect($productCategory->products->first()->name)->toBe('Product');
 });
+
+it('has a slug', function () {
+    $productCategory = ProductCategory::factory()->create([
+        'name' => 'Product Category',
+    ]);
+
+    expect($productCategory->slug)->toBe('product-category');
+});
+
+it('adds the id of the end of the slug if it already exists', function () {
+    $productCategory = ProductCategory::factory()->create([
+        'name' => 'Product Category',
+    ]);
+
+    $productCategory2 = ProductCategory::factory()->create([
+        'name' => 'Product Category',
+    ]);
+
+    expect($productCategory2->slug)->toBe('product-category-1');
+});

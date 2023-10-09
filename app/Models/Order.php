@@ -40,6 +40,10 @@ class Order extends Model
         'status' => OrderStatus::DRAFT->value,
     ];
 
+    protected $with = [
+        'orderItems',
+    ];
+
     public function totalPrice(): Attribute
     {
         return Attribute::make(

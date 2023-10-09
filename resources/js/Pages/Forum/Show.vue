@@ -1,30 +1,32 @@
 <script setup lang="ts">
-import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
-import { ForumThread } from '../../types/forum-thread';
-import ForumPostList from './Partials/ForumPostList.vue';
-import ForumPostSideBar from './Partials/ForumPostSideBar.vue';
-import { Head } from '@inertiajs/vue3';
-import ThreadMeta from './Partials/ThreadMeta.vue';
-import { useDiffForHumans } from '../../Composables/useDiffForHumans';
-import PostForm from './Partials/PostForm.vue';
-import { provide, ref } from 'vue';
-import { ForumPost } from '../../types/forum-posts';
+    import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
+    import { ForumThread } from '../../types/forum-thread';
+    import ForumPostList from './Partials/ForumPostList.vue';
+    import ForumPostSideBar from './Partials/ForumPostSideBar.vue';
+    import { Head } from '@inertiajs/vue3';
+    import ThreadMeta from './Partials/ThreadMeta.vue';
+    import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+    import PostForm from './Partials/PostForm.vue';
+    import { provide, ref } from 'vue';
+    import { ForumPost } from '../../types/forum-posts';
+    import SectionHeading from '../../Layouts/SectionHeading.vue';
 
-const props = defineProps<{
-    thread: ForumThread;
-}>();
+    const props = defineProps<{
+        thread: ForumThread;
+    }>();
 
-const postFormRef = ref<InstanceType<typeof PostForm>>();
-provide('openPostForm', openPostForm);
+    const postFormRef = ref<InstanceType<typeof PostForm>>();
+    provide('openPostForm', openPostForm);
 
-function openPostForm(post?: ForumPost, isEditMode?: boolean) {
-    postFormRef.value?.open(post, isEditMode);
-}
+    function openPostForm(post?: ForumPost, isEditMode?: boolean) {
+        postFormRef.value?.open(post, isEditMode);
+    }
 </script>
 
 <template>
     <AuthenticatedLayout>
         <Head :title="thread.title" />
+        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Forum" />
         <div class="container mx-auto flex gap-x-10">
             <aside class="sticky top-24 hidden w-56 shrink-0 md:block">
                 <ForumPostSideBar :thread="thread" />

@@ -45,6 +45,9 @@ import {
     faSubtitles,
     faThList,
     faCalendarAlt,
+    faShoppingCart,
+    faShoppingBag,
+    faShoppingBasket,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -63,6 +66,7 @@ import {
     faAngleUp as falFaAngleUp,
     faFile as falFaFile,
     faCalendar as falFaCalendar,
+    faCartShopping as falFaCartShopping,
 } from '@fortawesome/pro-light-svg-icons';
 
 import {
@@ -86,6 +90,8 @@ import {
     faPaperPlane as fasFaPaperPlane,
     faCalendarAlt as fasFaCalendarAlt,
     faMapMarkerAlt as fasFaMapMarkerAlt,
+    faMinus as fasFaMinus,
+    faPlus as fasFaPlus,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -167,6 +173,12 @@ const icons = [
     faSubtitles,
     faThList,
     faCalendarAlt,
+    falFaCartShopping,
+    fasFaMinus,
+    fasFaPlus,
+    faShoppingCart,
+    faShoppingBag,
+    faShoppingBasket,
 ];
 
 library.add(...icons);

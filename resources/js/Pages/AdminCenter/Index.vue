@@ -26,9 +26,7 @@
         <Head title="Admin Center" />
         <div>
             <main>
-                <SectionHeading
-                    class="w-full shrink-0 border-b border-gray-200 pb-4"
-                    title="Admin Center"></SectionHeading>
+                <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Admin Center" />
                 <n-tabs type="line" animated @update:value="handleUpdateValue">
                     <n-tab-pane
                         :name="navigationItem.key"

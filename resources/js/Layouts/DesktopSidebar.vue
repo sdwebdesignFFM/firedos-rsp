@@ -47,6 +47,12 @@
                                 Pinboard
                             </NavLink>
                             <NavLink
+                                :href="route('products.index')"
+                                :icon="'fa-cart-shopping'"
+                                :active="route().current('products.*')">
+                                Shop
+                            </NavLink>
+                            <NavLink
                                 :href="route('threads.index')"
                                 :icon="'fa-comments'"
                                 :active="route().current('threads.*')">
