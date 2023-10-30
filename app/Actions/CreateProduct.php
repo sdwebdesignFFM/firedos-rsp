@@ -19,15 +19,17 @@ class CreateProduct
                 'description',
                 'price',
                 'quantity',
+                'is_internal',
+                'file_id',
             ]));
 
-            if ($request->hasFile('featuredImage')) {
-                $product->addMediaFromRequest('featuredImage')
+            if ($request->hasFile('featured_image')) {
+                $product->addMediaFromRequest('featured_image')
                     ->toMediaCollection('featured');
             }
 
-            if ($request->hasFile('galleryImages')) {
-                $product->addMediaFromRequest('galleryImages')
+            if ($request->hasFile('gallery_images')) {
+                $product->addMediaFromRequest('gallery_images')
                     ->toMediaCollection('gallery');
             }
 

@@ -32,6 +32,7 @@ it('can store a product', function () {
         'description' => 'Test Description',
         'price' => 10.50,
         'quantity' => 10,
+        'is_internal' => false,
         'featuredImage' => UploadedFile::fake()->image('featured.jpg'),
         'galleryImages' => [
             UploadedFile::fake()->image('gallery-1.jpg'),
@@ -45,6 +46,7 @@ it('can store a product', function () {
 
     $this->assertDatabaseHas('products', [
         'name' => $data['name'],
+        'is_internal' => $data['is_internal'],
     ]);
 
     $this->assertDatabaseHas('media', [

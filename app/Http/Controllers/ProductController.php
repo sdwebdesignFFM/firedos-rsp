@@ -11,6 +11,7 @@ use App\Http\Resources\ProductCategoryResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -22,7 +23,8 @@ class ProductController extends Controller
     public function index()
     {
         $results = QueryBuilder::for(Product::class)
-            ->with(['featuredImage', 'gallery'])
+            ->defaultSort('-created_at')
+            ->with(['media'])
             ->allowedFilters([
                 AllowedFilter::exact('productCategories.slug')
             ])->paginate();
@@ -41,7 +43,7 @@ class ProductController extends Controller
     {
         $this->authorize('create', Product::class);
 
-        $product = CreateProduct::run($request);
+        CreateProduct::run($request);
 
         return back();
     }
@@ -53,7 +55,7 @@ class ProductController extends Controller
     {
         return inertia('Products/Show', [
             'product' => ProductResource::make($product->load([
-                'featuredImage', 'gallery', 'productCategories'
+                'media', 'productCategories', 'file',
             ])),
             'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder) : null,
         ]);

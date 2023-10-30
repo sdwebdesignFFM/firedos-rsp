@@ -17,8 +17,9 @@
     import { onMounted } from 'vue';
     import { BackendResource } from '../../types/backend-resource';
     import { NCheckbox, NCheckboxGroup, NButton } from 'naive-ui';
-    import { useCurrency } from '../../composables/useCurrency';
     import ShopHeader from './Partials/ShopHeader.vue';
+    import { useCurrency } from '../../composables/useCurrency';
+    import ProductSlideOver from './Partials/ProductSlideOver.vue';
 
     const props = defineProps<{
         products: BackendResource<Product[]>;
@@ -27,6 +28,7 @@
     }>();
 
     const mobileFiltersOpen = ref(false);
+    const productSlideOverRef = ref<InstanceType<typeof ProductSlideOver>>();
     const breadcrumbs = [{ id: 1, name: 'Shop', href: '#' }];
     const filters = ref<any[]>([]);
     const activeCategoryFilters = ref<string[]>([]);
@@ -62,6 +64,10 @@
             queryStringArrayFormat: undefined,
         });
     }
+
+    function openProductSlideOver() {
+        productSlideOverRef.value?.open();
+    }
 </script>
 <template>
     <AuthenticatedLayout>
@@ -76,7 +82,7 @@
                     <i class="far fa-plus ml-1 h-5 w-5 flex-shrink-0 text-gray-400"></i>
                 </button>
                 <div class="flex flex-col gap-y-3">
-                    <n-button size="large" type="primary">
+                    <n-button size="large" type="primary" @click="openProductSlideOver()">
                         <fa-icon :icon="['fas', 'plus']" class="mr-2" />
                         <span>New Product</span>
                     </n-button>
@@ -233,5 +239,6 @@
                 </div>
             </section>
         </div>
+        <ProductSlideOver ref="productSlideOverRef" />
     </AuthenticatedLayout>
 </template>

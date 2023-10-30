@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -20,6 +21,9 @@ class Product extends Model implements HasMedia
         'description',
         'price',
         'quantity',
+        'is_internal',
+        'file_id',
+        'published_at',
     ];
 
     /**
@@ -34,14 +38,23 @@ class Product extends Model implements HasMedia
         );
     }
 
-    public function featuredImage()
+    public function featuredImage(): Attribute
     {
-        return $this->media()->where('collection_name', 'featured');
+        return Attribute::make(
+            get: fn () => $this->getFirstMediaUrl('featured')
+        );
     }
 
-    public function gallery()
+    public function gallery(): Attribute
     {
-        return $this->media()->where('collection_name', 'gallery');
+        return Attribute::make(
+            get: fn () => $this->getMedia('gallery')->map(fn (Media $media) => $media->getUrl())
+        );
+    }
+
+    public function file()
+    {
+        return $this->belongsTo(File::class);
     }
 
     public function registerMediaCollections(): void
@@ -66,5 +79,19 @@ class Product extends Model implements HasMedia
     public function productCategories(): BelongsToMany
     {
         return $this->belongsToMany(ProductCategory::class);
+    }
+
+    public function publish(): void
+    {
+        $this->update([
+            'published_at' => now(),
+        ]);
+    }
+
+    public function unpublish(): void
+    {
+        $this->update([
+            'published_at' => null,
+        ]);
     }
 }

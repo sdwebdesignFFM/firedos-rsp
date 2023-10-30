@@ -2,7 +2,6 @@
     import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
     import { Product } from '../../types/product';
     import { ref } from 'vue';
-    import { RadioGroup, RadioGroupLabel, RadioGroupOption } from '@headlessui/vue';
     import { Head, Link, router } from '@inertiajs/vue3';
     import { useCurrency } from '@/composables/useCurrency';
     import { NButton } from 'naive-ui';
@@ -10,6 +9,7 @@
     import Counter from '@/Components/Product/Counter.vue';
     import ShopHeader from './Partials/ShopHeader.vue';
     import { Order } from '../../types/order';
+    import { useReadableFileSize } from '../../Composables/useReadableFileSize';
 
     const props = defineProps<{
         product: BackendResource<Product>;
@@ -105,16 +105,14 @@
                             <h2 class="sr-only">Images</h2>
 
                             <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-3 lg:gap-8">
-                                <img :src="product.data.featured_image" class="rounded-lg" />
+                                <img
+                                    :src="product.data.featured_image"
+                                    class="rounded-lg lg:col-span-2 lg:row-span-2" />
                                 <img
                                     v-for="image in product.data.gallery_images"
-                                    :key="image.id"
-                                    :src="image.imageSrc"
-                                    :alt="image.imageAlt"
-                                    :class="[
-                                        image.primary ? 'lg:col-span-2 lg:row-span-2' : 'hidden lg:block',
-                                        'rounded-lg',
-                                    ]" />
+                                    :key="image"
+                                    :src="image"
+                                    class="hidden lg:block" />
                             </div>
                         </div>
 
@@ -191,8 +189,9 @@
                                         </div>
                                     </RadioGroup>
                                 </div> -->
-                                <div class="flex justify-between">
-                                    <Counter v-model="quantity" />
+                                <div class="flex items-center justify-between">
+                                    <Counter :min="0" v-model="quantity" v-if="!product.data.is_digital" />
+                                    <span v-else>Digital Download</span>
                                     <!-- <n-input-number class="w-24" v-model:value="quantity" /> -->
                                     <p class="flex flex-col text-right text-2xl font-bold text-gray-900">
                                         <span>{{ formatCurrency(product.data.price) }}</span>
@@ -207,8 +206,23 @@
                             <!-- Product details -->
                             <div class="mt-10">
                                 <h2 class="text-sm font-semibold text-gray-900">Description</h2>
-
-                                <div class="prose prose-sm mt-4 text-gray-500" v-html="product.data.description" />
+                                <div
+                                    class="prose prose-sm mt-4 text-gray-500"
+                                    v-html="product.data.description"
+                                    v-if="product.data.description" />
+                                <div v-else class="prose prose-sm mt-4 text-gray-500">No description available.</div>
+                            </div>
+                            <div class="mt-10" v-if="product.data.file">
+                                <h2 class="text-sm font-semibold text-gray-900">File Details</h2>
+                                <div class="prose prose-sm mt-4 text-gray-500">
+                                    After purchase you will receive a download link to the file.
+                                </div>
+                                <div class="prose prose-sm mt-4 text-gray-500">
+                                    Size: {{ useReadableFileSize(product.data.file?.size ?? 0) }}
+                                </div>
+                                <div class="prose prose-sm mt-4 text-gray-500">
+                                    Type: {{ product.data.file?.extension }}
+                                </div>
                             </div>
 
                             <!-- <div class="mt-8 border-t border-gray-200 pt-8">

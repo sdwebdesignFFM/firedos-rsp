@@ -17,6 +17,9 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->integer('price')->default(0);
             $table->integer('quantity')->default(0);
+            $table->boolean('is_internal')->default(false);
+            $table->foreignUlid('file_id')->nullable()->constrained()->nullOnDelete();
+            $table->timestamp('published_at')->nullable();
             $table->timestamps();
         });
     }

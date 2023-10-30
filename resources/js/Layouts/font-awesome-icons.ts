@@ -48,6 +48,7 @@ import {
     faShoppingCart,
     faShoppingBag,
     faShoppingBasket,
+    faRepeat,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -179,6 +180,7 @@ const icons = [
     faShoppingCart,
     faShoppingBag,
     faShoppingBasket,
+    faRepeat,
 ];
 
 library.add(...icons);

@@ -2,6 +2,7 @@
 
 use App\Models\File;
 use App\Models\Folder;
+use App\Models\Product;
 use App\Models\Share;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -17,6 +18,13 @@ it('belongs to an owner', function () {
     $file = File::factory()->forOwner()->create();
 
     expect($file->owner)->toBeInstanceOf(User::class);
+});
+
+it('has many products', function () {
+    $file = File::factory()->hasProducts(4)->create();
+
+    expect($file->products)->toHaveCount(4);
+    expect($file->products->first())->toBeInstanceOf(Product::class);
 });
 
 it('has many shares', function () {

@@ -24,11 +24,16 @@ class ProductRequest extends FormRequest
         return [
             'name' => ['required', 'string'],
             'description' => ['nullable', 'string'],
+            // TODO: should be 0 if is_internal or is_digital is true
             'price' => ['required', 'numeric', 'min:0'],
+            // TODO: should be 0 if is_digital is true
             'quantity' => ['required', 'integer', 'min:0'],
-            'featuredImage' => ['nullable', 'image'],
-            'galleryImages' => ['nullable', 'array'],
-            'galleryImages.*' => ['image'],
+            'is_internal' => ['required', 'boolean'],
+            'is_digital' => ['required', 'boolean'],
+            'file_id' => ['nullable', 'exists:files,id', 'required_if:is_digital,true'],
+            'featured_image' => ['nullable', 'image'],
+            'gallery_images' => ['nullable', 'array'],
+            'gallery_images.*' => ['image'],
         ];
     }
 }

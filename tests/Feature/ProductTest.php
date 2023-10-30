@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\File;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -42,4 +44,32 @@ it('belongs to a product category', function () {
     ]);
 
     expect($product->productCategories->first()->name)->toBe('Category');
+});
+
+it('has belongs to a file', function () {
+    $product = Product::factory()->create();
+    $file = File::factory()->create([
+        'name' => 'File',
+    ]);
+    $product->file()->associate($file)->save();
+
+    expect($product->file->name)->toBe('File');
+});
+
+it('should be published', function () {
+    $product = Product::factory()->create();
+
+    $product->publish();
+
+    expect($product->published_at)->toBeInstanceOf(\Carbon\Carbon::class);
+});
+
+it('should be unpublished', function () {
+    $product = Product::factory()->create([
+        'published_at' => now(),
+    ]);
+
+    $product->unpublish();
+
+    expect($product->published_at)->toBeNull();
 });
