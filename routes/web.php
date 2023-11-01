@@ -182,6 +182,11 @@ Route::middleware('auth')->group(function () {
     // Order Summary
     Route::get('/order-summary', OrderSummaryController::class)
         ->name('order-summary.index');
+
+    // Invoices
+    Route::get('/invoices', function () {
+        return inertia('Invoices/Index');
+    })->name('invoices.index');
 });
 
 require __DIR__ . '/auth.php';

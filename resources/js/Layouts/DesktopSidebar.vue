@@ -53,6 +53,12 @@
                                 Shop
                             </NavLink>
                             <NavLink
+                                :href="route('products.index')"
+                                :icon="'fa-file-invoice-dollar'"
+                                :active="route().current('products.*')">
+                                Contracting & Billing
+                            </NavLink>
+                            <NavLink
                                 :href="route('threads.index')"
                                 :icon="'fa-comments'"
                                 :active="route().current('threads.*')">

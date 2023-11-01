@@ -3,6 +3,7 @@
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -127,4 +128,40 @@ it('can be refunded', function () {
     $order->state()->refund();
 
     expect($order->status)->toBe(OrderStatus::REFUNDED);
+});
+
+it('should update the total price', function () {
+    $order = Order::factory()->create([
+        'total_price' => 0,
+    ]);
+
+    $order->updateTotalPrice();
+
+    expect($order->total_price)->toBe(0);
+
+    $product = Product::factory()->create([
+        'price' => 10.50,
+    ]);
+
+    $order->orderItems()->create([
+        'product_id' => $product->id,
+        'quantity' => 1,
+        'price_at_time_of_purchase' => $product->price,
+    ]);
+
+    expect($order->fresh()->total_price)->toBe(10.50);
+
+    $anotherProduct = Product::factory()->create([
+        'price' => 20.86,
+    ]);
+
+    $order->orderItems()->create([
+        'product_id' => $anotherProduct->id,
+        'quantity' => 12,
+        'price_at_time_of_purchase' => $anotherProduct->price,
+    ]);
+
+    expect($order->fresh()->total_price)->toBe(
+        $product->price + $anotherProduct->price * 12
+    );
 });

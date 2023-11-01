@@ -1,5 +1,4 @@
 <script setup lang="ts">
-    import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
     import CalendarList from './Partials/CalendarList.vue';
     import SectionHeading from '@/Layouts/SectionHeading.vue';
     import { Head } from '@inertiajs/vue3';
@@ -22,20 +21,15 @@
 </script>
 
 <template>
-    <AuthenticatedLayout>
-        <Head title="Admin Center" />
-        <div>
-            <main>
-                <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Admin Center" />
-                <n-tabs type="line" animated @update:value="handleUpdateValue">
-                    <n-tab-pane
-                        :name="navigationItem.key"
-                        :tab="navigationItem.label"
-                        v-for="navigationItem in navigation">
-                        <component :is="navigationItem.component"></component>
-                    </n-tab-pane>
-                </n-tabs>
-            </main>
-        </div>
-    </AuthenticatedLayout>
+    <Head title="Admin Center" />
+    <div>
+        <main class="container mx-auto sm:px-6 lg:px-8">
+            <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Admin Center" />
+            <n-tabs type="line" animated @update:value="handleUpdateValue">
+                <n-tab-pane :name="navigationItem.key" :tab="navigationItem.label" v-for="navigationItem in navigation">
+                    <component :is="navigationItem.component"></component>
+                </n-tab-pane>
+            </n-tabs>
+        </main>
+    </div>
 </template>

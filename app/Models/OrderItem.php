@@ -18,6 +18,17 @@ class OrderItem extends Model
         'price_at_time_of_purchase',
     ];
 
+    protected static function booted()
+    {
+        static::saved(function (OrderItem $orderItem) {
+            $orderItem->order->updateTotalPrice();
+        });
+
+        static::deleted(function (OrderItem $orderItem) {
+            $orderItem->order->updateTotalPrice();
+        });
+    }
+
     public function priceAtTimeOfPurchase(): Attribute
     {
         return Attribute::make(

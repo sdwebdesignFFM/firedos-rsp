@@ -78,4 +78,13 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function updateTotalPrice()
+    {
+        $this->update([
+            'total_price' => $this->orderItems->sum(
+                fn (OrderItem $orderItem) => $orderItem->price_at_time_of_purchase * $orderItem->quantity
+            ),
+        ]);
+    }
 }

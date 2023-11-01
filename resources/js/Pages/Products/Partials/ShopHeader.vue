@@ -9,6 +9,8 @@
 
     const props = defineProps<{
         activeOrder?: BackendResource<Order>;
+        title?: string;
+        subTitle?: string;
     }>();
     // const emit = defineEmits<{}>();
 
@@ -22,7 +24,10 @@
 </script>
 
 <template>
-    <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Shop">
+    <SectionHeading
+        class="w-full shrink-0 border-b border-gray-200 pb-4"
+        :title="title ?? 'Shop'"
+        :sub-title="subTitle">
         <n-popover trigger="click" placement="bottom-end">
             <template #trigger>
                 <button

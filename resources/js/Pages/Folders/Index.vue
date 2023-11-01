@@ -1,5 +1,4 @@
 <script setup lang="ts">
-    import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
     import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
     import FileAndFolderGrid from './Partials/FileAndFolderGrid.vue';
     import { Folder } from '@/types/folder';
@@ -82,93 +81,91 @@
 </script>
 
 <template>
-    <AuthenticatedLayout>
-        <Head :title="isRootFolder ? 'Data Storage' : folder?.name" />
-        <FolderModal ref="folderModal" :folder="folder" />
-        <FileModal ref="fileModal" />
-        <ShareModal ref="shareModal" :folder="folder" />
-        <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
-        <div class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8">
-            <Breadcrumb :breadcrumbs="folder?.breadcrumbs" />
-            <div class="mt-4 sm:flex sm:items-center">
-                <div class="sm:flex-auto">
-                    <p class="mt-2 text-sm text-gray-700">
-                        A list of all the users in your account including their name, title, email and role.
-                    </p>
-                </div>
-                <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">
-                    <div class="flex space-x-1 rounded border-gray-300 bg-gray-200 p-0.5 text-gray-400">
-                        <button
-                            class="rounded p-1.5"
-                            :class="isGridView ? 'bg-gray-50 shadow-sm' : 'hover:bg-gray-50'"
-                            matTooltip="Gallery View"
-                            @click="enableGridView()">
-                            <svg
-                                class="h-5 w-5"
-                                x-description="Heroicon name: solid/view-grid"
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                                aria-hidden="true">
-                                <path
-                                    d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
-                            </svg>
-                        </button>
-                        <button
-                            class="icon h-8 w-8 text-xl hover:bg-gray-50"
-                            :class="!isGridView ? 'bg-gray-50 shadow-sm' : 'hover:bg-gray-50'"
-                            @click="enableTableView()">
-                            <fa-icon :icon="['far', 'fa-th-list']" class="text-xl" />
-                        </button>
-                    </div>
-                    <n-button @click="openFolderModal">
-                        <template #icon>
-                            <fa-icon icon="far fa-plus" class="text-sm" />
-                        </template>
-                        <span>Create Folder</span>
-                    </n-button>
-                    <n-button type="primary" @click="uploadFile">
-                        <template #icon>
-                            <fa-icon icon="far fa-upload" class="text-sm" />
-                        </template>
-                        <span>Upload</span>
-                    </n-button>
-                </div>
+    <Head :title="isRootFolder ? 'Data Storage' : folder?.name" />
+    <FolderModal ref="folderModal" :folder="folder" />
+    <FileModal ref="fileModal" />
+    <ShareModal ref="shareModal" :folder="folder" />
+    <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
+    <div class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8">
+        <Breadcrumb :breadcrumbs="folder?.breadcrumbs" />
+        <div class="mt-4 sm:flex sm:items-center">
+            <div class="sm:flex-auto">
+                <p class="mt-2 text-sm text-gray-700">
+                    A list of all the users in your account including their name, title, email and role.
+                </p>
             </div>
-            <FileUpload
-                ref="fileUpload"
-                class="mt-6"
-                :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
-                :routeTo="route('folders.files.store', folder)" />
-
-            <!-- TableView -->
-            <FileAndFolderTable
-                :folders="folders"
-                :folder="folder"
-                :files="files"
-                :isRootFolder="true"
-                @download="download"
-                @renameFile="renameFile"
-                @renameFolder="renameFolder"
-                @shareFile="shareFile"
-                @shareFolder="shareFolder"
-                @move="moveFileOrFolder"
-                v-if="!isGridView" />
-
-            <!-- GridView -->
-            <FileAndFolderGrid
-                :folders="folders"
-                :folder="folder"
-                :files="files"
-                :isRootFolder="true"
-                @download="download"
-                @renameFile="renameFile"
-                @renameFolder="renameFolder"
-                @shareFile="shareFile"
-                @shareFolder="shareFolder"
-                @move="moveFileOrFolder"
-                v-if="isGridView" />
+            <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">
+                <div class="flex space-x-1 rounded border-gray-300 bg-gray-200 p-0.5 text-gray-400">
+                    <button
+                        class="rounded p-1.5"
+                        :class="isGridView ? 'bg-gray-50 shadow-sm' : 'hover:bg-gray-50'"
+                        matTooltip="Gallery View"
+                        @click="enableGridView()">
+                        <svg
+                            class="h-5 w-5"
+                            x-description="Heroicon name: solid/view-grid"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true">
+                            <path
+                                d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                        </svg>
+                    </button>
+                    <button
+                        class="icon h-8 w-8 text-xl hover:bg-gray-50"
+                        :class="!isGridView ? 'bg-gray-50 shadow-sm' : 'hover:bg-gray-50'"
+                        @click="enableTableView()">
+                        <fa-icon :icon="['far', 'fa-th-list']" class="text-xl" />
+                    </button>
+                </div>
+                <n-button @click="openFolderModal">
+                    <template #icon>
+                        <fa-icon icon="far fa-plus" class="text-sm" />
+                    </template>
+                    <span>Create Folder</span>
+                </n-button>
+                <n-button type="primary" @click="uploadFile">
+                    <template #icon>
+                        <fa-icon icon="far fa-upload" class="text-sm" />
+                    </template>
+                    <span>Upload</span>
+                </n-button>
+            </div>
         </div>
-        <a ref="downloadAnchor" href="" class="hidden"></a>
-    </AuthenticatedLayout>
+        <FileUpload
+            ref="fileUpload"
+            class="mt-6"
+            :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
+            :routeTo="route('folders.files.store', folder)" />
+
+        <!-- TableView -->
+        <FileAndFolderTable
+            :folders="folders"
+            :folder="folder"
+            :files="files"
+            :isRootFolder="true"
+            @download="download"
+            @renameFile="renameFile"
+            @renameFolder="renameFolder"
+            @shareFile="shareFile"
+            @shareFolder="shareFolder"
+            @move="moveFileOrFolder"
+            v-if="!isGridView" />
+
+        <!-- GridView -->
+        <FileAndFolderGrid
+            :folders="folders"
+            :folder="folder"
+            :files="files"
+            :isRootFolder="true"
+            @download="download"
+            @renameFile="renameFile"
+            @renameFolder="renameFolder"
+            @shareFile="shareFile"
+            @shareFolder="shareFolder"
+            @move="moveFileOrFolder"
+            v-if="isGridView" />
+    </div>
+    <a ref="downloadAnchor" href="" class="hidden"></a>
 </template>

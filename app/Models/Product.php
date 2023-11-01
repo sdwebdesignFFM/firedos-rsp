@@ -94,4 +94,9 @@ class Product extends Model implements HasMedia
             'published_at' => null,
         ]);
     }
+
+    public function isDigital()
+    {
+        return !!$this->file_id;
+    }
 }

@@ -77,7 +77,6 @@
         <ol role="list" class="flex items-end space-x-1">
             <li>
                 <div class="flex items-center">
-                    <span class="mr-2 h-3.5 w-3.5 bg-red-500" v-if="size !== 'sm'"></span>
                     <n-dropdown
                         placement="bottom-start"
                         trigger="click"
@@ -91,19 +90,19 @@
                     </n-dropdown>
                     <Link
                         :href="route('folders.index')"
-                        class="text-xl text-gray-400 hover:text-gray-500 hover:underline"
+                        class="text-xl font-semibold text-gray-400 hover:text-gray-500 hover:underline"
                         v-if="withRouting && visibleLinks?.length !== 0 && hiddenLinks.length === 0">
                         Data Storage
                     </Link>
                     <span
-                        class="cursor-pointer text-gray-400 hover:text-gray-500 hover:underline"
+                        class="cursor-pointer font-semibold text-gray-400 hover:text-gray-500 hover:underline"
                         :class="size === 'sm' ? 'text-sm' : 'text-xl'"
                         v-if="!withRouting && visibleLinks?.length !== 0 && hiddenLinks.length === 0"
                         @click="$emit('select')">
                         Data Storage
                     </span>
                     <span
-                        class="font-semibold text-gray-700 hover:text-gray-700"
+                        class="font-bold tracking-tight text-gray-900 hover:text-gray-700"
                         :class="size === 'sm' ? 'text-sm' : 'text-xl'"
                         v-if="visibleLinks?.length === 0 && hiddenLinks.length === 0">
                         Data Storage

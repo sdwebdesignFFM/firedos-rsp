@@ -36,15 +36,19 @@ class CreateOrderItem
     private function createOrUpdateOrderItem(int $productId, int $quantity, Order $order): OrderItem
     {
         $product = Product::findOrFail($productId);
-        $oderItem = OrderItem::firstWhere([
+        $orderItem = OrderItem::firstWhere([
             'order_id' => $order->id,
             'product_id' => $productId,
         ]);
 
-        if ($oderItem) {
-            return tap($oderItem)->update([
-                'quantity' => $oderItem->quantity + $quantity,
+        if ($orderItem && !$product->isDigital()) {
+            return tap($orderItem)->update([
+                'quantity' => $orderItem->quantity + $quantity,
             ]);
+        }
+
+        if ($orderItem && $product->isDigital()) {
+            return $orderItem;
         }
 
         return $order->orderItems()->create([
