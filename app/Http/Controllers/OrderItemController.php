@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Actions\CreateOrderItem;
 use App\Http\Requests\StoreOrderItemRequest;
+use App\Http\Requests\UpdateOrderItemRequest;
 use App\Models\OrderItem;
-use Illuminate\Http\Request;
 
 class OrderItemController extends Controller
 {
@@ -25,9 +25,17 @@ class OrderItemController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, OrderItem $orderItem)
+    public function update(UpdateOrderItemRequest $request, OrderItem $orderItem)
     {
-        //
+        if ($request->has('quantity') && $request->safe()->quantity > 0) {
+            $orderItem->update([
+                'quantity' => $request->safe()->quantity,
+            ]);
+        } else {
+            $orderItem->delete();
+        }
+
+        return back();
     }
 
     /**
@@ -35,6 +43,8 @@ class OrderItemController extends Controller
      */
     public function destroy(OrderItem $orderItem)
     {
-        //
+        $orderItem->delete();
+
+        return back();
     }
 }

@@ -23,7 +23,7 @@ class CreateOrderItem
             $order = $this->createOrder();
         }
 
-        return $this->createItem($productId, $quantity, $order);
+        return $this->createOrUpdateOrderItem($productId, $quantity, $order);
     }
 
     private function createOrder(): Order
@@ -33,9 +33,19 @@ class CreateOrderItem
         ]);
     }
 
-    private function createItem(int $productId, int $quantity, Order $order): OrderItem
+    private function createOrUpdateOrderItem(int $productId, int $quantity, Order $order): OrderItem
     {
         $product = Product::findOrFail($productId);
+        $oderItem = OrderItem::firstWhere([
+            'order_id' => $order->id,
+            'product_id' => $productId,
+        ]);
+
+        if ($oderItem) {
+            return tap($oderItem)->update([
+                'quantity' => $oderItem->quantity + $quantity,
+            ]);
+        }
 
         return $order->orderItems()->create([
             'product_id' => $productId,

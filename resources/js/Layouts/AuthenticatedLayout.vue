@@ -38,7 +38,7 @@
                             <main
                                 class="relative h-[calc(100%-4rem)] py-10 transition-all duration-500 ease-in-out"
                                 :class="!isActiveInlayDrawer ? 'w-full' : 'w-[calc(100%-20rem)]'">
-                                <div class="h-full px-4 sm:px-6 lg:px-10">
+                                <div class="h-full">
                                     <slot />
                                 </div>
                             </main>

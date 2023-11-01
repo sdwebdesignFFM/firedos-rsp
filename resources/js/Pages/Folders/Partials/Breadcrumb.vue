@@ -74,7 +74,7 @@
 
 <template>
     <nav class="flex" aria-label="Breadcrumb">
-        <ol role="list" class="flex items-center space-x-1">
+        <ol role="list" class="flex items-end space-x-1">
             <li>
                 <div class="flex items-center">
                     <span class="mr-2 h-3.5 w-3.5 bg-red-500" v-if="size !== 'sm'"></span>

@@ -22,6 +22,7 @@ use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\OrderItemController;
+use App\Http\Controllers\OrderSummaryController;
 use App\Http\Controllers\PinnedStickyNoteController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StickyNoteCommentController;
@@ -173,6 +174,14 @@ Route::middleware('auth')->group(function () {
     // Order Items (Assign Products to OrdersItem/Order)
     Route::post('/order-items', [OrderItemController::class, 'store'])
         ->name('order-items.store');
+    Route::put('/order-items/{orderItem}', [OrderItemController::class, 'update'])
+        ->name('order-items.update');
+    Route::delete('/order-items/{orderItem}', [OrderItemController::class, 'destroy'])
+        ->name('order-items.destroy');
+
+    // Order Summary
+    Route::get('/order-summary', OrderSummaryController::class)
+        ->name('order-summary.index');
 });
 
 require __DIR__ . '/auth.php';

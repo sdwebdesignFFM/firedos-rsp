@@ -49,6 +49,7 @@ import {
     faShoppingBag,
     faShoppingBasket,
     faRepeat,
+    faCaretDown,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -93,6 +94,7 @@ import {
     faMapMarkerAlt as fasFaMapMarkerAlt,
     faMinus as fasFaMinus,
     faPlus as fasFaPlus,
+    faTrashAlt as fasFaTrashAlt,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -118,6 +120,7 @@ const icons = [
     faBell,
     faCog,
     faTrash,
+    fasFaTrashAlt,
     faLockOpen,
     faCalendar,
     faShare,
@@ -181,6 +184,7 @@ const icons = [
     faShoppingBag,
     faShoppingBasket,
     faRepeat,
+    faCaretDown,
 ];
 
 library.add(...icons);

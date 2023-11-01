@@ -11,7 +11,6 @@ use App\Http\Resources\ProductCategoryResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -32,7 +31,7 @@ class ProductController extends Controller
         return inertia('Products/Index', [
             'products' => ProductResource::collection($results),
             'productCategories' => ProductCategoryResource::collection(ProductCategory::all()),
-            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder) : null,
+            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder->load('orderItems.product')) : null,
         ]);
     }
 
@@ -57,7 +56,7 @@ class ProductController extends Controller
             'product' => ProductResource::make($product->load([
                 'media', 'productCategories', 'file',
             ])),
-            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder) : null,
+            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder->load('orderItems.product')) : null,
         ]);
     }
 

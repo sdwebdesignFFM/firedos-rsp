@@ -86,7 +86,7 @@
 <template>
     <AuthenticatedLayout>
         <Head :title="'Calendar Week: ' + dateInstance?.week() + ' - ' + dateInstance?.year()" />
-        <div class="flex h-full flex-col pb-12">
+        <div class="container mx-auto flex h-full flex-col pb-12 sm:px-6 lg:px-8">
             <CalendarHeader
                 ref="calendarHeader"
                 :calendar="calendar"

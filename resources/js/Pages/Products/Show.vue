@@ -3,7 +3,7 @@
     import { Product } from '../../types/product';
     import { ref } from 'vue';
     import { Head, Link, router } from '@inertiajs/vue3';
-    import { useCurrency } from '@/composables/useCurrency';
+    import { useCurrency } from '@/Composables/useCurrency';
     import { NButton } from 'naive-ui';
     import { BackendResource } from '../../types/backend-resource';
     import Counter from '@/Components/Product/Counter.vue';
@@ -28,19 +28,27 @@
     // const selectedSize = ref(product.sizes[2]);
 
     function addToCart() {
-        router.post(route('order-items.store'), {
-            productId: props.product.data.id,
-            quantity: quantity.value,
-        });
+        router.post(
+            route('order-items.store'),
+            {
+                productId: props.product.data.id,
+                quantity: quantity.value,
+            },
+            {
+                onSuccess: () => {
+                    //    open cart popover
+                },
+            }
+        );
     }
 </script>
 
 <template>
     <AuthenticatedLayout>
         <Head :title="product.data.name + ' - Shop'" />
-        <ShopHeader :active-order="activeOrder" />
-        <div class="mx-auto max-w-2xl bg-white sm:max-w-7xl">
-            <div class="pb-16 pt-6 sm:pb-24">
+        <div class="mx-auto mb-12 max-w-2xl sm:container sm:px-6 lg:px-8">
+            <ShopHeader :active-order="activeOrder" />
+            <div class="bg-white pb-16 pt-6 sm:pb-24">
                 <nav aria-label="Breadcrumb" class="px-4 sm:px-6 lg:px-8">
                     <ol role="list" class="flex items-center space-x-4">
                         <li>
@@ -190,7 +198,7 @@
                                     </RadioGroup>
                                 </div> -->
                                 <div class="flex items-center justify-between">
-                                    <Counter :min="0" v-model="quantity" v-if="!product.data.is_digital" />
+                                    <Counter :min="1" v-model="quantity" v-if="!product.data.is_digital" />
                                     <span v-else>Digital Download</span>
                                     <!-- <n-input-number class="w-24" v-model:value="quantity" /> -->
                                     <p class="flex flex-col text-right text-2xl font-bold text-gray-900">

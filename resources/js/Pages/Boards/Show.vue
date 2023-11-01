@@ -139,8 +139,8 @@
             ref="stickyNoteSlideOverRef"
             :boardId="board.id"
             @created="resetInfiniteScrollAfterCreatingNewStickyNote" />
-        <div class="container mx-auto">
-            <SectionHeading class="border-b-2 border-gray-300 pb-4" title="News">
+        <div class="container mx-auto sm:px-6 lg:px-8">
+            <SectionHeading class="border-b border-gray-300 pb-4" title="News">
                 <n-button type="primary" @click="openSlideOver('news')">Create News</n-button>
             </SectionHeading>
             <News
@@ -149,9 +149,9 @@
                 @edit="editNews($event)"
                 @create="openSlideOver('news')">
             </News>
-            <SectionHeading class="mt-24 border-b-2 border-gray-300 pb-4" title="Post-Its">
+            <SectionHeading class="mt-24 border-b border-gray-300 pb-4" title="Post-Its">
                 <template #filter>
-                    <div class="flex items-center gap-x-3">
+                    <div class="flex items-center gap-x-3 border-l border-gray-400 pl-3">
                         <button
                             class="rounded border border-gray-400 px-2 py-0.5 text-xs font-semibold transition-colors duration-150 ease-in-out"
                             :class="
@@ -192,7 +192,7 @@
                 <div
                     class="relative col-span-1 mx-auto flex h-[400px] w-full flex-col rounded shadow-sm"
                     :class="stickyNote.color ?? 'bg-white'"
-                    v-for="stickyNote in (items as StickyNote[])">
+                    v-for="stickyNote in items as StickyNote[]">
                     <Link
                         as="img"
                         :href="route('sticky-notes.show', stickyNote.id)"
