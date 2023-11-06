@@ -33,8 +33,9 @@ it('can store a product', function () {
         'price' => 10.50,
         'quantity' => 10,
         'is_internal' => false,
-        'featuredImage' => UploadedFile::fake()->image('featured.jpg'),
-        'galleryImages' => [
+        'is_digital' => false,
+        'featured_image' => UploadedFile::fake()->image('featured.jpg'),
+        'gallery_images' => [
             UploadedFile::fake()->image('gallery-1.jpg'),
             UploadedFile::fake()->image('gallery-2.jpg'),
         ],
@@ -84,6 +85,8 @@ it('can update a product', function () {
     $data = [
         'name' => 'Test Product',
         'description' => 'Test Description',
+        'is_digital' => false,
+        'is_internal' => false,
         'price' => 10.50,
         'quantity' => 10,
     ];
