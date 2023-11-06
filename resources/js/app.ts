@@ -28,9 +28,12 @@ const appName = window.document.getElementsByTagName('title')[0]?.innerText || '
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) => {
-        const pages = import.meta.glob('./Pages/**/*.vue', { eager: true });
-        let page = pages[`./Pages/${name}.vue`] as DefineComponent;
-        page.default.layout = page.default.layout || AuthenticatedLayout;
+        const page = resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob<DefineComponent>('./Pages/**/*.vue'));
+
+        page.then((module: DefineComponent) => {
+            module.default.layout = module.default.layout || AuthenticatedLayout;
+        });
+
         return page;
     },
     setup({ el, App, props, plugin }) {
