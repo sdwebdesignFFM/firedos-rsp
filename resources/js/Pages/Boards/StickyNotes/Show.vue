@@ -114,7 +114,7 @@
                                     <div class="mt-6">
                                         <Comments
                                             :comments="stickyNote.data.comments"
-                                            :toRoute="route('sticky-notes.comments.store', stickyNote.data)" />
+                                            :toRoute="route('sticky-notes.comments.store', stickyNote.data.id)" />
                                     </div>
                                 </div>
                             </div>

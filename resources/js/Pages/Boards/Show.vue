@@ -47,12 +47,12 @@
 
     function togglePin(stickyNote: StickyNote) {
         if (!stickyNote.is_pinned) {
-            window.axios.post(route('pinned-sticky-notes.store', stickyNote)).then(() => {
+            window.axios.post(route('pinned-sticky-notes.store', stickyNote.id)).then(() => {
                 stickyNote.is_pinned = true;
                 sortItemsByPinnedFirst();
             });
         } else {
-            window.axios.delete(route('pinned-sticky-notes.destroy', stickyNote)).then(() => {
+            window.axios.delete(route('pinned-sticky-notes.destroy', stickyNote.id)).then(() => {
                 stickyNote.is_pinned = false;
                 sortItemsByPinnedFirst();
             });
@@ -63,7 +63,7 @@
         if (!stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id)) {
             window.axios
                 .post(
-                    route('sticky-notes.likes.store', stickyNote),
+                    route('sticky-notes.likes.store', stickyNote.id),
                     {},
                     {
                         headers: {
@@ -77,7 +77,7 @@
         } else {
             const like = stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
             window.axios
-                .delete(route('likes.destroy', like), {
+                .delete(route('likes.destroy', like?.id), {
                     headers: {
                         'X-No-Redirect': true,
                     },

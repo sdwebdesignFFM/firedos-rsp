@@ -137,7 +137,7 @@
             ref="fileUpload"
             class="mt-6"
             :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
-            :routeTo="route('folders.files.store', folder)" />
+            :routeTo="route('folders.files.store', folder.id)" />
 
         <!-- TableView -->
         <FileAndFolderTable
