@@ -8,6 +8,7 @@ export interface Order {
     totalPrice: number;
     status: string;
     orderItems: OrderItem[];
+    orderedAt: string;
     createdAt: string;
     updatedAt: string;
 }

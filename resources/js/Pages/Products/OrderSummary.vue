@@ -44,8 +44,6 @@
     }
 
     function updateQuantity(data: { orderItem: OrderItem; quantity: number }) {
-        console.log(data);
-
         router.put(
             route('order-items.update', data.orderItem.id),
             {
@@ -60,7 +58,7 @@
     <Head title="Order summary" />
     <main class="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
         <ShopHeader :active-order="activeOrder" :sub-title="'Order Summary'" />
-        <div class="mx-auto max-w-2xl lg:max-w-none">
+        <div class="mx-auto max-w-2xl lg:max-w-7xl">
             <h1 class="sr-only">Checkout</h1>
 
             <form class="lg:grid lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16">

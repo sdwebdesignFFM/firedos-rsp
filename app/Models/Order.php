@@ -30,10 +30,12 @@ class Order extends Model
         'user_id',
         'total_price',
         'status',
+        'ordered_at',
     ];
 
     protected $casts = [
         'status' => OrderStatus::class,
+        'ordered_at' => 'datetime',
     ];
 
     protected $attributes = [

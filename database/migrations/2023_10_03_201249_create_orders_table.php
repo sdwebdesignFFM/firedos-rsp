@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained();
             $table->integer('total_price');
             $table->string('status');
+            $table->timestamp('ordered_at')->nullable();
             $table->timestamps();
         });
     }

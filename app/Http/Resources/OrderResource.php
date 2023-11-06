@@ -21,6 +21,7 @@ class OrderResource extends JsonResource
             'totalPrice' => $this->total_price,
             'orderItems' => OrderItemResource::collection($this->whenLoaded('orderItems')),
             'status' => $this->status,
+            'orderedAt' => $this->ordered_at,
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,
         ];

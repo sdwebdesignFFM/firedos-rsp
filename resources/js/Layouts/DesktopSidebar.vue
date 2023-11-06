@@ -26,7 +26,7 @@
         <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 pb-4">
             <div class="flex h-16 shrink-0 items-center pl-2">
                 <Link :href="route('dashboard')">
-                    <ApplicationLogo class="block h-10 w-auto fill-current text-gray-600"></ApplicationLogo>
+                    <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
                 </Link>
             </div>
             <nav class="flex flex-1 flex-col">
@@ -53,9 +53,9 @@
                                 Shop
                             </NavLink>
                             <NavLink
-                                :href="route('products.index')"
+                                :href="route('billing.index')"
                                 :icon="'fa-file-invoice-dollar'"
-                                :active="route().current('products.*')">
+                                :active="route().current('billing.*')">
                                 Contracting & Billing
                             </NavLink>
                             <NavLink

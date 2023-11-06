@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminCenterController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
@@ -183,10 +184,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/order-summary', OrderSummaryController::class)
         ->name('order-summary.index');
 
-    // Invoices
-    Route::get('/invoices', function () {
-        return inertia('Invoices/Index');
-    })->name('invoices.index');
+    // Billing
+    Route::get('/billing', BillingController::class)
+        ->name('billing.index');
 });
 
 require __DIR__ . '/auth.php';
