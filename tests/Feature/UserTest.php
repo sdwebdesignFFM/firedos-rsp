@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Conversation;
+use App\Models\Enums\OrderStatus;
 use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\ForumPost;
@@ -8,6 +9,7 @@ use App\Models\ForumThread;
 use App\Models\Group;
 use App\Models\Invitee;
 use App\Models\Message;
+use App\Models\Order;
 use App\Models\Share;
 use App\Models\User;
 
@@ -200,6 +202,21 @@ it('has a collection of directly and indirectly assigned shares', function () {
 
     expect($user->getAllAssignedShares())->toHaveCount(6);
     expect($user->getAllAssignedShares()->first())->toBeInstanceOf(Share::class);
+});
+
+it('has many order', function () {
+    $user = User::factory()->has(Order::factory(4))->create();
+
+    expect($user->orders)->toHaveCount(4);
+    expect($user->orders->first())->toBeInstanceOf(Order::class);
+});
+
+it('has only one active order', function () {
+    $user = User::factory()->has(Order::factory(4))->create();
+
+    expect($user->activeOrder)
+        ->toBeInstanceOf(Order::class)
+        ->status->toEqual(OrderStatus::DRAFT);
 });
 
 it('can check file write permission', function () {

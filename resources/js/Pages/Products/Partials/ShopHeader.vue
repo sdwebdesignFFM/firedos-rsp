@@ -1,0 +1,47 @@
+<script setup lang="ts">
+    import { computed } from 'vue';
+    import SectionHeading from '../../../Layouts/SectionHeading.vue';
+    import { BackendResource } from '../../../types/backend-resource';
+    import { Order } from '../../../types/order';
+    import { NPopover, NButton } from 'naive-ui';
+    import ProductList from './ProductList.vue';
+    import { Link } from '@inertiajs/vue3';
+
+    const props = defineProps<{
+        activeOrder?: BackendResource<Order>;
+        title?: string;
+        subTitle?: string;
+    }>();
+    // const emit = defineEmits<{}>();
+
+    const itemCount = computed(() => {
+        if (!props.activeOrder?.data.orderItems?.length) {
+            return 0;
+        }
+
+        return props.activeOrder.data.orderItems?.reduce((acc, item) => acc + item.quantity, 0);
+    });
+</script>
+
+<template>
+    <SectionHeading
+        class="w-full shrink-0 border-b border-gray-200 pb-4"
+        :title="title ?? 'Shop'"
+        :sub-title="subTitle">
+        <n-popover trigger="click" placement="bottom-end">
+            <template #trigger>
+                <button
+                    class="icon -m-2 flex items-center rounded p-2 hover:bg-gray-200 focus:bg-gray-200 focus:ring-1 focus:ring-gray-500 focus:ring-offset-2">
+                    <fa-icon :icon="['far', 'shopping-bag']" class="h-5 w-5 text-gray-500" />
+                    <span class="ml-2">{{ itemCount }}</span>
+                </button>
+            </template>
+            <div class="flex flex-col px-2 pb-6 sm:w-80">
+                <ProductList :order-items="activeOrder?.data.orderItems" size="small" />
+                <Link as="div" :href="route('order-summary.index')" class="flex w-full flex-col">
+                    <n-button type="primary">Checkout</n-button>
+                </Link>
+            </div>
+        </n-popover>
+    </SectionHeading>
+</template>

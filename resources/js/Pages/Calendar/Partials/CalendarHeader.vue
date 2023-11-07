@@ -135,9 +135,8 @@
 <template>
     <header class="flex items-center justify-between border-b border-gray-200 px-2 pb-4 lg:flex-none">
         <h1 class="flex items-center text-base font-semibold leading-6 text-gray-900">
-            <span class="mr-2 h-3.5 w-3.5 bg-red-500"></span>
-            <span class="text-xl font-bold">{{ calendar.title }}</span>
-            <span class="mx-2 text-base font-bold">-</span>
+            <span class="text-xl font-bold tracking-tight">{{ calendar.title }}</span>
+            <span class="mx-2 text-base font-semibold">-</span>
             <time datetime="2022-01" v-if="currentView === 'monthly'">{{ date?.format('MMMM YYYY') }}</time>
             <time datetime="2022-01" v-if="currentView === 'daily'">{{ date?.format('MMMM D, YYYY') }}</time>
             <time datetime="2022-01" v-if="currentView === 'weekly'"> Calendar Week {{ date?.week() }} </time>

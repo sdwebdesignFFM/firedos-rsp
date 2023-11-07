@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\FileDeletedEvent;
 use App\Models\Traits\Shareable;
 use App\Models\Traits\Taggable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -37,6 +38,7 @@ class File extends Model
 
         static::deleting(function ($file) {
             Storage::delete($file->path);
+            event(new FileDeletedEvent($file));
         });
     }
 
@@ -48,6 +50,11 @@ class File extends Model
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class);
     }
 
     protected function signedUrl(): Attribute

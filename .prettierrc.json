@@ -8,6 +8,7 @@
     "arrowParens": "always",
     "bracketSameLine": true,
     "sortTailwindcssClasses": true,
+    "plugins": ["prettier-plugin-tailwindcss"],
     "vueIndentScriptAndStyle": true,
     "overrides": [
         {

@@ -24,9 +24,9 @@
 <template>
     <div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
         <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 pb-4">
-            <div class="flex h-24 shrink-0 items-center">
+            <div class="flex h-16 shrink-0 items-center pl-2">
                 <Link :href="route('dashboard')">
-                    <ApplicationLogo class="block h-10 w-auto fill-current text-gray-600"></ApplicationLogo>
+                    <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
                 </Link>
             </div>
             <nav class="flex flex-1 flex-col">
@@ -45,6 +45,18 @@
                                 :icon="'fa-thumbtack'"
                                 :active="route().current('boards.show')">
                                 Pinboard
+                            </NavLink>
+                            <NavLink
+                                :href="route('products.index')"
+                                :icon="'fa-cart-shopping'"
+                                :active="route().current('products.*')">
+                                Shop
+                            </NavLink>
+                            <NavLink
+                                :href="route('billing.index')"
+                                :icon="'fa-file-invoice-dollar'"
+                                :active="route().current('billing.*')">
+                                Contracting & Billing
                             </NavLink>
                             <NavLink
                                 :href="route('threads.index')"

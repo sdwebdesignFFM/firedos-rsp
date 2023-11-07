@@ -4,7 +4,6 @@
     import { Calendar } from '../../types/calendar';
     import { CalendarEvent } from '../../types/calendar-event';
     import { Day } from '../../types/day';
-    import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout.vue';
     import { Head } from '@inertiajs/vue3';
     import CalendarHeader from './Partials/CalendarHeader.vue';
     import { onUpdated } from 'vue';
@@ -68,8 +67,8 @@
 </script>
 
 <template>
-    <AuthenticatedLayout>
-        <Head :title="'Calendar: ' + dateInstance?.format('MMMM YYYY')" />
+    <Head :title="'Calendar: ' + dateInstance?.format('MMMM YYYY')" />
+    <div class="container mx-auto flex h-full flex-col sm:px-6 lg:px-8">
         <CalendarHeader ref="calendarHeader" :calendar="calendar" :current-view="'monthly'" :selectedStartDate="date" />
         <div class="lg:flex lg:h-full lg:flex-col">
             <div class="shadow ring-1 ring-black ring-opacity-5 lg:flex lg:flex-auto lg:flex-col">
@@ -178,5 +177,5 @@
                 </ol>
             </div>
         </div>
-    </AuthenticatedLayout>
+    </div>
 </template>

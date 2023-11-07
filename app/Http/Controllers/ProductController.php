@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\CreateProduct;
+use App\Actions\UpdateProduct;
+use App\Http\Requests\ProductRequest;
+use App\Http\Requests\UpdateProductRequest;
+use App\Http\Resources\OrderResource;
+use App\Http\Resources\ProductCategoryResource;
+use App\Http\Resources\ProductResource;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
+
+class ProductController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $results = QueryBuilder::for(Product::class)
+            ->defaultSort('-created_at')
+            ->with(['media'])
+            ->allowedFilters([
+                AllowedFilter::exact('productCategories.slug')
+            ])->paginate();
+
+        return inertia('Products/Index', [
+            'products' => ProductResource::collection($results),
+            'productCategories' => ProductCategoryResource::collection(ProductCategory::all()),
+            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder->load('orderItems.product')) : null,
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(ProductRequest $request)
+    {
+        $this->authorize('create', Product::class);
+
+        CreateProduct::run($request);
+
+        return back();
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Product $product)
+    {
+        return inertia('Products/Show', [
+            'product' => ProductResource::make($product->load([
+                'media', 'productCategories', 'file',
+            ])),
+            'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder->load('orderItems.product')) : null,
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(ProductRequest $request, Product $product)
+    {
+        $product = UpdateProduct::run($request, $product);
+
+        return back();
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Product $product)
+    {
+        $this->authorize('delete', $product);
+
+        $product->delete();
+
+        return back();
+    }
+}

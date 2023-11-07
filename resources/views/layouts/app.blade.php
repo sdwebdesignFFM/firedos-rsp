@@ -20,7 +20,7 @@
             crossorigin="anonymous"></script>
     <script defer
             src="https://unpkg.com/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.ts'])
     @livewireStyles
 </head>
 

@@ -42,6 +42,40 @@ it('has a list of accessible folders', function () {
         );
 });
 
+it('has a list of accessible folders as json', function () {
+    $user = User::factory()->create();
+    $subFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $unrelatedFolder = Folder::factory()->create();
+
+    $assignedFolder = Folder::factory()->create();
+    $assignedFolder->shares()->create([
+        'shared_with_id' => $user->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    $groupAssignedFolder = Folder::factory()->create();
+    $group = Group::factory()->hasAttached($user)->create();
+    $groupAssignedFolder->shares()->create([
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('folders.index'))
+        ->assertOk()
+        ->assertJsonStructure([
+            'folders' => [
+                '*' => [
+                    'id',
+                ]
+            ]
+        ]);
+});
+
 it('can create a new subfolder', function () {
     $user = User::factory()->create();
 
@@ -167,6 +201,49 @@ it('has a list of accessible subfolders for a given folder', function () {
                 ->has('folders', 1)
                 ->where('folders.0.id', $assignedSubFolder->id)
         );
+});
+
+it('should list the folder structure when the request wants json', function () {
+    $user = User::factory()->create();
+
+    $unrelatedRootFolder = Folder::factory()->create()->parent()->first();
+
+    $unrelatedSubFoldersFromUnrelatedRootFolder = Folder::factory(4)->create([
+        'parent_id' => $unrelatedRootFolder->id,
+    ]);
+
+    $assignedSubFolderFromUnrelatedRootFolder = Folder::factory()->create([
+        'parent_id' => $unrelatedRootFolder->id,
+    ]);
+    $share = Share::factory()
+        ->for($assignedSubFolderFromUnrelatedRootFolder, 'shareable')
+        ->create([
+            'shared_with_id' => $user->id,
+        ]);
+
+    $assignedSubFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $assignedSubFolderFromUnrelatedRootFolder->id,
+    ]);
+    $subFolderShare = Share::factory()
+        ->for($assignedSubFolder, 'shareable')
+        ->create([
+            'shared_with_id' => $user->id,
+        ]);
+
+    $this->actingAs($user)
+        ->getJson(route('folders.show', $assignedSubFolderFromUnrelatedRootFolder->id))
+        ->assertOk()
+        ->assertJsonStructure([
+            'folder' => [
+                'id',
+            ],
+            'folders' => [
+                '*' => [
+                    'id',
+                ]
+            ]
+        ]);
 });
 
 it('should deny access to a given folder', function () {

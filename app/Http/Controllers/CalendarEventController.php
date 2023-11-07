@@ -24,9 +24,23 @@ class CalendarEventController extends Controller
     public function store(EventRequest $request, Calendar $calendar)
     {
         $calendar->events()->create([
-            ...$request->validated(),
+            ...$request->safe()->only([
+                'title',
+                'description',
+                'type',
+                'starts_at',
+                'ends_at',
+                'location',
+                'link',
+                'reminder_time_in_minutes',
+            ]),
             'user_id' => auth()->id(),
         ]);
+
+        if ($request->filled('selectedParticipants')) {
+            // TODO: Send email to participants
+            // dd($request->safe()->selectedParticipants);
+        }
 
         return back();
     }

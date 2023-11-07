@@ -13,12 +13,18 @@ class FolderController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Folders/Index', [
+        $data = [
             'folder' => auth()->user()->getRootFolder(),
             'folders' => $folders = GetAccessibleFolders::run(auth()->user()),
             'files' => GetAccessibleFiles::run(auth()->user(), $folders),
-            'isRootFolder' => true,
-        ]);
+            'isRootFolder' => true
+        ];
+
+        if (request()->wantsJson()) {
+            return $data;
+        }
+
+        return Inertia::render('Folders/Index', $data);
     }
 
     public function store(FolderRequest $request)
@@ -52,11 +58,17 @@ class FolderController extends Controller
     {
         $this->authorize('view', $folder);
 
-        return Inertia::render('Folders/Index', [
+        $data = [
             'folder' => $folder->load('owner'),
             'folders' => $folders = GetAccessibleFolders::run(auth()->user(), $folder),
             'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder)
-        ]);
+        ];
+
+        if (request()->wantsJson()) {
+            return $data;
+        }
+
+        return Inertia::render('Folders/Index', $data);
     }
 
     public function update(FolderRequest $request, Folder $folder)

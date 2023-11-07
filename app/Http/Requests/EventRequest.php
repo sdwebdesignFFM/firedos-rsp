@@ -32,6 +32,9 @@ class EventRequest extends FormRequest
             'location' => ['nullable', 'string', 'max:255'],
             'link' => ['nullable', 'string', 'max:255', 'url'],
             'reminder_time_in_minutes' => ['nullable', 'integer'],
+
+            'selectedParticipants' => ['nullable', 'array'],
+            'selectedParticipants.*' => ['required', 'string', 'email'],
         ];
     }
 }

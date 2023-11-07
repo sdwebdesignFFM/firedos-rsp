@@ -6,4 +6,6 @@ export interface User {
     email: string;
     locale: LocaleType;
     email_verified_at: string;
+    used_storage_volume: number;
+    created_at: string;
 }

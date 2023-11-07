@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminCenterController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
@@ -21,7 +22,10 @@ use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\OrderItemController;
+use App\Http\Controllers\OrderSummaryController;
 use App\Http\Controllers\PinnedStickyNoteController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -163,6 +167,26 @@ Route::middleware('auth')->group(function () {
     // Admin Center
     Route::get('/admin-center', AdminCenterController::class)
         ->name('admin-center.index');
+
+    // Marketing WebShop
+    Route::resource('products', ProductController::class)
+        ->only(['index', 'store', 'show', 'update', 'destroy']);
+
+    // Order Items (Assign Products to OrdersItem/Order)
+    Route::post('/order-items', [OrderItemController::class, 'store'])
+        ->name('order-items.store');
+    Route::put('/order-items/{orderItem}', [OrderItemController::class, 'update'])
+        ->name('order-items.update');
+    Route::delete('/order-items/{orderItem}', [OrderItemController::class, 'destroy'])
+        ->name('order-items.destroy');
+
+    // Order Summary
+    Route::get('/order-summary', OrderSummaryController::class)
+        ->name('order-summary.index');
+
+    // Billing
+    Route::get('/billing', BillingController::class)
+        ->name('billing.index');
 });
 
 require __DIR__ . '/auth.php';
