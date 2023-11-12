@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\User::factory()->create([
                 'name' => 'Max',
                 'email' => 'mnickl@pauly-it.com',
+                'password' => bcrypt('FDpauly&87'),
                 'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
@@ -25,6 +26,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\User::factory()->create([
                 'name' => 'Steffen',
                 'email' => 'sfasselt@pauly-it.com',
+                'password' => bcrypt('FDpauly&87'),
                 'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);
@@ -72,6 +74,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\User::factory()->create([
                 'name' => 'Markus',
                 'email' => 'mpauly@pauly-it.com',
+                'password' => bcrypt('FDpauly&87'),
                 'locale' => 'DE',
                 'timezone' => 'Europe/Berlin',
             ]);

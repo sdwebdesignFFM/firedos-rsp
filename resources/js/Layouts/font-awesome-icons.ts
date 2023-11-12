@@ -70,6 +70,7 @@ import {
     faCalendar as falFaCalendar,
     faCartShopping as falFaCartShopping,
     faFileInvoiceDollar as falFaFileInvoiceDollar,
+    faGraduationCap as falGraduationCap,
 } from '@fortawesome/pro-light-svg-icons';
 
 import {
@@ -186,6 +187,7 @@ const icons = [
     faShoppingBasket,
     faRepeat,
     faCaretDown,
+    falGraduationCap,
     falFaFileInvoiceDollar,
 ];
 

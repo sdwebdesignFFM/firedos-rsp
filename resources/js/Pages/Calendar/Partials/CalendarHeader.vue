@@ -18,7 +18,7 @@
     const currentView = ref<CalendarViewType>(props.currentView);
     const date = ref<any>(null);
     const options = [
-        { label: 'Upcoming Events', value: 'daily' },
+        { label: 'Upcoming Events', value: 'upcoming' },
         { label: 'Week View', value: 'weekly' },
         { label: 'Month View', value: 'monthly' },
     ];
@@ -100,13 +100,10 @@
                     }
                 );
                 break;
-            case 'daily':
+            case 'upcoming':
                 router.get(
-                    route('calendars.day.index', {
+                    route('calendars.show', {
                         calendar: props.calendar.id,
-                        year: date.value.format('YYYY'),
-                        month: date.value.format('M'),
-                        day: date.value.format('D'),
                     }),
                     {},
                     {
@@ -138,11 +135,11 @@
             <span class="text-xl font-bold tracking-tight">{{ calendar.title }}</span>
             <span class="mx-2 text-base font-semibold">-</span>
             <time datetime="2022-01" v-if="currentView === 'monthly'">{{ date?.format('MMMM YYYY') }}</time>
-            <time datetime="2022-01" v-if="currentView === 'daily'">{{ date?.format('MMMM D, YYYY') }}</time>
+            <time datetime="2022-01" v-if="currentView === 'upcoming'">{{ date?.format('MMMM D, YYYY') }}</time>
             <time datetime="2022-01" v-if="currentView === 'weekly'"> Calendar Week {{ date?.week() }} </time>
         </h1>
         <div class="flex items-center">
-            <div class="relative flex items-center md:items-stretch" v-if="currentView !== 'daily'">
+            <div class="relative flex items-center md:items-stretch" v-if="currentView !== 'upcoming'">
                 <div class="pointer-events-none absolute inset-0 rounded-md" aria-hidden="true" />
                 <n-button-group class="bg-white">
                     <n-button ghost @click="previous()">
@@ -156,9 +153,10 @@
             </div>
             <div class="hidden md:ml-4 md:flex md:items-center">
                 <n-popselect v-model:value="currentView" @update-value="changeView" :options="options">
-                    <n-button ghost>{{
-                        options.find((option) => currentView === option.value)?.label || 'View'
-                    }}</n-button>
+                    <n-button ghost>
+                        <span>{{ options.find((option) => currentView === option.value)?.label || 'View' }}</span>
+                        <fa-icon class="ml-2" :icon="['far', 'angle-down']" />
+                    </n-button>
                 </n-popselect>
                 <div class="ml-6 h-6 w-px bg-gray-300" />
                 <n-button type="primary" @click="createEvent()">Add Event</n-button>

@@ -32,6 +32,20 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $data = [];
+
+        if (auth()->check()) {
+            $data['calendars'] = Calendar::all();
+            $data['conversations'] = ConversationResource::collection(
+                $request->user()
+                    ?->conversations()
+                    ->withParticipants()
+                    ->withLatestMessage()
+                    ->latest('updated_at')
+                    ->get() ?? []
+            );
+        }
+
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user(),
@@ -41,15 +55,7 @@ class HandleInertiaRequests extends Middleware
                     'location' => $request->url(),
                 ]);
             },
-            'calendars' => Calendar::all(),
-            'conversations' => ConversationResource::collection(
-                $request->user()
-                    ?->conversations()
-                    ->withParticipants()
-                    ->withLatestMessage()
-                    ->latest('updated_at')
-                    ->get() ?? []
-            )
+            ...$data,
         ]);
     }
 }

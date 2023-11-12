@@ -20,11 +20,16 @@ class CalendarController extends Controller
 
     public function show(Request $request, Calendar $calendar)
     {
-        $date = now();
+        $this->validate($request, [
+            'selectedMonth' => 'nullable|date_format:Y-m-d',
+        ]);
 
-        $events = $calendar->events()
+        $monthlyEvents = $calendar->events()
             ->where('user_id', $request->user()->id)
-            ->whereDate('starts_at', $date)
+            ->whereBetween('starts_at', [
+                $request->date('selectedMonth')?->startOfMonth() ?? now()->startOfMonth(),
+                $request->date('selectedMonth')?->endOfMonth() ?? now()->endOfMonth(),
+            ])
             ->get();
 
         $upcomingEvents = $calendar->events()
@@ -36,9 +41,10 @@ class CalendarController extends Controller
 
         return inertia('Calendar/Day', [
             'calendar' => $calendar,
-            'events' => $events,
+            'monthlyEvents' => $monthlyEvents,
             'upcomingEvents' => $upcomingEvents,
-            'date' => $date->toDateString(),
+            'date' => now()->toDateString(),
+            'selectedMonth' => $request->date('selectedMonth')?->toDateString(),
         ]);
     }
 }
