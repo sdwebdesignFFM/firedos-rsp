@@ -3,7 +3,7 @@
     import { Calendar } from '../../types/calendar';
     import { CalendarEvent } from '../../types/calendar-event';
     import { ref, onMounted } from 'vue';
-    import { Head } from '@inertiajs/vue3';
+    import { Head, Link, router } from '@inertiajs/vue3';
     import CalendarHeader from './Partials/CalendarHeader.vue';
     import { Day } from '../../types/day';
     import { computed } from 'vue';
@@ -11,9 +11,10 @@
 
     const props = defineProps<{
         calendar: Calendar;
-        events: CalendarEvent[];
+        monthlyEvents: CalendarEvent[];
         upcomingEvents: CalendarEvent[];
         date: string;
+        selectedMonth: string | null;
     }>();
 
     const dateInstance = ref<any>(null);
@@ -24,7 +25,7 @@
 
     onMounted(() => {
         if (props.date !== undefined) {
-            dateInstance.value = dayjs(props.date);
+            dateInstance.value = dayjs(props.selectedMonth ?? props.date);
             const year = dateInstance.value.year();
             const month = dateInstance.value.month() + 1;
             prepareDaysForMonthView(year, month);
@@ -36,7 +37,8 @@
         let cursor = firstDayOfMonth.startOf('week');
 
         for (let i = 0; i < 42; i++) {
-            const dayEvents = props.events?.filter((event) => dayjs(event.starts_at).isSame(cursor, 'day')) ?? [];
+            const dayEvents =
+                props.monthlyEvents?.filter((event) => dayjs(event.starts_at).isSame(cursor, 'day')) ?? [];
 
             days.value.push({
                 date: cursor,
@@ -46,33 +48,41 @@
                 isSelected: false,
                 events: dayEvents,
             });
+
             cursor = cursor.add(1, 'day');
         }
     }
 
     function nextMonth() {
         const nextMonth = dateInstance.value.add(1, 'month');
-        const year = nextMonth.year();
-        const month = nextMonth.month() + 1;
         days.value = [];
         dateInstance.value = nextMonth;
-        prepareDaysForMonthView(year, month);
+        revisitRoute();
     }
 
     function previousMonth() {
         const previousMonth = dateInstance.value.subtract(1, 'month');
-        const year = previousMonth.year();
-        const month = previousMonth.month() + 1;
         days.value = [];
         dateInstance.value = previousMonth;
-        prepareDaysForMonthView(year, month);
+        revisitRoute();
+    }
+
+    function revisitRoute() {
+        router.visit(route('calendars.show', props.calendar.id), {
+            only: ['monthlyEvents', 'selectedMonth'],
+            data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
+        });
+    }
+
+    function visitWeek() {
+        router.visit(route('calendars.week.index', [props.calendar.id]));
     }
 </script>
 
 <template>
     <Head :title="'Calendar: ' + dateInstance?.format('MMMM D, YYYY')" />
     <div class="container mx-auto flex flex-col sm:px-6 lg:px-8">
-        <CalendarHeader :calendar="calendar" :current-view="'daily'" :selectedStartDate="date" />
+        <CalendarHeader :calendar="calendar" :current-view="'upcoming'" :selectedStartDate="date" />
         <div class="mt-6 px-5">
             <h2 class="text-base font-semibold leading-6 text-gray-900">Upcoming events</h2>
             <div class="lg:grid lg:grid-cols-12 lg:gap-x-16">
@@ -107,12 +117,21 @@
                     </div>
                     <div
                         class="isolate mt-2 grid grid-cols-7 gap-px rounded-lg bg-gray-200 text-sm shadow ring-1 ring-gray-200">
-                        <button
+                        <Link
+                            as="button"
+                            :href="
+                                route('calendars.week.index', [
+                                    calendar.id,
+                                    day.date.year(),
+                                    day.date.month(),
+                                    day.date.day(),
+                                ])
+                            "
                             v-for="(day, dayIdx) in days"
                             :key="day.date.format('YYYY-MM-DD')"
                             type="button"
                             :class="[
-                                'py-1.5 hover:bg-gray-100 focus:z-10',
+                                'relative py-1.5 hover:bg-gray-100 focus:z-10',
                                 day.isCurrentMonth ? 'bg-white' : 'bg-gray-50',
                                 (day.isSelected || day.isToday) && 'font-semibold',
                                 day.isSelected && 'text-white',
@@ -124,6 +143,9 @@
                                 dayIdx === days.length - 7 && 'rounded-bl-lg',
                                 dayIdx === days.length - 1 && 'rounded-br-lg',
                             ]">
+                            <div class="absolute left-1.5 top-1.5 flex w-full flex-wrap gap-0.5">
+                                <span class="h-1 w-1 rounded-full bg-red-500" v-for="event in day.events"></span>
+                            </div>
                             <time
                                 :datetime="day.date.format('YYYY-MM-DD')"
                                 :class="[
@@ -133,7 +155,7 @@
                                 ]"
                                 >{{ day.date.format('YYYY-MM-DD').split('-').pop()?.replace(/^0/, '') }}</time
                             >
-                        </button>
+                        </Link>
                     </div>
                 </div>
                 <ol class="mt-4 divide-y divide-gray-100 text-sm leading-6 lg:col-span-7 xl:col-span-8">
@@ -217,6 +239,7 @@
                                 </transition>
                             </Menu> -->
                     </li>
+                    <li class="py-6 text-center italic" v-if="upcomingEvents.length === 0">No upcoming events.</li>
                 </ol>
             </div>
         </div>

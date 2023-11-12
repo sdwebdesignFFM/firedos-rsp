@@ -11,9 +11,12 @@ class CalendarDayController extends Controller
     {
         $date = now()->setDate($year, $month, $day) ?? now();
 
-        $events = $calendar->events()
+        $monthlyEvents = $calendar->events()
             ->where('user_id', $request->user()->id)
-            ->whereDate('starts_at', $date)
+            ->whereBetween('starts_at', [
+                $date->startOfMonth(),
+                $date->endOfMonth(),
+            ])
             ->get();
 
         $upcomingEvents = $calendar->events()
@@ -25,9 +28,10 @@ class CalendarDayController extends Controller
 
         return inertia('Calendar/Day', [
             'calendar' => $calendar,
-            'events' => $events,
+            'monthlyEvents' => $monthlyEvents,
             'upcomingEvents' => $upcomingEvents,
             'date' => $date->toDateString(),
+            'selectedMonth' => $date->toDateString(),
         ]);
     }
 }

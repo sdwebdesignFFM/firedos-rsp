@@ -1,15 +1,19 @@
 <script setup lang="ts">
-    import { Link, usePage } from '@inertiajs/vue3';
+    import { Link, router, usePage } from '@inertiajs/vue3';
     import ApplicationLogo from '../Components/ApplicationLogo.vue';
     import NavLink from '../Components/NavLink.vue';
-    import { onMounted } from 'vue';
-    import { ref } from 'vue';
+    import { onMounted, ref } from 'vue';
 
     const page = usePage();
+    const currentRoute = ref(undefined);
     const secondaryCalendarLinks = ref<{ label: string; href: string }[]>([]);
 
     onMounted(() => {
         setSecondaryCalendarLinks();
+    });
+
+    router.on('navigate', () => {
+        currentRoute.value = route().current() as any;
     });
 
     function setSecondaryCalendarLinks() {
@@ -29,7 +33,7 @@
                     <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
                 </Link>
             </div>
-            <nav class="flex flex-1 flex-col">
+            <nav :key="currentRoute" class="flex flex-1 flex-col">
                 <ul role="list" class="flex flex-1 flex-col gap-y-7">
                     <li>
                         <!-- Primary Navigation -->
@@ -65,11 +69,16 @@
                                 Forum
                             </NavLink>
                             <NavLink
-                                :href="route('calendars.index')"
-                                :secondary-links="secondaryCalendarLinks"
+                                :href="route('calendars.show', 1)"
                                 :icon="'fa-calendar'"
-                                :active="route().current('calendars.*')">
-                                Calendar / Events
+                                :active="route().current('calendars.*', { calendar: 1 })">
+                                Fairs
+                            </NavLink>
+                            <NavLink
+                                :href="route('calendars.show', 2)"
+                                :icon="'fa-graduation-cap'"
+                                :active="route().current('calendars.*', { calendar: 2 })">
+                                Webinars & Events
                             </NavLink>
                             <NavLink
                                 :href="route('folders.index')"

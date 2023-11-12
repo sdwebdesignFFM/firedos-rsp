@@ -1,6 +1,6 @@
 import { CalendarEvent } from './calendar-event';
 
-export type CalendarViewType = 'monthly' | 'weekly' | 'daily' | 'list';
+export type CalendarViewType = 'monthly' | 'weekly' | 'daily' | 'list' | 'upcoming';
 
 export type CalendarType = 'fair' | 'event';
 

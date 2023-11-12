@@ -4,7 +4,7 @@ import '../css/fonts.css';
 
 import { createApp, h, DefineComponent } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import AuthenticatedLayout from './Layouts/AuthenticatedLayout.vue';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy/dist/vue.m';
 import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
@@ -27,12 +27,15 @@ const appName = window.document.getElementsByTagName('title')[0]?.innerText || '
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
-    resolve: (name) => {
-        const page = resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob<DefineComponent>('./Pages/**/*.vue'));
+    resolve: async (name) => {
+        const page = await resolvePageComponent(
+            `./Pages/${name}.vue`,
+            import.meta.glob<DefineComponent>('./Pages/**/*.vue')
+        );
 
-        page.then((module: DefineComponent) => {
-            module.default.layout = module.default.layout || AuthenticatedLayout;
-        });
+        if (!name.includes('Auth/')) {
+            page.default.layout = page.default.layout || AuthenticatedLayout;
+        }
 
         return page;
     },
