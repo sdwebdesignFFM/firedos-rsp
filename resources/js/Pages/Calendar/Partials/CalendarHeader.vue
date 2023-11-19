@@ -136,7 +136,13 @@
             <span class="mx-2 text-base font-semibold">-</span>
             <time datetime="2022-01" v-if="currentView === 'monthly'">{{ date?.format('MMMM YYYY') }}</time>
             <time datetime="2022-01" v-if="currentView === 'upcoming'">{{ date?.format('MMMM D, YYYY') }}</time>
-            <time datetime="2022-01" v-if="currentView === 'weekly'"> Calendar Week {{ date?.week() }} </time>
+            <time datetime="2022-01" v-if="currentView === 'weekly'">
+                Calendar Week {{ date?.week() }}
+                <small>
+                    (from {{ date?.startOf('week')?.format('YYYY/MM/DD') }} -
+                    {{ date?.endOf('week')?.format('YYYY/MM/DD') }})
+                </small>
+            </time>
         </h1>
         <div class="flex items-center">
             <div class="relative flex items-center md:items-stretch" v-if="currentView !== 'upcoming'">

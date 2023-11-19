@@ -25,11 +25,11 @@ class ConversationController extends Controller
     public function store(StoreConversationRequest $request)
     {
         $conversation = FirstOrCreateConversation::run(
-            selectedParticipantId: $request->safe()->selectedParticipantId,
+            selectedParticipantIds: $request->safe()->selectedParticipantIds,
             message: $request->safe()->message
         );
 
-        return $conversation;
+        return ConversationResource::make($conversation);
     }
 
     public function show(Conversation $conversation)
