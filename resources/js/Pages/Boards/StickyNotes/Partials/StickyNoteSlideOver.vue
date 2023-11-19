@@ -63,7 +63,14 @@
                     onSuccess: () => {
                         emit('created', form.type);
                         form.processing = false;
+                        form.errors = {};
                         reset();
+                    },
+                    onError: (e) => {
+                        Object.entries(e).forEach(([key, value]) => {
+                            form.errors[key as keyof typeof form.errors] = value;
+                        });
+                        form.processing = false;
                     },
                 }
             );

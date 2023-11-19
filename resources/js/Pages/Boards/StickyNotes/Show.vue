@@ -21,9 +21,10 @@
             stickyNoteSlideOverRef.value.form.title = props.stickyNote.data.title;
             stickyNoteSlideOverRef.value.form.body = props.stickyNote.data.body;
             stickyNoteSlideOverRef.value.form.color = props.stickyNote.data.color;
+            stickyNoteSlideOverRef.value.form.locale = props.stickyNote.data.locale;
             stickyNoteSlideOverRef.value.form.is_pinned = props.stickyNote.data.is_pinned;
             stickyNoteSlideOverRef.value.form.type = props.stickyNote.data.type;
-            stickyNoteSlideOverRef.value.form.locale = props.stickyNote.data.locale;
+            stickyNoteSlideOverRef.value.form.image_url = props.stickyNote.data.image_url;
             stickyNoteSlideOverRef.value.isEditMode = true;
 
             stickyNoteSlideOverRef.value.isOpenRef = true;
