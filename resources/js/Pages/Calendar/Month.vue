@@ -1,12 +1,11 @@
 <script setup lang="ts">
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, watch, computed } from 'vue';
     import dayjs from 'dayjs';
     import { Calendar } from '../../types/calendar';
     import { CalendarEvent } from '../../types/calendar-event';
     import { Day } from '../../types/day';
     import { Head } from '@inertiajs/vue3';
     import CalendarHeader from './Partials/CalendarHeader.vue';
-    import { onUpdated } from 'vue';
     import EventPopover from '../Folders/Partials/EventPopover.vue';
 
     const props = defineProps<{
@@ -15,47 +14,50 @@
         date: string;
     }>();
 
-    onMounted(() => {
-        if (props.date !== undefined) {
-            dateInstance.value = dayjs(props.date);
-            const year = dateInstance.value.year();
-            const month = dateInstance.value.month() + 1;
-            prepareDaysForMonthView(year, month);
-        } else {
-            dateInstance.value = dayjs();
-            const year = dateInstance.value.year();
-            const month = dateInstance.value.month() + 1;
-            prepareDaysForMonthView(year, month);
-        }
-    });
+    onMounted(() => updateCalendarView());
 
-    onUpdated(() => {
+    watch(
+        () => props.date,
+        (newDate) => {
+            dateInstance.value = dayjs(newDate || dayjs());
+            updateCalendarView();
+        }
+    );
+
+    const calendarHeader = ref<InstanceType<typeof CalendarHeader> | null>(null);
+    const dateInstance = ref(dayjs(props.date || dayjs()));
+    const days = ref<Day[]>([]);
+    const selectedDay = computed(() => days.value.find((day) => day.isSelected));
+
+    const updateCalendarView = () => {
         days.value = [];
         const year = dateInstance.value.year();
         const month = dateInstance.value.month() + 1;
         prepareDaysForMonthView(year, month);
-    });
-
-    const dateInstance = ref<any>(null);
-    const days = ref<Day[]>([]);
-    const selectedDay = days.value.find((day) => day.isSelected);
-
-    const calendarHeader = ref<InstanceType<typeof CalendarHeader> | null>(null);
+    };
 
     function prepareDaysForMonthView(year: number, month: number) {
         const firstDayOfMonth = dayjs(`${year}-${month}-01`);
         let cursor = firstDayOfMonth.startOf('week');
+        const eventMap = new Map();
+
+        props.events.forEach((event) => {
+            const eventDate = dayjs(event.starts_at).format('YYYY-MM-DD');
+            if (!eventMap.has(eventDate)) {
+                eventMap.set(eventDate, []);
+            }
+            eventMap.get(eventDate).push(event);
+        });
 
         for (let i = 0; i < 42; i++) {
-            const dayEvents = props.events?.filter((event) => dayjs(event.starts_at).isSame(cursor, 'day')) ?? [];
-
+            const dayKey = cursor.format('YYYY-MM-DD');
             days.value.push({
                 date: cursor,
                 isToday: cursor.isSame(dayjs(), 'day'),
                 isCurrentMonth: cursor.isSame(firstDayOfMonth, 'month'),
                 // isSelected: cursor.isSame(selectedDay, 'day'),
                 isSelected: false,
-                events: dayEvents,
+                events: eventMap.get(dayKey) || [],
             });
             cursor = cursor.add(1, 'day');
         }

@@ -123,8 +123,8 @@
                                 route('calendars.week.index', [
                                     calendar.id,
                                     day.date.year(),
-                                    day.date.month(),
-                                    day.date.day(),
+                                    day.date.month() + 1,
+                                    day.date.date(),
                                 ])
                             "
                             v-for="(day, dayIdx) in days"

@@ -9,31 +9,30 @@ class FirstOrCreateConversation
 {
     use AsAction;
 
-    public function handle(int $selectedParticipantId, string $message): Conversation
+    public function handle(array $selectedParticipantIds, string $message): Conversation
     {
         $conversation = auth()->user()
             ->conversations()
-            ->whereHas('participants', function ($query) use ($selectedParticipantId) {
-                $query->where([
-                    'user_id' => $selectedParticipantId,
-                ]);
-            })->first() ?? $this->createNewConversation($selectedParticipantId);
+            ->whereHas('participants', function ($query) use ($selectedParticipantIds) {
+                $query->whereIn('user_id', $selectedParticipantIds);
+            })->first() ?? $this->createNewConversation($selectedParticipantIds);
 
         $this->createMessage($conversation, $message);
 
         return $conversation->load([
             'messages.sender',
+            'latestMessage',
             'participants' => fn ($query) => $query->where('user_id', '!=', auth()->id()),
         ]);
     }
 
-    private function createNewConversation(int $selectedParticipantId): Conversation
+    private function createNewConversation(array $selectedParticipantIds): Conversation
     {
         $conversation = Conversation::create();
 
         $conversation->participants()->attach([
             auth()->id(),
-            $selectedParticipantId,
+            ...$selectedParticipantIds,
         ]);
 
         return $conversation;

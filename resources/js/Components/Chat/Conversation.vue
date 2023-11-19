@@ -25,7 +25,7 @@
     const section = ref<HTMLElement | null>(null);
 
     const form = reactive({
-        selectedParticipantId: null,
+        selectedParticipantIds: [],
         message: '',
     });
 
@@ -141,8 +141,9 @@
         <!-- User Selection -->
         <section class="shrink-0 p-2" v-if="!conversation">
             <n-select
-                v-model:value="form.selectedParticipantId"
+                v-model:value="form.selectedParticipantIds"
                 filterable
+                :multiple="true"
                 :clearable="true"
                 :options="users"
                 remote

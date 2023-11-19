@@ -22,7 +22,8 @@ class StoreConversationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'selectedParticipantId' => 'required|integer|exists:users,id',
+            'selectedParticipantIds' => 'required|array',
+            'selectedParticipantIds.*' => 'required|integer|exists:users,id',
             'message' => 'required|string',
         ];
     }
