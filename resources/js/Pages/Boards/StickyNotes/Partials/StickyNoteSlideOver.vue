@@ -53,11 +53,16 @@
                     color: form.color,
                     is_pinned: form.is_pinned,
                     image: form.image,
+                    locale: form.locale,
                 },
                 {
+                    onBefore: () => {
+                        form.processing = true;
+                    },
                     preserveScroll: true,
                     onSuccess: () => {
                         emit('created', form.type);
+                        form.processing = false;
                         reset();
                     },
                 }
@@ -101,6 +106,7 @@
             <span v-if="form.type === 'news' && isEditMode">Update News</span>
             <span v-if="form.type === 'note' && !isEditMode">Create Post-It</span>
             <span v-if="form.type === 'note' && isEditMode">Update Post-It</span>
+            {{ form.processing }}
         </template>
         <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
             <div>
@@ -114,14 +120,14 @@
             </div>
             <div>
                 <InputLabel for="image" value="Image" />
-                <ImageUpload v-model="form.image" :imageUrl="form.image_url" maxPreviewHeight="h-40" />
+                <ImageUpload v-model="form.image" :imageUrl="form.image_url" maxPreviewHeight="h-52" />
                 <InputError class="mt-1" :message="form.errors.image" />
             </div>
             <div>
                 <LocaleSelect
                     v-model="form.locale"
                     label="In which language do you want to write?"
-                    message="We will automatically translate your text into other languages." />
+                    message="We will automatically translate your text into other languages. (This can take a while)" />
                 <InputError class="mt-1" :message="form.errors.locale" />
             </div>
             <div>
