@@ -106,7 +106,10 @@
                 previewImage ? '' : 'cursor-pointer',
                 isDragging ? 'border-gray-500 bg-gray-100' : 'border-gray-200',
             ]">
-            <div class="flex h-full w-full justify-center px-6 pb-6 pt-5" :class="maxPreviewHeight" v-if="previewImage">
+            <div
+                class="flex w-full justify-center px-6 pb-6 pt-5"
+                :class="maxPreviewHeight ?? 'h-full'"
+                v-if="previewImage">
                 <div
                     class="group absolute inset-0 flex items-center justify-center rounded-md transition-colors duration-150 ease-in-out hover:bg-gray-900/30">
                     <div class="flex items-center gap-x-3">
