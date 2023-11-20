@@ -77,6 +77,10 @@ Route::middleware('auth')->group(function () {
         ->name('threads.store');
     Route::get('/forum/{forumThread}', [ForumThreadController::class, 'show'])
         ->name('threads.show');
+    Route::put('/forum/{forumThread}', [ForumThreadController::class, 'update'])
+        ->name('threads.update');
+    Route::delete('/forum/{forumThread}', [ForumThreadController::class, 'destroy'])
+        ->name('threads.destroy');
 
     // Forum Category
     Route::get('/forum/categories/{forumCategory:slug}', [ForumCategoryController::class, 'show'])

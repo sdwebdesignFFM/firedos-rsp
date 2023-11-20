@@ -1,0 +1,121 @@
+<?php
+
+use App\Models\ForumCategory;
+use App\Models\ForumThread;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia;
+
+it('should list all forum threads', function () {
+    $user = User::factory()->create();
+    $threads = ForumThread::factory()->count(3)->create();
+
+    $this->actingAs($user)
+        ->get(route('threads.index'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Forum/Index')
+            ->has(
+                'threads',
+                3,
+                fn (AssertableInertia $page) => $page
+                    ->where('id', $threads->first()->id)
+                    ->where('title', $threads->first()->title)
+                    ->where('body', $threads->first()->body)
+                    ->etc()
+            ));
+});
+
+it('should create a new forum thread', function () {
+    $user = User::factory()->create();
+    $category = ForumCategory::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('threads.store'), [
+            'title' => 'My first thread',
+            'body' => 'This is the body of my first thread',
+            'categoryId' => $category->id,
+        ])
+        ->assertRedirect(route('threads.show', 1));
+
+    $this->assertDatabaseHas('forum_threads', [
+        'title' => 'My first thread',
+        'body' => 'This is the body of my first thread',
+        'forum_category_id' => $category->id,
+    ]);
+});
+
+it('should show a forum thread', function () {
+    $user = User::factory()->create();
+    $category = ForumCategory::factory()->create();
+    $thread = ForumThread::factory()
+        ->hasPosts(3)
+        ->for($category, 'category')
+        ->create([
+            'user_id' => $user->id,
+        ]);
+
+    $this->actingAs($user)
+        ->get(route('threads.show', $thread))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Forum/Show')
+            ->has(
+                'thread',
+                fn (AssertableInertia $page) => $page
+                    ->where('id', $thread->id)
+                    ->where('title', $thread->title)
+                    ->where('body', $thread->body)
+                    ->where('view_count', 1)
+                    ->has('posts', 3)
+                    ->etc()
+            )
+            ->has('categories', 1));
+});
+
+it('should update a forum thread', function () {
+    $owner = User::factory()->create();
+    $anotherUser = User::factory()->create();
+
+    $category = ForumCategory::factory()->create();
+
+    $thread = ForumThread::factory()
+        ->hasPosts(3)
+        ->for($category, 'category')
+        ->create([
+            'user_id' => $owner->id,
+        ]);
+
+    $data = [
+        'title' => 'My first thread',
+        'body' => 'This is the body of my first thread',
+        'categoryId' => ForumCategory::factory()->create()->id,
+    ];
+
+    $this->actingAs($anotherUser)
+        ->put(route('threads.update', $thread), $data)
+        ->assertForbidden();
+
+    $this->actingAs($owner)
+        ->put(route('threads.update', $thread), $data)
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('forum_threads', [
+        'title' => 'My first thread',
+        'body' => 'This is the body of my first thread',
+        'forum_category_id' => $data['categoryId'],
+    ]);
+});
+
+it('should delete a forum thread', function () {
+    $user = User::factory()->create();
+
+    $thread = ForumThread::factory()->hasPosts(3)->create([
+        'user_id' => $user->id,
+    ]);
+
+    $this->assertModelExists($thread);
+    $this->actingAs($user)
+        ->delete(route('threads.destroy', $thread))
+        ->assertRedirect(route('threads.index'));
+
+    $this->assertSoftDeleted($thread);
+    $this->assertSoftDeleted($thread->posts->first());
+});

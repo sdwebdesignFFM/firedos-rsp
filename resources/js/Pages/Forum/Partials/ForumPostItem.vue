@@ -1,8 +1,6 @@
 <script setup lang="ts">
     import { NButton, NDropdown, useMessage, useDialog } from 'naive-ui';
-
     import { ForumPost } from '../../../types/forum-posts';
-    import { ForumThread } from '../../../types/forum-thread';
     import { useDiffForHumans } from '../../../Composables/useDiffForHumans';
     import { router, usePage } from '@inertiajs/vue3';
     import { inject } from 'vue';
@@ -10,7 +8,6 @@
 
     // Inputs
     const props = defineProps<{
-        thread?: ForumThread;
         post?: ForumPost;
     }>();
 
@@ -96,16 +93,12 @@
 <template>
     <div class="flex flex-col">
         <div class="group flex rounded border border-gray-200/70 bg-white p-4">
-            <Avatar class="mr-3" :size="56" :user="post?.user ?? thread?.user" />
+            <Avatar class="mr-3" :size="56" :user="post?.user" />
             <div class="flex w-full flex-1 flex-col">
-                <h4 class="text-base font-bold text-gray-800">{{ post?.user?.name ?? thread?.user?.name }}</h4>
-                <span class="text-xs text-gray-500"
-                    >Posted {{ useDiffForHumans(post?.created_at ?? thread?.created_at) }}</span
-                >
-                <h2 class="mt-3 w-full border border-gray-100 bg-red-50 p-2 text-xl font-semibold" v-if="thread?.title">
-                    {{ thread.title }}
-                </h2>
-                <p class="prose mt-4 max-w-none text-sm" v-html="post?.body ?? thread?.body"></p>
+                <h4 class="text-base font-bold text-gray-800">{{ post?.user?.name }}</h4>
+                <span class="text-xs text-gray-500">Posted {{ useDiffForHumans(post?.created_at) }}</span>
+
+                <p class="prose mt-4 max-w-none text-sm" v-html="post?.body"></p>
                 <div class="mt-4 flex items-center justify-between">
                     <div class="flex items-center gap-x-3" v-if="post">
                         <n-button class="" @click="toggleLike(post)">
@@ -121,8 +114,7 @@
                             { label: 'Edit', key: 'edit' },
                             { label: 'Delete', key: 'delete' },
                         ]"
-                        @select="handleSelect($event, post)"
-                        v-if="!thread">
+                        @select="handleSelect($event, post)">
                         <n-button class="invisible focus:visible group-hover:visible">
                             <fa-icon :icon="['far', 'fa-ellipsis']" />
                         </n-button>

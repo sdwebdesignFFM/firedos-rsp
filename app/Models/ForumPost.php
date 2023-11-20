@@ -5,11 +5,13 @@ namespace App\Models;
 use App\Models\Traits\Likeable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ForumPost extends Model
 {
     use HasFactory;
     use Likeable;
+    use SoftDeletes;
 
     protected $fillable = [
         'body',

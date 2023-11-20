@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateForumThreadRequest;
 use App\Models\ForumCategory;
 use App\Models\ForumThread;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -56,11 +57,12 @@ class ForumThreadController extends Controller
         $forumThread->increment('view_count');
 
         return Inertia::render('Forum/Show', [
-            'thread' => $forumThread->load([
+            'thread' => $forumThread->loadCount('posts')->load([
                 'posts' => function ($query) {
                     $query->where('parent_id', null)->oldest('created_at');
                 }, 'posts.user', 'posts.likes', 'posts.replies' => fn ($query) => $query->oldest('created_at'), 'posts.replies.user', 'posts.replies.likes', 'user', 'category',
             ]),
+            'categories' => ForumCategory::all(),
         ]);
     }
 
@@ -69,7 +71,15 @@ class ForumThreadController extends Controller
      */
     public function update(UpdateForumThreadRequest $request, ForumThread $forumThread)
     {
-        //
+        $this->authorize('update', $forumThread);
+
+        $forumThread->update([
+            'title' => $request->safe()->title,
+            'body' => $request->safe()->body,
+            'forum_category_id' => $request->safe()->categoryId,
+        ]);
+
+        return redirect()->route('threads.show', $forumThread);
     }
 
     /**
@@ -77,6 +87,11 @@ class ForumThreadController extends Controller
      */
     public function destroy(ForumThread $forumThread)
     {
-        //
+        DB::transaction(function () use ($forumThread) {
+            $forumThread->posts()->delete();
+            $forumThread->delete();
+        });
+
+        return redirect()->route('threads.index');
     }
 }
