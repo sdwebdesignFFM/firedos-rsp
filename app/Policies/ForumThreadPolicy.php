@@ -35,17 +35,21 @@ class ForumThreadPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, ForumThread $forumThread): bool
+    public function update(User $user, ForumThread $forumThread): Response
     {
-        //
+        return $user->id === $forumThread->user_id
+            ? Response::allow()
+            : Response::deny('You do not own this thread.');
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, ForumThread $forumThread): bool
+    public function delete(User $user, ForumThread $forumThread): Response
     {
-        //
+        return $user->id === $forumThread->user_id
+            ? Response::allow()
+            : Response::deny('You do not own this thread.');
     }
 
     /**

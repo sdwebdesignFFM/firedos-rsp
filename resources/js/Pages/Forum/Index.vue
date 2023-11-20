@@ -6,7 +6,7 @@
     import ForumSideBar from './Partials/ForumSideBar.vue';
     import ForumThreadList from './Partials/ForumThreadList.vue';
     import { ref } from 'vue';
-    import CreateThreadForm from './Partials/CreateThreadForm.vue';
+    import ThreadForm from './Partials/ThreadForm.vue';
     import { NEmpty, NButton } from 'naive-ui';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
 
@@ -68,5 +68,5 @@
             </section>
         </div>
     </div>
-    <CreateThreadForm v-model:show="active" :categories="categories" />
+    <ThreadForm v-model:show="active" :categories="categories" />
 </template>

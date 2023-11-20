@@ -4,7 +4,7 @@ import { ForumPost } from './forum-posts';
 
 export interface ForumThread {
     id: number;
-    category_id: number;
+    forum_category_id: number;
     category?: ForumCategory;
     title: string;
     body: string;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { ForumThread } from '../../types/forum-thread';
-    import ForumPostList from './Partials/ForumPostList.vue';
+    import Thread from './Partials/Thread.vue';
     import ForumPostSideBar from './Partials/ForumPostSideBar.vue';
     import { Head } from '@inertiajs/vue3';
     import ThreadMeta from './Partials/ThreadMeta.vue';
@@ -9,9 +9,11 @@
     import { provide, ref } from 'vue';
     import { ForumPost } from '../../types/forum-posts';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
+    import { ForumCategory } from '../../types/forum-category';
 
     const props = defineProps<{
         thread: ForumThread;
+        categories: ForumCategory[];
     }>();
 
     const postFormRef = ref<InstanceType<typeof PostForm>>();
@@ -41,7 +43,7 @@
                     </div>
                     <ThreadMeta :thread="thread" />
                 </div>
-                <ForumPostList :thread="thread" />
+                <Thread :thread="thread" :categories="categories" />
             </section>
         </div>
     </div>

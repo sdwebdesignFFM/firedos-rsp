@@ -28,6 +28,6 @@
             </template>
             Post Count
         </n-tooltip>
-        <n-tag round>{{ thread.category?.title }}</n-tag>
+        <n-tag>{{ thread.category?.title }}</n-tag>
     </div>
 </template>

@@ -7,7 +7,9 @@
     import { useForm } from '@inertiajs/vue3';
     import InputError from '../../../Components/InputError.vue';
     import { watch } from 'vue';
+    import { ForumThread } from '../../../types/forum-thread';
     const props = defineProps<{
+        thread?: ForumThread;
         show?: boolean;
         categories?: ForumCategory[];
     }>();
@@ -15,24 +17,41 @@
 
     const categoryTitles = ref<SelectData[]>([]);
     const inputRef = ref<InputInst | null>(null);
+    const isEditMode = ref(false);
 
     const form = useForm({
         title: '',
         body: '',
-        categoryId: null,
+        categoryId: null as number | null,
     });
 
     function submit() {
-        form.post(route('threads.store'), {
-            preserveScroll: true,
-            onSuccess: () => {
-                form.reset();
-                close();
-            },
-        });
+        if (isEditMode.value) {
+            form.put(route('threads.update', props.thread?.id), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    close();
+                },
+            });
+        } else {
+            form.post(route('threads.store'), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    form.reset();
+                    close();
+                },
+            });
+        }
     }
 
     onMounted(() => {
+        if (props.thread) {
+            isEditMode.value = true;
+            form.title = props.thread.title;
+            form.body = props.thread.body;
+            form.categoryId = props.thread.forum_category_id;
+        }
+
         setTimeout(() => {
             inputRef.value?.focus();
         }, 1000);
@@ -130,7 +149,10 @@
                 <footer class="flex items-center justify-end pt-6">
                     <div class="flex items-center gap-x-3">
                         <n-button @click="close()">Cancel</n-button>
-                        <n-button type="primary" :disabled="form.processing" @click="submit()">Create</n-button>
+                        <n-button type="primary" :disabled="form.processing" @click="submit()" v-if="!isEditMode"
+                            >Create</n-button
+                        >
+                        <n-button type="primary" :disabled="form.processing" @click="submit()" v-else>Update</n-button>
                     </div>
                 </footer>
             </div>
