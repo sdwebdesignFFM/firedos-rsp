@@ -8,7 +8,7 @@
     import { ref } from 'vue';
     import ThreadForm from './Partials/ThreadForm.vue';
     import { NEmpty, NButton } from 'naive-ui';
-    import SectionHeading from '../../Layouts/SectionHeading.vue';
+    import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
 
     const props = defineProps<{
         threads: ForumThread[];
@@ -45,7 +45,7 @@
 <template>
     <Head title="Forum" />
     <div class="container mx-auto sm:px-6 lg:px-8">
-        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Forum" />
+        <ForumBreadcrumbs />
         <div class="flex gap-x-10">
             <aside class="hidden w-56 shrink-0 lg:block">
                 <ForumSideBar @create="active = true" @filter="onFiltered($event)" />

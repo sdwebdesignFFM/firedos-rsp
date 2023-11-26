@@ -8,8 +8,8 @@
     import PostForm from './Partials/PostForm.vue';
     import { provide, ref } from 'vue';
     import { ForumPost } from '../../types/forum-posts';
-    import SectionHeading from '../../Layouts/SectionHeading.vue';
     import { ForumCategory } from '../../types/forum-category';
+    import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
 
     const props = defineProps<{
         thread: ForumThread;
@@ -27,7 +27,7 @@
 <template>
     <Head :title="thread.title" />
     <div class="container mx-auto flex flex-col sm:px-6 lg:px-8">
-        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Forum" />
+        <ForumBreadcrumbs :thread="thread" />
         <div class="flex gap-x-10">
             <aside class="sticky top-24 hidden w-56 shrink-0 md:block">
                 <ForumPostSideBar :thread="thread" />

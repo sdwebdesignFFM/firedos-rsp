@@ -15,7 +15,7 @@
 <template>
     <Head title="Billing" />
     <div class="container mx-auto sm:px-6 lg:px-8 lg:pb-24">
-        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Order history" />
+        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Order History" />
         <div class="bg-white px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pb-24">
             <div class="">
                 <h2 class="sr-only">Recent orders</h2>
