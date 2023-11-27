@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { ForumThread } from '../../types/forum-thread';
     import Thread from './Partials/Thread.vue';
-    import ForumPostSideBar from './Partials/ForumPostSideBar.vue';
+    import ForumSideBar from './Partials/ForumSideBar.vue';
     import { Head } from '@inertiajs/vue3';
     import ThreadMeta from './Partials/ThreadMeta.vue';
     import { useDiffForHumans } from '../../Composables/useDiffForHumans';
@@ -31,7 +31,7 @@
         <ForumBreadcrumbs :thread="thread.data" />
         <div class="flex gap-x-10">
             <aside class="sticky top-24 hidden w-56 shrink-0 md:block">
-                <ForumPostSideBar :thread="thread.data" />
+                <ForumSideBar :thread="thread.data" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">
                 <div

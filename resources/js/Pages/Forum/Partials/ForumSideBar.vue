@@ -1,23 +1,71 @@
 <script setup lang="ts">
-import { NButton } from 'naive-ui';
-import { ref } from 'vue';
-import { onMounted } from 'vue';
-const emit = defineEmits(['create', 'filter']);
+    import { NButton, useMessage } from 'naive-ui';
+    import { ForumThread } from '../../../types/forum-thread';
+    import { inject, onMounted, ref } from 'vue';
+    import { router } from '@inertiajs/vue3';
 
-const activeFilter = ref<string | null>(null);
+    const props = defineProps<{
+        thread?: ForumThread;
+    }>();
+    const emit = defineEmits(['create', 'filter']);
 
-onMounted(() => {
-    const filter = route().params.filter;
+    const openPostForm: any = inject('openPostForm', null);
+    const activeFilter = ref<string | null>(null);
+    const message = useMessage();
 
-    if (filter) {
-        activeFilter.value = Object.keys(filter)[0];
+    onMounted(() => {
+        const filter = route().params.filter;
+
+        if (filter) {
+            activeFilter.value = Object.keys(filter)[0];
+        }
+    });
+
+    function follow() {
+        router.post(
+            route('threads.follow.store', props.thread?.id),
+            {},
+            {
+                onSuccess: () => {
+                    message.success(
+                        'You are now following this thread. You will receive notifications when someone replies.',
+                        {
+                            closable: true,
+                        }
+                    );
+                },
+            }
+        );
     }
-});
+
+    function unfollow() {
+        router.delete(route('threads.follow.destroy', props.thread?.id), {
+            onSuccess: () => {
+                message.success('You are no longer following this thread.', {
+                    closable: true,
+                });
+            },
+        });
+    }
 </script>
 
 <template>
     <div class="flex flex-col gap-y-3">
-        <n-button type="primary" :size="'large'" @click="$emit('create')">New Discussion</n-button>
+        <template v-if="route().current('threads.index')">
+            <n-button type="primary" :size="'large'" @click="$emit('create')">New Discussion</n-button>
+        </template>
+        <template v-else>
+            <n-button type="primary" class="w-full" :size="'large'" @click="openPostForm()">Reply to Thread</n-button>
+            <n-button class="group w-full" :size="'large'" @click="follow()" v-if="!thread?.isFollowing">
+                <fa-icon :icon="['far', 'heart']" class="mr-2 group-hover:hidden" />
+                <fa-icon :icon="['fas', 'heart']" class="mr-2 hidden group-hover:flex" />
+                Follow Thread
+            </n-button>
+            <n-button class="group w-full" :size="'large'" @click="unfollow()" v-if="thread?.isFollowing">
+                <fa-icon :icon="['fas', 'heart']" class="mr-2 group-hover:hidden" />
+                <fa-icon :icon="['fas', 'heart-broken']" class="mr-2 hidden group-hover:flex" />
+            </n-button>
+        </template>
     </div>
     <ul class="mt-6 flex flex-col gap-y-2 text-sm font-semibold">
         <li
