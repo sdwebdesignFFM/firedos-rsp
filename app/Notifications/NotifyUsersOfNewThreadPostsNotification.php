@@ -38,6 +38,7 @@ class NotifyUsersOfNewThreadPostsNotification extends Notification implements Sh
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
+            ->subject('New post in ' . $this->forumThread->title)
             ->markdown('mail.forum.thread.new-post', [
                 'notifiable' => $notifiable,
                 'forumThread' => $this->forumThread,
