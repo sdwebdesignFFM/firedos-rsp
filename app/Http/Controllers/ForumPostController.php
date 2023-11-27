@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\ForumPostCreated;
 use App\Http\Requests\StoreForumPostRequest;
 use App\Http\Requests\UpdateForumPostRequest;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
+use Illuminate\Support\Facades\DB;
 
 class ForumPostController extends Controller
 {
@@ -16,11 +18,13 @@ class ForumPostController extends Controller
     {
         $this->authorize('create', ForumPost::class);
 
-        $forumThread->posts()->create([
+        $post = $forumThread->posts()->create([
             'parent_id' => $request->safe()->parent_id,
             'user_id' => auth()->id(),
             'body' => $request->safe()->body,
         ]);
+
+        event(new ForumPostCreated($forumThread, $post, auth()->user()));
 
         return redirect()->back();
     }
@@ -45,8 +49,11 @@ class ForumPostController extends Controller
     public function destroy(ForumThread $forumThread, ForumPost $forumPost)
     {
         $this->authorize('delete', $forumPost);
-        $forumPost->replies()->delete();
-        $forumPost->delete();
+
+        DB::transaction(function () use ($forumPost) {
+            $forumPost->replies()->delete();
+            $forumPost->delete();
+        });
 
         return redirect()->back();
     }

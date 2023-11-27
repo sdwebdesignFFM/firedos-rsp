@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\Likeable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -38,5 +39,14 @@ class ForumPost extends Model
     public function replies()
     {
         return $this->hasMany(ForumPost::class, 'parent_id');
+    }
+
+    protected function excerpt(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                return substr($this->body, 0, 100);
+            }
+        );
     }
 }

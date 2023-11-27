@@ -60,7 +60,7 @@
                                 :href="route('billing.index')"
                                 :icon="'fa-file-invoice-dollar'"
                                 :active="route().current('billing.*')">
-                                Contracting & Billing
+                                Order History
                             </NavLink>
                             <NavLink
                                 :href="route('threads.index')"

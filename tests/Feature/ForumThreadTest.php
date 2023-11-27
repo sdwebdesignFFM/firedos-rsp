@@ -38,3 +38,14 @@ it('belongs to a user', function () {
 
     expect($thread->user)->toBeInstanceOf(User::class);
 });
+
+it('has followers', function () {
+    $thread = ForumThread::factory()
+        ->hasCategory()
+        ->create();
+
+    $thread->followers()->attach(User::factory()->create());
+
+    expect($thread->followers)->toBeInstanceOf(Collection::class)
+        ->toHaveCount(1);
+});

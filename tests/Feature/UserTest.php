@@ -96,6 +96,16 @@ it('has many shares', function () {
     expect($user->shares->first())->toBeInstanceOf(Share::class);
 });
 
+it('follows many threads', function () {
+    $user = User::factory()->create();
+    $thread = ForumThread::factory()->create();
+
+    $user->followedThreads()->attach($thread);
+
+    expect($user->followedThreads)->toHaveCount(1);
+    expect($user->followedThreads->first()->id)->toEqual($thread->id);
+});
+
 it('has many directly assigned shares', function () {
     $user = User::factory()
         ->has(Share::factory(2)->for(File::factory(), 'shareable'), 'directlyAssignedShares')
@@ -295,4 +305,24 @@ it('can check file delete permission', function () {
     expect($user->canDeleteFile($directlyAssignedFileWithDeletePermission))->toBeTrue();
     expect($user->canDeleteFile($indirectlyAssignedFileWithReadPermission))->toBeFalse();
     expect($user->canDeleteFile($indirectlyAssignedFileWithDeletePermission))->toBeTrue();
+});
+
+it('should follow thread', function () {
+    $user = User::factory()->create();
+    $thread = ForumThread::factory()->create();
+
+    $user->follow($thread);
+
+    expect($user->followedThreads)->toHaveCount(1);
+});
+
+it('should unfollow thread', function () {
+    $user = User::factory()->create();
+    $thread = ForumThread::factory()->create();
+
+    $user->follow($thread);
+    expect($user->followedThreads)->toHaveCount(1);
+    $user->unfollow($thread);
+
+    expect($user->fresh()->followedThreads)->toHaveCount(0);
 });

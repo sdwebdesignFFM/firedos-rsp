@@ -50,6 +50,7 @@ import {
     faShoppingBasket,
     faRepeat,
     faCaretDown,
+    faHeart,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -97,6 +98,8 @@ import {
     faMinus as fasFaMinus,
     faPlus as fasFaPlus,
     faTrashAlt as fasFaTrashAlt,
+    faHeart as fasFaHeart,
+    faHeartBroken as fasFaHeartBroken,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -189,6 +192,9 @@ const icons = [
     faCaretDown,
     falGraduationCap,
     falFaFileInvoiceDollar,
+    fasFaHeartBroken,
+    faHeart,
+    fasFaHeart,
 ];
 
 library.add(...icons);

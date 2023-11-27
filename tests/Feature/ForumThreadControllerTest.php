@@ -14,7 +14,7 @@ it('should list all forum threads', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Forum/Index')
             ->has(
-                'threads',
+                'threads.data',
                 3,
                 fn (AssertableInertia $page) => $page
                     ->where('id', $threads->first()->id)
@@ -60,11 +60,11 @@ it('should show a forum thread', function () {
             ->has(
                 'thread',
                 fn (AssertableInertia $page) => $page
-                    ->where('id', $thread->id)
-                    ->where('title', $thread->title)
-                    ->where('body', $thread->body)
-                    ->where('view_count', 1)
-                    ->has('posts', 3)
+                    ->where('data.id', $thread->id)
+                    ->where('data.title', $thread->title)
+                    ->where('data.body', $thread->body)
+                    ->where('data.view_count', 1)
+                    ->has('data.posts', 3)
                     ->etc()
             )
             ->has('categories', 1));

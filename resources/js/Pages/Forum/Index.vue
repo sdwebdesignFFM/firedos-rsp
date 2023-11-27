@@ -8,10 +8,11 @@
     import { ref } from 'vue';
     import ThreadForm from './Partials/ThreadForm.vue';
     import { NEmpty, NButton } from 'naive-ui';
-    import SectionHeading from '../../Layouts/SectionHeading.vue';
+    import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
+    import { BackendResource } from '../../types/backend-resource';
 
     const props = defineProps<{
-        threads: ForumThread[];
+        threads: BackendResource<ForumThread[]>;
         categories: ForumCategory[];
     }>();
     const emit = defineEmits<{}>();
@@ -45,7 +46,7 @@
 <template>
     <Head title="Forum" />
     <div class="container mx-auto sm:px-6 lg:px-8">
-        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Forum" />
+        <ForumBreadcrumbs />
         <div class="flex gap-x-10">
             <aside class="hidden w-56 shrink-0 lg:block">
                 <ForumSideBar @create="active = true" @filter="onFiltered($event)" />
@@ -55,12 +56,12 @@
                     :categories="categories"
                     @searched="search($event)"
                     @changedCategory="onChangedCategory($event)" />
-                <ForumThreadList :threads="threads" />
+                <ForumThreadList :threads="threads.data" />
                 <n-empty
                     class="rounded bg-white py-6"
                     size="huge"
                     description="No threads found"
-                    v-if="threads.length === 0">
+                    v-if="threads.data.length === 0">
                     <template #extra>
                         <n-button size="small" @click="active = true"> Create Thread </n-button>
                     </template>
