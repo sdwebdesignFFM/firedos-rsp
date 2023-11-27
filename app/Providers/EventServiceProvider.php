@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Events\FileDeletedEvent;
+use App\Events\ForumPostCreated;
 use App\Listeners\DisableProductAfterFileDeletionListener;
+use App\Listeners\SendNewPostNotificationListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -22,6 +24,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         FileDeletedEvent::class => [
             DisableProductAfterFileDeletionListener::class,
+        ],
+        ForumPostCreated::class => [
+            SendNewPostNotificationListener::class,
         ],
     ];
 

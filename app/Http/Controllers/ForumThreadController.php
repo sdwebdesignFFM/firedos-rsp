@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreForumThreadRequest;
 use App\Http\Requests\UpdateForumThreadRequest;
+use App\Http\Resources\ForumThreadResource;
 use App\Models\ForumCategory;
 use App\Models\ForumThread;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class ForumThreadController extends Controller
             ->get();
 
         return Inertia::render('Forum/Index', [
-            'threads' => $threads,
+            'threads' => ForumThreadResource::collection($threads),
             'categories' => ForumCategory::all(),
         ]);
     }
@@ -57,11 +58,14 @@ class ForumThreadController extends Controller
         $forumThread->increment('view_count');
 
         return Inertia::render('Forum/Show', [
-            'thread' => $forumThread->loadCount('posts')->load([
-                'posts' => function ($query) {
-                    $query->where('parent_id', null)->oldest('created_at');
-                }, 'posts.user', 'posts.likes', 'posts.replies' => fn ($query) => $query->oldest('created_at'), 'posts.replies.user', 'posts.replies.likes', 'user', 'category',
-            ]),
+            'thread' => ForumThreadResource::make($forumThread
+                ->loadCount('posts')
+                ->load([
+                    'followers',
+                    'posts' => function ($query) {
+                        $query->where('parent_id', null)->oldest('created_at');
+                    }, 'posts.user', 'posts.likes', 'posts.replies' => fn ($query) => $query->oldest('created_at'), 'posts.replies.user', 'posts.replies.likes', 'user', 'category',
+                ])),
             'categories' => ForumCategory::all(),
         ]);
     }

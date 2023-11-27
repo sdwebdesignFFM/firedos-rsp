@@ -128,6 +128,11 @@ class User extends Authenticatable
         return $this->hasManyDeepFromRelations($this->groups(), (new Group)->shares());
     }
 
+    public function followedThreads(): BelongsToMany
+    {
+        return $this->belongsToMany(ForumThread::class, 'forum_thread_followers');
+    }
+
     public function orders()
     {
         return $this->hasMany(Order::class);
@@ -203,5 +208,15 @@ class User extends Authenticatable
                     $share->shareable_type === 'file' &&
                     $share->permission === SharePermissionType::DELETE
             );
+    }
+
+    public function follow(ForumThread $thread): void
+    {
+        $this->followedThreads()->syncWithoutDetaching($thread);
+    }
+
+    public function unfollow(ForumThread $thread): void
+    {
+        $this->followedThreads()->detach($thread);
     }
 }

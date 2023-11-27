@@ -13,6 +13,7 @@ export interface ForumThread {
     latest_post?: ForumPost;
     user_id: number;
     user?: User;
+    isFollowing: boolean;
     is_solved_at: string;
     view_count: number;
     created_at: string;

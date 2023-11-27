@@ -21,7 +21,8 @@ class ForumThreadPolicy
      */
     public function view(User $user, ForumThread $forumThread): bool
     {
-        //
+        // TODO
+        return true;
     }
 
     /**

@@ -17,6 +17,7 @@ use App\Http\Controllers\FileDownloadController;
 use App\Http\Controllers\FolderController;
 use App\Http\Controllers\FolderFileController;
 use App\Http\Controllers\FolderShareController;
+use App\Http\Controllers\FollowerThreadController;
 use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
@@ -81,6 +82,12 @@ Route::middleware('auth')->group(function () {
         ->name('threads.update');
     Route::delete('/forum/{forumThread}', [ForumThreadController::class, 'destroy'])
         ->name('threads.destroy');
+
+    // Forum Thread Followers
+    Route::post('/forum/{forumThread}/follow', [FollowerThreadController::class, 'store'])
+        ->name('threads.follow.store');
+    Route::delete('/forum/{forumThread}/unfollow', [FollowerThreadController::class, 'destroy'])
+        ->name('threads.follow.destroy');
 
     // Forum Category
     Route::get('/forum/categories/{forumCategory:slug}', [ForumCategoryController::class, 'show'])
