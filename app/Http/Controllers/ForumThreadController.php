@@ -22,9 +22,10 @@ class ForumThreadController extends Controller
     {
         $threads = QueryBuilder::for(ForumThread::class)
             ->allowedFilters([
-                AllowedFilter::scope('foo'),
+                AllowedFilter::scope('search'),
                 AllowedFilter::scope('self-created'),
                 AllowedFilter::scope('popular-all-time'),
+                AllowedFilter::scope('most-liked'),
             ])->with(['category', 'user', 'latestPost.user'])
             ->withCount('posts')
             ->latest()
@@ -32,7 +33,7 @@ class ForumThreadController extends Controller
 
         return Inertia::render('Forum/Index', [
             'threads' => ForumThreadResource::collection($threads),
-            'categories' => ForumCategory::all(),
+            'categories' => ForumCategory::latest()->get(),
         ]);
     }
 
@@ -46,6 +47,8 @@ class ForumThreadController extends Controller
             'body' => $request->safe()->body,
             'forum_category_id' => $request->safe()->categoryId,
         ]);
+
+        $thread->followers()->attach($request->user());
 
         return redirect()->route('threads.show', $thread);
     }

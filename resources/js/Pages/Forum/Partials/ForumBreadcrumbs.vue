@@ -16,12 +16,13 @@
             >Forum</Link
         >
         <span class="ml-1.5 mr-2 font-medium" v-if="thread">/</span>
-        <h2
-            :href="route('threads.index')"
-            class="text-lg font-medium leading-7 tracking-tight text-gray-700 sm:truncate"
+        <Link
+            as="h2"
+            :href="route('forumCategory.show', { forumCategory: thread?.category?.slug })"
+            class="cursor-pointer text-lg font-medium leading-7 tracking-tight text-gray-700 hover:underline sm:truncate"
             v-if="thread">
             <span>{{ thread?.category?.title }}</span>
-        </h2>
+        </Link>
         <span class="ml-1.5 mr-2 font-medium" v-if="thread">/</span>
         <h2
             :href="route('threads.index')"

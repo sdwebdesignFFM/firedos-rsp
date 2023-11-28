@@ -10,6 +10,7 @@
     import { NEmpty, NButton } from 'naive-ui';
     import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
     import { BackendResource } from '../../types/backend-resource';
+    import { debounce } from 'lodash';
 
     const props = defineProps<{
         threads: BackendResource<ForumThread[]>;
@@ -21,24 +22,34 @@
 
     function onChangedCategory(categorySlug: string) {
         if (categorySlug === 'all') {
-            router.visit('/forum');
+            router.visit(route('threads.index'));
         } else {
-            router.visit(`/forum/categories/${categorySlug}`);
+            router.visit(route('forumCategory.show', { forumCategory: categorySlug }));
         }
     }
+    const search = debounce(onSearch, 500);
 
-    function search(searchString: string) {
+    function onSearch(searchString: string) {
         if (searchString === '') {
-            router.visit('/forum');
+            router.get(
+                route('threads.index'),
+                {},
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    only: ['threads'],
+                }
+            );
         } else {
-            router.visit(`/forum?search=${searchString}`);
-        }
-    }
-    function onFiltered(filter: string) {
-        if (filter === 'all') {
-            router.visit('/forum');
-        } else {
-            router.visit(`/forum?filter[${filter}]=1`);
+            router.get(
+                route('threads.index', { filter: { search: searchString } }),
+                {},
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    only: ['threads'],
+                }
+            );
         }
     }
 </script>
@@ -49,7 +60,7 @@
         <ForumBreadcrumbs />
         <div class="flex gap-x-10">
             <aside class="hidden w-56 shrink-0 lg:block">
-                <ForumSideBar @create="active = true" @filter="onFiltered($event)" />
+                <ForumSideBar @create="active = true" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">
                 <ForumHeader

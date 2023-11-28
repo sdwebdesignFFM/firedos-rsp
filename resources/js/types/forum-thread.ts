@@ -10,6 +10,7 @@ export interface ForumThread {
     body: string;
     posts?: ForumPost[];
     posts_count?: number;
+    likes_count?: number;
     latest_post?: ForumPost;
     user_id: number;
     user?: User;
