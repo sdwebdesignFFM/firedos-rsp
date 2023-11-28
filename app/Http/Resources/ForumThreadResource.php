@@ -22,6 +22,7 @@ class ForumThreadResource extends JsonResource
             'user' => UserResource::make($this->whenLoaded('user')),
             'title' => $this->title,
             'body' => $this->body,
+            'strippedBody' => $this->strippedBody,
             'posts' => $this->whenLoaded('posts'),
             'latestPost' => $this->whenLoaded('latestPost'),
             'posts_count' => $this->posts_count,

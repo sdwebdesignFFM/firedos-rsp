@@ -8,6 +8,7 @@
     import InputError from '../../../Components/InputError.vue';
     import { watch } from 'vue';
     import { ForumThread } from '../../../types/forum-thread';
+    import RichText from '../../../Components/Richtext/RichText.vue';
     const props = defineProps<{
         thread?: ForumThread;
         show?: boolean;
@@ -100,7 +101,8 @@
                         <div class="flex-1">
                             <input
                                 ref="inputRef"
-                                class="border-none text-lg font-bold focus:ring-0"
+                                class="text-lg font-bold placeholder-gray-400 focus:ring-0"
+                                :class="form.errors.title ? 'border-1 !border-red-500' : 'border-none'"
                                 type="text"
                                 v-model="form.title"
                                 @input="form.errors.title = ''"
@@ -124,26 +126,12 @@
                         <fa-icon :icon="['far', 'fa-times']" class="text-sm" />
                     </button>
                 </header>
-                <section class="mt-4 border-b border-gray-200 pb-3">
-                    <n-input
-                        :theme-overrides="{
-                            border: 'border-none',
-                            borderFocus: 'border-none',
-                            borderHover: 'border-none',
-                            borderError: 'border-none',
-                            borderFocusError: 'border-none',
-                            borderHoverError: 'border-none',
-                        }"
+                <section class="mt-4 overflow-y-auto border-b border-gray-200 pb-3">
+                    <RichText
+                        v-model="form.body"
                         @input="form.errors.body = ''"
-                        @keydown.esc="close()"
-                        v-model:value="form.body"
-                        type="textarea"
                         placeholder="What are your thoughts?"
-                        required
-                        :autosize="{
-                            minRows: 5,
-                            maxRows: 10,
-                        }"></n-input>
+                        required />
                     <input-error class="mt-2" :message="form.errors.body" />
                 </section>
                 <footer class="flex items-center justify-end pt-6">

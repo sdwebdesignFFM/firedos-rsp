@@ -67,7 +67,7 @@
 
 <template>
     <div class="flex flex-col">
-        <div class="group flex rounded border border-gray-200/70 bg-white p-4">
+        <div class="group flex rounded border border-gray-200/70 bg-white p-4 pr-6">
             <Avatar class="mr-3" :size="56" :user="thread?.user" />
             <div class="flex w-full flex-1 flex-col">
                 <h4 class="text-base font-bold text-gray-800">{{ thread?.user?.name }}</h4>
@@ -76,7 +76,7 @@
                     {{ thread.title }}
                 </h2>
                 <p class="prose mt-4 max-w-none text-sm" v-html="thread?.body"></p>
-                <div class="mt-4 flex items-center justify-between">
+                <div class="mt-4 flex items-center justify-end">
                     <n-dropdown
                         trigger="click"
                         :show-arrow="true"

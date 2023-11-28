@@ -8,6 +8,7 @@ export interface ForumThread {
     category?: ForumCategory;
     title: string;
     body: string;
+    strippedBody: string;
     posts?: ForumPost[];
     posts_count?: number;
     likes_count?: number;

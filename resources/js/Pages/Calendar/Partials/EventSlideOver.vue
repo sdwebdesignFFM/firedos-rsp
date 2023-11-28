@@ -261,6 +261,8 @@
                     class="mt-1 block w-full"
                     @update:model-value="form.errors.description = ''"
                     v-model="form.description"
+                    :with-border="true"
+                    :max-height="'max-h-96'"
                     required />
                 <InputError class="mt-1" :message="form.errors.description" />
             </div>
