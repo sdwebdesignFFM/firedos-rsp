@@ -27,6 +27,7 @@
 
     onMounted(() => {
         prepareCategoryTitles();
+        setSearchString();
     });
 
     watch(
@@ -35,6 +36,10 @@
             prepareCategoryTitles();
         }
     );
+
+    function setSearchString() {
+        searchString.value = (route().params as any)['search'] ?? '';
+    }
 
     function prepareCategoryTitles() {
         if (props.categories) {

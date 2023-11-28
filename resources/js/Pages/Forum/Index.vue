@@ -10,6 +10,7 @@
     import { NEmpty, NButton } from 'naive-ui';
     import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
     import { BackendResource } from '../../types/backend-resource';
+    import { debounce } from 'lodash';
 
     const props = defineProps<{
         threads: BackendResource<ForumThread[]>;
@@ -26,12 +27,29 @@
             router.visit(route('forumCategory.show', { forumCategory: categorySlug }));
         }
     }
+    const search = debounce(onSearch, 500);
 
-    function search(searchString: string) {
+    function onSearch(searchString: string) {
         if (searchString === '') {
-            router.visit(route('threads.index'));
+            router.get(
+                route('threads.index'),
+                {},
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    only: ['threads'],
+                }
+            );
         } else {
-            router.visit(route('threads.index', { search: searchString }));
+            router.get(
+                route('threads.index', { filter: { search: searchString } }),
+                {},
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    only: ['threads'],
+                }
+            );
         }
     }
 </script>

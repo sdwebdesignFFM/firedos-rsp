@@ -22,9 +22,10 @@ class ForumThreadController extends Controller
     {
         $threads = QueryBuilder::for(ForumThread::class)
             ->allowedFilters([
-                AllowedFilter::scope('foo'),
+                AllowedFilter::scope('search'),
                 AllowedFilter::scope('self-created'),
                 AllowedFilter::scope('popular-all-time'),
+                AllowedFilter::scope('most-liked'),
             ])->with(['category', 'user', 'latestPost.user'])
             ->withCount('posts')
             ->latest()

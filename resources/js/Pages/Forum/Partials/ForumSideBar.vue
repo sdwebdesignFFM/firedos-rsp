@@ -12,12 +12,32 @@
     const openPostForm: any = inject('openPostForm', null);
     const activeFilter = ref<string | null>(null);
     const message = useMessage();
+    const filters: { value: string; label: string }[] = [
+        {
+            value: 'all',
+            label: 'All Threads',
+        },
+        {
+            value: 'self-created',
+            label: 'My Threads',
+        },
+        {
+            value: 'popular-all-time',
+            label: 'Popular all Time',
+        },
+        {
+            value: 'most-liked',
+            label: 'Most Liked',
+        },
+    ];
 
     onMounted(() => {
         const filter = route().params.filter;
 
         if (filter) {
             activeFilter.value = Object.keys(filter)[0];
+        } else {
+            activeFilter.value = 'all';
         }
     });
 
@@ -34,6 +54,7 @@
             route('threads.follow.store', props.thread?.id),
             {},
             {
+                preserveScroll: true,
                 onSuccess: () => {
                     message.success(
                         'You are now following this thread. You will receive notifications when someone replies.',
@@ -48,6 +69,7 @@
 
     function unfollow() {
         router.delete(route('threads.follow.destroy', props.thread?.id), {
+            preserveScroll: true,
             onSuccess: () => {
                 message.success('You are no longer following this thread.', {
                     closable: true,
@@ -78,25 +100,11 @@
     <ul class="mt-6 flex flex-col gap-y-2 text-sm font-semibold">
         <li
             class="flex cursor-pointer items-center rounded px-3 py-2 hover:bg-gray-200"
-            :class="!activeFilter ? 'bg-gray-200' : 'hover:bg-gray-200'"
-            @click="filterBy('all')">
-            <span class="mr-2 h-3 w-3" :class="!activeFilter ? 'bg-red-500' : 'bg-gray-200'"></span>All Threads
-        </li>
-        <li
-            class="flex cursor-pointer items-center rounded px-3 py-2"
-            :class="activeFilter === 'self-created' ? 'bg-gray-200' : 'hover:bg-gray-200'"
-            @click="filterBy('self-created')">
-            <span class="mr-2 h-3 w-3" :class="activeFilter === 'self-created' ? 'bg-red-500' : 'bg-gray-200'"></span>My
-            Threads
-        </li>
-        <li
-            class="flex cursor-pointer items-center rounded px-3 py-2"
-            :class="activeFilter === 'popular-all-time' ? 'bg-gray-200' : 'hover:bg-gray-200'"
-            @click="filterBy('popular-all-time')">
-            <span
-                class="mr-2 h-3 w-3"
-                :class="activeFilter === 'popular-all-time' ? 'bg-red-500' : 'bg-gray-200'"></span
-            >Popular all Time
+            :class="activeFilter === filter.value ? 'bg-gray-200' : 'hover:bg-gray-200'"
+            @click="filterBy(filter.value)"
+            v-for="filter in filters">
+            <span class="mr-2 h-3 w-3" :class="activeFilter === filter.value ? 'bg-red-500' : 'bg-gray-200'"></span>
+            <span>{{ filter.label }}</span>
         </li>
     </ul>
 </template>

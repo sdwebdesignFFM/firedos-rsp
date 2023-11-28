@@ -26,6 +26,7 @@ class ForumThreadResource extends JsonResource
             'latestPost' => $this->whenLoaded('latestPost'),
             'posts_count' => $this->posts_count,
             'view_count' => $this->view_count,
+            'likes_count' => $this->likes_count,
             'isFollowing' => $this->whenLoaded('followers', function () {
                 return $this->followers->contains(auth()->id());
             }) ?? false,

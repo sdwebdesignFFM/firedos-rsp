@@ -10,11 +10,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 class ForumThread extends Model
 {
     use HasFactory;
     use SoftDeletes;
+    use HasRelationships;
 
     protected $fillable = [
         'title',
@@ -52,18 +54,32 @@ class ForumThread extends Model
         return $this->belongsToMany(User::class, 'forum_thread_followers');
     }
 
+    public function likes()
+    {
+        return $this->hasManyDeepFromRelations(
+            $this->posts(),
+            (new ForumPost())->likes()
+        );
+    }
+
     public function scopeSelfCreated(Builder $query)
     {
         return $query->where('user_id', auth()->id());
     }
 
-    public function scopeFoo(Builder $query)
+    public function scopeSearch(Builder $query, $search)
     {
-        return $query->where('user_id', auth()->id());
+        return $query->where('title', 'like', "%{$search}%")
+            ->orWhere('body', 'like', "%{$search}%");
     }
 
     public function scopePopularAllTime(Builder $query)
     {
         return $query->orderBy('view_count', 'desc');
+    }
+
+    public function scopeMostLiked(Builder $query)
+    {
+        return $query->withCount('likes')->orderBy('likes_count', 'desc');
     }
 }
