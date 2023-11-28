@@ -32,7 +32,7 @@ class ForumThreadController extends Controller
 
         return Inertia::render('Forum/Index', [
             'threads' => ForumThreadResource::collection($threads),
-            'categories' => ForumCategory::all(),
+            'categories' => ForumCategory::latest()->get(),
         ]);
     }
 
@@ -46,6 +46,8 @@ class ForumThreadController extends Controller
             'body' => $request->safe()->body,
             'forum_category_id' => $request->safe()->categoryId,
         ]);
+
+        $thread->followers()->attach($request->user());
 
         return redirect()->route('threads.show', $thread);
     }

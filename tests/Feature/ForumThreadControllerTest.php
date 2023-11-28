@@ -43,6 +43,24 @@ it('should create a new forum thread', function () {
     ]);
 });
 
+it('should follow a new forum thread', function () {
+    $user = User::factory()->create();
+    $category = ForumCategory::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('threads.store'), [
+            'title' => 'My first thread',
+            'body' => 'This is the body of my first thread',
+            'categoryId' => $category->id,
+        ])
+        ->assertRedirect(route('threads.show', 1));
+
+    $this->assertDatabaseHas('forum_thread_followers', [
+        'forum_thread_id' => 1,
+        'user_id' => $user->id,
+    ]);
+});
+
 it('should show a forum thread', function () {
     $user = User::factory()->create();
     $category = ForumCategory::factory()->create();

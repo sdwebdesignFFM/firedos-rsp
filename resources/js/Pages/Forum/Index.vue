@@ -21,24 +21,17 @@
 
     function onChangedCategory(categorySlug: string) {
         if (categorySlug === 'all') {
-            router.visit('/forum');
+            router.visit(route('threads.index'));
         } else {
-            router.visit(`/forum/categories/${categorySlug}`);
+            router.visit(route('forumCategory.show', { forumCategory: categorySlug }));
         }
     }
 
     function search(searchString: string) {
         if (searchString === '') {
-            router.visit('/forum');
+            router.visit(route('threads.index'));
         } else {
-            router.visit(`/forum?search=${searchString}`);
-        }
-    }
-    function onFiltered(filter: string) {
-        if (filter === 'all') {
-            router.visit('/forum');
-        } else {
-            router.visit(`/forum?filter[${filter}]=1`);
+            router.visit(route('threads.index', { search: searchString }));
         }
     }
 </script>
@@ -49,7 +42,7 @@
         <ForumBreadcrumbs />
         <div class="flex gap-x-10">
             <aside class="hidden w-56 shrink-0 lg:block">
-                <ForumSideBar @create="active = true" @filter="onFiltered($event)" />
+                <ForumSideBar @create="active = true" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">
                 <ForumHeader

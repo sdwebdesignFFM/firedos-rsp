@@ -101,6 +101,7 @@
 <template>
     <section class="mb-8 grid grid-cols-12 gap-x-3">
         <div class="col-span-3 flex items-center">
+            <span class="mr-2 text-xs">Category:</span>
             <n-select
                 filterable
                 :options="categoryTitles"
@@ -108,7 +109,7 @@
                 v-model:value="selectedCategory"
                 @update:value="$emit('changedCategory', $event)">
             </n-select>
-            <button class="icon h-8 w-10 rounded text-gray-500 hover:bg-gray-200" @click="showModal = true">
+            <button class="icon ml-2 h-8 w-10 rounded text-gray-500 hover:bg-gray-200" @click="showModal = true">
                 <fa-icon :icon="['far', 'fa-cog']" />
             </button>
             <n-modal preset="dialog" transform-origin="center" v-model:show="showModal">

@@ -21,6 +21,14 @@
         }
     });
 
+    function filterBy(filter: string) {
+        if (filter === 'all') {
+            router.visit(route('threads.index'));
+        } else {
+            router.visit(route('threads.index', { filter: { [filter]: 1 } }));
+        }
+    }
+
     function follow() {
         router.post(
             route('threads.follow.store', props.thread?.id),
@@ -51,7 +59,7 @@
 
 <template>
     <div class="flex flex-col gap-y-3">
-        <template v-if="route().current('threads.index')">
+        <template v-if="route().current('threads.index') || route().current('forumCategory.show')">
             <n-button type="primary" :size="'large'" @click="$emit('create')">New Discussion</n-button>
         </template>
         <template v-else>
@@ -71,20 +79,20 @@
         <li
             class="flex cursor-pointer items-center rounded px-3 py-2 hover:bg-gray-200"
             :class="!activeFilter ? 'bg-gray-200' : 'hover:bg-gray-200'"
-            @click="$emit('filter', 'all')">
+            @click="filterBy('all')">
             <span class="mr-2 h-3 w-3" :class="!activeFilter ? 'bg-red-500' : 'bg-gray-200'"></span>All Threads
         </li>
         <li
             class="flex cursor-pointer items-center rounded px-3 py-2"
             :class="activeFilter === 'self-created' ? 'bg-gray-200' : 'hover:bg-gray-200'"
-            @click="$emit('filter', 'self-created')">
+            @click="filterBy('self-created')">
             <span class="mr-2 h-3 w-3" :class="activeFilter === 'self-created' ? 'bg-red-500' : 'bg-gray-200'"></span>My
             Threads
         </li>
         <li
             class="flex cursor-pointer items-center rounded px-3 py-2"
             :class="activeFilter === 'popular-all-time' ? 'bg-gray-200' : 'hover:bg-gray-200'"
-            @click="$emit('filter', 'popular-all-time')">
+            @click="filterBy('popular-all-time')">
             <span
                 class="mr-2 h-3 w-3"
                 :class="activeFilter === 'popular-all-time' ? 'bg-red-500' : 'bg-gray-200'"></span
