@@ -1,16 +1,21 @@
 <script setup lang="ts">
     import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue';
     import { ref, onMounted } from 'vue';
-    import { Link } from '@inertiajs/vue3';
+    import { Link, router } from '@inertiajs/vue3';
     import { User } from '../../../types/User';
-    import { NPagination, NProgress } from 'naive-ui';
+    import { NPagination, NProgress, NButton, useDialog, useMessage } from 'naive-ui';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
+    import UserSlideOver from './UserSlideOver.vue';
+    import Avatar from '../../../Components/Avatar.vue';
 
     const users = ref<User[]>([]);
     const page = ref(1);
     const limit = ref(7);
     const itemCount = ref(0);
+    const dialog = useDialog();
+    const message = useMessage();
+    const userSlideOver = ref<InstanceType<typeof UserSlideOver>>();
 
     onMounted(() => {
         fetchUsers();
@@ -35,22 +40,59 @@
         page.value = 1;
         fetchUsers();
     }
+
+    function openUserSlideOver() {
+        userSlideOver.value?.open();
+    }
+
+    function editUser(user: User) {
+        userSlideOver.value?.open(user);
+    }
+
+    function deleteUser(user: User) {
+        dialog.warning({
+            title: 'Delete user',
+            transformOrigin: 'center',
+            content: `Are you sure you want to delete ${user.name}?`,
+            positiveText: 'Delete',
+            positiveButtonProps: { type: 'primary', size: 'medium' },
+            negativeText: 'Cancel',
+            negativeButtonProps: { type: 'tertiary', size: 'medium' },
+            onPositiveClick: () => {
+                router.delete(route('users.destroy', user.id), {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        page.value = 1;
+                        fetchUsers();
+                        message.success('User deleted successfully.');
+                    },
+                });
+            },
+        });
+    }
 </script>
 
 <template>
+    <UserSlideOver ref="userSlideOver" />
+    <div class="mb-4 flex items-center justify-end">
+        <n-button type="primary" @click="openUserSlideOver">Create user</n-button>
+    </div>
     <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">
         <li v-for="user in users" :key="user.id" class="flex items-center justify-between gap-x-6 px-4 py-5">
-            <div class="min-w-0">
-                <div class="flex items-start gap-x-3">
-                    <p class="text-sm font-semibold leading-6 text-gray-900">{{ user.name }}</p>
-                    <p class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
-                        {{ user.email }}
-                    </p>
-                </div>
-                <div class="mt-1 flex items-center gap-x-2 text-xs leading-5 text-gray-500">
-                    <p class="whitespace-nowrap">
-                        Created on <time :datetime="user.created_at">{{ useDateFormat(user.created_at) }}</time>
-                    </p>
+            <div class="flex items-center gap-x-4">
+                <Avatar :user="user" />
+                <div class="min-w-0">
+                    <div class="flex items-start gap-x-3">
+                        <p class="text-sm font-semibold leading-6 text-gray-900">{{ user.name }}</p>
+                        <p class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
+                            {{ user.email }}
+                        </p>
+                    </div>
+                    <div class="mt-1 flex items-center gap-x-2 text-xs leading-5 text-gray-500">
+                        <p class="whitespace-nowrap">
+                            Created on <time :datetime="user.created_at">{{ useDateFormat(user.created_at) }}</time>
+                        </p>
+                    </div>
                 </div>
             </div>
 
@@ -65,12 +107,20 @@
                         >{{ useReadableFileSize(user.used_storage_volume) }} von 100MB</time
                     >
                 </p>
-                <Link
-                    as="a"
-                    :href="''"
-                    class="ml-6 hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
-                    >View user<span class="sr-only">, {{ user.name }}</span></Link
-                >
+                <div class="ml-6 flex items-center gap-x-3">
+                    <button
+                        class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                        @click="editUser(user)">
+                        <fa-icon :icon="['far', 'edit']" />
+                        <span class="sr-only">, {{ user.name }}</span>
+                    </button>
+                    <button
+                        class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                        @click="deleteUser(user)">
+                        <fa-icon :icon="['far', 'trash']" />
+                        <span class="sr-only">, {{ user.name }}</span>
+                    </button>
+                </div>
                 <Menu as="div" class="relative flex-none">
                     <MenuButton class="-m-2.5 block p-2.5 text-gray-500 hover:text-gray-900">
                         <span class="sr-only">Open options</span>

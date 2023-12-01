@@ -37,6 +37,7 @@ class User extends Authenticatable
         'password',
         'locale',
         'timezone',
+        'password_changed_at',
     ];
 
     /**
@@ -56,7 +57,8 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'locale' => LocaleType::class
+        'locale' => LocaleType::class,
+        'password_changed_at' => 'datetime',
     ];
 
     public function toSearchableArray(): array

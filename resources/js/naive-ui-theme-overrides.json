@@ -33,5 +33,14 @@
         "borderFocusPrimary": "#f20714",
         "borderDisabledPrimary": "#c4c4c4",
         "rippleColorPrimary": "#e30613"
+    },
+    "Tabs": {
+        "tabTextColorActiveLine": "#e30613FF",
+        "tabTextColorHoverLine": "#e30613FF",
+        "tabTextColorActiveBar": "#e30613FF",
+        "tabTextColorHoverBar": "#e30613FF",
+        "tabTextColorActiveCard": "#e30613FF",
+        "barColor": "#e30613FF",
+        "tabBorderColor": "rgba(229, 231, 235, 1)"
     }
 }
