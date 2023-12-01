@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Illuminate\Support\Str;
 
 class AuthenticationTest extends TestCase
 {
@@ -63,8 +64,8 @@ class AuthenticationTest extends TestCase
         $this->actingAs($user)
             ->put(route('password.update'), [
                 'current_password' => 'password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
+                'password' => $password = Str::password(8),
+                'password_confirmation' => $password,
             ])
             ->assertRedirect(route('dashboard'));
     }
