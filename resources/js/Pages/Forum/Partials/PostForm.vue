@@ -6,6 +6,7 @@
     import { useForm } from '@inertiajs/vue3';
     import { ForumPost } from '../../../types/forum-posts';
     import InputError from '../../../Components/InputError.vue';
+    import RichText from '../../../Components/Richtext/RichText.vue';
 
     const props = defineProps<{
         thread?: ForumThread;
@@ -121,18 +122,12 @@
                             <fa-icon :icon="['far', 'fa-times']" class="text-sm" />
                         </button>
                     </header>
-                    <section class="mt-4 border-b border-gray-200 pb-3">
-                        <n-input
-                            ref="inputRef"
-                            @keydown.esc="close()"
-                            v-model:value="form.body"
-                            type="textarea"
+                    <section class="mt-4 overflow-y-auto border-b border-gray-200 pb-3">
+                        <RichText
+                            v-model="form.body"
+                            @input="form.errors.body = ''"
                             placeholder="What are your thoughts?"
-                            required
-                            :autosize="{
-                                minRows: 5,
-                                maxRows: 10,
-                            }"></n-input>
+                            required />
                         <input-error class="mt-1" :message="form.errors.body" />
                     </section>
                     <footer class="flex items-center justify-end pt-6">

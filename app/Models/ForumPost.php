@@ -41,6 +41,15 @@ class ForumPost extends Model
         return $this->hasMany(ForumPost::class, 'parent_id');
     }
 
+    protected function strippedBody(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                return strip_tags($this->body);
+            }
+        );
+    }
+
     protected function excerpt(): Attribute
     {
         return Attribute::make(

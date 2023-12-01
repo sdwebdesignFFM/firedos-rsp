@@ -1,0 +1,130 @@
+<script setup lang="ts">
+    import { useForm } from '@inertiajs/vue3';
+    import SlideOver from '../../../Components/SlideOver.vue';
+    import { onMounted, ref } from 'vue';
+    import { NButton, NInput, NProgress } from 'naive-ui';
+    import InputLabel from '../../../Components/InputLabel.vue';
+    import InputError from '../../../Components/InputError.vue';
+    import { User } from '../../../types/User';
+    import Avatar from '../../../Components/Avatar.vue';
+    import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
+
+    const isOpen = ref(false);
+    const isEditMode = ref(false);
+    const userRef = ref<User | null>(null);
+
+    const form = useForm<Partial<User>>({
+        id: undefined,
+        name: '',
+        email: '',
+    });
+
+    function open(user?: User) {
+        if (user) {
+            form.id = user?.id;
+            form.name = user?.name;
+            form.email = user?.email;
+            userRef.value = user;
+            isEditMode.value = true;
+        }
+        isOpen.value = true;
+    }
+
+    function close() {
+        isOpen.value = false;
+    }
+
+    defineExpose({ isOpen, form, open, close });
+
+    onMounted(() => {
+        //
+    });
+
+    function submit() {
+        if (!isEditMode.value) {
+            create();
+        } else {
+            update();
+        }
+    }
+
+    function create() {
+        form.post(route('users.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                reset();
+            },
+        });
+    }
+
+    function update() {
+        form.put(route('users.update', form.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                reset();
+            },
+        });
+    }
+
+    function reset() {
+        form.reset();
+        isEditMode.value = false;
+        userRef.value = null;
+        close();
+    }
+</script>
+
+<template>
+    <SlideOver :isOpen="isOpen" @close="reset()">
+        <template #header-title>
+            <span v-if="!isEditMode">Create User</span>
+            <span v-else>Update User</span>
+        </template>
+        <div class="mb-4 flex items-center gap-x-4" v-if="isEditMode && userRef">
+            <Avatar :user="userRef" />
+            <p class="whitespace-nowrap">
+                Used storage volume
+                <n-progress
+                    type="line"
+                    :percentage="(100 / 100000000) * userRef.used_storage_volume"
+                    :show-indicator="false" />
+                <time :datetime="userRef.created_at"
+                    >{{ useReadableFileSize(userRef.used_storage_volume) }} von 100MB</time
+                >
+            </p>
+        </div>
+        <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
+            <div>
+                <InputLabel for="email" value="E-Mail" />
+                <n-input
+                    v-model:value="form.email"
+                    @update-value="form.errors.email = ''"
+                    type="text"
+                    placeholder="Enter Email..." />
+                <InputError class="mt-1" :message="form.errors.email" />
+            </div>
+            <div>
+                <InputLabel for="name" value="Name" />
+                <n-input
+                    v-model:value="form.name"
+                    @update-value="form.errors.name = ''"
+                    type="text"
+                    placeholder="Enter Name..." />
+                <InputError class="mt-1" :message="form.errors.name" />
+            </div>
+        </form>
+
+        <template #footer>
+            <n-button @click="reset()" :disabled="form.processing">Cancel</n-button>
+            <n-button
+                @click="submit()"
+                attr-type="submit"
+                type="primary"
+                :disabled="form.processing"
+                :loading="form.processing">
+                <span v-if="!isEditMode">Create</span>
+                <span v-else>Update</span>
+            </n-button>
+        </template>
+    </SlideOver>
+</template>

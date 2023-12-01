@@ -12,7 +12,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 
 
-Route::group(['middleware' => 'auth:sanctum'], function () {
+Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::get('/conversations', [ConversationController::class, 'index'])->name('conversations.index');
     Route::get('/conversations/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
     Route::post('/conversations', [ConversationController::class, 'store'])->name('conversations.store');
@@ -22,5 +22,5 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/conversations/{conversation}/messages/{message}', [MessageController::class, 'show'])->name('conversationMessages.show');
 
 
-    Route::get('/users', UserController::class)->name('users.index');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
 });

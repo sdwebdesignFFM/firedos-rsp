@@ -34,7 +34,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'password.check'])->group(function () {
     Route::redirect('/', '/dashboard');
     // Dashboard
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
@@ -150,8 +150,16 @@ Route::middleware('auth')->group(function () {
         ->name('folders.shares.upsert');
 
     // User Search
-    Route::get('/users/search', UserController::class)
+    Route::get('/users/search', [UserController::class, 'index'])
         ->name('users.search.index');
+
+    // Users
+    Route::post('/users', [UserController::class, 'store'])
+        ->name('users.store');
+    Route::put('/users/{user}', [UserController::class, 'update'])
+        ->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])
+        ->name('users.destroy');
 
     // Calendar
     Route::get('/calendar', [CalendarController::class, 'index'])

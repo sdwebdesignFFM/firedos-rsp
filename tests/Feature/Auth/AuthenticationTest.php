@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Illuminate\Support\Str;
 
 class AuthenticationTest extends TestCase
 {
@@ -41,5 +42,31 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertGuest();
+    }
+
+    public function test_user_gets_redirected_if_new_password_is_required(): void
+    {
+        $user = User::factory()->create([
+            'password_changed_at' => null,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('change-password'));
+    }
+
+    public function test_user_have_to_change_password_after_first_login(): void
+    {
+        $user = User::factory()->create([
+            'password_changed_at' => null,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('password.update'), [
+                'current_password' => 'password',
+                'password' => $password = Str::password(8),
+                'password_confirmation' => $password,
+            ])
+            ->assertRedirect(route('dashboard'));
     }
 }

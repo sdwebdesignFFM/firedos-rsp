@@ -1,36 +1,36 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+    import InputError from '@/Components/InputError.vue';
+    import InputLabel from '@/Components/InputLabel.vue';
+    import PrimaryButton from '@/Components/PrimaryButton.vue';
+    import TextInput from '@/Components/TextInput.vue';
+    import { useForm } from '@inertiajs/vue3';
+    import { ref } from 'vue';
 
-const passwordInput = ref<HTMLInputElement | null>(null);
-const currentPasswordInput = ref<HTMLInputElement | null>(null);
+    const passwordInput = ref<HTMLInputElement | null>(null);
+    const currentPasswordInput = ref<HTMLInputElement | null>(null);
 
-const form = useForm({
-    current_password: '',
-    password: '',
-    password_confirmation: '',
-});
-
-const updatePassword = () => {
-    form.put(route('password.update'), {
-        preserveScroll: true,
-        onSuccess: () => form.reset(),
-        onError: () => {
-            if (form.errors.password) {
-                form.reset('password', 'password_confirmation');
-                passwordInput.value?.focus();
-            }
-            if (form.errors.current_password) {
-                form.reset('current_password');
-                currentPasswordInput.value?.focus();
-            }
-        },
+    const form = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
     });
-};
+
+    const updatePassword = () => {
+        form.put(route('password.update'), {
+            preserveScroll: true,
+            onSuccess: () => form.reset(),
+            onError: () => {
+                if (form.errors.password) {
+                    form.reset('password', 'password_confirmation');
+                    passwordInput.value?.focus();
+                }
+                if (form.errors.current_password) {
+                    form.reset('current_password');
+                    currentPasswordInput.value?.focus();
+                }
+            },
+        });
+    };
 </script>
 
 <template>
@@ -39,7 +39,8 @@ const updatePassword = () => {
             <h2 class="text-lg font-medium text-gray-900">Update Password</h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                Ensure your account is using a long, random password to stay secure.
+                Please choose a new password. Your password must be at least <strong>8 characters</strong> long and
+                contain at least <strong>1 number</strong> and <strong>1 special character</strong>.
             </p>
         </header>
 
