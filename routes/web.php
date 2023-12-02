@@ -27,6 +27,7 @@ use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\OrderSummaryController;
 use App\Http\Controllers\PinnedStickyNoteController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -160,6 +161,9 @@ Route::middleware(['auth', 'password.check'])->group(function () {
         ->name('users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])
         ->name('users.destroy');
+
+    Route::post('/users/{user}/reset-password', ResetPasswordController::class)
+        ->name('users.reset-password');
 
     // Calendar
     Route::get('/calendar', [CalendarController::class, 'index'])

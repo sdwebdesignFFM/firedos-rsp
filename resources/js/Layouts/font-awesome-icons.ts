@@ -51,6 +51,7 @@ import {
     faRepeat,
     faCaretDown,
     faHeart,
+    faKey,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -195,6 +196,7 @@ const icons = [
     fasFaHeartBroken,
     faHeart,
     fasFaHeart,
+    faKey,
 ];
 
 library.add(...icons);

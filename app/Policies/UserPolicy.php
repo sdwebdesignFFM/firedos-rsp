@@ -65,4 +65,13 @@ class UserPolicy
     {
         //
     }
+
+    /**
+     * Determine whether the user can reset other users' passwords.
+     */
+    public function resetPassword(User $user, User $model): bool
+    {
+        // TODO
+        return true;
+    }
 }
