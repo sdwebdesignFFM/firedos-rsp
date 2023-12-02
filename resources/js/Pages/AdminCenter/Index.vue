@@ -2,8 +2,9 @@
     import CalendarList from './Partials/CalendarList.vue';
     import SectionHeading from '@/Layouts/SectionHeading.vue';
     import { Head } from '@inertiajs/vue3';
-    import { NTabs, NTabPane } from 'naive-ui';
+    import { NTabs, NTabPane, TabsInst } from 'naive-ui';
     import UserList from './Partials/UserList.vue';
+    import { onMounted, ref, nextTick } from 'vue';
 
     const navigation = [
         { label: 'Calendars', key: 'calendars', component: CalendarList },
@@ -14,9 +15,20 @@
         // { label: 'Integrations', key: 'integrations' },
     ];
 
+    const tabsInstRef = ref<TabsInst | null>(null);
+    const currentTab = ref('calendars');
+
+    onMounted(() => {
+        const fragment = window.location.hash.substr(1);
+        if (fragment) {
+            currentTab.value = fragment;
+            nextTick(() => tabsInstRef.value?.syncBarPosition());
+        }
+    });
+
     function handleUpdateValue(value: string) {
-        // create component for each tab with vue3
-        // if (value === 'calendars') {
+        currentTab.value = value;
+        window.location.hash = value;
     }
 </script>
 
@@ -25,7 +37,7 @@
     <div>
         <main class="container mx-auto sm:px-6 lg:px-8">
             <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Admin Center" />
-            <n-tabs type="line" animated @update:value="handleUpdateValue">
+            <n-tabs ref="tabs" type="line" animated v-model:value="currentTab" @update:value="handleUpdateValue">
                 <n-tab-pane :name="navigationItem.key" :tab="navigationItem.label" v-for="navigationItem in navigation">
                     <component :is="navigationItem.component"></component>
                 </n-tab-pane>

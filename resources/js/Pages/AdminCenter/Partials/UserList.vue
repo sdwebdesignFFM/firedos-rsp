@@ -3,15 +3,17 @@
     import { ref, onMounted } from 'vue';
     import { Link, router } from '@inertiajs/vue3';
     import { User } from '../../../types/User';
-    import { NPagination, NProgress, NButton, useDialog, useMessage } from 'naive-ui';
+    import { NPagination, NProgress, NButton, useDialog, useMessage, NInput } from 'naive-ui';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
     import UserSlideOver from './UserSlideOver.vue';
     import Avatar from '../../../Components/Avatar.vue';
+    import { debounce } from 'lodash';
 
     const users = ref<User[]>([]);
     const page = ref(1);
     const limit = ref(7);
+    const searchString = ref('');
     const itemCount = ref(0);
     const dialog = useDialog();
     const message = useMessage();
@@ -23,7 +25,14 @@
 
     function fetchUsers() {
         window.axios
-            .get(route('users.index', { limit: limit.value, page: page.value, withUsedStorageVolume: true }))
+            .get(
+                route('users.index', {
+                    limit: limit.value,
+                    page: page.value,
+                    withUsedStorageVolume: true,
+                    q: searchString.value,
+                })
+            )
             .then((response) => {
                 users.value = response.data.data;
                 itemCount.value = response.data.meta.total;
@@ -34,6 +43,13 @@
         page.value = newPage;
         fetchUsers();
     }
+
+    const search = debounce(() => {
+        console.log('search');
+
+        page.value = 1;
+        fetchUsers();
+    }, 500);
 
     function changeLimit(newLimit: number) {
         limit.value = newLimit;
@@ -74,7 +90,12 @@
 
 <template>
     <UserSlideOver ref="userSlideOver" />
-    <div class="mb-4 flex items-center justify-end">
+    <div class="mb-4 flex items-center justify-between">
+        <div class="w-96">
+            <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">
+                <template #prefix> <fa-icon :icon="['far', 'search']" /> </template>
+            </n-input>
+        </div>
         <n-button type="primary" @click="openUserSlideOver">Create user</n-button>
     </div>
     <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">

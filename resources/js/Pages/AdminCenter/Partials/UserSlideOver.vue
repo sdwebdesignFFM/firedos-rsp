@@ -1,8 +1,8 @@
 <script setup lang="ts">
-    import { useForm } from '@inertiajs/vue3';
+    import { Link, router, useForm } from '@inertiajs/vue3';
     import SlideOver from '../../../Components/SlideOver.vue';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NProgress } from 'naive-ui';
+    import { NButton, NInput, NProgress, useDialog } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import { User } from '../../../types/User';
@@ -12,6 +12,7 @@
     const isOpen = ref(false);
     const isEditMode = ref(false);
     const userRef = ref<User | null>(null);
+    const dialog = useDialog();
 
     const form = useForm<Partial<User>>({
         id: undefined,
@@ -26,6 +27,7 @@
             form.email = user?.email;
             userRef.value = user;
             isEditMode.value = true;
+            console.log(userRef.value?.id);
         }
         isOpen.value = true;
     }
@@ -62,6 +64,30 @@
             preserveScroll: true,
             onSuccess: () => {
                 reset();
+            },
+        });
+    }
+
+    function resetPassword(user: User | null) {
+        dialog.warning({
+            title: 'Reset password',
+            transformOrigin: 'center',
+            content: `Are you sure you want to send a password reset link to ${form.email}?`,
+            positiveText: 'Send',
+            positiveButtonProps: { type: 'primary', size: 'medium' },
+            negativeText: 'Cancel',
+            negativeButtonProps: { type: 'tertiary', size: 'medium' },
+            onPositiveClick: () => {
+                router.post(
+                    route('users.reset-password', user?.id),
+                    {},
+                    {
+                        preserveScroll: true,
+                        onSuccess: () => {
+                            reset();
+                        },
+                    }
+                );
             },
         });
     }
@@ -111,6 +137,12 @@
                     type="text"
                     placeholder="Enter Name..." />
                 <InputError class="mt-1" :message="form.errors.name" />
+            </div>
+            <div v-if="isEditMode">
+                <button class="text-sm text-blue-500 hover:underline" @click="resetPassword(userRef)">
+                    <fa-icon class="mr-2" :icon="['far', 'key']" />
+                    <span>Send Password Reset Link</span>
+                </button>
             </div>
         </form>
 

@@ -62,6 +62,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->actingAs($user)
+            ->from(route('admin-center.index'))
             ->put(route('password.update'), [
                 'current_password' => 'password',
                 'password' => $password = Str::password(8),
