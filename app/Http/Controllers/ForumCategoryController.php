@@ -29,6 +29,7 @@ class ForumCategoryController extends Controller
                     ->get()
             ),
             'categories' => ForumCategory::latest()->get(),
+            'activeCategory' => $forumCategory,
         ]);
     }
 

@@ -27,6 +27,7 @@
     <SectionHeading
         class="w-full shrink-0 border-b border-gray-200 pb-4"
         :title="title ?? 'Shop'"
+        :link="route('products.index')"
         :sub-title="subTitle">
         <n-popover trigger="click" placement="bottom-end">
             <template #trigger>
