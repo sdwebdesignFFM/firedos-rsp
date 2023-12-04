@@ -15,7 +15,7 @@ class ForumCategoryController extends Controller
     {
         $category = ForumCategory::create($request->validated());
 
-        return to_route('forumCategory.show', $category);
+        return to_route('forum-categories.show', $category);
     }
 
     public function show(ForumCategory $forumCategory)

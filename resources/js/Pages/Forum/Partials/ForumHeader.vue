@@ -65,7 +65,7 @@
     }
 
     function createCategory() {
-        form.post(route('categories.store'), {
+        form.post(route('forum-categories.store'), {
             preserveScroll: true,
             onSuccess: () => {
                 showModal.value = false;
@@ -90,7 +90,7 @@
                 size: 'medium',
             },
             onPositiveClick: () => {
-                form.delete(route('categories.destroy', category.id), {
+                form.delete(route('forum-categories.destroy', category.id), {
                     preserveScroll: true,
                     onSuccess: () => {
                         showModal.value = false;

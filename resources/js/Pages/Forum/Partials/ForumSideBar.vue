@@ -81,7 +81,7 @@
 
 <template>
     <div class="flex flex-col gap-y-3">
-        <template v-if="route().current('threads.index') || route().current('forumCategory.show')">
+        <template v-if="route().current('threads.index') || route().current('forum-categories.show')">
             <n-button type="primary" :size="'large'" @click="$emit('create')">New Discussion</n-button>
         </template>
         <template v-else>

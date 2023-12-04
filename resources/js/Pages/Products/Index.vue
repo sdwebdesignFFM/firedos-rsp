@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { Head, Link, router } from '@inertiajs/vue3';
-    import { ref } from 'vue';
+    import { ref, watch } from 'vue';
     import {
         Dialog,
         DialogPanel,
@@ -19,6 +19,7 @@
     import ShopHeader from './Partials/ShopHeader.vue';
     import { useCurrency } from '../../Composables/useCurrency';
     import ProductSlideOver from './Partials/ProductSlideOver.vue';
+    import ProductCategoryModal from './Partials/ProductCategoryModal.vue';
 
     const props = defineProps<{
         products: BackendResource<Product[]>;
@@ -28,6 +29,7 @@
 
     const mobileFiltersOpen = ref(false);
     const productSlideOverRef = ref<InstanceType<typeof ProductSlideOver>>();
+    const productCategoryModalRef = ref<InstanceType<typeof ProductCategoryModal>>();
     const breadcrumbs = [{ id: 1, name: 'Shop', href: '#' }];
     const filters = ref<any[]>([]);
     const activeCategoryFilters = ref<string[]>([]);
@@ -38,7 +40,19 @@
         setFilters();
     });
 
+    watch(
+        () => props.productCategories.data,
+        () => {
+            setFilters();
+        }
+    );
+
     function setFilters() {
+        filters.value = [];
+        setCategoryFilter();
+    }
+
+    function setCategoryFilter() {
         filters.value.push({
             id: 'category',
             name: 'Categories',
@@ -67,6 +81,10 @@
     function openProductSlideOver() {
         productSlideOverRef.value?.open();
     }
+
+    function openCategoryModal() {
+        productCategoryModalRef.value?.open();
+    }
 </script>
 <template>
     <Head title="Shop" />
@@ -84,9 +102,9 @@
                         <fa-icon :icon="['fas', 'plus']" class="mr-2" />
                         <span>New Product</span>
                     </n-button>
-                    <n-button size="large">
-                        <fa-icon :icon="['fas', 'plus']" class="mr-2" />
-                        <span>New Category</span>
+                    <n-button size="large" @click="openCategoryModal()">
+                        <fa-icon :icon="['far', 'edit']" class="mr-2" />
+                        <span>Manage Categories</span>
                     </n-button>
                 </div>
                 <div class="mt-6 hidden lg:block">
@@ -238,5 +256,6 @@
             </section>
         </div>
     </div>
-    <ProductSlideOver ref="productSlideOverRef" />
+    <ProductCategoryModal ref="productCategoryModalRef" :categories="productCategories.data" />
+    <ProductSlideOver ref="productSlideOverRef" :categories="productCategories.data" />
 </template>

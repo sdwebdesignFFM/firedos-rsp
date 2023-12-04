@@ -16,7 +16,7 @@ it('should list events for a calendar', function () {
 });
 
 it('should create an event for a calendar', function () {
-    Carbon::setTestNow();
+    Carbon::setTestNow(now());
 
     $user = User::factory()->create();
     $calendar = Calendar::factory()->create();

@@ -139,7 +139,7 @@
                 <InputError class="mt-1" :message="form.errors.name" />
             </div>
             <div v-if="isEditMode">
-                <button class="text-sm text-blue-500 hover:underline" @click="resetPassword(userRef)">
+                <button class="text-sm text-gray-700 hover:underline" @click="resetPassword(userRef)">
                     <fa-icon class="mr-2" :icon="['far', 'key']" />
                     <span>Send Password Reset Link</span>
                 </button>

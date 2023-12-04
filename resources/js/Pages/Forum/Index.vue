@@ -24,7 +24,7 @@
         if (categorySlug === 'all') {
             router.visit(route('threads.index'));
         } else {
-            router.visit(route('forumCategory.show', { forumCategory: categorySlug }));
+            router.visit(route('forum-categories.show', { forumCategory: categorySlug }));
         }
     }
     const search = debounce(onSearch, 500);

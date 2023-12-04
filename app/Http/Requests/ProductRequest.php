@@ -23,6 +23,7 @@ class ProductRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string'],
+            'category_id' => ['required', 'exists:product_categories,id'],
             'description' => ['nullable', 'string'],
             // TODO: should be 0 if is_internal or is_digital is true
             'price' => ['required', 'numeric', 'min:0'],

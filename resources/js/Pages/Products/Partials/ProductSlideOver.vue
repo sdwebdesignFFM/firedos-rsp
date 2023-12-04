@@ -1,9 +1,9 @@
 <script setup lang="ts">
-    import { ref } from 'vue';
+    import { ref, onMounted } from 'vue';
     import SlideOver from '../../../Components/SlideOver.vue';
     import { Product } from '../../../types/product';
     import { useForm } from '@inertiajs/vue3';
-    import { NButton, NInput, NInputNumber, NUpload, NRadioButton, NRadioGroup } from 'naive-ui';
+    import { NButton, NInput, NInputNumber, NUpload, NRadioButton, NRadioGroup, NSelect } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import Counter from '../../../Components/Product/Counter.vue';
@@ -11,7 +11,13 @@
     import FileIcon from '../../Folders/Partials/FileIcon.vue';
     import { File } from '../../../types/file';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
+    import { ProductCategory } from '../../../types/productCategory';
 
+    const props = defineProps<{
+        categories?: ProductCategory[];
+    }>();
+
+    const categoryOptions = ref<{ label: string; value: number }[]>([]);
     const isOpen = ref(false);
     const isEditMode = ref(false);
     const product = ref<Product | null>(null);
@@ -20,6 +26,7 @@
 
     const form = useForm<Omit<Product, 'created_at' | 'updated_at'>>({
         id: undefined,
+        category_id: undefined,
         name: '',
         description: '',
         price: 0,
@@ -29,6 +36,14 @@
         file_id: undefined,
         featured_image: undefined,
         gallery_images: [],
+    });
+
+    onMounted(() => {
+        categoryOptions.value =
+            props.categories?.map((category) => ({
+                label: category.name,
+                value: category.id,
+            })) ?? [];
     });
 
     function open(product?: Product) {
@@ -120,6 +135,17 @@
                     type="text"
                     placeholder="Enter Product Name..." />
                 <InputError class="mt-1" :message="form.errors.name" />
+            </div>
+
+            <div>
+                <InputLabel for="category_id" value="Category" />
+                <n-select
+                    v-model:value="form.category_id"
+                    :options="categoryOptions"
+                    filterable
+                    placeholder="Select Category..."
+                    required />
+                <InputError class="mt-1" :message="form.errors.category_id" />
             </div>
 
             <div>
