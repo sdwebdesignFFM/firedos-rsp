@@ -5,7 +5,7 @@
     import ImageUpload from '../../../../Components/ImageUpload.vue';
     import InputLabel from '../../../../Components/InputLabel.vue';
     import RichText from '../../../../Components/Richtext/RichText.vue';
-    import { NSwitch, NRadioButton, NRadioGroup, NButton, NInput } from 'naive-ui';
+    import { NSwitch, NRadioButton, NRadioGroup, NButton, NInput, useDialog } from 'naive-ui';
     import { ref } from 'vue';
     import { StickyNote } from '../../../../types/sticky-note';
     import LocaleSelect from './LocaleSelect.vue';
@@ -17,6 +17,7 @@
 
     const isOpenRef = ref(false);
     const isEditMode = ref(false);
+    const dialog = useDialog();
 
     const colorPresets = ref<{ label: string; value: string }[]>([
         { label: 'White', value: 'bg-white' },
@@ -57,10 +58,17 @@
                 },
                 {
                     onBefore: () => {
+                        dialog.info({
+                            transformOrigin: 'center',
+                            closable: false,
+                            title: 'Updating Post',
+                            content: 'This can take a while. We need to translate your text into other languages.',
+                        });
                         form.processing = true;
                     },
                     preserveScroll: true,
                     onSuccess: () => {
+                        dialog.destroyAll();
                         emit('created', form.type);
                         form.processing = false;
                         form.errors = {};
@@ -77,7 +85,16 @@
         } else {
             form.post(route('sticky-notes.store', props.boardId), {
                 preserveScroll: true,
+                onBefore: () => {
+                    dialog.info({
+                        transformOrigin: 'center',
+                        closable: false,
+                        title: 'Creating Post',
+                        content: 'This can take a while. We need to translate your text into other languages.',
+                    });
+                },
                 onSuccess: () => {
+                    dialog.destroyAll();
                     emit('created', form.type);
                     reset();
                 },
@@ -104,6 +121,10 @@
         isEditMode.value = false;
         form.reset();
     }
+
+    function showModal() {}
+
+    function hideModal() {}
 </script>
 
 <template>

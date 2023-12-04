@@ -15,6 +15,7 @@
     const props = defineProps<{
         threads: BackendResource<ForumThread[]>;
         categories: ForumCategory[];
+        activeCategory?: ForumCategory;
     }>();
     const emit = defineEmits<{}>();
 
@@ -57,7 +58,7 @@
 <template>
     <Head title="Forum" />
     <div class="container mx-auto sm:px-6 lg:px-8">
-        <ForumBreadcrumbs />
+        <ForumBreadcrumbs :category="activeCategory" />
         <div class="flex gap-x-10">
             <aside class="hidden w-56 shrink-0 lg:block">
                 <ForumSideBar @create="active = true" />
