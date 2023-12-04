@@ -12,3 +12,45 @@ it('should list all product categories', function () {
         ->get(route('product-categories.index'))
         ->assertOk();
 })->todo();
+
+it('should create product category', function () {
+    $user = User::factory()->create();
+    $data = [
+        'name' => 'Test Category',
+    ];
+
+    $this->actingAs($user)
+        ->post(route('product-categories.store', $data))
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('product_categories', [
+        'name' => $data['name'],
+    ]);
+});
+
+it('should update product category', function () {
+    $user = User::factory()->create();
+    $productCategory = ProductCategory::factory()->create();
+    $data = [
+        'name' => 'Test Category',
+    ];
+
+    $this->actingAs($user)
+        ->put(route('product-categories.update', $productCategory->id), $data)
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('product_categories', [
+        'name' => $data['name'],
+    ]);
+});
+
+it('should delete product category', function () {
+    $user = User::factory()->create();
+    $productCategory = ProductCategory::factory()->create();
+
+    $this->actingAs($user)
+        ->delete(route('product-categories.destroy', $productCategory))
+        ->assertRedirect();
+
+    $this->assertModelMissing($productCategory);
+});

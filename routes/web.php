@@ -26,6 +26,7 @@ use App\Http\Controllers\LikeController;
 use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\OrderSummaryController;
 use App\Http\Controllers\PinnedStickyNoteController;
+use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\StickyNoteCommentController;
@@ -92,11 +93,11 @@ Route::middleware(['auth', 'password.check'])->group(function () {
 
     // Forum Category
     Route::get('/forum/categories/{forumCategory:slug}', [ForumCategoryController::class, 'show'])
-        ->name('forumCategory.show');
+        ->name('forum-categories.show');
     Route::post('forum-categories', [ForumCategoryController::class, 'store'])
-        ->name('categories.store');
+        ->name('forum-categories.store');
     Route::delete('forum-categories/{forumCategory}', [ForumCategoryController::class, 'destroy'])
-        ->name('categories.destroy');
+        ->name('forum-categories.destroy');
 
     // Forum Posts
     Route::post('/forum/{forumThread}/posts', [ForumPostController::class, 'store'])
@@ -194,6 +195,14 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Marketing WebShop
     Route::resource('products', ProductController::class)
         ->only(['index', 'store', 'show', 'update', 'destroy']);
+
+    // Product Categories
+    Route::post('product-categories', [ProductCategoryController::class, 'store'])
+        ->name('product-categories.store');
+    Route::put('product-categories/{productCategory}', [ProductCategoryController::class, 'update'])
+        ->name('product-categories.update');
+    Route::delete('product-categories/{productCategory}', [ProductCategoryController::class, 'destroy'])
+        ->name('product-categories.destroy');
 
     // Order Items (Assign Products to OrdersItem/Order)
     Route::post('/order-items', [OrderItemController::class, 'store'])

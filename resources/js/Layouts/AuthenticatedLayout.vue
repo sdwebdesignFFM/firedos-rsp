@@ -30,7 +30,7 @@
                     <!-- Navigation -->
                     <MobileSidebar :open="open" @update:open="open = $event"></MobileSidebar>
                     <DesktopSidebar></DesktopSidebar>
-                    <div class="h-full lg:pl-72">
+                    <div class="h-full overflow-y-auto lg:pl-72">
                         <MainHeader :open="open" @update:open="open = $event"></MainHeader>
 
                         <!-- Page Content -->

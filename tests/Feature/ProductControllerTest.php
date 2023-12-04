@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
@@ -25,10 +27,12 @@ it('can list products', function () {
 
 it('can store a product', function () {
     $user = User::factory()->create();
+    $productCategory = ProductCategory::factory()->create();
 
     Storage::fake();
     $data = [
         'name' => 'Test Product',
+        'category_id' => $productCategory->id,
         'description' => 'Test Description',
         'price' => 10.50,
         'quantity' => 10,
@@ -48,6 +52,11 @@ it('can store a product', function () {
     $this->assertDatabaseHas('products', [
         'name' => $data['name'],
         'is_internal' => $data['is_internal'],
+    ]);
+
+    $this->assertDatabaseHas('product_product_category', [
+        'product_id' => Product::first()->id,
+        'product_category_id' => $data['category_id'],
     ]);
 
     $this->assertDatabaseHas('media', [
@@ -81,9 +90,11 @@ it('can show a product', function () {
 it('can update a product', function () {
     $user = User::factory()->create();
     $product = Product::factory()->create();
+    $productCategory = ProductCategory::factory()->create();
 
     $data = [
         'name' => 'Test Product',
+        'category_id' => $productCategory->id,
         'description' => 'Test Description',
         'is_digital' => false,
         'is_internal' => false,
@@ -98,6 +109,11 @@ it('can update a product', function () {
     $this->assertDatabaseHas('products', [
         'id' => $product->id,
         'name' => $data['name'],
+    ]);
+
+    $this->assertDatabaseHas('product_product_category', [
+        'product_id' => $product->id,
+        'product_category_id' => $data['category_id'],
     ]);
 });
 

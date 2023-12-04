@@ -20,15 +20,13 @@ class ProductCategoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'unique:product_categories'],
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(ProductCategory $productCategory)
-    {
-        //
+        ProductCategory::create($validated);
+
+        return back();
     }
 
     /**
@@ -36,7 +34,13 @@ class ProductCategoryController extends Controller
      */
     public function update(Request $request, ProductCategory $productCategory)
     {
-        //
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'unique:product_categories,name,' . $productCategory->id],
+        ]);
+
+        $productCategory->update($validated);
+
+        return back();
     }
 
     /**
@@ -44,6 +48,8 @@ class ProductCategoryController extends Controller
      */
     public function destroy(ProductCategory $productCategory)
     {
-        //
+        $productCategory->delete();
+
+        return back();
     }
 }

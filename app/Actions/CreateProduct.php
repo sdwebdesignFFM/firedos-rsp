@@ -33,6 +33,10 @@ class CreateProduct
                     ->toMediaCollection('gallery');
             }
 
+            if ($request->filled('category_id')) {
+                $product->productCategories()->attach($request->safe()->category_id);
+            }
+
             return $product;
         });
     }

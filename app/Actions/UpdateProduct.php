@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 class UpdateProduct
@@ -23,6 +24,7 @@ class UpdateProduct
 
             $this->updateFeaturedImage($request, $product);
             $this->updateGalleryImages($request, $product);
+            $this->updateCategory($request, $product);
 
             return $product;
         });
@@ -44,5 +46,14 @@ class UpdateProduct
             $product->addMediaFromRequest('galleryImages')
                 ->toMediaCollection('gallery');
         }
+    }
+
+    private function updateCategory(ProductRequest $request, Product $product)
+    {
+        throw_unless($request->filled('category_id'), ValidationException::withMessages([
+            'category_id' => 'The category field is required.',
+        ]));
+
+        $product->productCategories()->sync($request->category_id);
     }
 }
