@@ -25,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(DeepLService::class, function () {
             return new DeepLService(config('services.deepl.key'));
         });
+
+        if ($this->app->environment('local')) {
+            $this->app->register(\Laravel\Telescope\TelescopeServiceProvider::class);
+            $this->app->register(TelescopeServiceProvider::class);
+        }
     }
 
     /**
