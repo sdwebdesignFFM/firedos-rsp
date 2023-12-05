@@ -70,6 +70,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function userSettings(): HasMany
+    {
+        return $this->hasMany(UserSetting::class);
+    }
+
     public function conversations(): BelongsToMany
     {
         return $this->belongsToMany(Conversation::class);

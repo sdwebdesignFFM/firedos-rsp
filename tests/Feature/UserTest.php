@@ -12,6 +12,17 @@ use App\Models\Message;
 use App\Models\Order;
 use App\Models\Share;
 use App\Models\User;
+use App\Models\UserSetting;
+
+it('has user settings', function () {
+    $user = User::factory()->create();
+    UserSetting::factory()->create([
+        'user_id' => $user->id,
+    ]);
+
+    expect($user->userSettings)->toHaveCount(1)
+        ->first()->toBeInstanceOf(UserSetting::class);
+});
 
 it('has many messages', function () {
     $user = User::factory()->create();
