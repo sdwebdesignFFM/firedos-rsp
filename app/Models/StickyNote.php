@@ -71,12 +71,16 @@ class StickyNote extends Model implements HasMedia
 
     public function pin()
     {
-        $this->update(['is_pinned' => true]);
+        $this->withoutEvents(function () {
+            $this->update(['is_pinned' => true]);
+        });
     }
 
     public function unpin()
     {
-        $this->update(['is_pinned' => false]);
+        $this->withoutEvents(function () {
+            $this->update(['is_pinned' => false]);
+        });
     }
 
     public function imageUrl(): Attribute
