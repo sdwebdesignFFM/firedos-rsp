@@ -6,16 +6,27 @@
     import { NConfigProvider, NThemeEditor, NDialogProvider, NMessageProvider } from 'naive-ui';
     import naiveUiTheme from '../naive-ui-theme-overrides.json';
     import Conversations from '../Components/Chat/Conversations.vue';
-    import { provide } from 'vue';
+    import { provide, computed } from 'vue';
+    import { usePage } from '@inertiajs/vue3';
+    import { UserSetting } from '../types/user-setting';
 
     const themeOverrides = naiveUiTheme;
 
     const open = ref(false);
+    const page = usePage();
     const isActiveInlayDrawer = ref(false);
 
     function toggleInlayDrawer(isActive: boolean) {
         isActiveInlayDrawer.value = isActive;
     }
+
+    const hasSmallSidebar = computed(() => {
+        return !!(
+            page.props.auth.user.user_settings?.find(
+                (setting: UserSetting) => setting.key === 'hasCollapsedLeftSidebar'
+            )?.value ?? false
+        );
+    });
 
     provide('toggleInlayDrawer', toggleInlayDrawer);
     provide('isActiveInlayDrawer', isActiveInlayDrawer);
@@ -29,8 +40,10 @@
                 <div class="h-full">
                     <!-- Navigation -->
                     <MobileSidebar :open="open" @update:open="open = $event"></MobileSidebar>
-                    <DesktopSidebar></DesktopSidebar>
-                    <div class="h-full overflow-y-auto lg:pl-72">
+                    <DesktopSidebar :hasSmallSidebar="hasSmallSidebar" />
+                    <div
+                        class="h-full overflow-y-auto transition-all duration-150"
+                        :class="hasSmallSidebar ? 'lg:pl-16' : 'lg:pl-72'">
                         <MainHeader :open="open" @update:open="open = $event"></MainHeader>
 
                         <!-- Page Content -->

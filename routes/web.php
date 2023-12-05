@@ -33,6 +33,7 @@ use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserSettingController;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -166,6 +167,9 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::post('/users/{user}/reset-password', ResetPasswordController::class)
         ->name('users.reset-password');
 
+    // User Settings
+    Route::post('/user-settings', [UserSettingController::class, 'store'])
+        ->name('user-settings.store');
     // Calendar
     Route::get('/calendar', [CalendarController::class, 'index'])
         ->name('calendars.index');
