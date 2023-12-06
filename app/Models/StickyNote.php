@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -20,6 +21,7 @@ class StickyNote extends Model implements HasMedia
     use InteractsWithMedia;
     use Commentable;
     use Likeable;
+    use Searchable;
     use Translatable;
 
     protected $guarded = [];
@@ -34,6 +36,15 @@ class StickyNote extends Model implements HasMedia
         'type' => StickyNoteType::class,
         'locale' => LocaleType::class,
     ];
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'body' => $this->body,
+        ];
+    }
 
     protected $translatableFields = ['title', 'body'];
 
@@ -111,5 +122,21 @@ class StickyNote extends Model implements HasMedia
     public function scopePinnedFirst(Builder $query)
     {
         $query->orderByDesc('is_pinned');
+    }
+
+    public function scopeSearch(Builder $query, string $searchString)
+    {
+        $ids = self::search($searchString)
+            // ->when($withTrashed, fn ($query) => $query->withTrashed())
+            ->get()
+            ->pluck('id')
+            ->toArray();
+
+        $orders = array_map(function ($item) {
+            return "id = {$item} desc";
+        }, $ids);
+        $rawOrder = implode(', ', $orders);
+
+        return $query->whereIn('id', $ids)->orderByRaw($rawOrder);
     }
 }

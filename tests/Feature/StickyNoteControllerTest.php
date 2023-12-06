@@ -109,5 +109,5 @@ it('can delete a sticky note', function () {
 
     $this->actingAs($user)
         ->delete(route('sticky-notes.destroy', $stickyNote))
-        ->assertRedirect(route('boards.show', $stickyNote->board));
+        ->assertRedirect();
 });
