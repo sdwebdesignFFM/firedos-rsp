@@ -29,6 +29,9 @@ class StickyNoteController extends Controller
                 'created_at', 'updated_at',
             ])
             ->where('board_id', $board->id)
+            ->when($request->q, function ($query, $value) {
+                $query->search($value);
+            })
             ->paginate($request->limit ?? 12)
             ->withQueryString();
 
@@ -72,6 +75,6 @@ class StickyNoteController extends Controller
     {
         $stickyNote->delete();
 
-        return to_route('boards.show', $stickyNote->board);
+        return back();
     }
 }

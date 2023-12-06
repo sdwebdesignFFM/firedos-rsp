@@ -13,7 +13,7 @@
     const props = defineProps<{
         boardId: number;
     }>();
-    const emit = defineEmits(['created']);
+    const emit = defineEmits(['created', 'updated']);
 
     const isOpenRef = ref(false);
     const isEditMode = ref(false);
@@ -40,7 +40,7 @@
         image: undefined,
     });
 
-    defineExpose({ submit, isOpenRef, isEditMode, edit, form });
+    defineExpose({ submit, isOpenRef, isEditMode, open, edit, form });
 
     function submit() {
         if (isEditMode.value) {
@@ -69,7 +69,7 @@
                     preserveScroll: true,
                     onSuccess: () => {
                         dialog.destroyAll();
-                        emit('created', form.type);
+                        emit('updated', form.type);
                         form.processing = false;
                         form.errors = {};
                         reset();
@@ -100,6 +100,11 @@
                 },
             });
         }
+    }
+
+    function open(type: 'news' | 'note') {
+        form.type = type;
+        isOpenRef.value = true;
     }
 
     function edit(stickyNote: StickyNote) {
@@ -134,7 +139,6 @@
             <span v-if="form.type === 'news' && isEditMode">Update News</span>
             <span v-if="form.type === 'note' && !isEditMode">Create Post-It</span>
             <span v-if="form.type === 'note' && isEditMode">Update Post-It</span>
-            {{ form.processing }}
         </template>
         <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
             <div>

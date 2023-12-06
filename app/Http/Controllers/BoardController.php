@@ -8,7 +8,12 @@ use Illuminate\Http\Request;
 
 class BoardController extends Controller
 {
-    public function __invoke(Request $request, Board $board)
+    public function index()
+    {
+        return Board::all();
+    }
+
+    public function show(Request $request, Board $board)
     {
         return inertia('Boards/Show', [
             'board' => $board,

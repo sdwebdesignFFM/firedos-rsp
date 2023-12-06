@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue';
     import { ref, onMounted } from 'vue';
-    import { Link, router } from '@inertiajs/vue3';
+    import { router } from '@inertiajs/vue3';
     import { User } from '../../../types/User';
     import { NPagination, NProgress, NButton, useDialog, useMessage, NInput } from 'naive-ui';
     import useDateFormat from '../../../Composables/useDateFormat';
@@ -45,8 +45,6 @@
     }
 
     const search = debounce(() => {
-        console.log('search');
-
         page.value = 1;
         fetchUsers();
     }, 500);

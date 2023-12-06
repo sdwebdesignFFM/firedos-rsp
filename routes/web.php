@@ -43,7 +43,7 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Boards
-    Route::get('/boards/{board}', BoardController::class)->name('boards.show');
+    Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');
 
     // Sticky Notes
     Route::get('/boards/{board}/sticky-notes', [StickyNoteController::class, 'index'])

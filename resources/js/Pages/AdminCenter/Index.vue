@@ -5,18 +5,19 @@
     import { NTabs, NTabPane, TabsInst } from 'naive-ui';
     import UserList from './Partials/UserList.vue';
     import { onMounted, ref, nextTick } from 'vue';
+    import NewsList from './Partials/NewsList.vue';
 
     const navigation = [
-        { label: 'Calendars', key: 'calendars', component: CalendarList },
         { label: 'Users', key: 'users', component: UserList },
-        // { label: 'Notifications', key: 'notifications' },
+        { label: 'News & Post-its', key: 'news', component: NewsList },
+        { label: 'Calendars', key: 'calendars', component: CalendarList },
         // { label: 'Billing', key: 'billing' },
         // { label: 'Teams', key: 'teams' },
         // { label: 'Integrations', key: 'integrations' },
     ];
 
     const tabsInstRef = ref<TabsInst | null>(null);
-    const currentTab = ref('calendars');
+    const currentTab = ref('users');
 
     onMounted(() => {
         const fragment = window.location.hash.substr(1);

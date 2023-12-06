@@ -7,4 +7,8 @@
     .icon {
         @apply transition-colors ease-in-out duration-150 flex items-center justify-center;
     }
+
+    .n-message-container.n-message-container--top-right {
+        @apply !top-20;
+    }
 @tailwind utilities;

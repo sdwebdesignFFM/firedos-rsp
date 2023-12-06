@@ -9,6 +9,7 @@
     import { provide, computed } from 'vue';
     import { usePage } from '@inertiajs/vue3';
     import { UserSetting } from '../types/user-setting';
+    import FlashMessage from '../Components/FlashMessage.vue';
 
     const themeOverrides = naiveUiTheme;
 
@@ -38,6 +39,7 @@
         <n-dialog-provider>
             <n-message-provider :placement="'top-right'" :closable="true">
                 <div class="h-full">
+                    <FlashMessage />
                     <!-- Navigation -->
                     <MobileSidebar :open="open" @update:open="open = $event"></MobileSidebar>
                     <DesktopSidebar :hasSmallSidebar="hasSmallSidebar" />

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BoardController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\UserController;
@@ -23,4 +24,5 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
 
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/boards', [BoardController::class, 'index'])->name('boards.index');
 });
