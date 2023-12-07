@@ -4,10 +4,11 @@
     import { Order } from '../../types/order';
     import { BackendResource } from '../../types/backend-resource';
     import { useCurrency } from '../../Composables/useCurrency';
-    import { NButton, NInput } from 'naive-ui';
-    import { onMounted } from 'vue';
+    import { NButton, NInput, NSelect } from 'naive-ui';
+    import { onMounted, ref } from 'vue';
     import { OrderItem } from '../../types/order-items';
     import ProductList from './Partials/ProductList.vue';
+    import countries from '../../Utilities/countries.json';
 
     const props = defineProps<{
         activeOrder: BackendResource<Order>;
@@ -28,6 +29,8 @@
         postalCode: '',
         phone: '',
     });
+
+    const selectedCountry = ref<string>('');
 
     onMounted(() => {
         addressForm.email = page.props.auth.user.email;
@@ -102,11 +105,11 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="apartment" class="block text-sm font-semibold text-gray-700"
-                                    >Apartment, suite, etc.</label
-                                >
+                                <label for="apartment" class="block text-sm font-semibold text-gray-700">
+                                    Additional information
+                                </label>
                                 <div class="mt-1">
-                                    <n-input v-model:value="addressForm.apartment" placeholder=""></n-input>
+                                    <n-input v-model:value="addressForm.apartment" placeholder="" />
                                 </div>
                             </div>
 
@@ -120,15 +123,11 @@
                             <div>
                                 <label for="country" class="block text-sm font-semibold text-gray-700">Country</label>
                                 <div class="mt-1">
-                                    <select
-                                        id="country"
-                                        name="country"
-                                        autocomplete="country-name"
-                                        class="block w-full rounded border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                                        <option>United States</option>
-                                        <option>Canada</option>
-                                        <option>Mexico</option>
-                                    </select>
+                                    <n-select
+                                        :options="countries"
+                                        v-model:value="selectedCountry"
+                                        filterable
+                                        placeholder="Select a country" />
                                 </div>
                             </div>
 
