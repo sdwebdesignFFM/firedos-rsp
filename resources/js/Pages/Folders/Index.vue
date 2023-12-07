@@ -87,7 +87,7 @@
     <ShareModal ref="shareModal" :folder="folder" />
     <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
     <div class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8">
-        <Breadcrumb :breadcrumbs="folder?.breadcrumbs" />
+        <Breadcrumb :breadcrumbs="folder?.breadcrumbs" :current-folder="folder.name" />
         <div class="mt-4 sm:flex sm:items-center">
             <div class="sm:flex-auto">
                 <p class="mt-2 text-sm text-gray-700">
