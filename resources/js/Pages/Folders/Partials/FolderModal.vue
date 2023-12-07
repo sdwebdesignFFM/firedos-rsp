@@ -3,7 +3,7 @@
     import { ref } from 'vue';
     import { Folder } from '@/types/folder';
     import { SharePermission } from '@/types/share';
-    import { NModal, NInput, NButton, NPopselect } from 'naive-ui';
+    import { NModal, NInput, NButton, NPopselect, useMessage } from 'naive-ui';
     import InputError from '../../../Components/InputError.vue';
     import InputLabel from '../../../Components/InputLabel.vue';
     import DynamicTags from '../../../Components/DynamicTags.vue';
@@ -13,6 +13,7 @@
         folder?: Folder;
     }>();
 
+    const message = useMessage();
     const isShareable = ref(false);
     const showShareForm = ref(false);
     const showModal = ref(false);
@@ -56,6 +57,7 @@
             onSuccess: () => {
                 showModal.value = false;
                 form.reset();
+                message.success('Folder created successfully');
             },
         });
     }
@@ -71,6 +73,7 @@
             onSuccess: () => {
                 showModal.value = false;
                 form.reset();
+                message.success('Folder updated successfully');
             },
         });
     }

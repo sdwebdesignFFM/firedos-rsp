@@ -42,5 +42,14 @@
         "tabTextColorActiveCard": "#e30613FF",
         "barColor": "#e30613FF",
         "tabBorderColor": "rgba(229, 231, 235, 1)"
+    },
+    "Message": {
+        "textColorSuccess": "#ffffffFF",
+        "colorSuccess": "#111827FF",
+        "closeColorHoverSuccess": "rgba(75, 85, 99, 1)",
+        "closeColorPressedSuccess": "rgba(107, 114, 128, 1)",
+        "closeIconColorHoverSuccess": "rgba(243, 244, 246, 1)",
+        "closeIconColorPressedSuccess": "rgba(243, 244, 246, 1)",
+        "closeIconColorSuccess": "rgba(243, 244, 246, 1)"
     }
 }

@@ -9,6 +9,7 @@
             breadcrumbs?: Breadcrumb[];
             size?: 'sm' | 'md';
             withRouting?: boolean;
+            currentFolder?: string;
         }>(),
         {
             withRouting: true,
@@ -73,7 +74,7 @@
 </script>
 
 <template>
-    <nav class="flex" aria-label="Breadcrumb">
+    <nav class="flex flex-col" aria-label="Breadcrumb">
         <ol role="list" class="flex items-end space-x-1">
             <li>
                 <div class="flex items-center">
@@ -90,7 +91,7 @@
                     </n-dropdown>
                     <Link
                         :href="route('folders.index')"
-                        class="text-xl font-semibold text-gray-400 hover:text-gray-500 hover:underline"
+                        class="text-base font-medium text-gray-500 hover:text-gray-500 hover:underline"
                         v-if="withRouting && visibleLinks?.length !== 0 && hiddenLinks.length === 0">
                         Data Storage
                     </Link>
@@ -110,7 +111,7 @@
                 </div>
             </li>
             <li v-for="(link, index) in visibleLinks">
-                <div class="flex items-center">
+                <div class="flex items-center" v-if="visibleLinks.length > 1 && index !== visibleLinks.length - 1">
                     <svg
                         class="h-5 w-5 flex-shrink-0 text-gray-400"
                         fill="currentColor"
@@ -132,14 +133,16 @@
                         @click="$emit('select', link)">
                         {{ link.name }}
                     </span>
-                    <span
-                        class="ml-1 font-semibold text-gray-700 hover:text-gray-700"
-                        :class="size === 'sm' ? 'text-sm' : 'text-base'"
-                        v-if="index === visibleLinks?.length - 1">
-                        {{ link.name }}
-                    </span>
                 </div>
             </li>
         </ol>
+        <div class="mt-1 flex items-center" v-if="visibleLinks.length">
+            <h3 class="text-2xl font-bold text-gray-800">
+                {{ currentFolder }}
+            </h3>
+            <button class="icon ml-3 h-6 w-6 rounded hover:bg-gray-200">
+                <fa-icon :icon="['far', 'ellipsis-h']" class="text-gray-600" />
+            </button>
+        </div>
     </nav>
 </template>
