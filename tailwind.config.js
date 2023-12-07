@@ -27,6 +27,18 @@ module.exports = {
 
     theme: {
         extend: {
+            typography: (theme) => ({
+                DEFAULT: {
+                    css: {
+                        ul: {
+                            listStyleType: 'square',
+                        },
+                        'ul > li::marker': {
+                            color: theme('colors.red.500'),
+                        },
+                    },
+                },
+            }),
             fontFamily: {
                 sans: ['Proxima Nova', ...defaultTheme.fontFamily.sans],
             },
