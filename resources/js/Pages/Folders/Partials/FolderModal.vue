@@ -115,12 +115,7 @@
 </script>
 
 <template>
-    <n-modal
-        v-model:show="showModal"
-        preset="dialog"
-        title="Dialog"
-        transform-origin="center"
-        @before-leave="onClose()">
+    <n-modal v-model:show="showModal" preset="dialog" title="Dialog" transform-origin="center" @after-leave="onClose()">
         <template #header>
             <div v-if="showShareForm">
                 <fa-icon :icon="['fas', 'fa-folders']" class="mr-2 cursor-pointer text-red-500" /> {{ form.name }}

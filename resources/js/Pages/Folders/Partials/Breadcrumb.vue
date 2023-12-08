@@ -3,13 +3,16 @@
     import { Link, router } from '@inertiajs/vue3';
     import { computed } from 'vue';
     import { NDropdown } from 'naive-ui';
+    import FileAndFolderMenu from './FileAndFolderMenu.vue';
+    import { Folder } from '../../../types/folder';
 
     const props = withDefaults(
         defineProps<{
             breadcrumbs?: Breadcrumb[];
             size?: 'sm' | 'md';
             withRouting?: boolean;
-            currentFolder?: string;
+            withMenu?: boolean;
+            currentFolder?: Folder;
         }>(),
         {
             withRouting: true,
@@ -17,7 +20,7 @@
         }
     );
 
-    const emit = defineEmits(['select']);
+    const emit = defineEmits(['download', 'rename', 'select', 'share', 'move']);
 
     const hiddenLinks = computed(() => {
         if (!props.breadcrumbs || props.breadcrumbs.length < 4) {
@@ -68,8 +71,6 @@
             router.get(route('folders.index'));
             return;
         }
-
-        router.get(route('folders.show', breadcrumbs));
     }
 </script>
 
@@ -111,12 +112,13 @@
                 </div>
             </li>
             <li v-for="(link, index) in visibleLinks">
-                <div class="flex items-center" v-if="visibleLinks.length > 1 && index !== visibleLinks.length - 1">
+                <div class="flex items-center">
                     <svg
                         class="h-5 w-5 flex-shrink-0 text-gray-400"
                         fill="currentColor"
                         viewBox="0 0 20 20"
-                        aria-hidden="true">
+                        aria-hidden="true"
+                        v-if="(visibleLinks.length > 1 && index !== visibleLinks.length - 1) || !withMenu">
                         <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
                     </svg>
                     <Link
@@ -133,16 +135,27 @@
                         @click="$emit('select', link)">
                         {{ link.name }}
                     </span>
+                    <span
+                        class="ml-1 font-semibold text-gray-700 hover:text-gray-700"
+                        :class="size === 'sm' ? 'text-sm' : 'text-base'"
+                        v-if="!withMenu && index === visibleLinks?.length - 1">
+                        {{ link.name }}
+                    </span>
                 </div>
             </li>
         </ol>
         <div class="mt-1 flex items-center" v-if="visibleLinks.length">
-            <h3 class="text-2xl font-bold text-gray-800">
-                {{ currentFolder }}
+            <h3 class="mr-2 text-2xl font-bold text-gray-800">
+                {{ currentFolder?.name }}
             </h3>
-            <button class="icon ml-3 h-6 w-6 rounded hover:bg-gray-200">
-                <fa-icon :icon="['far', 'ellipsis-h']" class="text-gray-600" />
-            </button>
+            <FileAndFolderMenu
+                :item="currentFolder"
+                :asFolder="true"
+                @download="$emit('download', $event)"
+                @rename="$emit('rename', $event)"
+                @share="$emit('share', $event)"
+                @move="$emit('move', $event)"
+                v-if="withMenu && currentFolder" />
         </div>
     </nav>
 </template>

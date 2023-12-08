@@ -1,29 +1,32 @@
 <script setup lang="ts">
     import { router, useForm } from '@inertiajs/vue3';
     import { ref } from 'vue';
-    import InputError from '../../../Components/InputError.vue';
-    import { NButton, NModal } from 'naive-ui';
+    import { NButton, NModal, useMessage } from 'naive-ui';
     import { Folder } from '../../../types/folder';
     import { File } from '../../../types/file';
     import Breadcrumb from './Breadcrumb.vue';
 
     const showModal = ref(false);
-    const currentFolder = ref<Folder | null>(null);
+    const message = useMessage();
+    const startingFolder = ref<Folder | null>(null);
 
-    const item = ref<Folder | File | null>(null);
+    const selectedFolder = ref<Folder | null>(null);
+
+    const itemToMove = ref<Folder | File | null>(null);
     const folders = ref<Folder[]>([]);
     const type = ref<'folder' | 'file'>('folder');
     const form = useForm({
-        folder: null as Folder | null,
+        targetFolder: null as Folder | null,
     });
 
     function open(folder: Folder, fileOrFolder: Folder | File, itemType: 'folder' | 'file') {
         showModal.value = true;
-        currentFolder.value = folder;
-        item.value = fileOrFolder;
+        startingFolder.value = folder;
+        selectedFolder.value = folder;
+        itemToMove.value = fileOrFolder;
         type.value = itemType;
 
-        fetchFolderStructure();
+        fetchFolderStructure(startingFolder.value);
     }
 
     function close() {
@@ -38,66 +41,95 @@
         form.reset();
         form.clearErrors();
         type.value = 'folder';
-        item.value = null;
+        itemToMove.value = null;
         folders.value = [];
     }
 
     function move() {
-        // if ('folder_id' in item) {
-        //     router.put(route('files.update', item.id), {
-        //         name: form.folder?.name,
-        //         folderId: target.id,
-        //     });
-        // } else {
-        //     router.put(route('folders.update', item.id), {
-        //         name: item.name,
-        //         parentId: target.id,
-        //     });
-        // }
+        if (!itemToMove.value) {
+            return;
+        }
+
+        if ('folder_id' in itemToMove.value) {
+            router.put(
+                route('files.update', itemToMove.value.id),
+                {
+                    name: itemToMove.value?.name,
+                    folderId: selectedFolder.value?.id,
+                },
+                {
+                    onSuccess: () => {
+                        message.success('File moved successfully to ' + selectedFolder.value?.name);
+                    },
+                }
+            );
+        } else {
+            router.put(
+                route('folders.update', itemToMove.value.id),
+                {
+                    name: itemToMove.value.name,
+                    parentId: selectedFolder.value?.id,
+                },
+                {
+                    onSuccess: () => {
+                        message.success('Folder moved successfully');
+                    },
+                }
+            );
+        }
+
+        close();
     }
 
-    function fetchFolderStructure() {
-        window.axios.get(getFolderURL()).then((response) => {
-            console.log(response.data);
+    function fetchFolderStructure(folder?: Folder) {
+        window.axios.get(getFolderURL(folder)).then((response) => {
             if (response.data.folders?.length !== 0) {
                 folders.value = response.data.folders;
             }
+            selectedFolder.value = response.data.folder;
+            form.targetFolder = response.data.folder;
         });
     }
 
-    function getFolderURL(): string {
-        return route('folders.show', currentFolder.value?.id);
+    function getFolderURL(folder?: Folder): string {
+        if (!folder) {
+            return route('folders.index');
+        }
+        return route('folders.show', folder.id);
     }
 
-    function changeFolder(folder: Folder) {
-        console.log(folder);
+    function changeFolder(folder?: Folder) {
+        if (folder?.id === itemToMove.value?.id) {
+            return;
+        }
 
-        currentFolder.value = folder;
-        form.folder = folder;
-        fetchFolderStructure();
+        if (folder) {
+            form.targetFolder = folder;
+            selectedFolder.value = folder;
+        }
+
+        fetchFolderStructure(folder);
     }
 </script>
 
 <template>
-    <n-modal
-        v-model:show="showModal"
-        preset="dialog"
-        title="Dialog"
-        transform-origin="center"
-        @before-leave="onClose()">
-        <template #header> Move {{ item?.name }} to ... </template>
+    <n-modal v-model:show="showModal" preset="dialog" title="Dialog" transform-origin="center" @after-leave="onClose()">
+        <template #header> Move {{ itemToMove?.name }} to ... </template>
         <div class="mt-6 flex flex-col">
             <div class="flex flex-col">
                 <!-- Breadcrumbs -->
                 <Breadcrumb
-                    :breadcrumbs="currentFolder?.breadcrumbs"
+                    :breadcrumbs="selectedFolder?.breadcrumbs"
                     size="sm"
                     :withRouting="false"
                     @select="changeFolder" />
                 <ul class="mt-2">
                     <li
-                        class="flex cursor-pointer items-center px-3 py-2 hover:bg-gray-100"
-                        :class="form.folder?.id === folder?.id ? 'bg-red-50' : ''"
+                        class="flex items-center px-3 py-2 hover:bg-gray-100"
+                        :class="[
+                            form.targetFolder?.id === folder?.id ? 'bg-red-50' : '',
+                            itemToMove?.id === folder.id ? 'cursor-not-allowed' : 'cursor-pointer',
+                        ]"
                         v-for="folder in folders"
                         @click="changeFolder(folder)">
                         <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" />
@@ -108,7 +140,12 @@
         </div>
         <template #action>
             <n-button @click="close()"> Cancel </n-button>
-            <n-button type="primary" :disabled="!form.folder" @click="move()"> Move </n-button>
+            <n-button
+                type="primary"
+                :disabled="!form.targetFolder || form.targetFolder?.id === itemToMove?.id"
+                @click="move()">
+                Move
+            </n-button>
         </template>
     </n-modal>
 </template>

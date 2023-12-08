@@ -46,6 +46,8 @@
     }
 
     function renameFolder(folder: Folder) {
+        console.log('rename folder', folder);
+
         folderModal.value?.showModal(folder);
     }
 
@@ -54,6 +56,8 @@
     }
 
     function shareFolder(folder: Folder) {
+        console.log('share folder', folder);
+
         shareModal.value?.showModal(folder);
     }
 
@@ -87,7 +91,14 @@
     <ShareModal ref="shareModal" :folder="folder" />
     <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
     <div class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8">
-        <Breadcrumb :breadcrumbs="folder?.breadcrumbs" :current-folder="folder.name" />
+        <Breadcrumb
+            :breadcrumbs="folder?.breadcrumbs"
+            :current-folder="folder"
+            :with-menu="true"
+            @download="download"
+            @rename="renameFolder"
+            @share="shareFolder"
+            @move="moveFileOrFolder" />
         <div class="mt-4 sm:flex sm:items-center">
             <div class="sm:flex-auto">
                 <p class="mt-2 text-sm text-gray-700">
@@ -137,7 +148,16 @@
             ref="fileUpload"
             class="mt-6"
             :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
-            :routeTo="route('folders.files.store', folder.id)" />
+            :routeTo="route('folders.files.store', folder.id)"
+            v-show="files.length === 0 && folders.length === 0">
+            <div class="mt-4 flex flex-col items-center gap-y-4">
+                <span class="italic">or</span>
+                <n-button @click="openFolderModal()">
+                    <fa-icon :icon="['far', 'fa-plus']" class="mr-2" />
+                    <span>Create New Folder</span>
+                </n-button>
+            </div>
+        </FileUpload>
 
         <!-- TableView -->
         <FileAndFolderTable

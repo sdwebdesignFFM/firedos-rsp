@@ -48,7 +48,6 @@
             },
             onError: (err) => {
                 form.reset();
-                console.log(err);
                 showErrorDialog(err);
             },
         });
@@ -116,6 +115,9 @@
                 <div class="text-center">
                     <strong class="hover:underline">Click here</strong> to upload a file or drag and drop a file from
                     your computer. (max 50MB)
+                </div>
+                <div class="flex w-full justify-center">
+                    <slot />
                 </div>
             </label>
         </div>
