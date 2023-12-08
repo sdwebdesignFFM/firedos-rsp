@@ -5,6 +5,7 @@
     import FileAndFolderTableItem from './FileAndFolderTableItem.vue';
     import { inject, ref, Ref } from 'vue';
     import FileAndFolderMeta from './FileAndFolderMeta.vue';
+    import { useMessage } from 'naive-ui';
 
     const props = defineProps<{
         folder?: Folder;
@@ -13,6 +14,7 @@
         files?: File[];
     }>();
 
+    const message = useMessage();
     const selectedItem = ref<Folder | File | null>(null);
     const toggleInlayDrawer = inject<(isActive: boolean) => void>('toggleInlayDrawer');
     const isActiveInlayDrawer = inject<Ref<boolean>>('isActiveInlayDrawer')!;
@@ -33,10 +35,34 @@
             return;
         }
         e.dataTransfer.setData('text/plain', JSON.stringify(fileOrFolder));
+        const preview = document.createElement('div');
+        preview.classList.add(
+            'w-60',
+            'relative',
+            'text-sm',
+            'truncate',
+            'h-6',
+            'bg-white',
+            'rounded-md',
+            'flex',
+            'items-center',
+            'drag-preview',
+            'px-2',
+            'py-1.5',
+            'shadow-md'
+        );
+        preview.style.top = '-1000px';
+        preview.style.left = '-1000px';
+        preview.innerHTML = fileOrFolder.name;
+        document.body.appendChild(preview);
+        e.dataTransfer.setDragImage(preview, 0, 0);
     }
 
     function dragEnd(e: DragEvent) {
         e.preventDefault();
+
+        const preview = document.querySelector('.drag-preview');
+        preview?.remove();
     }
 
     function dragOver(e: DragEvent) {
@@ -58,13 +84,21 @@
     function drop(e: DragEvent, target: Folder | File) {
         e.preventDefault();
 
-        if (!e.dataTransfer) {
+        if (!e.dataTransfer || !e.target) {
             return;
         }
 
         const fileOrFolder = JSON.parse(e.dataTransfer.getData('text/plain')) as Folder | File;
 
         if (!fileOrFolder) {
+            return;
+        }
+
+        if (fileOrFolder.id === target.id) {
+            return;
+        }
+
+        if ('folder_id' in fileOrFolder && 'folder_id' in target) {
             return;
         }
 
@@ -77,15 +111,31 @@
 
     function moveFileOrFolder(item: Folder | File, target: Folder | File) {
         if ('folder_id' in item) {
-            router.put(route('files.update', item.id), {
-                name: item.name,
-                folderId: target.id,
-            });
+            router.put(
+                route('files.update', item.id),
+                {
+                    name: item.name,
+                    folderId: target.id,
+                },
+                {
+                    onSuccess: () => {
+                        message.success('File moved successfully to ' + target.name);
+                    },
+                }
+            );
         } else {
-            router.put(route('folders.update', item.id), {
-                name: item.name,
-                parentId: target.id,
-            });
+            router.put(
+                route('folders.update', item.id),
+                {
+                    name: item.name,
+                    parentId: target.id,
+                },
+                {
+                    onSuccess: () => {
+                        message.success('Folder moved successfully');
+                    },
+                }
+            );
         }
     }
 

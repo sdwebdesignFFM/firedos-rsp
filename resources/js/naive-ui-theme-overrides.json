@@ -32,7 +32,14 @@
         "borderPressedPrimary": "#b90411",
         "borderFocusPrimary": "#f20714",
         "borderDisabledPrimary": "#c4c4c4",
-        "rippleColorPrimary": "#e30613"
+        "rippleColorPrimary": "#e30613",
+        "textColorHover": "#D10512FF",
+        "borderHover": "1px solid rgba(209, 5, 18, 1)",
+        "textColorPressed": "#D10512FF",
+        "borderPressed": "1px solid rgba(209, 5, 18, 1)",
+        "textColorFocus": "#D10512FF",
+        "borderFocus": "1px solid rgba(209, 5, 18, 1)",
+        "rippleColor": "#D10512FF"
     },
     "Tabs": {
         "tabTextColorActiveLine": "#e30613FF",
@@ -51,5 +58,15 @@
         "closeIconColorHoverSuccess": "rgba(243, 244, 246, 1)",
         "closeIconColorPressedSuccess": "rgba(243, 244, 246, 1)",
         "closeIconColorSuccess": "rgba(243, 244, 246, 1)"
+    },
+    "Switch": {
+        "railColorActive": "#e30613FF",
+        "boxShadowFocus": "0 0 0 2px rgba(227, 6, 19, 0.2)"
+    },
+    "Input": {
+        "border": "1px solid rgba(229, 231, 235, 1)",
+        "borderHover": "1px solid rgba(243, 244, 246, 1)",
+        "borderFocus": "1px solid rgba(243, 244, 246, 1)",
+        "boxShadowFocus": "0 0 0 2px rgba(229, 231, 235, 1)"
     }
 }

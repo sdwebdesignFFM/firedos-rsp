@@ -83,6 +83,10 @@
     function onClose() {
         newShareForm.reset();
         newShareForm.clearErrors();
+        updatedShareForm.reset();
+        updatedShareForm.clearErrors();
+        isEditMode.value = false;
+        folderRef.value = null;
     }
 
     const fetchUsers = window._.debounce((q = '') => {
@@ -142,12 +146,7 @@
 </script>
 
 <template>
-    <n-modal
-        v-model:show="showModal"
-        preset="dialog"
-        title="Dialog"
-        transform-origin="center"
-        @before-leave="onClose()">
+    <n-modal v-model:show="showModal" preset="dialog" title="Dialog" transform-origin="center" @after-leave="onClose()">
         <template #header>
             <fa-icon :icon="['fas', 'fa-folders']" class="mr-2 cursor-pointer text-red-500" />
             Share {{ folderRef?.name }}

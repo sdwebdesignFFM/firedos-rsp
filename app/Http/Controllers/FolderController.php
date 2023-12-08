@@ -59,7 +59,7 @@ class FolderController extends Controller
         $this->authorize('view', $folder);
 
         $data = [
-            'folder' => $folder->load('owner'),
+            'folder' => $folder->load(['owner', 'shares']),
             'folders' => $folders = GetAccessibleFolders::run(auth()->user(), $folder),
             'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder)
         ];
