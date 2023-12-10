@@ -74,18 +74,8 @@ it('should allow to update multiple user settings', function () {
         ->assertRedirect();
 
     expect($user->userSettings()->get())->toHaveCount(2);
-
-    $this->assertDatabaseHas('user_settings', [
-        'user_id' => $user->id,
-        'key' => 'hasCollapsedLeftSidebar',
-        'value' => json_encode(true),
-    ]);
-
-    $this->assertDatabaseHas('user_settings', [
-        'user_id' => $user->id,
-        'key' => 'getMailForumsOnceADay',
-        'value' => json_encode(false),
-    ]);
+    expect($user->userSettings()->where('key', 'hasCollapsedLeftSidebar')->first()->value)->toBeTrue();
+    expect($user->userSettings()->where('key', 'getMailForumsOnceADay')->first()->value)->toBeFalse();
 });
 
 it('should validate the correct key/value pairs', function () {

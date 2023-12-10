@@ -34,7 +34,7 @@ it('should create a new forum thread', function () {
             'body' => 'This is the body of my first thread',
             'categoryId' => $category->id,
         ])
-        ->assertRedirect(route('threads.show', 1));
+        ->assertRedirect(route('threads.show', ForumThread::first()));
 
     $this->assertDatabaseHas('forum_threads', [
         'title' => 'My first thread',
@@ -44,19 +44,19 @@ it('should create a new forum thread', function () {
 });
 
 it('should follow a new forum thread', function () {
+
     $user = User::factory()->create();
     $category = ForumCategory::factory()->create();
-
     $this->actingAs($user)
         ->post(route('threads.store'), [
             'title' => 'My first thread',
             'body' => 'This is the body of my first thread',
             'categoryId' => $category->id,
         ])
-        ->assertRedirect(route('threads.show', 1));
+        ->assertRedirect(route('threads.show', ForumThread::first()));
 
     $this->assertDatabaseHas('forum_thread_followers', [
-        'forum_thread_id' => 1,
+        'forum_thread_id' => ForumThread::first()->id,
         'user_id' => $user->id,
     ]);
 });
@@ -135,5 +135,5 @@ it('should delete a forum thread', function () {
         ->assertRedirect(route('threads.index'));
 
     $this->assertSoftDeleted($thread);
-    $this->assertSoftDeleted($thread->posts->first());
+    $this->assertSoftDeleted($thread->posts()->withTrashed()->first());
 });

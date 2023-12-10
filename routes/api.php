@@ -3,6 +3,7 @@
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -22,7 +23,10 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::put('/conversations/{conversation}/messages/{message}', [MessageController::class, 'update'])->name('conversationMessages.update');
     Route::get('/conversations/{conversation}/messages/{message}', [MessageController::class, 'show'])->name('conversationMessages.show');
 
-
+    // Users
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    // Boards
     Route::get('/boards', [BoardController::class, 'index'])->name('boards.index');
+    // Organizations
+    Route::get('/organizations', OrganizationController::class)->name('organizations.index');
 });

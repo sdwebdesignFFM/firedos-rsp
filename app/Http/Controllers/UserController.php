@@ -37,7 +37,7 @@ class UserController extends Controller
     {
         $this->authorize('create', User::class);
 
-        $user = CreateUser::run($request->validated());
+        CreateUser::run($request->validated());
 
         return back();
     }
@@ -46,7 +46,15 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $user->update($request->validated());
+        $user->update($request->only([
+            'name',
+            'email',
+            'organization_id'
+        ]));
+
+        if ($request->filled('role')) {
+            $user->syncRoles($request->safe()->role);
+        }
 
         return back();
     }

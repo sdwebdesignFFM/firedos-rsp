@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\ForumThread;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -13,7 +14,9 @@ class ForumThreadSeeder extends Seeder
      */
     public function run(): void
     {
+        $users = User::all();
         ForumThread::factory()
+            ->recycle($users)
             ->forCategory()
             ->forUser()
             ->hasPosts(3)

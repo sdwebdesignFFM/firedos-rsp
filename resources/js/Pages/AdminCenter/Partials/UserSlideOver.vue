@@ -1,8 +1,8 @@
 <script setup lang="ts">
-    import { Link, router, useForm } from '@inertiajs/vue3';
+    import { router, useForm } from '@inertiajs/vue3';
     import SlideOver from '../../../Components/SlideOver.vue';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NProgress, useDialog } from 'naive-ui';
+    import { NButton, NInput, NProgress, useDialog, NSelect } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import { User } from '../../../types/User';
@@ -13,11 +13,19 @@
     const isEditMode = ref(false);
     const userRef = ref<User | null>(null);
     const dialog = useDialog();
+    const roleOptions = ref<{ label: string; value: string }[]>([
+        { label: 'Admin', value: 'admin' },
+        { label: 'Staff', value: 'staff' },
+        { label: 'Partner', value: 'partner' },
+    ]);
+    const organizationOptions = ref<{ label: string; value: number }[]>([]);
 
     const form = useForm<Partial<User>>({
         id: undefined,
         name: '',
         email: '',
+        organization_id: undefined,
+        role: undefined,
     });
 
     function open(user?: User) {
@@ -25,9 +33,10 @@
             form.id = user?.id;
             form.name = user?.name;
             form.email = user?.email;
+            form.role = user?.role;
+            form.organization_id = user?.organization_id;
             userRef.value = user;
             isEditMode.value = true;
-            console.log(userRef.value?.id);
         }
         isOpen.value = true;
     }
@@ -39,8 +48,17 @@
     defineExpose({ isOpen, form, open, close });
 
     onMounted(() => {
-        //
+        fetchOrganizations();
     });
+
+    function fetchOrganizations() {
+        window.axios.get(route('organizations.index')).then((response) => {
+            organizationOptions.value = response.data.data.map((organization: any) => ({
+                label: organization.name,
+                value: organization.id,
+            }));
+        });
+    }
 
     function submit() {
         if (!isEditMode.value) {
@@ -94,6 +112,7 @@
 
     function reset() {
         form.reset();
+        form.clearErrors();
         isEditMode.value = false;
         userRef.value = null;
         close();
@@ -137,6 +156,21 @@
                     type="text"
                     placeholder="Enter Name..." />
                 <InputError class="mt-1" :message="form.errors.name" />
+            </div>
+            <div>
+                <InputLabel for="role" value="Role" />
+                <n-select :options="roleOptions" v-model:value="form.role" placeholder="Select Role..." required />
+                <InputError class="mt-1" :message="form.errors.role" />
+            </div>
+            <div>
+                <InputLabel for="organization" value="Organization" :optional="true" />
+                <n-select
+                    :options="organizationOptions"
+                    filterable
+                    v-model:value="form.organization_id"
+                    placeholder="Select Organization..."
+                    required />
+                <InputError class="mt-1" :message="form.errors.organization_id" />
             </div>
             <div v-if="isEditMode">
                 <button class="text-sm text-gray-700 hover:underline" @click="resetPassword(userRef)">

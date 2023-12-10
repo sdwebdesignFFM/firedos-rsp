@@ -16,8 +16,10 @@ use App\Models\Enums\LocaleType;
 use App\Models\Enums\OrderStatus;
 use App\Models\Traits\HasFolder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
+use Spatie\Permission\Traits\HasRoles;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 class User extends Authenticatable
@@ -25,6 +27,7 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, HasRelationships;
     use Searchable;
     use HasFolder;
+    use HasRoles;
 
     /**
      * The attributes that are mass assignable.
@@ -32,6 +35,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
+        'organization_id',
         'name',
         'email',
         'password',
@@ -68,6 +72,11 @@ class User extends Authenticatable
             'name' => $this->name,
             'email' => $this->email,
         ];
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
     }
 
     public function userSettings(): HasMany

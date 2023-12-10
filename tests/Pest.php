@@ -49,3 +49,24 @@ function asAdmin(array $attributes = [])
             ->assignRole('admin')
     );
 }
+
+function createAdmin(array $attributes = [])
+{
+    return User::factory()
+        ->create($attributes)
+        ->assignRole('admin');
+}
+
+function createStaff(array $attributes = [])
+{
+    return User::factory()
+        ->create($attributes)
+        ->assignRole('staff');
+}
+
+function createPartner(array $attributes = [])
+{
+    return User::factory()
+        ->create($attributes)
+        ->assignRole('partner');
+}

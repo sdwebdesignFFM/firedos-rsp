@@ -34,6 +34,7 @@ use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
+use App\Models\ERP\Test;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -223,6 +224,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Billing
     Route::get('/billing', BillingController::class)
         ->name('billing.index');
+
+    Route::get('test', function () {
+        return Test::all();
+    });
 });
 
 require __DIR__ . '/auth.php';

@@ -16,8 +16,11 @@ class UserResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'organization_id' => $this->organization_id,
+            'organization' => $this->whenLoaded('organization'),
             'name' => $this->name,
             'email' => $this->email,
+            'role' => $this->roles->first()?->name,
             'created_at' => $this->created_at,
             'settings' => $this->whenLoaded('userSettings'),
             'used_storage_volume' => (int)$this->used_storage_volume,
