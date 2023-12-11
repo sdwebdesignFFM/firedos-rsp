@@ -15,7 +15,17 @@ variables:
 steps:
 
 - script: |
-    mysql --version
+    sudo systemctl start mysql
+  displayName: 'Init MySQL'
+
+- task: MysqlDeploymentOnMachineGroup@1
+  inputs:
+    TaskNameSelector: 'InlineSqlTask'
+    SqlInline: 'CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
+    DatabaseName: 'firedostesting'
+    SqlUsername: 'root'
+    SqlPassword: 'root'
+  displayName: Create Testing Database
 
 - script: |
     sudo update-alternatives --set php /usr/bin/php$(phpVersion)
