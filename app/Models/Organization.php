@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Scout\Searchable;
+
+class Organization extends Model
+{
+    use HasFactory;
+    use Searchable;
+
+    protected $fillable = [
+        'name',
+        'logo',
+    ];
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+        ];
+    }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function scopeSearch(Builder $query, string $value)
+    {
+        $ids = self::search($value)
+            ->get()
+            ->pluck('id')
+            ->toArray();
+
+        $orders = array_map(function ($item) {
+            return "id = {$item} desc";
+        }, $ids);
+        $rawOrder = implode(', ', $orders);
+
+        return $query->whereIn('id', $ids)->orderByRaw($rawOrder);
+    }
+}

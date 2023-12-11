@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Actions\Translate;
+use Database\Seeders\RoleSeeder;
 use DeepL\TextResult;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -21,12 +22,12 @@ abstract class TestCase extends BaseTestCase
         $this->setUpRoles();
     }
 
-    private function setUpRoles()
+    private function setUpRoles(): void
     {
-        //
+        $this->seed(RoleSeeder::class);
     }
 
-    private function mockDeepLTranslations()
+    private function mockDeepLTranslations(): void
     {
         Config::set('services.deepl.key', '::fake-key::');
         Translate::allowToRun()->andReturn(new TextResult(

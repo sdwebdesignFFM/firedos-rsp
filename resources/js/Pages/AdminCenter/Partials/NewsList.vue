@@ -10,7 +10,6 @@
     import StickyNoteThumbnail from '../../Boards/StickyNotes/Partials/StickyNoteThumbnail.vue';
     import { Board } from '../../../types/board';
     import { watch } from 'vue';
-    import { onUpdated } from 'vue';
 
     const boardOptions = ref<{ value: string | number; label: string }[]>([]);
     const typeOptions = ref<{ value: string | number; label: string }[]>([
@@ -30,10 +29,6 @@
 
     onMounted(() => {
         fetchBoards();
-    });
-
-    onUpdated(() => {
-        console.log('updated');
     });
 
     function fetchBoards() {

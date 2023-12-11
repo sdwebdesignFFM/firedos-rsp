@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Enums\RoleType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -24,6 +26,8 @@ class UpdateUserRequest extends FormRequest
         return [
             'name' => ['required', 'string'],
             'email' => ['required', 'email', 'unique:users,email,' . $this->user->id],
+            'role' => ['required', new Enum(RoleType::class)],
+            'organization_id' => 'nullable|required_if:role,partner|exists:organizations,id|prohibited_if:role,admin,staff',
         ];
     }
 }

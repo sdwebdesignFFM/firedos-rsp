@@ -14,6 +14,7 @@ it('should list users', function () {
             'data' => [
                 '*' => [
                     'id',
+                    'organization_id',
                     'name',
                     'email',
                     'created_at',
@@ -25,39 +26,72 @@ it('should list users', function () {
 
 it('can create a user', function () {
     Mail::fake();
-    $user = User::factory()->create();
+    $admin = createAdmin();
+    $partner = createPartner();
 
     $data = [
         'name' => 'John Doe',
         'email' => fake()->email,
+        'organization_id' => null,
+        'role' => 'admin',
     ];
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
+        ->post(route('users.store'), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->post(route('users.store'), $data)
         ->assertRedirect();
 
-    $this->assertDatabaseHas('users', $data);
+    $this->assertDatabaseHas('users', [
+        'name' => $data['name'],
+        'email' => $data['email'],
+        'organization_id' => null,
+    ]);
+
+    expect(User::where('email', $data['email'])
+        ->first()
+        ->hasRole('admin'))
+        ->toBeTrue();
 });
 
 it('can update a user', function () {
-    $user = User::factory()->create();
-    $userToUpdate = User::factory()->create();
+    $admin = createAdmin();
+    $partner = createPartner();
+    $userToUpdate = createStaff();
 
     $data = [
         'name' => 'John Doe',
         'email' => fake()->email,
+        'organization_id' => null,
+        'role' => 'admin',
     ];
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
+        ->put(route('users.update', $userToUpdate), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->put(route('users.update', $userToUpdate), $data)
         ->assertRedirect();
 
-    $this->assertDatabaseHas('users', $data);
+    $this->assertDatabaseHas('users', [
+        'name' => $data['name'],
+        'email' => $data['email'],
+        'organization_id' => null,
+    ]);
+    expect($userToUpdate->fresh()->hasRole('admin'))->toBeTrue();
 });
 
 it('can delete a user', function () {
-    $user = User::factory()->create();
+    $user = createAdmin();
+    $partner = createPartner();
     $userToDelete = User::factory()->create();
+
+    $this->actingAs($partner)
+        ->delete(route('users.destroy', $userToDelete))
+        ->assertForbidden();
 
     $this->actingAs($user)
         ->delete(route('users.destroy', $userToDelete))

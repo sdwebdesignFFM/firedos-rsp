@@ -13,12 +13,16 @@ it('should create a user setting', function () {
 
     UpdateOrCreateUserSettings::run($user, $data);
 
-    $this->assertDatabaseHas('user_settings', [
-        'user_id' => $user->id,
-        'key' => UserSettingType::HAS_COLLAPSED_LEFT_SIDEBAR->value,
-        'value' => json_encode('bar'),
-    ]);
-    $this->assertDatabaseCount('user_settings', 2);
+    expect($user->userSettings()->get())->toHaveCount(2);
+    expect($user->userSettings()
+        ->where('key', UserSettingType::HAS_COLLAPSED_LEFT_SIDEBAR->value)
+        ->first()->value)
+        ->toBe('bar');
+
+    expect($user->userSettings()
+        ->where('key', UserSettingType::GET_FORUM_MAILS_ONCE_A_DAY->value)
+        ->first()->value)
+        ->toBe('qux');
 });
 
 it('should update a user setting', function () {
@@ -34,11 +38,11 @@ it('should update a user setting', function () {
 
     UpdateOrCreateUserSettings::run($user, $data);
 
-    $this->assertDatabaseHas('user_settings', [
-        'user_id' => $user->id,
-        'key' => UserSettingType::HAS_COLLAPSED_LEFT_SIDEBAR->value,
-        'value' => json_encode('baz'),
-    ]);
+    expect($user->userSettings()->get())->toHaveCount(1);
+    expect($user->userSettings()
+        ->where('key', UserSettingType::HAS_COLLAPSED_LEFT_SIDEBAR->value)
+        ->first()->value)
+        ->toBe('baz');
 });
 
 it('should update and create a user setting', function () {
@@ -55,16 +59,14 @@ it('should update and create a user setting', function () {
 
     UpdateOrCreateUserSettings::run($user, $data);
 
-    $this->assertDatabaseHas('user_settings', [
-        'user_id' => $user->id,
-        'key' => UserSettingType::HAS_COLLAPSED_LEFT_SIDEBAR->value,
-        'value' => json_encode('baz'),
-    ]);
-    $this->assertDatabaseHas('user_settings', [
-        'user_id' => $user->id,
-        'key' => UserSettingType::GET_FORUM_MAILS_ONCE_A_DAY->value,
-        'value' => json_encode('corge'),
-    ]);
+    expect($user->userSettings()->get())->toHaveCount(2);
 
-    $this->assertDatabaseCount('user_settings', 2);
+    expect($user->userSettings()
+        ->where('key', UserSettingType::HAS_COLLAPSED_LEFT_SIDEBAR->value)
+        ->first()->value)
+        ->toBe('baz');
+    expect($user->userSettings()
+        ->where('key', UserSettingType::GET_FORUM_MAILS_ONCE_A_DAY->value)
+        ->first()->value)
+        ->toBe('corge');
 });

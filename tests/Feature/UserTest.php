@@ -10,9 +10,30 @@ use App\Models\Group;
 use App\Models\Invitee;
 use App\Models\Message;
 use App\Models\Order;
+use App\Models\Organization;
 use App\Models\Share;
 use App\Models\User;
 use App\Models\UserSetting;
+
+it('belongs to an organization', function () {
+    $user = User::factory()->for(Organization::factory([
+        'name' => 'Test Organization',
+    ]))->create();
+
+    expect($user->organization)
+        ->toBeInstanceOf(Organization::class)
+        ->name->toEqual('Test Organization');
+});
+
+it('can have many roles', function () {
+    $user = User::factory()->create();
+    $user->assignRole('admin');
+    $user->assignRole('staff');
+
+    expect($user->roles)->toHaveCount(2);
+    expect($user->hasRole('admin'))->toBeTrue();
+    expect($user->hasRole('staff'))->toBeTrue();
+});
 
 it('has user settings', function () {
     $user = User::factory()->create();

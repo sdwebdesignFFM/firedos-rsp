@@ -6,18 +6,19 @@
     import UserList from './Partials/UserList.vue';
     import { onMounted, ref, nextTick } from 'vue';
     import NewsList from './Partials/NewsList.vue';
+    import OrganizationList from './Partials/OrganizationList.vue';
 
     const navigation = [
+        { label: 'Organizations', key: 'organizations', component: OrganizationList },
         { label: 'Users', key: 'users', component: UserList },
         { label: 'News & Post-its', key: 'news', component: NewsList },
         { label: 'Calendars', key: 'calendars', component: CalendarList },
-        // { label: 'Billing', key: 'billing' },
         // { label: 'Teams', key: 'teams' },
         // { label: 'Integrations', key: 'integrations' },
     ];
 
     const tabsInstRef = ref<TabsInst | null>(null);
-    const currentTab = ref('users');
+    const currentTab = ref('organizations');
 
     onMounted(() => {
         const fragment = window.location.hash.substr(1);

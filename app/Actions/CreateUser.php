@@ -17,9 +17,13 @@ class CreateUser
         $temporaryPassword = Str::password(10);
 
         $user = User::create([
-            ...$data,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'organization_id' => $data['organization_id'],
             'password' => bcrypt($temporaryPassword),
         ]);
+
+        $user->assignRole($data['role']);
 
         Mail::to($user)->send(new NewUserWelcomeMail($user, $temporaryPassword));
 
