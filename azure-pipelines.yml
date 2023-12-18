@@ -21,20 +21,11 @@ steps:
 - task: MysqlDeploymentOnMachineGroup@1
   inputs:
     TaskNameSelector: 'InlineSqlTask'
-    SqlInline: 'CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
+    SqlInline: 'CREATE DATABASE IF NOT EXISTS `firedoserptesting`; CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
     DatabaseName: 'firedostesting'
     SqlUsername: 'root'
     SqlPassword: 'root'
   displayName: Create Testing Database
-
-- task: MysqlDeploymentOnMachineGroup@1
-  inputs:
-    TaskNameSelector: 'InlineSqlTask'
-    SqlInline: 'GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
-    DatabaseName: 'firedoserptesting'
-    SqlUsername: 'root'
-    SqlPassword: 'root'
-  displayName: Create ERP Testing Database
 
 - script: |
     sudo update-alternatives --set php /usr/bin/php$(phpVersion)
