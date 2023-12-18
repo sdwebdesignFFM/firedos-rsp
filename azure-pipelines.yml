@@ -30,6 +30,7 @@ steps:
 - task: MysqlDeploymentOnMachineGroup@1
   inputs:
     TaskNameSelector: 'InlineSqlTask'
+    SqlInline: 'CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
     DatabaseName: 'firedoserptesting'
     SqlUsername: 'root'
     SqlPassword: 'root'
