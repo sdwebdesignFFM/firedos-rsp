@@ -11,11 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (Schema::connection('erp')->hasTable('bckcustomer')) {
-            return;
-        }
-
-        if (app()->environment() === 'testing') {
+        if (app()->environment() === 'testing' && !Schema::connection('erp')->hasTable('bckcustomer')) {
             Schema::connection('erp')
                 ->create('bckcustomer', function (Blueprint $table) {
                     $table->string('CUSTOMER')->primary();
