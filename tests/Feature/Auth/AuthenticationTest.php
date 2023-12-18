@@ -65,7 +65,7 @@ class AuthenticationTest extends TestCase
             ->from(route('admin-center.index'))
             ->put(route('password.update'), [
                 'current_password' => 'password',
-                'password' => $password = Str::password(8),
+                'password' => $password = Str::password(12),
                 'password_confirmation' => $password,
             ])
             ->assertRedirect(route('dashboard'));

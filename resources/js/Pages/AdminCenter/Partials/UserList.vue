@@ -76,18 +76,25 @@
                 router.delete(route('users.destroy', user.id), {
                     preserveScroll: true,
                     onSuccess: () => {
-                        page.value = 1;
-                        fetchUsers();
+                        refetchUsers();
                         message.success('User deleted successfully.');
                     },
                 });
             },
         });
     }
+
+    function refetchUsers(shouldResetPage = false) {
+        if (shouldResetPage) {
+            page.value = 1;
+        }
+
+        fetchUsers();
+    }
 </script>
 
 <template>
-    <UserSlideOver ref="userSlideOver" />
+    <UserSlideOver ref="userSlideOver" @created="refetchUsers(true)" @updated="refetchUsers()" />
     <div class="mb-4 flex items-center justify-between">
         <div class="w-96">
             <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">

@@ -97,6 +97,9 @@ class RoleSeeder extends Seeder
             'create events',
             'edit events',
             'delete events',
+
+            // ERP Data
+            'view erp data',
         ];
 
         foreach ($permissions as $permission) {
@@ -190,6 +193,9 @@ class RoleSeeder extends Seeder
             'create events',
             'edit events',
             'delete events',
+
+            // ERP Data
+            'view erp data',
         ]);
     }
 
