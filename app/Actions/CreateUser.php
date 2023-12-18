@@ -14,12 +14,12 @@ class CreateUser
 
     public function handle(array $data): User
     {
-        $temporaryPassword = Str::password(10);
+        $temporaryPassword = Str::password(14);
 
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'organization_id' => $data['organization_id'],
+            'organization_id' => $data['organization_id'] ?? null,
             'password' => bcrypt($temporaryPassword),
         ]);
 

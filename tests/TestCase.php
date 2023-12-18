@@ -14,6 +14,8 @@ abstract class TestCase extends BaseTestCase
     use CreatesApplication;
     use LazilyRefreshDatabase;
 
+    protected $connectionsToTransact = ['mysql', 'erp'];
+
     protected function setUp(): void
     {
         parent::setUp();

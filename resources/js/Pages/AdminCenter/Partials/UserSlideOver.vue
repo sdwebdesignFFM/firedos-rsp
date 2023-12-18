@@ -9,6 +9,7 @@
     import Avatar from '../../../Components/Avatar.vue';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
 
+    const emit = defineEmits(['created', 'updated']);
     const isOpen = ref(false);
     const isEditMode = ref(false);
     const userRef = ref<User | null>(null);
@@ -73,6 +74,7 @@
             preserveScroll: true,
             onSuccess: () => {
                 reset();
+                emit('created');
             },
         });
     }
@@ -82,6 +84,7 @@
             preserveScroll: true,
             onSuccess: () => {
                 reset();
+                emit('updated');
             },
         });
     }
@@ -162,8 +165,8 @@
                 <n-select :options="roleOptions" v-model:value="form.role" placeholder="Select Role..." required />
                 <InputError class="mt-1" :message="form.errors.role" />
             </div>
-            <div>
-                <InputLabel for="organization" value="Organization" :optional="true" />
+            <div v-if="form.role === 'partner'">
+                <InputLabel for="organization" value="Organization" />
                 <n-select
                     :options="organizationOptions"
                     filterable

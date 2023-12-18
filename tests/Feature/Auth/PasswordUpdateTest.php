@@ -21,7 +21,7 @@ class PasswordUpdateTest extends TestCase
             ->from('/profile')
             ->put('/password', [
                 'current_password' => 'password',
-                'password' => $password = Str::password(8),
+                'password' => $password = Str::password(12),
                 'password_confirmation' => $password,
             ]);
 

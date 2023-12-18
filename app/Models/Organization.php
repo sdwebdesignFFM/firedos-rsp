@@ -14,6 +14,7 @@ class Organization extends Model
     use Searchable;
 
     protected $fillable = [
+        'erp_id',
         'name',
         'logo',
     ];

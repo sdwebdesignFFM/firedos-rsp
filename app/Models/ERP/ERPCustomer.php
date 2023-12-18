@@ -3,13 +3,10 @@
 namespace App\Models\ERP;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class Test extends Model
+class ERPCustomer extends ERPModel
 {
     use HasFactory;
-
-    protected $connection = 'erp';
 
     protected $table = 'bckcustomer';
 }

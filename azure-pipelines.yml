@@ -21,7 +21,7 @@ steps:
 - task: MysqlDeploymentOnMachineGroup@1
   inputs:
     TaskNameSelector: 'InlineSqlTask'
-    SqlInline: 'CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
+    SqlInline: 'CREATE DATABASE IF NOT EXISTS `firedoserptesting`; CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
     DatabaseName: 'firedostesting'
     SqlUsername: 'root'
     SqlPassword: 'root'
@@ -54,7 +54,7 @@ steps:
 - script: npm run build
   displayName: 'Build front-end assets'
 
-- script: php artisan test --parallel
+- script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test --parallel
   displayName: 'Run testsuite'
 
 - script: php artisan config:cache

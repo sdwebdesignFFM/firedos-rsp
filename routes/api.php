@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\UserController;
@@ -28,5 +29,15 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     // Boards
     Route::get('/boards', [BoardController::class, 'index'])->name('boards.index');
     // Organizations
-    Route::get('/organizations', OrganizationController::class)->name('organizations.index');
+    Route::get('/organizations', [OrganizationController::class, 'index'])->name('organizations.index');
+
+    // ERP Data
+    Route::group([
+        'prefix' => 'erp',
+        'middleware' => 'can:view erp data',
+    ], function () {
+        // Customers
+        Route::get('/customers', ERPCustomerController::class)
+            ->name('erp.customers.index');
+    });
 });

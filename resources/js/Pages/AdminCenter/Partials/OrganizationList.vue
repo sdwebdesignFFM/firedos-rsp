@@ -4,12 +4,14 @@
     import { Organization } from '../../../types/organization';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { NPagination, NButton, NInput } from 'naive-ui';
+    import CustomerSlideOver from './CustomerSlideOver.vue';
 
     const organizations = ref<Organization[]>([]);
     const page = ref(1);
     const limit = ref(7);
     const searchString = ref('');
     const itemCount = ref(0);
+    const customerSlideOver = ref<InstanceType<typeof CustomerSlideOver> | null>(null);
 
     onMounted(() => {
         fetchOrganizations();
@@ -46,17 +48,31 @@
         page.value = 1;
         fetchOrganizations();
     }
+
+    function openCustomerSlideOver() {
+        customerSlideOver.value?.open();
+    }
+
+    function refetchOrganizations(shouldResetPage = false) {
+        if (shouldResetPage) {
+            page.value = 1;
+        }
+        fetchOrganizations();
+    }
 </script>
 
 <template>
-    <!-- <UserSlideOver ref="userSlideOver" /> -->
+    <CustomerSlideOver
+        ref="customerSlideOver"
+        @created="refetchOrganizations(true)"
+        @updated="refetchOrganizations()" />
     <div class="mb-4 flex items-center justify-between">
         <div class="w-96">
             <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">
                 <template #prefix> <fa-icon :icon="['far', 'search']" /> </template>
             </n-input>
         </div>
-        <!-- <n-button type="primary" @click="openUserSlideOver">Create user</n-button> -->
+        <n-button type="primary" @click="openCustomerSlideOver()">Add Organization</n-button>
     </div>
     <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">
         <li
