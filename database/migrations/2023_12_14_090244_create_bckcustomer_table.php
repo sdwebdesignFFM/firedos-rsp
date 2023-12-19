@@ -11,18 +11,24 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (app()->environment() === 'testing' && !Schema::connection('erp')->hasTable('bckcustomer')) {
-            Schema::connection('erp')
-                ->create('bckcustomer', function (Blueprint $table) {
-                    $table->string('CUSTOMER')->primary();
-                    $table->string('NAME1');
-                    $table->string('NAME2');
-                    $table->string('ZIPSTREET');
-                    $table->string('CITY');
-                    $table->string('COUNTRY');
-                    $table->string('CURRENCY');
-                });
-        };
+        if (app()->environment() !== 'testing') {
+            return;
+        }
+
+        if (Schema::connection('erp')->hasTable('bckcustomer')) {
+            return;
+        }
+
+        Schema::connection('erp')
+            ->create('bckcustomer', function (Blueprint $table) {
+                $table->string('CUSTOMER')->primary();
+                $table->string('NAME1');
+                $table->string('NAME2');
+                $table->string('ZIPSTREET');
+                $table->string('CITY');
+                $table->string('COUNTRY');
+                $table->string('CURRENCY');
+            });
     }
 
     /**
