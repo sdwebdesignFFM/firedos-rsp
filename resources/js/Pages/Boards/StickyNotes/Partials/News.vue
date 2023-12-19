@@ -47,7 +47,8 @@
                                     trigger="click"
                                     :show-arrow="true"
                                     :options="[{ label: 'Edit', key: newsItem.id }]"
-                                    @select="handleSelect(newsItem)">
+                                    @select="handleSelect(newsItem)"
+                                    v-if="$can('edit news')">
                                     <button class="icon h-6 w-6 rounded hover:bg-gray-200">
                                         <fa-icon :icon="['far', 'fa-ellipsis']" />
                                     </button>
@@ -155,7 +156,9 @@
             <template #extra>
                 <div class="flex flex-col">
                     <span class="mb-2 text-gray-500">No news yet</span>
-                    <n-button size="small" @click="$emit('create')"> Create Something New </n-button>
+                    <n-button size="small" @click="$emit('create')" v-if="$can('create news')">
+                        Create Something New
+                    </n-button>
                 </div>
             </template>
         </n-empty>

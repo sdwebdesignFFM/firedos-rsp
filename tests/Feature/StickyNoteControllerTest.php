@@ -22,8 +22,10 @@ it('can list sticky notes', function () {
         ->assertJsonCount(12, 'data');
 });
 
-it('can create a sticky note', function () {
-    $user = User::factory()->create();
+it('can create a news', function () {
+    $admin = createAdmin();
+    $partner = createPartner();
+
     $board = Board::factory()->create();
     $data = [
         'type' => StickyNoteType::NEWS->value,
@@ -32,18 +34,55 @@ it('can create a sticky note', function () {
         'locale' => LocaleType::EN->value,
     ];
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
+        ->post(route('sticky-notes.store', $board), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->post(route('sticky-notes.store', $board), $data)
         ->assertRedirect();
 
+    $this->assertDatabaseCount('sticky_notes', 1);
     $this->assertDatabaseHas('sticky_notes', array_merge(
         $data,
-        ['user_id' => $user->id, 'board_id' => $board->id]
+        ['user_id' => $admin->id, 'board_id' => $board->id]
+    ));
+});
+
+it('can create a note', function () {
+    $admin = createAdmin();
+    $partner = createPartner();
+
+    $board = Board::factory()->create();
+    $data = [
+        'type' => StickyNoteType::NOTE->value,
+        'title' => '::title::',
+        'body' => '::body::',
+        'locale' => LocaleType::EN->value,
+    ];
+
+    $this->actingAs($partner)
+        ->post(route('sticky-notes.store', $board), $data)
+        ->assertRedirect();
+
+    $this->actingAs($admin)
+        ->post(route('sticky-notes.store', $board), $data)
+        ->assertRedirect();
+
+    $this->assertDatabaseCount('sticky_notes', 2);
+    $this->assertDatabaseHas('sticky_notes', array_merge(
+        $data,
+        ['user_id' => $admin->id, 'board_id' => $board->id]
+    ));
+
+    $this->assertDatabaseHas('sticky_notes', array_merge(
+        $data,
+        ['user_id' => $partner->id, 'board_id' => $board->id]
     ));
 });
 
 it('can create a sticky note with an image', function () {
-    $user = User::factory()->create();
+    $user = createAdmin();
     $board = Board::factory()->create();
     $data = [
         'type' => StickyNoteType::NEWS->value,
@@ -90,8 +129,8 @@ it('can show a sticky note', function () {
         );
 });
 
-it('can update a sticky note', function () {
-    $user = User::factory()->create();
+it('can update a sticky note by its owner', function () {
+    $user = createAdmin();
     $stickyNote = StickyNote::factory()->forBoard()->create();
 
     $this->actingAs($user)
@@ -102,12 +141,42 @@ it('can update a sticky note', function () {
         ->assertRedirect();
 });
 
+it('can update a sticky note by an admin', function () {
+    $admin = createAdmin();
+    $partner = createPartner();
+
+    $stickyNote = StickyNote::factory()->forBoard()->create([
+        'type' => StickyNoteType::NOTE->value,
+    ]);
+
+    $this->actingAs($partner)
+        ->put(route('sticky-notes.update', $stickyNote), [
+            'title' => '::title::',
+            'body' => '::body::',
+            'locale' => LocaleType::EN->value,
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->put(route('sticky-notes.update', $stickyNote), [
+            'title' => '::title::',
+            'body' => '::body::',
+            'locale' => LocaleType::EN->value,
+        ])
+        ->assertRedirect();
+});
+
 it('can delete a sticky note', function () {
-    /** @var TestCase $this */
-    $user = User::factory()->create();
+    $admin = createAdmin();
+    $partner = createPartner();
+
     $stickyNote = StickyNote::factory()->forBoard()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
+        ->delete(route('sticky-notes.destroy', $stickyNote))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->delete(route('sticky-notes.destroy', $stickyNote))
         ->assertRedirect();
 });

@@ -7,6 +7,7 @@ use App\Actions\UpdateStickyNote;
 use App\Http\Requests\StickyNoteRequest;
 use App\Http\Resources\StickyNoteResource;
 use App\Models\Board;
+use App\Models\Enums\StickyNoteType;
 use App\Models\StickyNote;
 use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -40,6 +41,11 @@ class StickyNoteController extends Controller
 
     public function store(StickyNoteRequest $request, Board $board)
     {
+        $this->authorize(
+            'create',
+            [StickyNote::class, StickyNoteType::from($request->type)]
+        );
+
         CreateStickyNote::run(
             request: $request,
             user: $request->user(),
@@ -51,6 +57,8 @@ class StickyNoteController extends Controller
 
     public function show(StickyNote $stickyNote)
     {
+        $this->authorize('view', $stickyNote);
+
         return inertia('Boards/StickyNotes/Show', [
             'stickyNote' => StickyNoteResource::make($stickyNote->load([
                 'translations' => fn ($query) => $query->withUsersLocale(),
@@ -63,6 +71,8 @@ class StickyNoteController extends Controller
 
     public function update(StickyNoteRequest $request, StickyNote $stickyNote)
     {
+        $this->authorize('update', $stickyNote);
+
         UpdateStickyNote::run(
             request: $request,
             stickyNote: $stickyNote
@@ -73,6 +83,7 @@ class StickyNoteController extends Controller
 
     public function destroy(StickyNote $stickyNote)
     {
+        $this->authorize('delete', $stickyNote);
         $stickyNote->delete();
 
         return back();

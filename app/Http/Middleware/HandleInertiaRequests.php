@@ -50,6 +50,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->load('userSettings'),
             ],
+            'permissions' => $request->user()?->getAllPermissions()->pluck('name') ?? [],
             'flash' => [
                 'message' => fn () => $request->session()->get('message'),
             ],
