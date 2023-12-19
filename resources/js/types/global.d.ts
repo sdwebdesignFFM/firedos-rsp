@@ -10,6 +10,7 @@ declare global {
         Echo: Echo;
     }
 
+    var $can: (permission: string) => boolean;
     var route: typeof ziggyRoute;
     var Ziggy: ZiggyConfig;
 }
@@ -17,6 +18,7 @@ declare global {
 declare module 'vue' {
     interface ComponentCustomProperties {
         route: typeof ziggyRoute;
+        $can: (permission: string) => boolean;
     }
 }
 

@@ -139,7 +139,7 @@
         @created="resetInfiniteScrollAfterCreatingNewStickyNote" />
     <div class="container mx-auto sm:px-6 lg:px-8">
         <SectionHeading class="border-b border-gray-300 pb-4" title="News">
-            <n-button type="primary" @click="openSlideOver('news')">Create News</n-button>
+            <n-button type="primary" @click="openSlideOver('news')" v-if="$can('create news')">Create News</n-button>
         </SectionHeading>
         <News
             :pinnedNews="pinnedNews"
@@ -183,7 +183,9 @@
                     </button>
                 </div>
             </template>
-            <n-button type="primary" @click="openSlideOver('note')">Create Post-It</n-button>
+            <n-button type="primary" @click="openSlideOver('note')" v-if="$can('create notes')"
+                >Create Post-It</n-button
+            >
         </SectionHeading>
         <div
             class="row-auto grid grid-flow-dense auto-rows-auto grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -232,7 +234,7 @@
                                 <span v-if="stickyNote.is_pinned">My Favorite</span>
                                 <span v-else>Mark as favorite</span>
                             </n-tooltip>
-                            <n-tooltip>
+                            <n-tooltip v-if="$can('edit news')">
                                 <template #trigger>
                                     <button
                                         class="icon group h-6 w-6 rounded hover:bg-gray-100"
@@ -249,6 +251,16 @@
                                 </template>
                                 <span v-if="stickyNote.is_pinned">Pinned</span>
                                 <span v-else>Keep this post-it on top</span>
+                            </n-tooltip>
+                            <n-tooltip v-if="!$can('edit news') && stickyNote.is_pinned">
+                                <template #trigger>
+                                    <div class="icon group h-6 w-6 rounded hover:bg-gray-100">
+                                        <span>
+                                            <fa-icon :icon="['fas', 'fa-thumbtack']" class="text-red-500" />
+                                        </span>
+                                    </div>
+                                </template>
+                                <span>Pinned</span>
                             </n-tooltip>
                         </div>
                     </div>

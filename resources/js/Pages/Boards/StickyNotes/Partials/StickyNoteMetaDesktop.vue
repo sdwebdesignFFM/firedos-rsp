@@ -54,8 +54,8 @@
         <h2 class="sr-only">Sticky Note details</h2>
         <div class="space-y-5">
             <div class="flex space-x-3 md:mt-0">
-                <n-button type="primary" @click="edit()">Edit</n-button>
-                <n-button @click="deleteStickyNote()">
+                <n-button type="primary" @click="edit()" v-if="$can('edit news')">Edit</n-button>
+                <n-button @click="deleteStickyNote()" v-if="$can('edit news')">
                     <fa-icon :icon="['far', 'fa-trash']" />
                 </n-button>
                 <n-button type="tertiary" @click="toggleLike()">

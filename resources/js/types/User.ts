@@ -10,6 +10,7 @@ export interface User {
     name: string;
     email: string;
     role: Role;
+    permissions: string[];
     locale: LocaleType;
     email_verified_at: string;
     user_settings?: UserSetting[];

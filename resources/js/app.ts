@@ -13,6 +13,7 @@ import weekOfYear from 'dayjs/plugin/weekOfYear';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
+import { usePermissions } from './Composables/usePermission';
 const customEnglishLocale = {
     ...dayjs.Ls.en,
     weekStart: 1,
@@ -45,6 +46,12 @@ createInertiaApp({
         meta.name = 'naive-ui-style';
         document.head.appendChild(meta);
         el.classList.add('h-full');
+
+        app.config.globalProperties.$can = (permission: string) => {
+            const { userPermissions } = usePermissions();
+            return userPermissions.value.includes(permission);
+        };
+
         app.use(plugin).use(ZiggyVue, Ziggy).component('fa-icon', FontAwesomeIcon).mount(el);
     },
     progress: {
