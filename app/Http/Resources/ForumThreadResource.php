@@ -32,6 +32,8 @@ class ForumThreadResource extends JsonResource
                 return $this->followers->contains(auth()->id());
             }) ?? false,
             'is_solved_at' => $this->is_solved_at,
+            'solution_id' => $this->solution_id,
+            'pinned_at' => $this->pinned_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

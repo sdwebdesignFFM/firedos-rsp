@@ -15,7 +15,7 @@
     import { ProductCategory } from '@/types/productCategory';
     import { onMounted } from 'vue';
     import { BackendResource } from '../../types/backend-resource';
-    import { NCheckbox, NCheckboxGroup, NButton } from 'naive-ui';
+    import { NCheckbox, NCheckboxGroup, NButton, NDropdown, useDialog, useMessage } from 'naive-ui';
     import ShopHeader from './Partials/ShopHeader.vue';
     import { useCurrency } from '../../Composables/useCurrency';
     import ProductSlideOver from './Partials/ProductSlideOver.vue';
@@ -35,6 +35,8 @@
     const activeCategoryFilters = ref<string[]>([]);
 
     const { formatCurrency } = useCurrency();
+    const dialog = useDialog();
+    const message = useMessage();
 
     onMounted(() => {
         setFilters();
@@ -85,6 +87,43 @@
     function openCategoryModal() {
         productCategoryModalRef.value?.open();
     }
+
+    function handleSelect(key: string, product: Product) {
+        switch (key) {
+            case 'edit':
+                editProduct(product);
+                break;
+            case 'delete':
+                deleteProduct(product.id);
+                break;
+            default:
+                break;
+        }
+    }
+
+    function editProduct(product: Product) {
+        productSlideOverRef.value?.open(product);
+    }
+
+    function deleteProduct(id?: number) {
+        dialog.warning({
+            title: 'Delete Product',
+            content: 'Are you sure you want to delete this product?',
+            transformOrigin: 'center',
+            positiveButtonProps: { type: 'primary', size: 'medium' },
+            positiveText: 'Delete',
+            negativeText: 'Cancel',
+            negativeButtonProps: { type: 'default', size: 'medium' },
+            onPositiveClick: () => {
+                router.delete(route('products.destroy', id), {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Product deleted successfully.');
+                    },
+                });
+            },
+        });
+    }
 </script>
 <template>
     <Head title="Shop" />
@@ -97,7 +136,7 @@
                     <span class="text-sm font-semibold text-gray-700">Filters</span>
                     <i class="far fa-plus ml-1 h-5 w-5 flex-shrink-0 text-gray-400"></i>
                 </button>
-                <div class="flex flex-col gap-y-3">
+                <div class="flex flex-col gap-y-3" v-if="$can('create products')">
                     <n-button size="large" type="primary" @click="openProductSlideOver()">
                         <fa-icon :icon="['fas', 'plus']" class="mr-2" />
                         <span>New Product</span>
@@ -107,7 +146,7 @@
                         <span>Manage Categories</span>
                     </n-button>
                 </div>
-                <div class="mt-6 hidden lg:block">
+                <div class="hidden lg:block" :class="$can('create products') ? 'mt-6' : ''">
                     <form class="space-y-10 divide-y divide-gray-200">
                         <div
                             v-for="(section, sectionIdx) in filters"
@@ -232,19 +271,39 @@
                                                 alt=""
                                                 class="h-full w-full object-cover object-center sm:h-full sm:w-full" />
                                         </div>
-                                        <div class="flex flex-1 flex-col space-y-2 p-4">
+                                        <div class="relative flex flex-1 flex-col space-y-2 p-4">
                                             <h3 class="text-sm font-semibold text-gray-900">
                                                 <Link :href="route('products.show', product.id)">
-                                                    <span aria-hidden="true" class="absolute inset-0" />
+                                                    <!-- <span aria-hidden="true" class="absolute inset-0" /> -->
                                                     {{ product.name }}
                                                 </Link>
                                             </h3>
                                             <p class="text-sm text-gray-500">{{ product.description }}</p>
                                             <div class="flex flex-1 flex-col justify-end">
-                                                <!-- <p class="text-sm italic text-gray-500">{{ product.options }}</p> -->
-                                                <p class="text-base font-semibold text-gray-900">
-                                                    {{ formatCurrency(product.price) }}
+                                                <p class="text-sm italic text-gray-500" v-if="product.is_digital">
+                                                    Digital product
                                                 </p>
+                                                <div class="flex justify-between">
+                                                    <p class="text-base font-semibold text-gray-900">
+                                                        {{ formatCurrency(product.price) }}
+                                                    </p>
+                                                    <n-dropdown
+                                                        trigger="click"
+                                                        :show-arrow="true"
+                                                        :options="[
+                                                            { label: 'Edit', key: 'edit' },
+                                                            { label: 'Delete', key: 'delete' },
+                                                        ]"
+                                                        @select="handleSelect($event, product)"
+                                                        v-if="$can('edit products')">
+                                                        <button
+                                                            class="icon h-6 w-6 rounded text-sm hover:bg-gray-100 focus:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 focus:ring-offset-gray-50">
+                                                            <fa-icon
+                                                                :icon="['far', 'ellipsis']"
+                                                                class="text-gray-500" />
+                                                        </button>
+                                                    </n-dropdown>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

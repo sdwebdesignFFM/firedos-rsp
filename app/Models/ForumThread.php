@@ -24,10 +24,13 @@ class ForumThread extends Model
         'body',
         'forum_category_id',
         'is_solved_at',
+        'pinned_at',
+        'solution_id',
     ];
 
     protected $casts = [
         'is_solved_at' => 'datetime',
+        'pinned_at' => 'datetime',
     ];
 
     public function category(): BelongsTo
@@ -63,6 +66,11 @@ class ForumThread extends Model
         );
     }
 
+    public function solution()
+    {
+        return $this->belongsTo(ForumPost::class, 'solution_id');
+    }
+
     protected function strippedBody(): Attribute
     {
         return Attribute::make(
@@ -70,6 +78,16 @@ class ForumThread extends Model
                 return strip_tags($this->body);
             }
         );
+    }
+
+    public function pin()
+    {
+        $this->update(['pinned_at' => now()]);
+    }
+
+    public function unpin()
+    {
+        $this->update(['pinned_at' => null]);
     }
 
     public function scopeSelfCreated(Builder $query)
@@ -91,5 +109,27 @@ class ForumThread extends Model
     public function scopeMostLiked(Builder $query)
     {
         return $query->withCount('likes')->orderBy('likes_count', 'desc');
+    }
+
+    public function scopeNoReplies(Builder $query)
+    {
+        return $query->doesntHave('posts');
+    }
+
+    public function scopeParticipating(Builder $query)
+    {
+        $query->whereHas('posts', function ($query) {
+            $query->where('user_id', auth()->id());
+        });
+    }
+
+    public function scopeSolved(Builder $query)
+    {
+        $query->whereNotNull('solution_id');
+    }
+
+    public function scopeUnsolved(Builder $query)
+    {
+        $query->whereNull('solution_id');
     }
 }

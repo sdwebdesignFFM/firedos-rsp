@@ -25,6 +25,11 @@ class Product extends Model implements HasMedia
         'published_at',
     ];
 
+    protected $casts = [
+        'is_internal' => 'boolean',
+        'published_at' => 'datetime',
+    ];
+
     /**
      * Set the price attribute and store it in cents.
      * Get the price attribute and convert it to euros.

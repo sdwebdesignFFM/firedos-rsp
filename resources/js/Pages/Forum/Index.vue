@@ -7,7 +7,7 @@
     import ForumThreadList from './Partials/ForumThreadList.vue';
     import { ref } from 'vue';
     import ThreadForm from './Partials/ThreadForm.vue';
-    import { NEmpty, NButton } from 'naive-ui';
+    import { NEmpty, NButton, NPagination } from 'naive-ui';
     import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
     import { BackendResource } from '../../types/backend-resource';
     import { debounce } from 'lodash';
@@ -16,7 +16,9 @@
         threads: BackendResource<ForumThread[]>;
         categories: ForumCategory[];
         activeCategory?: ForumCategory;
+        queryParams: any;
     }>();
+
     const emit = defineEmits<{}>();
 
     const active = ref(false);
@@ -53,14 +55,24 @@
             );
         }
     }
+
+    function changePage(page: number) {
+        router.get(
+            route('threads.index', { ...props.queryParams, page }),
+            {},
+            {
+                only: ['threads'],
+            }
+        );
+    }
 </script>
 
 <template>
     <Head title="Forum" />
-    <div class="container mx-auto sm:px-6 lg:px-8">
+    <div class="container mx-auto pb-10 sm:px-6 lg:px-8">
         <ForumBreadcrumbs :category="activeCategory" />
-        <div class="flex gap-x-10">
-            <aside class="hidden w-56 shrink-0 lg:block">
+        <div class="flex items-start gap-x-10">
+            <aside class="sticky top-24 hidden w-56 shrink-0 lg:block">
                 <ForumSideBar @create="active = true" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">
@@ -69,6 +81,15 @@
                     @searched="search($event)"
                     @changedCategory="onChangedCategory($event)" />
                 <ForumThreadList :threads="threads.data" />
+                <div class="mt-4 flex w-full justify-center">
+                    <n-pagination
+                        v-model:page="threads.meta.current_page"
+                        v-model:page-size="threads.meta.per_page"
+                        :item-count="threads.meta.total"
+                        :page-sizes="[7, 14, 21, 28]"
+                        @update:page="changePage"
+                        v-if="threads.meta.last_page > 1" />
+                </div>
                 <n-empty
                     class="rounded bg-white py-6"
                     size="huge"

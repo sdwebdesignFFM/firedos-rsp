@@ -49,3 +49,36 @@ it('has followers', function () {
     expect($thread->followers)->toBeInstanceOf(Collection::class)
         ->toHaveCount(1);
 });
+
+it('has a solution', function () {
+    $thread = ForumThread::factory()
+        ->hasCategory()
+        ->create();
+
+    $thread->solution()->associate(ForumPost::factory()->create());
+    $thread->save();
+
+    expect($thread->solution)->toBeInstanceOf(ForumPost::class);
+});
+
+it('can be pinned', function () {
+    $thread = ForumThread::factory()
+        ->hasCategory()
+        ->create();
+
+    $thread->pin();
+
+    expect($thread->pinned_at)->not->toBeNull();
+});
+
+it('can be unpinned', function () {
+    $thread = ForumThread::factory()
+        ->hasCategory()
+        ->create();
+
+    $thread->pin();
+    expect($thread->pinned_at)->not->toBeNull();
+
+    $thread->unpin();
+    expect($thread->pinned_at)->toBeNull();
+});

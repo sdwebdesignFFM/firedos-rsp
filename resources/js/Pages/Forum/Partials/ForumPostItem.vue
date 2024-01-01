@@ -5,10 +5,13 @@
     import { router, usePage } from '@inertiajs/vue3';
     import { inject } from 'vue';
     import Avatar from '../../../Components/Avatar.vue';
+    import { ForumThread } from '../../../types/forum-thread';
+    import { computed } from 'vue';
 
     // Inputs
     const props = defineProps<{
         post?: ForumPost;
+        thread: ForumThread;
     }>();
 
     // Variables
@@ -16,6 +19,7 @@
     const message = useMessage();
     const dialog = useDialog();
     const page = usePage();
+    const isSolution = computed(() => props.thread.solution_id === props.post?.id);
 
     // Methods
     function handleSelect(action: 'edit' | 'delete', postOrReply?: ForumPost) {
@@ -88,11 +92,36 @@
             );
         }
     }
+
+    function toggleSolved(post?: ForumPost) {
+        if (!post) {
+            return;
+        }
+
+        const isSolution = post.id === props.thread.solution_id;
+        router.post(
+            route('threads.solution.store', props.thread?.id),
+            { post_id: isSolution ? null : post.id },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    message.success(isSolution ? 'Post unsolved successfully' : 'Post solved successfully');
+                },
+            }
+        );
+    }
 </script>
 
 <template>
     <div class="flex flex-col">
-        <div class="group flex rounded border border-gray-200/70 bg-white p-4">
+        <div
+            class="group relative flex rounded bg-white p-4"
+            :class="isSolution ? 'border-2 border-gray-700' : 'border border-gray-200/70'">
+            <div
+                class="absolute right-0 top-0 rounded-bl-md bg-gray-700 px-3 py-1 text-sm text-white"
+                v-if="isSolution">
+                Best Answer
+            </div>
             <Avatar class="mr-3" :size="56" :user="post?.user" />
             <div class="flex w-full flex-1 flex-col">
                 <h4 class="text-base font-bold text-gray-800">{{ post?.user?.name }}</h4>
@@ -106,6 +135,10 @@
                             <span class="ml-2">{{ post?.likes?.length ?? '' }}</span>
                         </n-button>
                         <n-button class="invisible group-hover:visible" @click="openPostForm(post)">Reply</n-button>
+                        <n-button class="invisible group-hover:visible" @click="toggleSolved(post)">
+                            <span v-if="!isSolution">Mark as Solution</span>
+                            <span v-else>Unmark as Solution</span>
+                        </n-button>
                     </div>
                     <n-dropdown
                         trigger="click"
@@ -126,8 +159,14 @@
             class="relative ml-16 mt-3 flex flex-col gap-y-3 before:absolute before:-left-10 before:top-0 before:block before:h-full before:w-[3px] before:bg-gray-200"
             v-if="post?.replies?.length !== 0">
             <div
-                class="group relative flex border border-gray-200/70 bg-white py-4 before:relative before:-left-10 before:top-12 before:block before:h-[3px] before:w-6 before:bg-gray-200"
+                class="group relative flex bg-white py-4 before:relative before:-left-10 before:top-12 before:block before:h-[3px] before:w-6 before:bg-gray-200"
+                :class="reply.id === thread.solution_id ? 'border-2 border-gray-700' : 'border border-gray-200/70'"
                 v-for="reply in post?.replies">
+                <div
+                    class="absolute right-0 top-0 rounded-bl-md bg-gray-700 px-3 py-1 text-sm text-white"
+                    v-if="reply.id === thread.solution_id">
+                    Best Answer
+                </div>
                 <Avatar class="mr-3" :size="56" :user="reply?.user" />
                 <div class="flex w-full flex-1 flex-col">
                     <h4 class="text-base font-bold text-gray-800">{{ reply?.user?.name }}</h4>
@@ -142,6 +181,10 @@
                             <n-button class="invisible group-hover:visible" @click="openPostForm(post)" v-if="post"
                                 >Reply</n-button
                             >
+                            <n-button class="invisible group-hover:visible" @click="toggleSolved(reply)">
+                                <span v-if="reply.id !== thread.solution_id">Mark as Solution</span>
+                                <span v-else>Unmark as Solution</span>
+                            </n-button>
                         </div>
                         <n-dropdown
                             trigger="click"

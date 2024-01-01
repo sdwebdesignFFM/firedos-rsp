@@ -68,4 +68,11 @@ class ForumThreadPolicy
     {
         //
     }
+
+    public function markAsSolved(User $user, ForumThread $forumThread)
+    {
+        return $user->id === $forumThread->user_id
+            ? Response::allow()
+            : Response::deny('You do not own this thread.');
+    }
 }

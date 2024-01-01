@@ -33,15 +33,17 @@
             <template #trigger>
                 <button
                     class="icon -m-2 flex items-center rounded p-2 hover:bg-gray-200 focus:bg-gray-200 focus:ring-1 focus:ring-gray-500 focus:ring-offset-2">
+                    <span class="mr-2"> Basket: </span>
                     <fa-icon :icon="['far', 'shopping-bag']" class="h-5 w-5 text-gray-500" />
                     <span class="ml-2">{{ itemCount }}</span>
                 </button>
             </template>
-            <div class="flex flex-col px-2 pb-6 sm:w-80">
+            <div class="flex flex-col px-2 sm:w-80" :class="activeOrder ? 'pb-6' : ''">
                 <ProductList :order-items="activeOrder?.data.orderItems" size="small" />
-                <Link as="div" :href="route('order-summary.index')" class="flex w-full flex-col">
+                <Link as="div" :href="route('order-summary.index')" class="flex w-full flex-col" v-if="activeOrder">
                     <n-button type="primary">Checkout</n-button>
                 </Link>
+                <div class="flex items-center justify-center font-semibold italic" v-else>No items in cart</div>
             </div>
         </n-popover>
     </SectionHeading>

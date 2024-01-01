@@ -24,9 +24,9 @@
     const selectedFile = ref<File | null>(null);
     const filePicker = ref<InstanceType<typeof FilePicker>>();
 
-    const form = useForm<Omit<Product, 'created_at' | 'updated_at'>>({
+    const form = useForm<Omit<Product, 'created_at' | 'updated_at'> & { categoryIds: number[] }>({
         id: undefined,
-        category_id: undefined,
+        categoryIds: [],
         name: '',
         description: '',
         price: 0,
@@ -56,8 +56,11 @@
             form.is_internal = product.is_internal;
             form.is_digital = product.is_digital;
             form.file_id = product.file_id ?? undefined;
-            // form.featured_image = product.featured_image;
-            // form.gallery_images = product.gallery_images;
+            form.file = product.file;
+            selectedFile.value = product.file ?? null;
+            form.categoryIds = product.productCategories?.map((category) => category.id) ?? [];
+            form.featured_image = product.featured_image;
+            form.gallery_images = product.gallery_images;
 
             isEditMode.value = true;
         }
@@ -71,12 +74,13 @@
     defineExpose({ isOpen, form, product, open, close });
 
     function reset() {
-        form.reset();
-        product.value = null;
-        selectedFile.value = null;
-        isEditMode.value = false;
-
         close();
+        setTimeout(() => {
+            form.reset();
+            product.value = null;
+            selectedFile.value = null;
+            isEditMode.value = false;
+        }, 500);
     }
 
     function submit() {
@@ -114,7 +118,7 @@
         form.featured_image = e[0].file;
     }
 
-    function handleGallaryImages(e: any[]) {
+    function handleGalleryImages(e: any[]) {
         form.gallery_images = e.map((item) => item.file);
     }
 </script>
@@ -138,14 +142,15 @@
             </div>
 
             <div>
-                <InputLabel for="category_id" value="Category" />
+                <InputLabel for="categoryIds" value="Categories" />
                 <n-select
-                    v-model:value="form.category_id"
+                    v-model:value="form.categoryIds"
                     :options="categoryOptions"
                     filterable
-                    placeholder="Select Category..."
+                    multiple
+                    placeholder="Select at least one Category..."
                     required />
-                <InputError class="mt-1" :message="form.errors.category_id" />
+                <InputError class="mt-1" :message="form.errors.categoryIds" />
             </div>
 
             <div>
@@ -233,7 +238,7 @@
 
             <div>
                 <InputLabel for="gallery_images" value="Other Images" />
-                <n-upload @update-file-list="handleGallaryImages($event)" list-type="image-card">
+                <n-upload @update-file-list="handleGalleryImages($event)" list-type="image-card">
                     <div class="flex flex-col p-4">
                         <fa-icon :icon="['fas', 'plus']" class="text-lg" />
                         <span>Upload</span>

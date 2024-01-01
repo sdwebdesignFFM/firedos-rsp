@@ -24,7 +24,7 @@ class UpdateProduct
 
             $this->updateFeaturedImage($request, $product);
             $this->updateGalleryImages($request, $product);
-            $this->updateCategory($request, $product);
+            $this->updateCategories($request, $product);
 
             return $product;
         });
@@ -48,12 +48,12 @@ class UpdateProduct
         }
     }
 
-    private function updateCategory(ProductRequest $request, Product $product)
+    private function updateCategories(ProductRequest $request, Product $product)
     {
-        throw_unless($request->filled('category_id'), ValidationException::withMessages([
-            'category_id' => 'The category field is required.',
+        throw_unless($request->filled('categoryIds'), ValidationException::withMessages([
+            'categoryIds' => 'The product must have at least one category.',
         ]));
 
-        $product->productCategories()->sync($request->category_id);
+        $product->productCategories()->sync($request->categoryIds);
     }
 }

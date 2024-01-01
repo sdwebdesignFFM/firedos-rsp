@@ -16,6 +16,7 @@ class ProductFileResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'name' => $this->name,
             'size' => $this->size,
             'mime_type' => $this->mime_type,
             'extension' => $this->extension,

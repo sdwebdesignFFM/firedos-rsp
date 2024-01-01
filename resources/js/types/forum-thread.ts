@@ -17,6 +17,8 @@ export interface ForumThread {
     user?: User;
     isFollowing: boolean;
     is_solved_at: string;
+    solution_id?: number;
+    pinned_at: string;
     view_count: number;
     created_at: string;
     updated_at: string;

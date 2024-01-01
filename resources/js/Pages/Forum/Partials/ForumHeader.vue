@@ -151,7 +151,11 @@
             </n-modal>
         </div>
         <n-input-group class="col-span-3 col-start-8 col-end-13 flex justify-end">
-            <n-input placeholder="Search..." v-model:value="searchString" @update:value="$emit('searched', $event)">
+            <n-input
+                placeholder="Search..."
+                v-model:value="searchString"
+                :clearable="true"
+                @update:value="$emit('searched', $event)">
                 <template #prefix>
                     <fa-icon :icon="['far', 'fa-search']" />
                 </template>

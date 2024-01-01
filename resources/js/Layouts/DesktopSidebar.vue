@@ -130,7 +130,7 @@
                             </NavLink>
                         </ul>
                     </li>
-                    <li class="mb-8 mt-auto">
+                    <li class="mb-8 mt-auto" v-if="$can('view erp data')">
                         <n-tooltip trigger="hover" placement="right" :duration="0">
                             <template #trigger>
                                 <Link

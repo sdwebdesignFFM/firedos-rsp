@@ -23,7 +23,7 @@ class ProductController extends Controller
     {
         $results = QueryBuilder::for(Product::class)
             ->defaultSort('-created_at')
-            ->with(['media'])
+            ->with(['media', 'productCategories', 'file'])
             ->allowedFilters([
                 AllowedFilter::exact('productCategories.slug')
             ])->paginate();
@@ -65,6 +65,8 @@ class ProductController extends Controller
      */
     public function update(ProductRequest $request, Product $product)
     {
+        $this->authorize('update', $product);
+
         $product = UpdateProduct::run($request, $product);
 
         return back();

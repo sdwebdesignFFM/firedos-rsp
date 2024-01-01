@@ -3,7 +3,6 @@ import { ProductCategory } from './productCategory';
 
 export interface Product {
     id?: number;
-    category_id?: number;
     productCategories?: ProductCategory[];
     name: string;
     description: string;
