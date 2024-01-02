@@ -8,6 +8,13 @@ use Illuminate\Auth\Access\Response;
 
 class ForumThreadPolicy
 {
+
+    public function before(User $user)
+    {
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+    }
     /**
      * Determine whether the user can view any models.
      */

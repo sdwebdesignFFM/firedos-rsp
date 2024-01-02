@@ -23,7 +23,7 @@ class StoreForumCategoryRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:255|unique:forum_categories,title',
-            'description' => 'required|string|max:255',
+            'description' => 'nullable|string|max:255',
         ];
     }
 }
