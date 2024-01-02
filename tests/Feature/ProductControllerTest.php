@@ -4,7 +4,6 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
@@ -26,13 +25,15 @@ it('can list products', function () {
 });
 
 it('can store a product', function () {
-    $user = User::factory()->create();
-    $productCategory = ProductCategory::factory()->create();
+    $admin = createAdmin();
+    $partner = createPartner();
+
+    $productCategories = ProductCategory::factory(2)->create();
 
     Storage::fake();
     $data = [
         'name' => 'Test Product',
-        'category_id' => $productCategory->id,
+        'categoryIds' => $productCategories->pluck('id')->toArray(),
         'description' => 'Test Description',
         'price' => 10.50,
         'quantity' => 10,
@@ -45,7 +46,11 @@ it('can store a product', function () {
         ],
     ];
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
+        ->post(route('products.store'), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->post(route('products.store'), $data)
         ->assertRedirect();
 
@@ -56,8 +61,9 @@ it('can store a product', function () {
 
     $this->assertDatabaseHas('product_product_category', [
         'product_id' => Product::first()->id,
-        'product_category_id' => $data['category_id'],
+        'product_category_id' => $data['categoryIds'][0],
     ]);
+    $this->assertDatabaseCount('product_product_category', 2);
 
     $this->assertDatabaseHas('media', [
         'model_id' => Product::first()->id,
@@ -88,13 +94,14 @@ it('can show a product', function () {
 });
 
 it('can update a product', function () {
-    $user = User::factory()->create();
+    $admin = createAdmin();
+    $partner = createPartner();
     $product = Product::factory()->create();
-    $productCategory = ProductCategory::factory()->create();
+    $productCategories = ProductCategory::factory(2)->create();
 
     $data = [
         'name' => 'Test Product',
-        'category_id' => $productCategory->id,
+        'categoryIds' => $productCategories->pluck('id')->toArray(),
         'description' => 'Test Description',
         'is_digital' => false,
         'is_internal' => false,
@@ -102,7 +109,11 @@ it('can update a product', function () {
         'quantity' => 10,
     ];
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
+        ->put(route('products.update', $product), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->put(route('products.update', $product), $data)
         ->assertRedirect();
 
@@ -113,15 +124,21 @@ it('can update a product', function () {
 
     $this->assertDatabaseHas('product_product_category', [
         'product_id' => $product->id,
-        'product_category_id' => $data['category_id'],
+        'product_category_id' => $data['categoryIds'][0],
     ]);
+    $this->assertDatabaseCount('product_product_category', 2);
 });
 
 it('can delete a product', function () {
-    $user = User::factory()->create();
+    $admin = createAdmin();
+    $partner = createPartner();
     $product = Product::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
+        ->delete(route('products.destroy', $product))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->delete(route('products.destroy', $product))
         ->assertRedirect();
 });

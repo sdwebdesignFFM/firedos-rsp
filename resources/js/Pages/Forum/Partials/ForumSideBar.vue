@@ -12,14 +12,22 @@
     const openPostForm: any = inject('openPostForm', null);
     const activeFilter = ref<string | null>(null);
     const message = useMessage();
-    const filters: { value: string; label: string }[] = [
+    const filters: { value: string | null; label: string | null }[] = [
         {
             value: 'all',
             label: 'All Threads',
         },
         {
-            value: 'self-created',
-            label: 'My Threads',
+            value: 'solved',
+            label: 'Solved',
+        },
+        {
+            value: 'unsolved',
+            label: 'Unsolved',
+        },
+        {
+            value: 'no-replies',
+            label: 'No Replies',
         },
         {
             value: 'popular-all-time',
@@ -29,6 +37,22 @@
             value: 'most-liked',
             label: 'Most Liked',
         },
+        {
+            label: null,
+            value: null,
+        },
+        {
+            value: 'self-created',
+            label: 'My Threads',
+        },
+        {
+            value: 'participating',
+            label: 'Participating',
+        },
+        // {
+        //     value: 'mentioned',
+        //     label: 'Mentioned',
+        // },
     ];
 
     onMounted(() => {
@@ -41,7 +65,11 @@
         }
     });
 
-    function filterBy(filter: string) {
+    function filterBy(filter: string | null) {
+        if (filter === null) {
+            return;
+        }
+
         if (filter === 'all') {
             router.visit(route('threads.index'));
         } else {
@@ -99,12 +127,20 @@
     </div>
     <ul class="mt-6 flex flex-col gap-y-2 text-sm font-semibold">
         <li
-            class="flex cursor-pointer items-center rounded px-3 py-2 hover:bg-gray-200"
-            :class="activeFilter === filter.value ? 'bg-gray-200' : 'hover:bg-gray-200'"
+            class="flex items-center"
+            :class="[
+                filter.value ? 'cursor-pointer rounded px-3 py-2 hover:bg-gray-200' : '',
+                activeFilter === filter.value ? 'bg-gray-200' : 'hover:bg-gray-200',
+            ]"
             @click="filterBy(filter.value)"
             v-for="filter in filters">
-            <span class="mr-2 h-3 w-3" :class="activeFilter === filter.value ? 'bg-red-500' : 'bg-gray-200'"></span>
-            <span>{{ filter.label }}</span>
+            <template v-if="filter.value">
+                <span class="mr-2 h-3 w-3" :class="activeFilter === filter.value ? 'bg-red-500' : 'bg-gray-200'"></span>
+                <span>{{ filter.label }}</span>
+            </template>
+            <template v-else>
+                <span class="mx-4 my-2 h-px w-full bg-gray-200"></span>
+            </template>
         </li>
     </ul>
 </template>

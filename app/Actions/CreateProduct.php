@@ -33,8 +33,8 @@ class CreateProduct
                     ->toMediaCollection('gallery');
             }
 
-            if ($request->filled('category_id')) {
-                $product->productCategories()->attach($request->safe()->category_id);
+            if ($request->filled('categoryIds')) {
+                $product->productCategories()->attach($request->safe()->categoryIds);
             }
 
             return $product;

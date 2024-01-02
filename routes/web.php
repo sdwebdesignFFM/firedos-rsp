@@ -30,6 +30,7 @@ use App\Http\Controllers\PinnedStickyNoteController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ResetPasswordController;
+use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -86,6 +87,9 @@ Route::middleware(['auth', 'password.check'])->group(function () {
         ->name('threads.update');
     Route::delete('/forum/{forumThread}', [ForumThreadController::class, 'destroy'])
         ->name('threads.destroy');
+
+    Route::post('/forum/{forumThread}/solution', ForumThreadSolutionController::class)
+        ->name('threads.solution.store');
 
     // Forum Thread Followers
     Route::post('/forum/{forumThread}/follow', [FollowerThreadController::class, 'store'])

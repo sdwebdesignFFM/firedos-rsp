@@ -17,7 +17,7 @@
     <ForumThreadItem class="mb-3" :thread="thread" :categories="categories" />
     <ul class="flex flex-col gap-y-3">
         <li class="last:mb-4" v-for="post in thread.posts" :key="post.id">
-            <ForumPostItem :post="post" />
+            <ForumPostItem :post="post" :thread="thread" />
         </li>
     </ul>
     <button

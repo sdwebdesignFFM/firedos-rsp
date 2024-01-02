@@ -20,20 +20,28 @@ class ForumThreadController extends Controller
      */
     public function index(Request $request)
     {
+        $queryParams = $request->query();
         $threads = QueryBuilder::for(ForumThread::class)
             ->allowedFilters([
                 AllowedFilter::scope('search'),
                 AllowedFilter::scope('self-created'),
                 AllowedFilter::scope('popular-all-time'),
                 AllowedFilter::scope('most-liked'),
+                AllowedFilter::scope('no-replies'),
+                AllowedFilter::scope('participating'),
+                AllowedFilter::scope('solved'),
+                AllowedFilter::scope('unsolved'),
             ])->with(['category', 'user', 'latestPost.user'])
             ->withCount('posts')
+            ->orderBy('pinned_at', 'desc')
             ->latest()
-            ->get();
+            ->paginate(20)
+            ->appends($queryParams);
 
         return Inertia::render('Forum/Index', [
             'threads' => ForumThreadResource::collection($threads),
             'categories' => ForumCategory::latest()->get(),
+            'queryParams' => $queryParams,
         ]);
     }
 

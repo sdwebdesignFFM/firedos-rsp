@@ -21,7 +21,10 @@
                 <Avatar class="mr-5" :size="56" :user="thread.user" />
                 <div class="flex flex-1 flex-col">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-xl font-semibold hover:underline">{{ thread.title }}</h3>
+                        <h3 class="text-xl font-semibold hover:underline">
+                            <small v-if="thread.pinned_at">[Pinned] </small>
+                            {{ thread.title }}
+                        </h3>
                         <ThreadMeta :thread="thread" />
                     </div>
                     <p class="mt-3 line-clamp-2 text-sm">{{ thread.strippedBody }}</p>
