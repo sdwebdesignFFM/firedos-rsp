@@ -21,6 +21,7 @@ export interface StickyNote {
     color: string;
     type: StickyNoteType;
     comments?: Comment[];
+    comments_count?: number;
     translations?: Translation[];
     likes?: Like[];
     created_at: string;

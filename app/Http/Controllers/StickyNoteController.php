@@ -64,8 +64,9 @@ class StickyNoteController extends Controller
                 'translations' => fn ($query) => $query->withUsersLocale(),
                 'user',
                 'likes',
-                'comments' => fn ($query) => $query->where('parent_id', null)->oldest()
-            ])),
+                'comments' => fn ($query) => $query->where('parent_id', null)->oldest(),
+            ])
+                ->loadCount('comments')),
         ]);
     }
 
