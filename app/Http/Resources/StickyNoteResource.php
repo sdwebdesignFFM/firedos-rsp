@@ -27,6 +27,7 @@ class StickyNoteResource extends JsonResource
             'locale' => $this->locale,
             'likes' => $this->whenLoaded('likes'),
             'comments' => $this->whenLoaded('comments'),
+            'comments_count' => $this->whenCounted('comments_count'),
             'translations' => $this->whenLoaded('translations'),
             'created_at' => $this->created_at,
             'created_at_for_humans' => $this->created_at->diffForHumans(),

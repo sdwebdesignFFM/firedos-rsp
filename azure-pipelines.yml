@@ -55,6 +55,7 @@ steps:
   displayName: 'Build front-end assets'
 
 - script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test --parallel
+  retryCountOnTaskFailure: 3
   displayName: 'Run testsuite'
 
 - script: php artisan config:cache

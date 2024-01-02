@@ -129,8 +129,8 @@
     <Head title="Shop" />
     <div class="container mx-auto pb-24 sm:px-6 lg:px-8">
         <ShopHeader :active-order="activeOrder" />
-        <div class="flex gap-x-10">
-            <aside class="w-56 shrink-0">
+        <div class="flex items-start gap-x-10">
+            <aside class="sticky top-24 w-56 shrink-0">
                 <h2 class="sr-only">Filters</h2>
                 <button type="button" class="inline-flex items-center lg:hidden" @click="mobileFiltersOpen = true">
                     <span class="text-sm font-semibold text-gray-700">Filters</span>
@@ -271,10 +271,10 @@
                                                 alt=""
                                                 class="h-full w-full object-cover object-center sm:h-full sm:w-full" />
                                         </div>
-                                        <div class="relative flex flex-1 flex-col space-y-2 p-4">
+                                        <div class="flex flex-1 flex-col space-y-2 p-4">
                                             <h3 class="text-sm font-semibold text-gray-900">
                                                 <Link :href="route('products.show', product.id)">
-                                                    <!-- <span aria-hidden="true" class="absolute inset-0" /> -->
+                                                    <span aria-hidden="true" class="absolute inset-0 z-10" />
                                                     {{ product.name }}
                                                 </Link>
                                             </h3>
@@ -297,7 +297,7 @@
                                                         @select="handleSelect($event, product)"
                                                         v-if="$can('edit products')">
                                                         <button
-                                                            class="icon h-6 w-6 rounded text-sm hover:bg-gray-100 focus:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 focus:ring-offset-gray-50">
+                                                            class="icon z-20 h-6 w-6 rounded text-sm hover:bg-gray-100 focus:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 focus:ring-offset-gray-50">
                                                             <fa-icon
                                                                 :icon="['far', 'ellipsis']"
                                                                 class="text-gray-500" />

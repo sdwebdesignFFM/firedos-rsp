@@ -74,7 +74,12 @@
             </div>
             <div class="flex items-center space-x-2">
                 <fa-icon :icon="['far', 'fa-comments']" class="w-5 text-gray-400" />
-                <span class="text-sm font-medium text-gray-900">{{ stickyNote.comments?.length }} comments</span>
+                <span class="text-sm font-medium text-gray-900"
+                    >{{ stickyNote.comments_count }} comment<em
+                        v-if="stickyNote.comments_count && stickyNote.comments_count > 1"
+                        >s</em
+                    ></span
+                >
             </div>
             <div class="flex items-center space-x-2">
                 <fa-icon :icon="['far', 'fa-calendar']" class="w-5 text-gray-400" />

@@ -135,7 +135,10 @@
                             <span class="ml-2">{{ post?.likes?.length ?? '' }}</span>
                         </n-button>
                         <n-button class="invisible group-hover:visible" @click="openPostForm(post)">Reply</n-button>
-                        <n-button class="invisible group-hover:visible" @click="toggleSolved(post)">
+                        <n-button
+                            class="invisible group-hover:visible"
+                            @click="toggleSolved(post)"
+                            v-if="thread.user_id === $page.props.auth.user.id">
                             <span v-if="!isSolution">Mark as Solution</span>
                             <span v-else>Unmark as Solution</span>
                         </n-button>
@@ -181,7 +184,10 @@
                             <n-button class="invisible group-hover:visible" @click="openPostForm(post)" v-if="post"
                                 >Reply</n-button
                             >
-                            <n-button class="invisible group-hover:visible" @click="toggleSolved(reply)">
+                            <n-button
+                                class="invisible group-hover:visible"
+                                @click="toggleSolved(reply)"
+                                v-if="thread.user_id === $page.props.auth.user.id">
                                 <span v-if="reply.id !== thread.solution_id">Mark as Solution</span>
                                 <span v-else>Unmark as Solution</span>
                             </n-button>
