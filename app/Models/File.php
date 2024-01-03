@@ -59,7 +59,7 @@ class File extends Model
 
     protected function signedUrl(): Attribute
     {
-        $expirationDuration = now()->addMinutes(5);
+        $expirationDuration = now()->addMinutes(1);
 
         return Attribute::make(
             get: fn () => Storage::temporaryUrl(

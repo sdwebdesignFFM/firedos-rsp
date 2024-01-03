@@ -56,13 +56,11 @@
     }
 
     function shareFolder(folder: Folder) {
-        console.log('share folder', folder);
-
         shareModal.value?.showModal(folder);
     }
 
     function shareFile(file: File) {
-        console.log('share file', file);
+        shareModal.value?.showModal(file);
     }
 
     function uploadFile() {
