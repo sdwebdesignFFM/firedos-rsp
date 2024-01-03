@@ -97,4 +97,8 @@ class CreateOrUpdateShares
             ['email' => $user['external_email']],
         );
     }
+
+    public function alreadySharedWith()
+    {
+    }
 }

@@ -24,3 +24,18 @@ it('has many shares', function () {
 
     expect($externalUser->shares)->toHaveCount(1);
 });
+
+it('has many files', function () {
+    $admin = createAdmin();
+
+    $externalUser = ExternalUser::factory()->create();
+
+    $share = Share::factory()
+        ->for(File::factory(), 'shareable')
+        ->create([
+            'owner_id' => $admin->id,
+            'external_user_id' => $externalUser->id,
+        ]);
+
+    expect($externalUser->files)->toHaveCount(1);
+});

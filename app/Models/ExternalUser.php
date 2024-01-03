@@ -30,6 +30,18 @@ class ExternalUser extends Model
         return $this->hasMany(Share::class);
     }
 
+    public function files()
+    {
+        return $this->hasManyThrough(
+            File::class,
+            Share::class,
+            'external_user_id',
+            'id',
+            'id',
+            'shareable_id'
+        )->where('shareable_type', 'file');
+    }
+
     public function createSignedUrl()
     {
         return URL::signedRoute('external-users.files.index', [

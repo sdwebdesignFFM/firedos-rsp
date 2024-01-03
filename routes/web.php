@@ -12,6 +12,8 @@ use App\Http\Controllers\CalendarMonthController;
 use App\Http\Controllers\CalendarWeekController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\ExternalUserFileController;
+use App\Http\Controllers\ExternalUserFileDownloadController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FileDownloadController;
 use App\Http\Controllers\FileShareController;
@@ -238,9 +240,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
 });
 
 Route::middleware(['signed'])->group(function () {
-    Route::get('/external-users/{externalUser}/files', function () {
-        return 'External User Files';
-    })->name('external-users.files.index');
+    Route::get('/external-users/{externalUser}/files', ExternalUserFileController::class)
+        ->name('external-users.files.index');
+    Route::get('/external-users/{externalUser}/files/{file}/download', ExternalUserFileDownloadController::class)
+        ->name('external-users.files.download');
 });
 
 require __DIR__ . '/auth.php';
