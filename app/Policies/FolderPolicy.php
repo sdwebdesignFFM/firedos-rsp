@@ -55,4 +55,11 @@ class FolderPolicy
             ? Response::allow()
             : Response::deny('You do not have permission to delete this folder.');
     }
+
+    public function share(User $user, Folder $folder): Response
+    {
+        return $user->canWriteFolder($folder)
+            ? Response::allow()
+            : Response::deny('You do not have permission to share this folder.');
+    }
 }

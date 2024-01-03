@@ -3,6 +3,8 @@
     import { NModal, NPopselect, NButton, NInput } from 'naive-ui';
     import { useForm } from '@inertiajs/vue3';
     import { Folder } from '../../../types/folder';
+    import { File } from '../../../types/file';
+    import { ExternalUser } from '../../../types/external-user';
     import DynamicTags from '../../../Components/DynamicTags.vue';
     import { User } from '../../../types/User';
     import InputLabel from '../../../Components/InputLabel.vue';
@@ -11,7 +13,8 @@
     import { Share } from '../../../types/share';
     import { watch } from 'vue';
 
-    const folderRef = ref<Folder | null>(null);
+    const isFile = ref(false);
+    const fileOrFolderRef = ref<File | Folder | null>(null);
     const showModal = ref(false);
     const newShareForm = useForm({
         message: '',
@@ -19,7 +22,14 @@
         permission: 'read',
     });
     const updatedShareForm = useForm({
-        shareWithUsers: [] as { id: number; permission: string; shared_with_user: User }[],
+        shareWithUsers: [] as {
+            id: number;
+            permission: string;
+            internal_user_id?: number;
+            external_email?: string;
+            shared_with_user?: User;
+            external_user?: ExternalUser;
+        }[],
     });
     const users = ref<User[]>([]);
     const isEditMode = ref(false);
@@ -31,18 +41,27 @@
     ]);
 
     defineExpose({
-        showModal: (folder?: Folder) => {
-            if (folder) {
-                folderRef.value = folder;
-                isEditMode.value = true;
-                updatedShareForm.shareWithUsers = folder.shares.map((share) => {
-                    return {
-                        id: share.shared_with_user?.id as number,
-                        permission: share.permission,
-                        shared_with_user: share.shared_with_user as User,
-                    };
-                });
+        showModal: (fileOrFolder?: File | Folder) => {
+            if (!fileOrFolder) {
+                return;
             }
+
+            if ('folder_id' in fileOrFolder) {
+                isFile.value = true;
+            }
+
+            fileOrFolderRef.value = fileOrFolder;
+            isEditMode.value = true;
+            updatedShareForm.shareWithUsers = fileOrFolder.shares.map((share) => {
+                return {
+                    id: share.id,
+                    permission: share.permission,
+                    internal_user_id: share.shared_with_user?.id,
+                    external_email: share.shared_with_external_user?.email,
+                    shared_with_user: share.shared_with_user,
+                    external_user: share.shared_with_external_user,
+                };
+            });
             showModal.value = true;
         },
     });
@@ -61,7 +80,7 @@
             .transform((data) => {
                 return mergeShares(data);
             })
-            .post(route('folders.shares.upsert', folderRef.value?.id), {
+            .post(route((isFile.value ? 'files' : 'folders') + '.shares.upsert', fileOrFolderRef.value?.id), {
                 preserveScroll: true,
                 onSuccess: () => {
                     showModal.value = false;
@@ -71,13 +90,16 @@
     }
 
     function update(): void {
-        updatedShareForm.post(route('folders.shares.upsert', folderRef.value?.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                showModal.value = false;
-                updatedShareForm.reset();
-            },
-        });
+        updatedShareForm.post(
+            route((isFile.value ? 'files' : 'folders') + '.shares.upsert', fileOrFolderRef.value?.id),
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    showModal.value = false;
+                    updatedShareForm.reset();
+                },
+            }
+        );
     }
 
     function onClose() {
@@ -86,7 +108,7 @@
         updatedShareForm.reset();
         updatedShareForm.clearErrors();
         isEditMode.value = false;
-        folderRef.value = null;
+        fileOrFolderRef.value = null;
     }
 
     const fetchUsers = window._.debounce((q = '') => {
@@ -99,7 +121,7 @@
                     users.value = response.data.data.filter((user: User) => {
                         return (
                             !updatedShareForm.shareWithUsers.some((share) => share.id === user.id) &&
-                            folderRef.value?.owner?.id !== user.id
+                            fileOrFolderRef.value?.owner?.id !== user.id
                         );
                     });
                 })
@@ -119,13 +141,15 @@
         const mergedShares = [
             ...updatedShareForm.shareWithUsers.map((share) => {
                 return {
-                    id: share.id,
+                    internal_user_id: share.internal_user_id,
+                    external_email: share.external_email,
                     permission: share.permission,
                 };
             }),
             ...data.shareWithUsers.map((share) => {
                 return {
-                    id: share.id,
+                    internal_user_id: typeof share.id === 'number' ? share.id : null,
+                    external_email: typeof share.id === 'number' ? null : share.id,
                     permission: data.permission,
                 };
             }),
@@ -148,8 +172,8 @@
 <template>
     <n-modal v-model:show="showModal" preset="dialog" title="Dialog" transform-origin="center" @after-leave="onClose()">
         <template #header>
-            <fa-icon :icon="['fas', 'fa-folders']" class="mr-2 cursor-pointer text-red-500" />
-            Share {{ folderRef?.name }}
+            <fa-icon :icon="['fas', 'fa-folders']" class="mr-2 cursor-pointer text-red-500" v-if="!isFile" />
+            Share {{ fileOrFolderRef?.name }}
         </template>
         <div class="mt-6 flex flex-col">
             <div class="mb-6 flex items-center gap-x-3 border-b border-gray-200 py-2" v-if="isEditMode">
@@ -165,13 +189,13 @@
                 <h2 class="mb-2 text-base font-semibold text-gray-800">People with access:</h2>
                 <ul class="-mx-6">
                     <li class="flex items-center px-6 py-2 hover:bg-gray-100">
-                        <Avatar :size="42" :user="folderRef?.owner" class="mr-2" />
+                        <Avatar :size="42" :user="fileOrFolderRef?.owner" class="mr-2" />
                         <div class="flex flex-col leading-4">
                             <span class="font-semibold">
-                                {{ folderRef?.owner?.name }}
+                                {{ fileOrFolderRef?.owner?.name }}
                             </span>
                             <span>
-                                {{ folderRef?.owner?.email }}
+                                {{ fileOrFolderRef?.owner?.email }}
                             </span>
                         </div>
                         <span class="ml-auto text-gray-500">Owner</span>
@@ -182,12 +206,14 @@
                         <Avatar :size="42" :user="share.shared_with_user" class="mr-2" />
                         <div class="flex flex-col leading-4">
                             <span class="font-semibold">
-                                {{ share.shared_with_user?.name }}
+                                {{ share.shared_with_user?.name ?? '[External User]' }}
                             </span>
                             <span>
-                                {{ share.shared_with_user?.email }}
+                                {{ share.shared_with_user?.email ?? share.external_user?.email }}
                             </span>
                         </div>
+
+                        <!-- Permission -->
                         <n-popselect
                             v-model:value="share.permission"
                             @update-value="removeShare(share, $event)"
@@ -216,6 +242,7 @@
                             :items="users"
                             @search="fetchUsers" />
 
+                        <!-- Permission -->
                         <n-popselect
                             v-model:value="newShareForm.permission"
                             :options="permissionOptions"

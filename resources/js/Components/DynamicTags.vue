@@ -1,47 +1,3 @@
-<template>
-    <div class="relative w-full">
-        <div class="flex items-center gap-x-3">
-            <span class="shrink-0 font-semibold"> To: </span>
-            <div class="relative flex w-full flex-wrap items-center gap-1.5 rounded p-1" @click="focusInput">
-                <div
-                    v-for="(item, index) in selectedItems"
-                    :key="item[bindValue]"
-                    :class="[
-                        ' flex items-center px-2 py-0.5',
-                        index === selectedBadgeIndex ? 'border-2 border-blue-400' : 'rounded bg-gray-100 text-gray-800',
-                    ]">
-                    {{ item[bindLabel] }}
-                    <span @click="removeItem(index)" class="ml-2 cursor-pointer">×</span>
-                </div>
-                <input
-                    ref="autocompleteInput"
-                    v-model="inputValue"
-                    @input="onInput"
-                    @keydown.down="incrementIndex"
-                    @keydown.up="decrementIndex"
-                    @keydown.backspace="onBackspace"
-                    @keydown.enter="onEnter"
-                    autocomplete="off"
-                    aria-autocomplete="none"
-                    :placeholder="selectedItems.length ? '' : 'Type a name or email address'"
-                    class="w-full flex-grow border-none bg-transparent px-0 py-1 text-sm outline-none focus:ring-0" />
-                <div
-                    v-if="filteredItems.length && inputValue.length >= 2"
-                    class="absolute top-full z-10 w-full rounded-b bg-white py-1.5 shadow-lg ring-1 ring-black ring-opacity-5">
-                    <div
-                        v-for="(item, index) in filteredItems"
-                        :key="index"
-                        :class="{ 'bg-gray-300': index === currentIndex }"
-                        @click="selectItem(item)"
-                        class="cursor-pointer p-2 hover:bg-gray-300">
-                        {{ item[bindLabel] }}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</template>
-
 <script setup lang="ts">
     import { ref, computed } from 'vue';
 
@@ -99,7 +55,16 @@
     }
 
     function onEnter() {
-        if (inputValue.value.length < 2 || filteredItems.value.length === 0) return;
+        if (inputValue.value.length < 2) return;
+
+        if (currentIndex.value === -1 && !isValidEmail(inputValue.value)) {
+            return;
+        }
+
+        if (currentIndex.value === -1 && isValidEmail(inputValue.value)) {
+            selectItem({ [props.bindValue]: inputValue.value, [props.bindLabel]: inputValue.value });
+            return;
+        }
 
         if (currentIndex.value > -1 && currentIndex.value < filteredItems.value.length) {
             selectItem(filteredItems.value[currentIndex.value]);
@@ -123,4 +88,52 @@
         emit('update:modelValue', selectedItems.value ?? []);
         selectedBadgeIndex.value = -1;
     }
+
+    function isValidEmail(email: string): boolean {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
 </script>
+
+<template>
+    <div class="relative w-full">
+        <div class="flex items-center gap-x-3">
+            <span class="shrink-0 font-semibold"> To: </span>
+            <div class="relative flex w-full flex-wrap items-center gap-1.5 rounded p-1" @click="focusInput">
+                <div
+                    v-for="(item, index) in selectedItems"
+                    :key="item[bindValue]"
+                    :class="[
+                        ' flex items-center px-2 py-0.5',
+                        index === selectedBadgeIndex ? 'border-2 border-blue-400' : 'rounded bg-gray-100 text-gray-800',
+                    ]">
+                    {{ item[bindLabel] }}
+                    <span @click="removeItem(index)" class="ml-2 cursor-pointer">×</span>
+                </div>
+                <input
+                    ref="autocompleteInput"
+                    v-model="inputValue"
+                    @input="onInput"
+                    @keydown.down="incrementIndex"
+                    @keydown.up="decrementIndex"
+                    @keydown.backspace="onBackspace"
+                    @keydown.enter="onEnter"
+                    autocomplete="off"
+                    aria-autocomplete="none"
+                    :placeholder="selectedItems.length ? '' : 'Type a name or email address'"
+                    class="w-full flex-grow border-none bg-transparent px-0 py-1 text-sm outline-none focus:ring-0" />
+                <div
+                    v-if="filteredItems.length && inputValue.length >= 2"
+                    class="absolute top-full z-10 w-full rounded-b bg-white py-1.5 shadow-lg ring-1 ring-black ring-opacity-5">
+                    <div
+                        v-for="(item, index) in filteredItems"
+                        :key="index"
+                        :class="{ 'bg-gray-300': index === currentIndex }"
+                        @click="selectItem(item)"
+                        class="cursor-pointer p-2 hover:bg-gray-300">
+                        {{ item[bindLabel] }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

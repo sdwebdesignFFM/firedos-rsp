@@ -32,6 +32,7 @@ class GetAccessibleFiles
         }
 
         return File::query()->whereIn('id', $fileIds)
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'owner'])
             ->when(!$folder, function ($query) use ($accessibleFolders) {
                 $query->where(function ($query) use ($accessibleFolders) {
                     $accessibleFolderIds = $accessibleFolders

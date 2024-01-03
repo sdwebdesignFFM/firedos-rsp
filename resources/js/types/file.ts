@@ -1,9 +1,11 @@
+import { User } from './User';
 import { Share } from './share';
 
 export interface File {
     id: number;
     folder_id: number;
     owner_id: number;
+    owner?: User;
     name: string;
     path: string;
     signed_url?: string;

@@ -51,4 +51,11 @@ class FilePolicy
             ? Response::allow()
             : Response::deny('You do not have permission to delete this file.');
     }
+
+    public function share(User $user, File $file): Response
+    {
+        return $user->canWriteFile($file)
+            ? Response::allow()
+            : Response::deny('You do not have permission to share this file.');
+    }
 }

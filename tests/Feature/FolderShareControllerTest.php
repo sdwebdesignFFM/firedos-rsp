@@ -14,7 +14,7 @@ it('should create a share for a folder', function () {
     $data = [
         'shareWithUsers' => [
             [
-                'id' => $anotherUser->id,
+                'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],
@@ -52,7 +52,7 @@ it('should update a share for a folder', function () {
     $data = [
         'shareWithUsers' => [
             [
-                'id' => $userToShareWith->id,
+                'internal_user_id' => $userToShareWith->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],
@@ -89,11 +89,11 @@ it('should delete a share for a folder', function () {
     $data = [
         'shareWithUsers' => [
             [
-                'id' => $anotherUser->id,
+                'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
             ],
             [
-                'id' => $thirdUser->id,
+                'internal_user_id' => $thirdUser->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],

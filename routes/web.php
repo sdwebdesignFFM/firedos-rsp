@@ -14,6 +14,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FileDownloadController;
+use App\Http\Controllers\FileShareController;
 use App\Http\Controllers\FolderController;
 use App\Http\Controllers\FolderFileController;
 use App\Http\Controllers\FolderShareController;
@@ -156,6 +157,8 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Create or Update Shares
     Route::post('/folders/{folder}/shares', FolderShareController::class)
         ->name('folders.shares.upsert');
+    Route::post('/files/{file}/shares', FileShareController::class)
+        ->name('files.shares.upsert');
 
     // User Search
     Route::get('/users/search', [UserController::class, 'index'])
@@ -232,6 +235,12 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Organizations
     Route::post('/organizations', [OrganizationController::class, 'store'])
         ->name('organizations.store');
+});
+
+Route::middleware(['signed'])->group(function () {
+    Route::get('/external-users/{externalUser}/files', function () {
+        return 'External User Files';
+    })->name('external-users.files.index');
 });
 
 require __DIR__ . '/auth.php';

@@ -6,7 +6,7 @@ use App\Models\Enums\SharePermissionType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
-class FolderShareRequest extends FormRequest
+class ShareRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -25,12 +25,19 @@ class FolderShareRequest extends FormRequest
     {
         return [
             'shareWithUsers' => 'nullable|array',
-            'shareWithUsers.*.id' => ['exists:users,id', 'required'],
+            'shareWithUsers.*.internal_user_id' => [
+                'nullable', 'exists:users,id', 'required_without:shareWithUsers.*.external_email'
+            ],
+            'shareWithUsers.*.external_email' => [
+                'nullable', 'email', 'required_without:shareWithUsers.*.internal_user_id'
+            ],
             'shareWithUsers.*.permission' => ['required', new Enum(SharePermissionType::class)],
 
             'shareWithGroups' => 'nullable|array',
-            'shareWithGroups.*.id' => ['exists:groups,id', 'required'],
+            'shareWithGroups.*.group_id' => ['exists:groups,id', 'required'],
             'shareWithGroups.*.permission' => ['required', new Enum(SharePermissionType::class)],
+
+            'message' => 'nullable|string',
         ];
     }
 }
