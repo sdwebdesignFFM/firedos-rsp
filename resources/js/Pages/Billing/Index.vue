@@ -66,7 +66,7 @@
                                     <td class="py-6 pr-8">
                                         <div class="flex items-center">
                                             <img
-                                                :src="orderItem.product?.featured_image"
+                                                :src="orderItem.product?.featured_image?.original_url"
                                                 class="mr-6 h-16 w-16 rounded object-cover object-center" />
                                             <div>
                                                 <div class="font-semibold text-gray-900">

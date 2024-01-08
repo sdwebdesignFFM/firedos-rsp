@@ -2,6 +2,7 @@
 
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\TemporaryMedia;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +31,16 @@ it('can store a product', function () {
 
     $productCategories = ProductCategory::factory(2)->create();
 
+    $temporaryFeaturedImage = TemporaryMedia::factory()->create();
+    $temporaryFeaturedImage
+        ->addMedia(UploadedFile::fake()->image('featured.jpg'))
+        ->toMediaCollection('image');
+    $temporaryGalleryImages = TemporaryMedia::factory(2)->create()->each(function ($temp) {
+        $temp
+            ->addMedia(UploadedFile::fake()->image('gallery-1.jpg'))
+            ->toMediaCollection('image');
+    });
+
     Storage::fake();
     $data = [
         'name' => 'Test Product',
@@ -39,11 +50,10 @@ it('can store a product', function () {
         'quantity' => 10,
         'is_internal' => false,
         'is_digital' => false,
-        'featured_image' => UploadedFile::fake()->image('featured.jpg'),
-        'gallery_images' => [
-            UploadedFile::fake()->image('gallery-1.jpg'),
-            UploadedFile::fake()->image('gallery-2.jpg'),
+        'temporary_featured_image' => [
+            'id' => $temporaryFeaturedImage->getFirstMedia('image')->id,
         ],
+        'temporary_gallery_images' => $temporaryGalleryImages->each->getFirstMedia('image')->toArray(),
     ];
 
     $this->actingAs($partner)
@@ -99,6 +109,33 @@ it('can update a product', function () {
     $product = Product::factory()->create();
     $productCategories = ProductCategory::factory(2)->create();
 
+    $featuredImage = UploadedFile::fake()->image('featured.jpg');
+    $galleryImages = [
+        UploadedFile::fake()->image('gallery-1.jpg'),
+        UploadedFile::fake()->image('gallery-2.jpg'),
+    ];
+    $product->addMedia($featuredImage)->toMediaCollection('featured');
+    $product->addMedia($galleryImages[0])->toMediaCollection('gallery');
+    $product->addMedia($galleryImages[1])->toMediaCollection('gallery');
+
+    expect($product->fresh()->getMedia('featured')->count())->toBe(1);
+    expect($product->fresh()->getMedia('gallery')->count())->toBe(2);
+
+    // Swap the featured image
+    $temporaryFeaturedImage = TemporaryMedia::factory()->create();
+    $temporaryFeaturedImage
+        ->addMedia(UploadedFile::fake()->image('featured-2.jpg'))
+        ->toMediaCollection('image');
+
+    // Remove the first gallery image
+    $removedGalleryImage = $product->getMedia('gallery')->first();
+
+    // Add a new gallery image
+    $temporaryGalleryImage = TemporaryMedia::factory()->create();
+    $temporaryGalleryImage
+        ->addMedia(UploadedFile::fake()->image('gallery-3.jpg'))
+        ->toMediaCollection('image');
+
     $data = [
         'name' => 'Test Product',
         'categoryIds' => $productCategories->pluck('id')->toArray(),
@@ -107,6 +144,11 @@ it('can update a product', function () {
         'is_internal' => false,
         'price' => 10.50,
         'quantity' => 10,
+        'temporary_featured_image' => [
+            'id' => $temporaryFeaturedImage->getFirstMedia('image')->id,
+        ],
+        'temporary_gallery_images' => [$temporaryGalleryImage->getFirstMedia('image')],
+        'removed_image_ids' => [$removedGalleryImage->id],
     ];
 
     $this->actingAs($partner)
@@ -127,6 +169,12 @@ it('can update a product', function () {
         'product_category_id' => $data['categoryIds'][0],
     ]);
     $this->assertDatabaseCount('product_product_category', 2);
+
+    expect($product->fresh()->getMedia('featured')->first()->file_name)
+        ->toBe('featured-2.jpg');
+    expect($product->fresh()->getMedia('gallery')->count())->toBe(2);
+    $galleryImages = $product->fresh()->getMedia('gallery')->pluck('file_name');
+    expect($galleryImages)->not->toContain($removedGalleryImage->file_name);
 });
 
 it('can delete a product', function () {

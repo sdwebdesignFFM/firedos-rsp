@@ -45,14 +45,14 @@ class Product extends Model implements HasMedia
     public function featuredImage(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->getFirstMediaUrl('featured')
+            get: fn () => $this->getFirstMedia('featured')
         );
     }
 
     public function gallery(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->getMedia('gallery')->map(fn (Media $media) => $media->getUrl())
+            get: fn () => $this->getMedia('gallery')
         );
     }
 

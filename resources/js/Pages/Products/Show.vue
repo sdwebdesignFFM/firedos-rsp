@@ -3,21 +3,26 @@
     import { ref } from 'vue';
     import { Head, router } from '@inertiajs/vue3';
     import { useCurrency } from '@/Composables/useCurrency';
-    import { NButton, useDialog } from 'naive-ui';
+    import { NButton, useDialog, useMessage } from 'naive-ui';
     import { BackendResource } from '../../types/backend-resource';
     import Counter from '@/Components/Product/Counter.vue';
     import ShopHeader from './Partials/ShopHeader.vue';
     import { Order } from '../../types/order';
     import { useReadableFileSize } from '../../Composables/useReadableFileSize';
+    import ProductSlideOver from './Partials/ProductSlideOver.vue';
+    import { ProductCategory } from '../../types/productCategory';
 
     const props = defineProps<{
         product: BackendResource<Product>;
+        productCategories: BackendResource<ProductCategory[]>;
         activeOrder?: BackendResource<Order>;
     }>();
 
     const { formatCurrency } = useCurrency();
     const dialog = useDialog();
+    const message = useMessage();
     const quantity = ref(1);
+    const productSlideOverRef = ref<InstanceType<typeof ProductSlideOver>>();
 
     const policies: any[] = [
         // { name: 'International delivery', icon: GlobeAmericasIcon, description: 'Get your order in 2 years' },
@@ -60,12 +65,44 @@
             },
         });
     }
+
+    function editProduct() {
+        productSlideOverRef.value?.open(props.product.data);
+    }
+
+    function deleteProduct() {
+        dialog.warning({
+            title: 'Delete Product',
+            content: 'Are you sure you want to delete this product?',
+            transformOrigin: 'center',
+            positiveButtonProps: { type: 'primary', size: 'medium' },
+            positiveText: 'Delete',
+            negativeText: 'Cancel',
+            negativeButtonProps: { type: 'default', size: 'medium' },
+            onPositiveClick: () => {
+                router.delete(route('products.destroy', props.product.data.id), {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Product deleted successfully.');
+                    },
+                });
+            },
+        });
+    }
 </script>
 
 <template>
     <Head :title="product.data.name + ' - Shop'" />
     <div class="mx-auto mb-12 max-w-2xl sm:container sm:px-6 lg:px-8">
         <ShopHeader :active-order="activeOrder" :sub-title="product.data.name" />
+        <div class="mb-4 flex w-full justify-end" v-if="$can('edit products')">
+            <div class="flex space-x-3">
+                <n-button type="primary" @click="editProduct()" v-if="$can('edit news')">Edit</n-button>
+                <n-button @click="deleteProduct()" v-if="$can('edit news')">
+                    <fa-icon :icon="['far', 'fa-trash']" />
+                </n-button>
+            </div>
+        </div>
         <div class="bg-white py-16 sm:pb-24">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="lg:grid lg:auto-rows-min lg:grid-cols-12 lg:gap-x-8">
@@ -107,11 +144,13 @@
                         <h2 class="sr-only">Images</h2>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-3 lg:gap-8">
-                            <img :src="product.data.featured_image" class="rounded-lg lg:col-span-2 lg:row-span-2" />
+                            <img
+                                :src="product.data.featured_image?.original_url"
+                                class="rounded-lg lg:col-span-2 lg:row-span-2" />
                             <img
                                 v-for="image in product.data.gallery_images"
-                                :key="image"
-                                :src="image"
+                                :key="image.id"
+                                :src="image.original_url"
                                 class="hidden lg:block" />
                         </div>
                     </div>
@@ -260,4 +299,5 @@
             </div>
         </div>
     </div>
+    <ProductSlideOver ref="productSlideOverRef" :categories="productCategories.data" />
 </template>

@@ -267,7 +267,7 @@
                                         <div
                                             class="aspect-h-4 aspect-w-3 bg-gray-200 sm:aspect-none group-hover:opacity-75 sm:h-56">
                                             <img
-                                                :src="product.featured_image"
+                                                :src="product.featured_image?.original_url || '/img/FD_placeholder.png'"
                                                 alt=""
                                                 class="h-full w-full object-cover object-center sm:h-full sm:w-full" />
                                         </div>
