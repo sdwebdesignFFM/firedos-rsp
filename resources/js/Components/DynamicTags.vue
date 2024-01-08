@@ -17,9 +17,20 @@
     const autocompleteInput = ref<HTMLElement | null>(null);
 
     const filteredItems = computed(() => {
-        return props.items
-            .filter((item) => !selectedItems.value.map((v) => v[props.bindValue]).includes(item[props.bindValue]))
-            .slice(0, 4);
+        if (isValidEmail(inputValue.value) && !props.items.map((v) => v[props.bindValue]).includes(inputValue.value)) {
+            return [
+                ...props.items
+                    .filter(
+                        (item) => !selectedItems.value.map((v) => v[props.bindValue]).includes(item[props.bindValue])
+                    )
+                    .slice(0, 4),
+                { [props.bindValue]: inputValue.value, [props.bindLabel]: inputValue.value },
+            ];
+        } else {
+            return props.items
+                .filter((item) => !selectedItems.value.map((v) => v[props.bindValue]).includes(item[props.bindValue]))
+                .slice(0, 4);
+        }
     });
 
     function onInput() {
