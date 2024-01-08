@@ -1,4 +1,5 @@
 import { File } from './file';
+import { Media } from './media';
 import { ProductCategory } from './productCategory';
 
 export interface Product {
@@ -6,8 +7,8 @@ export interface Product {
     productCategories?: ProductCategory[];
     name: string;
     description: string;
-    featured_image?: string;
-    gallery_images?: string[];
+    featured_image?: Media;
+    gallery_images?: Media[];
     price: number;
     quantity: number;
     is_internal: boolean;

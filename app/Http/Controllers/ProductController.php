@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\CreateProduct;
 use App\Actions\UpdateProduct;
-use App\Http\Requests\ProductRequest;
+use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\OrderResource;
 use App\Http\Resources\ProductCategoryResource;
@@ -38,7 +38,7 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(ProductRequest $request)
+    public function store(StoreProductRequest $request)
     {
         $this->authorize('create', Product::class);
 
@@ -56,6 +56,7 @@ class ProductController extends Controller
             'product' => ProductResource::make($product->load([
                 'media', 'productCategories', 'file',
             ])),
+            'productCategories' => ProductCategoryResource::collection(ProductCategory::all()),
             'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder->load('orderItems.product')) : null,
         ]);
     }
@@ -63,7 +64,7 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(ProductRequest $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
         $this->authorize('update', $product);
 
@@ -81,6 +82,6 @@ class ProductController extends Controller
 
         $product->delete();
 
-        return back();
+        return to_route('products.index');
     }
 }

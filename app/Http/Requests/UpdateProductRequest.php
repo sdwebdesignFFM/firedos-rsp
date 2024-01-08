@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class ProductRequest extends FormRequest
+class UpdateProductRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -33,9 +33,12 @@ class ProductRequest extends FormRequest
             'is_internal' => ['required', 'boolean'],
             'is_digital' => ['required', 'boolean'],
             'file_id' => ['nullable', 'exists:files,id', 'required_if:is_digital,true'],
-            'featured_image' => ['nullable', 'image'],
-            'gallery_images' => ['nullable', 'array'],
-            'gallery_images.*' => ['image'],
+            'removed_image_ids' => ['nullable', 'array'],
+            'removed_image_ids.*' => ['nullable', 'exists:media,id'],
+            'temporary_featured_image' => ['nullable', 'array'],
+            'temporary_featured_image.id' => ['nullable', 'exists:media,id'],
+            'temporary_gallery_images' => ['nullable', 'array'],
+            'temporary_gallery_images.*id' => ['required', 'exists:media,id'],
         ];
     }
 }

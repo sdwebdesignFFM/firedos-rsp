@@ -3,7 +3,7 @@
     import SlideOver from '../../../Components/SlideOver.vue';
     import { Product } from '../../../types/product';
     import { useForm } from '@inertiajs/vue3';
-    import { NButton, NInput, NInputNumber, NUpload, NRadioButton, NRadioGroup, NSelect } from 'naive-ui';
+    import { NButton, NInput, NInputNumber, NRadioButton, NRadioGroup, NSelect, useMessage } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import Counter from '../../../Components/Product/Counter.vue';
@@ -12,6 +12,8 @@
     import { File } from '../../../types/file';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
     import { ProductCategory } from '../../../types/productCategory';
+    import ImageGalleryUpload from '../../../Components/ImageGalleryUpload.vue';
+    import { ProductStoreForm } from '../../../types/product-store-form';
 
     const props = defineProps<{
         categories?: ProductCategory[];
@@ -20,12 +22,12 @@
     const categoryOptions = ref<{ label: string; value: number }[]>([]);
     const isOpen = ref(false);
     const isEditMode = ref(false);
-    const product = ref<Product | null>(null);
+    const message = useMessage();
+    const productRef = ref<Product | null>(null);
     const selectedFile = ref<File | null>(null);
     const filePicker = ref<InstanceType<typeof FilePicker>>();
 
-    const form = useForm<Omit<Product, 'created_at' | 'updated_at'> & { categoryIds: number[] }>({
-        id: undefined,
+    const form = useForm<ProductStoreForm>({
         categoryIds: [],
         name: '',
         description: '',
@@ -34,8 +36,9 @@
         is_internal: false,
         is_digital: false,
         file_id: undefined,
-        featured_image: undefined,
-        gallery_images: [],
+        temporary_featured_image: undefined,
+        temporary_gallery_images: [],
+        removed_image_ids: [],
     });
 
     onMounted(() => {
@@ -48,6 +51,7 @@
 
     function open(product?: Product) {
         if (product) {
+            productRef.value = product;
             form.id = product.id;
             form.name = product.name;
             form.description = product.description ?? '';
@@ -71,23 +75,40 @@
         isOpen.value = false;
     }
 
-    defineExpose({ isOpen, form, product, open, close });
+    defineExpose({ isOpen, form, product: productRef, open, close });
 
     function reset() {
+        form.reset();
+        productRef.value = null;
+        selectedFile.value = null;
+        isEditMode.value = false;
         close();
-        setTimeout(() => {
-            form.reset();
-            product.value = null;
-            selectedFile.value = null;
-            isEditMode.value = false;
-        }, 500);
     }
 
     function submit() {
+        if (isEditMode.value) {
+            update();
+        } else {
+            create();
+        }
+    }
+
+    function create() {
         form.post(route('products.store'), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();
+                message.success('Product created successfully!');
+            },
+        });
+    }
+
+    function update() {
+        form.put(route('products.update', productRef.value?.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                reset();
+                message.success('Product updated successfully!');
             },
         });
     }
@@ -112,14 +133,6 @@
     function onSelectedFile(file: File) {
         selectedFile.value = file;
         form.file_id = file.id;
-    }
-
-    function handleFeaturedImage(e: any[]) {
-        form.featured_image = e[0].file;
-    }
-
-    function handleGalleryImages(e: any[]) {
-        form.gallery_images = e.map((item) => item.file);
     }
 </script>
 
@@ -223,28 +236,20 @@
 
             <div>
                 <InputLabel for="featured_image" value="Featured Image" />
-                <n-upload
-                    :multiple="false"
-                    :max="1"
-                    list-type="image-card"
-                    @update-file-list="handleFeaturedImage($event)">
-                    <div class="flex flex-col p-4" v-if="!form.featured_image">
-                        <fa-icon :icon="['fas', 'plus']" class="text-lg" />
-                        <span>Upload</span>
-                    </div>
-                </n-upload>
-                <InputError class="mt-1" :message="form.errors.featured_image" />
+                <ImageGalleryUpload
+                    :images="productRef?.featured_image"
+                    v-model:temporary-images="form.temporary_featured_image"
+                    v-model:removed-image-ids="form.removed_image_ids" />
+                <InputError class="mt-1" :message="form.errors.temporary_featured_image" />
             </div>
 
             <div>
                 <InputLabel for="gallery_images" value="Other Images" />
-                <n-upload @update-file-list="handleGalleryImages($event)" list-type="image-card">
-                    <div class="flex flex-col p-4">
-                        <fa-icon :icon="['fas', 'plus']" class="text-lg" />
-                        <span>Upload</span>
-                    </div>
-                </n-upload>
-                <InputError class="mt-1" :message="form.errors.gallery_images" />
+                <ImageGalleryUpload
+                    :images="productRef?.gallery_images ?? []"
+                    v-model:temporary-images="form.temporary_gallery_images"
+                    v-model:removed-image-ids="form.removed_image_ids" />
+                <InputError class="mt-1" :message="form.errors.temporary_gallery_images" />
             </div>
         </form>
 

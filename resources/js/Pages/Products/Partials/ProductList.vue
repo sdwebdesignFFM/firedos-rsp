@@ -37,7 +37,7 @@
             :class="size !== 'small' ? 'px-4 sm:px-6' : ''">
             <Link as="div" :href="route('products.show', orderItem.product?.id)" class="flex-shrink-0 cursor-pointer">
                 <img
-                    :src="orderItem.product?.featured_image"
+                    :src="orderItem.product?.featured_image?.original_url"
                     class="rounded"
                     :class="size !== 'small' ? 'w-20' : ' h-16 w-16 border border-gray-200'" />
             </Link>
