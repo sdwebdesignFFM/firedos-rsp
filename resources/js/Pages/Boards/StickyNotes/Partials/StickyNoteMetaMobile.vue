@@ -89,7 +89,7 @@
                 >
             </div>
         </div>
-        <div class="mt-6 space-y-8 border-b border-t border-gray-200 py-6">
+        <!-- <div class="mt-6 space-y-8 border-b border-t border-gray-200 py-6">
             <div>
                 <h2 class="text-sm font-medium text-gray-500">Assignees</h2>
                 <ul role="list" class="mt-3 space-y-3">
@@ -133,6 +133,6 @@
                     </li>
                 </ul>
             </div>
-        </div>
+        </div> -->
     </aside>
 </template>
