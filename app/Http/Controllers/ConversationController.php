@@ -6,14 +6,23 @@ use App\Actions\FirstOrCreateConversation;
 use App\Http\Requests\StoreConversationRequest;
 use App\Http\Resources\ConversationResource;
 use App\Models\Conversation;
+use Illuminate\Http\Request;
 
 class ConversationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $this->validate($request, [
+            'userIds' => 'array|nullable',
+            'userIds.*' => 'exists:users,id',
+        ]);
+
         return ConversationResource::collection(
             auth()->user()
                 ?->conversations()
+                ->when($request->has('userIds'), function ($query) use ($request) {
+                    $query->withExactParticipants($request->userIds);
+                })
                 ->withParticipants()
                 ->withLatestMessage()
                 ->latest('updated_at')

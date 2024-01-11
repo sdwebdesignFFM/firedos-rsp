@@ -13,9 +13,8 @@ class FirstOrCreateConversation
     {
         $conversation = auth()->user()
             ->conversations()
-            ->whereHas('participants', function ($query) use ($selectedParticipantIds) {
-                $query->whereIn('user_id', $selectedParticipantIds);
-            })->first() ?? $this->createNewConversation($selectedParticipantIds);
+            ->withExactParticipants($selectedParticipantIds)
+            ->first() ?? $this->createNewConversation($selectedParticipantIds);
 
         $this->createMessage($conversation, $message);
 

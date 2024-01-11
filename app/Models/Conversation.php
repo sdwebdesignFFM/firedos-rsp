@@ -44,6 +44,18 @@ class Conversation extends Model
         }]);
     }
 
+    public function scopeWithExactParticipants(Builder $query, array $ids)
+    {
+        $allIds = [...$ids, auth()->id()];
+
+        $query->whereHas('participants', function ($query) use ($allIds) {
+            $query->whereIn('users.id', $allIds);
+        }, '=', count($allIds))
+            ->whereDoesntHave('participants', function ($query) use ($allIds) {
+                $query->whereNotIn('users.id', $allIds);
+            });
+    }
+
     public function scopeWithLatestMessage(Builder $query)
     {
         $query->with(['latestMessage' => function ($query) {

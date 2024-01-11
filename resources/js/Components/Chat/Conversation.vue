@@ -12,6 +12,8 @@
     import Avatar from '../Avatar.vue';
     import useDateFormat from '../../Composables/useDateFormat';
     import { nextTick } from 'vue';
+    import { debounce } from 'lodash';
+    import { watch } from 'vue';
 
     const props = defineProps<{
         conversationId: string | number;
@@ -20,6 +22,7 @@
 
     const page = usePage();
     const showConversation = ref(true);
+    const showUserSelection = ref(true);
     const conversation = ref<Conversation | null>(null);
     const users = ref<SelectData[]>([]);
     const section = ref<HTMLElement | null>(null);
@@ -30,47 +33,76 @@
     });
 
     onMounted(() => {
-        fetchConversation();
+        prepareConversation();
         fetchUsers();
-        if (typeof props.conversationId !== 'string') {
-            listenForNewMessages();
-        }
     });
 
-    function submit() {
+    // watch(
+    //     () => form.message,
+    //     (value) => {
+    //         if (value.length > 0) {
+    //             typing();
+    //         }
+    //     }
+    // );
+
+    const typingUser = ref<{ username: string } | null>(null);
+
+    // Functions
+    const submit = () => {
         if (!conversation.value) {
-            window.axios.post(route('conversations.store'), form).then((response) => {
-                conversation.value = response.data;
+            window.axios.post<BackendResource<Conversation>>(route('conversations.store'), form).then((response) => {
+                conversation.value = response.data.data;
                 form.message = '';
                 listenForNewMessages();
+                // listenForTyping();
+                showUserSelection.value = false;
             });
         } else {
             window.axios.post(route('conversationMessages.store', conversation.value.id), form).then((response) => {
                 conversation.value?.messages.push(response.data.data);
                 form.message = '';
                 scrollToBottom();
+                showUserSelection.value = false;
             });
         }
         emit('sentMessage');
-    }
+    };
 
-    function destroyConversation() {
+    const destroyConversation = () => {
         emit('destroyConversation', props.conversationId);
-    }
+    };
 
-    function fetchConversation() {
-        if (typeof props.conversationId === 'string') {
+    const prepareConversation = (ids?: number[]) => {
+        if (ids && ids.length > 0) {
+            window.axios
+                .get<BackendResource<Conversation[]>>(route('conversations.index', { userIds: ids }))
+                .then((response) => {
+                    if (response.data.data.length > 0) {
+                        fetchConversation(response.data.data[0].id);
+                    } else {
+                        conversation.value = null;
+                    }
+                });
+        } else if (typeof props.conversationId === 'string' && props.conversationId.includes('new-conversation')) {
             conversation.value = null;
         } else {
-            window.axios
-                .get<BackendResource<Conversation>>(route('conversations.show', props.conversationId))
-                .then((response) => {
-                    conversation.value = response.data.data;
-                    setReadAt();
-                    scrollToBottom();
-                });
+            fetchConversation();
+            showUserSelection.value = false;
         }
-    }
+    };
+
+    const fetchConversation = (conversationId?: number) => {
+        window.axios
+            .get<BackendResource<Conversation>>(route('conversations.show', conversationId ?? props.conversationId))
+            .then((response) => {
+                conversation.value = response.data.data;
+                listenForNewMessages();
+                // listenForTyping();
+                setReadAt();
+                scrollToBottom();
+            });
+    };
 
     const fetchUsers = window._.debounce((query?: string) => {
         window.axios.get<BackendResource<User[]>>(route('users.index', { q: query ?? '' })).then((response) => {
@@ -85,7 +117,7 @@
         });
     }, 500);
 
-    function listenForNewMessages() {
+    const listenForNewMessages = () => {
         window.Echo.private('conversation.' + (conversation.value?.id ?? props.conversationId)).listen(
             'MessageSent',
             (event: { conversationId: string; messageId: string }) => {
@@ -94,35 +126,58 @@
                     .then((response) => {
                         conversation.value?.messages.push(response.data.data);
                         scrollToBottom();
+                        setReadAt();
                     });
             }
         );
-    }
+    };
 
-    function setReadAt() {
-        if (!wasReadByUser(conversation.value?.messages[0])) {
+    const listenForTyping = () => {
+        window.Echo.private('conversation.' + (conversation.value?.id ?? props.conversationId)).listenForWhisper(
+            'typing',
+            (event: { username: string }) => {
+                typingUser.value = event;
+                console.log(event);
+
+                setTimeout(() => {
+                    typingUser.value = null;
+                }, 900);
+            }
+        );
+    };
+
+    const setReadAt = () => {
+        const message = conversation.value!.messages[conversation.value!.messages.length - 1];
+        if (!wasReadByUser(message)) {
             window.axios
-                .put(route('conversationMessages.update', [conversation.value!.id, conversation.value!.messages[0].id]))
+                .put(route('conversationMessages.update', [conversation.value!.id, message.id]))
                 .then((response: { data: BackendResource<Message> }) => {
                     emit('readMessage', conversation.value!.id);
                 });
         }
-    }
+    };
 
-    function wasReadByUser(message?: Message): boolean | undefined {
+    const wasReadByUser = (message?: Message): boolean | undefined => {
         return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
-    }
+    };
 
-    function isOwnMessage(message: Message): boolean {
+    const isOwnMessage = (message: Message): boolean => {
         return message.sender.id === page.props.auth.user.id;
-    }
+    };
 
-    function scrollToBottom() {
-        console.log(section.value);
+    const scrollToBottom = () => {
         nextTick(() => {
             section.value?.scrollTo(0, section.value.scrollHeight);
         });
-    }
+    };
+
+    const typing = () => {
+        setTimeout(() => {
+            window.Echo.private('conversation.' + (conversation.value?.id ?? props.conversationId)).whisper('typing', {
+                username: page.props.auth.user.name,
+            });
+        }, 300);
+    };
 </script>
 
 <template>
@@ -130,7 +185,33 @@
         class="pointer-events-auto z-30 flex h-[696px] max-h-[calc(100vh-100px)] w-[350px] cursor-pointer flex-col divide-y-2 divide-gray-200 rounded-t-md bg-white text-sm shadow"
         :class="showConversation ? 'translate-y-0' : 'translate-y-full'">
         <header class="flex h-12 items-center bg-red-600 px-2 text-white hover:bg-red-500">
-            <h3 class="font-bold" v-if="conversation">{{ conversation.participants[0].name }}</h3>
+            <h3 class="flex items-center font-bold leading-4" v-if="conversation">
+                <template v-if="conversation.participants?.length === 1">
+                    <Avatar class="mr-2" :size="32" :user="conversation.participants[0]" />
+                    {{ conversation.participants[0].name }}
+                </template>
+                <template v-else>
+                    <div class="mr-2 flex w-10 flex-wrap items-center justify-center gap-1">
+                        <Avatar
+                            class="shrink-0"
+                            :size="12"
+                            :user="participant"
+                            v-for="participant in conversation.participants"
+                            :key="participant.id" />
+                        <Avatar class="shrink-0" :size="12" :user="$page.props.auth.user" />
+                    </div>
+                    <div class="flex flex-col">
+                        <ul class="flex items-center gap-2">
+                            <li v-for="(participant, index) in conversation.participants" :key="participant.id">
+                                {{ participant.name
+                                }}<span v-if="conversation.participants.length - 1 !== index">,</span>
+                            </li>
+                            <li>and you</li>
+                        </ul>
+                        <small>{{ conversation.participants.length + 1 }} people in this conversation</small>
+                    </div>
+                </template>
+            </h3>
             <h3 class="font-bold" v-else>New Conversation</h3>
             <div class="ml-auto flex items-center space-x-1">
                 <button class="icon h-8 w-8 rounded-md text-base hover:bg-red-400" @click.stop="destroyConversation()">
@@ -139,7 +220,7 @@
             </div>
         </header>
         <!-- User Selection -->
-        <section class="shrink-0 p-2" v-if="!conversation">
+        <section class="shrink-0 p-2" v-if="showUserSelection">
             <n-select
                 v-model:value="form.selectedParticipantIds"
                 filterable
@@ -148,6 +229,7 @@
                 :options="users"
                 remote
                 @search="fetchUsers"
+                @update-value="prepareConversation"
                 placeholder="Please select a user">
             </n-select>
         </section>
@@ -180,7 +262,7 @@
             </ul>
         </section>
         <!-- Text Input -->
-        <section class="shrink-0 p-2">
+        <section class="relative shrink-0 p-2">
             <textarea
                 v-model="form.message"
                 name="message"
@@ -189,6 +271,9 @@
                 id="message"
                 cols="30"
                 rows="5"></textarea>
+            <small class="absolute bottom-4 right-4 text-gray-400" v-if="typingUser"
+                >{{ typingUser.username }} is typing</small
+            >
         </section>
         <section class="flex shrink-0 justify-end p-2">
             <n-button type="primary" @click="submit()">
