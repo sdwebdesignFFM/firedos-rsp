@@ -5,6 +5,7 @@
     import { usePage } from '@inertiajs/vue3';
     import Avatar from '../Avatar.vue';
     import { Message } from '../../types/message';
+    import { computed } from 'vue';
 
     const page = usePage();
     const maxConversations = 3;
@@ -15,9 +16,13 @@
         listenForConversationChanges();
     });
 
-    function toggle() {
+    const unreadConversations = computed(
+        () => page.props?.conversations.data.filter((c) => c.latestMessage && !wasReadByUser(c.latestMessage))
+    );
+
+    const toggle = () => {
         showConversations.value = !showConversations.value;
-    }
+    };
 
     function createNewConversation() {
         if (openConversationIds.value.length >= maxConversations) {
@@ -95,8 +100,8 @@
                     Conversations
                     <span
                         class="absolute -right-3.5 -top-1.5 ml-2 flex h-4 w-4 items-center justify-center rounded-full bg-yellow-300 text-sm font-bold"
-                        v-if="$page.props?.conversations.data.some((c) => !wasReadByUser(c.latestMessage))">
-                        {{ $page.props?.conversations.data.filter((c) => !wasReadByUser(c.latestMessage)).length }}
+                        v-if="unreadConversations.length !== 0">
+                        {{ unreadConversations.length }}
                     </span>
                 </h3>
 
@@ -133,9 +138,23 @@
                         <Avatar class="mr-2" :size="32" :user="conversation.participants?.[0]" />
                         <div class="flex flex-1 flex-col">
                             <div class="flex items-center">
-                                <span class="line-clamp-1 text-gray-700">{{
-                                    conversation.participants?.[0]?.name
-                                }}</span>
+                                <template v-if="conversation.participants.length === 1">
+                                    <span class="line-clamp-1 text-gray-700">{{
+                                        conversation.participants?.[0]?.name
+                                    }}</span>
+                                </template>
+                                <template v-else>
+                                    <ul class="flex w-32 items-center gap-0.5 truncate">
+                                        <li
+                                            class="shrink-0"
+                                            v-for="(participant, index) in conversation.participants"
+                                            :key="participant.id">
+                                            <span>{{ participant.name }}</span>
+                                            <span v-if="conversation.participants.length - 1 !== index">, </span>
+                                        </li>
+                                        <li class="shrink-0">and you</li>
+                                    </ul>
+                                </template>
                                 <span class="ml-auto text-xs">{{ conversation.updated_at_human }}</span>
                             </div>
                             <div class="line-clamp-1 text-xs">
@@ -145,10 +164,12 @@
                                 {{ conversation.latestMessage?.body ?? 'Keine Nachrichten vorhanden' }}
                             </div>
                         </div>
+                        <div
+                            class="flex h-12 shrink-0 items-center px-3"
+                            v-if="$page.props?.conversations?.data?.length === 0">
+                            <h3 class="font-semibold text-gray-700">No conversations yet</h3>
+                        </div>
                     </li>
-                    <div class="flex h-12 items-center px-3" v-if="$page.props?.conversations?.data?.length === 0">
-                        <h3 class="font-semibold text-gray-700">No conversations yet</h3>
-                    </div>
                 </ul>
             </section>
         </div>
