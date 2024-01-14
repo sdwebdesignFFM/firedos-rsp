@@ -27,7 +27,7 @@ class MessageController extends Controller
 
     public function update(Conversation $conversation, Message $message)
     {
-        $message->setRead();
+        $message->setReadByUser(auth()->user());
 
         return MessageResource::make($message);
     }

@@ -32,6 +32,11 @@ class Conversation extends Model
         return $this->hasMany(Message::class);
     }
 
+    public function messageReads()
+    {
+        return $this->hasManyThrough(MessageRead::class, Message::class);
+    }
+
     public function latestMessage()
     {
         return $this->hasOne(Message::class)->latestOfMany();

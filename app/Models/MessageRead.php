@@ -2,16 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 class MessageRead extends Pivot
 {
     use HasFactory;
+    use HasRelationships;
 
     protected $table = 'message_reads';
 
-    protected $fillable = ['message_id', 'user_id'];
+    protected $fillable = ['message_id', 'user_id', 'read_at', 'notified_at'];
+
+    protected $casts = [
+        'read_at' => 'datetime',
+        'notified_at' => 'datetime',
+    ];
 
     public function message()
     {
@@ -23,18 +31,28 @@ class MessageRead extends Pivot
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function scopeUnread($query)
+    public function conversation()
     {
-        return $query->whereNull('read_at');
+        return $this->hasOneDeepFromRelations($this->message(), (new Message())->conversation());
     }
 
-    public function scopeRead($query)
+    public function scopeUnread(Builder $query)
     {
-        return $query->whereNotNull('read_at');
+        $query->whereNull('read_at');
+    }
+
+    public function scopeRead(Builder $query)
+    {
+        $query->whereNotNull('read_at');
+    }
+
+    public function scopeNotNotified(Builder $query)
+    {
+        $query->whereNull('notified_at');
     }
 
     public function scopeForUser($query, User $user)
     {
-        return $query->where('user_id', $user->id);
+        $query->where('user_id', $user->id);
     }
 }

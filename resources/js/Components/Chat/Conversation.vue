@@ -158,7 +158,7 @@
     };
 
     const wasReadByUser = (message?: Message): boolean | undefined => {
-        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
+        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id && read.read_at !== null);
     };
 
     const isOwnMessage = (message: Message): boolean => {
