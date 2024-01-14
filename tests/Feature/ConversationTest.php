@@ -2,6 +2,7 @@
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\MessageRead;
 use App\Models\User;
 
 it('has participants', function () {
@@ -15,7 +16,7 @@ it('has participants', function () {
         ->first()->toBeInstanceOf(User::class);
 });
 
-it('has messages', function () {
+it('has many messages', function () {
     $conversation = Conversation::factory()
         ->hasMessages(5)
         ->create();
@@ -23,6 +24,16 @@ it('has messages', function () {
     expect($conversation->messages)
         ->toHaveCount(5)
         ->first()->toBeInstanceOf(Message::class);
+});
+
+it('has many messageReads', function () {
+    $conversation = Conversation::factory()
+        ->hasMessages(5)
+        ->create();
+
+    expect($conversation->messageReads)
+        ->toHaveCount(5)
+        ->first()->toBeInstanceOf(MessageRead::class);
 });
 
 it('has latest message relation', function () {

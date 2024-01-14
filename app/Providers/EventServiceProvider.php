@@ -6,13 +6,23 @@ use App\Events\FileDeletedEvent;
 use App\Events\ForumPostCreated;
 use App\Listeners\DisableProductAfterFileDeletionListener;
 use App\Listeners\SendNewPostNotificationListener;
+use App\Models\Message;
+use App\Observers\MessageObserver;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Illuminate\Support\Facades\Event;
 
 class EventServiceProvider extends ServiceProvider
 {
+    /**
+     * The model observers for your application.
+     *
+     * @var array
+     */
+    protected $observers = [
+        Message::class => [MessageObserver::class],
+    ];
+
     /**
      * The event to listener mappings for the application.
      *

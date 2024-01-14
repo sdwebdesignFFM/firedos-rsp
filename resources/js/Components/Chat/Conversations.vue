@@ -69,13 +69,14 @@
             conversation?.latestMessage?.messageReads.push({
                 message_id: conversation.latestMessage.id,
                 user_id: page.props.auth.user.id!,
+                read_at: new Date().toString(),
                 created_at: new Date().toString(),
             });
         }
     }
 
     function wasReadByUser(message?: Message) {
-        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id);
+        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id && read.read_at);
     }
 </script>
 
@@ -127,7 +128,7 @@
                         class="flex cursor-pointer items-center px-2 py-3 hover:bg-gray-100"
                         :class="
                             conversation.latestMessage?.messageReads.some(
-                                (read) => read.user_id === $page.props.auth.user.id
+                                (read) => read.user_id === $page.props.auth.user.id && read.read_at
                             )
                                 ? 'font-semibold'
                                 : 'font-bold'
