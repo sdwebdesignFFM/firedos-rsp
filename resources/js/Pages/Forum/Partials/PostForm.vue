@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { InputInst, NButton, NInput, useMessage } from 'naive-ui';
+    import { NButton, useMessage } from 'naive-ui';
     import { Teleport } from 'vue';
     import { ref } from 'vue';
     import { ForumThread } from '../../../types/forum-thread';
@@ -7,6 +7,7 @@
     import { ForumPost } from '../../../types/forum-posts';
     import InputError from '../../../Components/InputError.vue';
     import RichText from '../../../Components/Richtext/RichText.vue';
+    import { useDraftIdGenerator } from '../../../Composables/useDraftIdGenerator';
 
     const props = defineProps<{
         thread?: ForumThread;
@@ -15,18 +16,20 @@
     const emit = defineEmits(['closed', 'replied', 'edited']);
     defineExpose({ open, close });
 
-    const inputRef = ref<InputInst | null>(null);
     const isActive = ref(false);
     const isEditModeRef = ref(false);
     const message = useMessage();
+    const { draftId, generateDraftId, deleteDraftId } = useDraftIdGenerator();
 
     const form = useForm({
         id: null as number | null,
         body: '',
+        draftId: '',
         parent_id: null as number | null,
     });
 
     function open(post?: ForumPost, isEditMode = false) {
+        generateDraftId();
         if (isActive.value) {
             return;
         }
@@ -48,6 +51,7 @@
     }
 
     function submit() {
+        form.draftId = draftId.value;
         if (!isEditModeRef.value) {
             createReply();
         }
@@ -60,6 +64,7 @@
     function close() {
         isActive.value = false;
         form.reset();
+        deleteDraftId();
         emit('closed');
     }
 
@@ -73,6 +78,7 @@
             },
         });
     }
+
     function editReply() {
         form.patch(route('posts.update', [props.thread!.id, form.id!]), {
             preserveScroll: true,
@@ -125,6 +131,7 @@
                     <section class="mt-4 overflow-y-auto border-b border-gray-200 pb-3">
                         <RichText
                             v-model="form.body"
+                            :draft-id="draftId"
                             @input="form.errors.body = ''"
                             placeholder="What are your thoughts?"
                             required />

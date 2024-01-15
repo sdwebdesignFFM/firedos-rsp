@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\ConvertTemporaryMedia;
 use App\Http\Requests\StoreForumThreadRequest;
 use App\Http\Requests\UpdateForumThreadRequest;
 use App\Http\Resources\ForumThreadResource;
@@ -58,6 +59,8 @@ class ForumThreadController extends Controller
 
         $thread->followers()->attach($request->user());
 
+        ConvertTemporaryMedia::run($thread, 'attachments', $request->draftId);
+
         return redirect()->route('threads.show', $thread);
     }
 
@@ -93,6 +96,8 @@ class ForumThreadController extends Controller
             'body' => $request->safe()->body,
             'forum_category_id' => $request->safe()->categoryId,
         ]);
+
+        ConvertTemporaryMedia::run($forumThread, 'attachments', $request->draftId);
 
         return redirect()->route('threads.show', $forumThread);
     }

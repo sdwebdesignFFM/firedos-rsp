@@ -3,12 +3,12 @@
 namespace App\Actions;
 
 use App\Http\Requests\UpdateProductRequest;
+use App\Models\Media;
 use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Lorisleiva\Actions\Concerns\AsAction;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class UpdateProduct
 {

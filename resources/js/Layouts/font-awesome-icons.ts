@@ -101,6 +101,7 @@ import {
     faTrashAlt as fasFaTrashAlt,
     faHeart as fasFaHeart,
     faHeartBroken as fasFaHeartBroken,
+    faImage as fasFaImage,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -197,6 +198,7 @@ const icons = [
     faHeart,
     fasFaHeart,
     faKey,
+    fasFaImage,
 ];
 
 library.add(...icons);

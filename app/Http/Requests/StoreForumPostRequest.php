@@ -24,6 +24,7 @@ class StoreForumPostRequest extends FormRequest
         return [
             'parent_id' => 'nullable|exists:forum_posts,id',
             'body' => 'required|string',
+            'draftId' => 'nullable|uuid',
         ];
     }
 }

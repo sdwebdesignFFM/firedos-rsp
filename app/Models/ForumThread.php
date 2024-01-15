@@ -11,13 +11,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
-class ForumThread extends Model
+class ForumThread extends Model implements HasMedia
 {
     use HasFactory;
     use SoftDeletes;
     use HasRelationships;
+    use InteractsWithMedia;
 
     protected $fillable = [
         'title',

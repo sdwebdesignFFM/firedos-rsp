@@ -6,6 +6,7 @@ use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\TemporaryMediaController;
+use App\Http\Controllers\TemporaryMediaDraftController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,8 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::post('temporary-media', TemporaryMediaController::class)
         ->name('temporary-media.store');
+    Route::get('temporary-media/draftId', TemporaryMediaDraftController::class)
+        ->name('temporary-media-drafts.store');
     Route::get('/conversations', [ConversationController::class, 'index'])->name('conversations.index');
     Route::get('/conversations/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
     Route::post('/conversations', [ConversationController::class, 'store'])->name('conversations.store');

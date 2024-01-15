@@ -13,7 +13,9 @@ class TemporaryMediaController extends Controller
      */
     public function __invoke(TemporaryMediaRequest $request)
     {
-        $temp = TemporaryMedia::create([]);
+        $temp = TemporaryMedia::create([
+            'draft_id' => $request->draftId,
+        ]);
 
         if ($request->hasFile('image')) {
             $temp->addMediaFromRequest('image')
