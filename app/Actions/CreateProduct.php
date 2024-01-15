@@ -3,11 +3,10 @@
 namespace App\Actions;
 
 use App\Http\Requests\StoreProductRequest;
+use App\Models\Media;
 use App\Models\Product;
-use App\Models\TemporaryMedia;
 use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class CreateProduct
 {

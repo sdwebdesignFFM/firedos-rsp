@@ -25,6 +25,7 @@ class UpdateForumThreadRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
             'categoryId' => ['required', 'exists:forum_categories,id'],
+            'draftId' => ['nullable', 'uuid']
         ];
     }
 }

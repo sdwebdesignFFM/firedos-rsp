@@ -9,6 +9,7 @@
     import { watch } from 'vue';
     import { ForumThread } from '../../../types/forum-thread';
     import RichText from '../../../Components/Richtext/RichText.vue';
+    import { useDraftIdGenerator } from '../../../Composables/useDraftIdGenerator';
     const props = defineProps<{
         thread?: ForumThread;
         show?: boolean;
@@ -19,14 +20,17 @@
     const categoryTitles = ref<SelectData[]>([]);
     const inputRef = ref<InputInst | null>(null);
     const isEditMode = ref(false);
+    const { draftId, generateDraftId, deleteDraftId } = useDraftIdGenerator();
 
     const form = useForm({
         title: '',
         body: '',
         categoryId: null as number | null,
+        draftId: '',
     });
 
     function submit() {
+        form.draftId = draftId.value;
         if (isEditMode.value) {
             form.put(route('threads.update', props.thread?.id), {
                 preserveScroll: true,
@@ -60,8 +64,14 @@
     });
 
     watch(
-        () => props.categories,
+        () => [props.categories, props.show],
         () => {
+            if (props.show) {
+                generateDraftId();
+            } else {
+                deleteDraftId();
+            }
+
             prepareCategoryTitles();
         }
     );
@@ -129,6 +139,7 @@
                 <section class="mt-4 overflow-y-auto border-b border-gray-200 pb-3">
                     <RichText
                         v-model="form.body"
+                        :draft-id="draftId"
                         @input="form.errors.body = ''"
                         placeholder="What are your thoughts?"
                         required />

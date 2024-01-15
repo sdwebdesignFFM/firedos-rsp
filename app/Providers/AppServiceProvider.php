@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Models\File;
 use App\Models\Folder;
 use App\Models\ForumPost;
+use App\Models\ForumThread;
 use App\Models\Product;
 use App\Models\StickyNote;
 use App\Models\TemporaryMedia;
@@ -45,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
             'sticky_note' => StickyNote::class,
             'comment' => Comment::class,
             'post' => ForumPost::class,
+            'thread' => ForumThread::class,
             'file' => File::class,
             'folder' => Folder::class,
             'product' => Product::class,

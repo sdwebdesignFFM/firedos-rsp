@@ -1,6 +1,6 @@
 @tailwind base;
 @tailwind components;
-    #editor div {
+    #editor > div {
         @apply last:flex last:flex-1 last:flex-col;
     }
 

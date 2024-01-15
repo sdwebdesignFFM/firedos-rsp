@@ -16,6 +16,7 @@ class TemporaryMediaResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'draftId' => $this->draft_id,
             'media' => MediaResource::collection($this->whenLoaded('media')),
         ];
     }

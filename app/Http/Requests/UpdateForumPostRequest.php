@@ -23,6 +23,7 @@ class UpdateForumPostRequest extends FormRequest
     {
         return [
             'body' => 'required|string',
+            'draftId' => 'nullable|uuid',
         ];
     }
 }

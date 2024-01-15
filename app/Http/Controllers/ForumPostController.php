@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\ConvertTemporaryMedia;
 use App\Events\ForumPostCreated;
 use App\Http\Requests\StoreForumPostRequest;
 use App\Http\Requests\UpdateForumPostRequest;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
+use App\Models\TemporaryMedia;
 use Illuminate\Support\Facades\DB;
 
 class ForumPostController extends Controller
@@ -24,6 +26,8 @@ class ForumPostController extends Controller
             'body' => $request->safe()->body,
         ]);
 
+        ConvertTemporaryMedia::run($post, 'attachments', $request->draftId);
+
         event(new ForumPostCreated($forumThread, $post, auth()->user()));
 
         return redirect()->back();
@@ -39,6 +43,8 @@ class ForumPostController extends Controller
         $forumPost->update([
             'body' => $request->safe()->body,
         ]);
+
+        ConvertTemporaryMedia::run($forumPost, 'attachments', $request->draftId);
 
         return redirect()->back();
     }
