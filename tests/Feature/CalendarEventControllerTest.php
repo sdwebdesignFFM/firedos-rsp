@@ -1,9 +1,12 @@
 <?php
 
+use App\Mail\EventInvitation;
 use App\Models\Calendar;
 use App\Models\Enums\CalendarEventType;
 use App\Models\User;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 
 it('should list events for a calendar', function () {
     $user = User::factory()->create();
@@ -18,16 +21,19 @@ it('should list events for a calendar', function () {
 it('should create an event for a calendar', function () {
     Carbon::setTestNow(now());
 
-    $user = User::factory()->create();
+    $user = createAdmin();
+    $anotherUser = createStaff();
     $calendar = Calendar::factory()->create();
 
     $data = [
         'title' => 'Test Event',
         'type' => CalendarEventType::WEBINAR->value,
+        'selectedParticipants' => [$user->email, $anotherUser->email, fake()->email],
         'starts_at' => now(),
         'ends_at' => now()->addHour(),
     ];
 
+    Mail::fake();
     $this->actingAs($user)
         ->post(route('calendars.events.store', $calendar), $data)
         ->assertRedirect();
@@ -37,6 +43,12 @@ it('should create an event for a calendar', function () {
         'starts_at' => now(),
         'ends_at' => now()->addHour(),
     ]);
+
+    Mail::assertQueuedCount(3);
+    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($user, $anotherUser) {
+        return $mail->hasTo($user->email)
+            && $mail->hasTo($anotherUser->email);
+    });
 });
 
 it('should update an event for a calendar', function () {

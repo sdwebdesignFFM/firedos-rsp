@@ -23,7 +23,7 @@ class CalendarEventController extends Controller
 
     public function store(EventRequest $request, Calendar $calendar)
     {
-        $calendar->events()->create([
+        $event = $calendar->events()->create([
             ...$request->safe()->only([
                 'title',
                 'description',
@@ -38,8 +38,8 @@ class CalendarEventController extends Controller
         ]);
 
         if ($request->filled('selectedParticipants')) {
-            // TODO: Send email to participants
-            // dd($request->safe()->selectedParticipants);
+            $request->collect('selectedParticipants')
+                ->each(fn ($email) => $event->sendInvitationTo($email));
         }
 
         return back();

@@ -11,11 +11,16 @@
     import { watch } from 'vue';
     import dayjs from 'dayjs';
     import { h } from 'vue';
+    import { User } from '../../../types/User';
 
     const props = defineProps<{
         calendar: Calendar;
         currentDate: string;
     }>();
+
+    onMounted(() => {
+        fetchParticipants();
+    });
 
     const isOpen = ref(false);
     const isEditMode = ref(false);
@@ -25,12 +30,7 @@
     const endDate = ref<Date | null>(null);
     const endTime = ref<number | null>(null);
 
-    const participants = ref<{ value: string; label: string }[]>([
-        { value: 'foo@example.com', label: 'John Doe' },
-        { value: '2', label: 'Jane Foo' },
-        { value: '3', label: 'John Smith' },
-        { value: '4', label: 'Jane Bar' },
-    ]);
+    const participants = ref<{ value: string; label: string }[]>([]);
 
     const form = useForm({
         id: null as number | null,
@@ -44,6 +44,15 @@
         link: '',
         reminder_time_in_minutes: null as number | null,
     });
+
+    const fetchParticipants = window._.debounce((query?: string) => {
+        window.axios.get(route('users.index', { q: query ?? '' })).then((response) => {
+            participants.value = response.data.data.map((user: User) => ({
+                value: user.email,
+                label: user.name,
+            }));
+        });
+    }, 500);
 
     function open(event?: CalendarEvent) {
         if (event) {
@@ -230,6 +239,7 @@
                     tag
                     filterable
                     multiple
+                    @search="fetchParticipants"
                     :render-tag="renderParticipants"
                     placeholder="Input, press enter to create participant" />
                 <InputError

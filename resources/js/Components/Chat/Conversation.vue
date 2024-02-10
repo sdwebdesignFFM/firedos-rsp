@@ -12,8 +12,6 @@
     import Avatar from '../Avatar.vue';
     import useDateFormat from '../../Composables/useDateFormat';
     import { nextTick } from 'vue';
-    import { debounce } from 'lodash';
-    import { watch } from 'vue';
 
     const props = defineProps<{
         conversationId: string | number;

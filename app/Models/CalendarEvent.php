@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Mail\EventInvitation;
 use App\Models\Enums\CalendarEventType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 
 class CalendarEvent extends Model
 {
@@ -82,5 +84,10 @@ class CalendarEvent extends Model
     public function scopeBetween(Builder $query, string $start, string $end)
     {
         return $query->whereBetween('starts_at', [$start, $end]);
+    }
+
+    public function sendInvitationTo(string $email)
+    {
+        Mail::to($email)->queue(new EventInvitation($this));
     }
 }
