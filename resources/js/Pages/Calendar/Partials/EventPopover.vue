@@ -1,7 +1,6 @@
 <script setup lang="ts">
     import { NPopover, useDialog, useMessage } from 'naive-ui';
     import { CalendarEvent } from '../../../types/calendar-event';
-    import { router } from '@inertiajs/vue3';
     import { ref } from 'vue';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { Calendar } from '../../../types/calendar';
