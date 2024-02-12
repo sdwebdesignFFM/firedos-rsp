@@ -88,6 +88,7 @@ class CalendarEvent extends Model
 
     public function sendInvitationTo(string $email)
     {
+        ray($email);
         Mail::to($email)->queue(new EventInvitation($this));
     }
 }

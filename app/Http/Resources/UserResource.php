@@ -20,10 +20,14 @@ class UserResource extends JsonResource
             'organization' => $this->whenLoaded('organization'),
             'name' => $this->name,
             'email' => $this->email,
+            'locale' => $this->locale,
+            'avatar' => $this->avatar,
             'role' => $this->roles->first()?->name,
+            'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,
             'settings' => $this->whenLoaded('userSettings'),
             'used_storage_volume' => (int)$this->used_storage_volume,
+            'created_at' => $this->created_at,
         ];
     }
 }

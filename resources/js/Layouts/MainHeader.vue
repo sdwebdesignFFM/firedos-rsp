@@ -60,12 +60,12 @@
                             <span class="inline-flex rounded-md">
                                 <button type="button" class="flex items-center rounded-md p-1.5 hover:bg-gray-100">
                                     <span class="sr-only">Open user menu</span>
-                                    <Avatar :size="32" :user="$page.props?.auth?.user" />
+                                    <Avatar :size="32" :user="$page.props?.auth?.user.data" />
                                     <span class="hidden lg:flex lg:items-center">
                                         <span
                                             class="ml-4 text-sm font-semibold leading-6 text-gray-900"
                                             aria-hidden="true"
-                                            >{{ $page.props?.auth?.user?.name }}</span
+                                            >{{ $page.props?.auth?.user?.data.name }}</span
                                         >
                                         <span class="ml-2 h-5 w-5 text-base text-gray-400">
                                             <fa-icon :icon="['far', 'fa-angle-down']" />

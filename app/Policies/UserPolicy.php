@@ -42,7 +42,7 @@ class UserPolicy
      */
     public function update(User $user, User $model): Response
     {
-        return $user->hasPermissionTo('edit users')
+        return $user->hasPermissionTo('edit users') || $user->id === $model->id
             ? Response::allow()
             : Response::deny('You do not have permission to update users.');
     }

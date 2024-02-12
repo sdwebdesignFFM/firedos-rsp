@@ -10,7 +10,7 @@
         <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard" />
         <div class="overflow-hidden bg-white shadow-sm sm:rounded">
             <div class="p-6 text-gray-900">
-                Hi {{ $page.props.auth.user.name }} <br />
+                Hi {{ $page.props.auth.user.data.name }} <br />
                 You're logged in!
             </div>
         </div>

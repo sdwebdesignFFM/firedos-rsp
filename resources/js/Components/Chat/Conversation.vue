@@ -111,7 +111,7 @@
                         value: user.id,
                     };
                 })
-                .filter((data) => data.value !== page.props?.auth.user.id);
+                .filter((data) => data.value !== page.props?.auth.user.data.id);
         });
     }, 500);
 
@@ -156,11 +156,13 @@
     };
 
     const wasReadByUser = (message?: Message): boolean | undefined => {
-        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id && read.read_at !== null);
+        return message?.messageReads.some(
+            (read) => read.user_id === page.props.auth.user.data.id && read.read_at !== null
+        );
     };
 
     const isOwnMessage = (message: Message): boolean => {
-        return message.sender.id === page.props.auth.user.id;
+        return message.sender.id === page.props.auth.user.data.id;
     };
 
     const scrollToBottom = () => {
@@ -172,7 +174,7 @@
     const typing = () => {
         setTimeout(() => {
             window.Echo.private('conversation.' + (conversation.value?.id ?? props.conversationId)).whisper('typing', {
-                username: page.props.auth.user.name,
+                username: page.props.auth.user.data.name,
             });
         }, 300);
     };
@@ -196,7 +198,7 @@
                             :user="participant"
                             v-for="participant in conversation.participants"
                             :key="participant.id" />
-                        <Avatar class="shrink-0" :size="12" :user="$page.props.auth.user" />
+                        <Avatar class="shrink-0" :size="12" :user="$page.props.auth.user.data" />
                     </div>
                     <div class="flex flex-col">
                         <ul class="flex items-center gap-2">

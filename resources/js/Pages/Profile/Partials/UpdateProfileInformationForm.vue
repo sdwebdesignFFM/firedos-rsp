@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Link, useForm, usePage } from '@inertiajs/vue3';
-import LocaleSelect from '../../Boards/StickyNotes/Partials/LocaleSelect.vue';
+    import InputError from '@/Components/InputError.vue';
+    import InputLabel from '@/Components/InputLabel.vue';
+    import PrimaryButton from '@/Components/PrimaryButton.vue';
+    import TextInput from '@/Components/TextInput.vue';
+    import { Link, useForm, usePage } from '@inertiajs/vue3';
+    import LocaleSelect from '../../Boards/StickyNotes/Partials/LocaleSelect.vue';
 
-defineProps<{
-    mustVerifyEmail?: Boolean;
-    status?: String;
-}>();
+    defineProps<{
+        mustVerifyEmail?: Boolean;
+        status?: String;
+    }>();
 
-const user = usePage().props.auth.user;
+    const user = usePage().props.auth.user.data;
 
-const form = useForm({
-    name: user.name,
-    email: user.email,
-    locale: user.locale,
-});
+    const form = useForm({
+        name: user.name,
+        email: user.email,
+        locale: user.locale,
+    });
 </script>
 
 <template>

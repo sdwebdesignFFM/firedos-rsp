@@ -58,9 +58,12 @@ it('should create an event for a calendar', function () {
     ]);
 
     Mail::assertQueuedCount(3);
-    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($user, $anotherUser) {
-        return $mail->hasTo($user->email)
-            && $mail->hasTo($anotherUser->email);
+    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($user) {
+        return $mail->hasTo($user->email);
+    });
+
+    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($anotherUser) {
+        return $mail->hasTo($anotherUser->email);
     });
 });
 

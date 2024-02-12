@@ -17,7 +17,7 @@
     const page = usePage();
 
     function toggleLike(comment: Comment) {
-        const existingLike = comment.likes?.find((like) => like.user_id === page.props.auth.user.id);
+        const existingLike = comment.likes?.find((like) => like.user_id === page.props.auth.user.data.id);
 
         if (existingLike) {
             router.delete(route('likes.destroy', existingLike.id), {

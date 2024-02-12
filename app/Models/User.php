@@ -16,18 +16,22 @@ use App\Models\Enums\LocaleType;
 use App\Models\Enums\OrderStatus;
 use App\Models\Traits\HasFolder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Permission\Traits\HasRoles;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasMedia
 {
     use HasApiTokens, HasFactory, Notifiable, HasRelationships;
     use Searchable;
     use HasFolder;
     use HasRoles;
+    use InteractsWithMedia;
 
     /**
      * The attributes that are mass assignable.
@@ -54,6 +58,10 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $with = ['media'];
+
+    protected $appends = ['avatar'];
+
     /**
      * The attributes that should be cast.
      *
@@ -72,6 +80,13 @@ class User extends Authenticatable
             'name' => $this->name,
             'email' => $this->email,
         ];
+    }
+
+    public function avatar(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->getFirstMediaUrl('avatar') ?: null,
+        );
     }
 
     public function organization(): BelongsTo
@@ -158,6 +173,17 @@ class User extends Authenticatable
     {
         return $this->hasOne(Order::class)
             ->where('status', OrderStatus::DRAFT);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('avatar')
+            ->singleFile()
+            ->registerMediaConversions(function (Media $media = null) {
+                $this->addMediaConversion('thumb')
+                    ->width(100)
+                    ->height(100);
+            });
     }
 
     public function scopeSearch(Builder $query, string $search, bool $withTrashed = false)

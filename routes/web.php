@@ -6,10 +6,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
-use App\Http\Controllers\CalendarDayController;
-use App\Http\Controllers\CalendarEventController;
-use App\Http\Controllers\CalendarMonthController;
-use App\Http\Controllers\CalendarWeekController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\ExternalUserFileController;
@@ -37,6 +33,7 @@ use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
+use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
@@ -79,6 +76,11 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::post('/profile/{user}/avatar', [UserAvatarController::class, 'store'])
+        ->name('user.avatar.store');
+    Route::delete('/profile/{user}/avatar', [UserAvatarController::class, 'destroy'])
+        ->name('user.avatar.destroy');
 
     // Forum
     Route::get('/forum', [ForumThreadController::class, 'index'])

@@ -16,8 +16,8 @@
         listenForConversationChanges();
     });
 
-    const unreadConversations = computed(
-        () => page.props?.conversations.data.filter((c) => c.latestMessage && !wasReadByUser(c.latestMessage))
+    const unreadConversations = computed(() =>
+        page.props?.conversations.data.filter((c) => c.latestMessage && !wasReadByUser(c.latestMessage))
     );
 
     const toggle = () => {
@@ -47,7 +47,7 @@
     }
 
     function listenForConversationChanges() {
-        window.Echo.private('conversationForUser.' + page.props?.auth.user.id).listen(
+        window.Echo.private('conversationForUser.' + page.props?.auth.user.data.id).listen(
             'ConversationUpdated',
             (event: { conversationId: number; participantIds: number[] }) => {
                 fetchConversations();
@@ -68,7 +68,7 @@
         if (!wasReadByUser(conversation?.latestMessage)) {
             conversation?.latestMessage?.messageReads.push({
                 message_id: conversation.latestMessage.id,
-                user_id: page.props.auth.user.id!,
+                user_id: page.props.auth.user.data.id!,
                 read_at: new Date().toString(),
                 created_at: new Date().toString(),
             });
@@ -76,7 +76,7 @@
     }
 
     function wasReadByUser(message?: Message) {
-        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.id && read.read_at);
+        return message?.messageReads.some((read) => read.user_id === page.props.auth.user.data.id && read.read_at);
     }
 </script>
 
@@ -96,7 +96,7 @@
             <header
                 class="flex h-12 cursor-pointer select-none items-center border-b border-gray-200 px-2 hover:bg-gray-50"
                 @click="toggle()">
-                <Avatar class="mr-2" :size="32" :user="$page.props?.auth.user" />
+                <Avatar class="mr-2" :size="32" :user="$page.props?.auth.user.data" />
                 <h3 class="relative font-bold text-gray-700">
                     Conversations
                     <span
@@ -128,7 +128,7 @@
                         class="flex cursor-pointer items-center px-2 py-3 hover:bg-gray-100"
                         :class="
                             conversation.latestMessage?.messageReads.some(
-                                (read) => read.user_id === $page.props.auth.user.id && read.read_at
+                                (read) => read.user_id === $page.props.auth.user.data.id && read.read_at
                             )
                                 ? 'font-semibold'
                                 : 'font-bold'
@@ -159,7 +159,7 @@
                                 <span class="ml-auto text-xs">{{ conversation.updated_at_human }}</span>
                             </div>
                             <div class="line-clamp-1 text-xs">
-                                <span v-if="conversation.latestMessage?.sender?.id === $page.props.auth.user.id"
+                                <span v-if="conversation.latestMessage?.sender?.id === $page.props.auth.user.data.id"
                                     >You:
                                 </span>
                                 {{ conversation.latestMessage?.body ?? 'Keine Nachrichten vorhanden' }}

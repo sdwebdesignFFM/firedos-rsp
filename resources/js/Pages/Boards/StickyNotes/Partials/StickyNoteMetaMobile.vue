@@ -13,7 +13,7 @@
     const page = usePage();
 
     const likedByMe = computed(() => {
-        return props.stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id);
+        return props.stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.data.id);
     });
 
     function edit() {
@@ -44,7 +44,7 @@
         if (!likedByMe.value) {
             router.post(route('sticky-notes.likes.store', props.stickyNote.id));
         } else {
-            const like = props.stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
+            const like = props.stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.data.id);
             router.delete(route('likes.destroy', like?.id));
         }
     }

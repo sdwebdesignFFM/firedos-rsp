@@ -144,7 +144,7 @@
             :current-view="viewType"
             :calendar-ref="calendarRef"
             :header-title="headerTitle" />
-        <FullCalendar ref="calendarRef" class="bg-white" :options="calendarOptions">
+        <FullCalendar ref="calendarRef" class="bg-white" :options="calendarOptions as any">
             <template v-slot:eventContent="arg">
                 <EventPopover
                     :calendar="calendar"
