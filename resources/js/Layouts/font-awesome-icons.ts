@@ -52,6 +52,7 @@ import {
     faCaretDown,
     faHeart,
     faKey,
+    faLongArrowAltRight,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -199,6 +200,7 @@ const icons = [
     fasFaHeart,
     faKey,
     fasFaImage,
+    faLongArrowAltRight,
 ];
 
 library.add(...icons);

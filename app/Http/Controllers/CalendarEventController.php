@@ -3,22 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EventRequest;
+use App\Http\Resources\CalendarEventResource;
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
-use Spatie\QueryBuilder\AllowedFilter;
-use Spatie\QueryBuilder\QueryBuilder;
+use Illuminate\Http\Request;
 
 class CalendarEventController extends Controller
 {
-    public function index(Calendar $calendar)
+    public function index(Request $request, Calendar $calendar)
     {
-        $events = QueryBuilder::for($calendar->events())
-            ->allowedFilters([
-                AllowedFilter::scope('between')
-            ])
+        $this->validate($request, [
+            'startsAt' => 'required|date',
+            'endsAt' => 'required|date|after:startsAt',
+        ]);
+
+        $events = $calendar->events()
+            ->whereDate('starts_at', '>=', $request->startsAt)
+            ->whereDate('ends_at', '<=', $request->endsAt)
             ->get();
 
-        return $events;
+        return CalendarEventResource::collection($events);
     }
 
     public function store(EventRequest $request, Calendar $calendar)
@@ -42,20 +46,20 @@ class CalendarEventController extends Controller
                 ->each(fn ($email) => $event->sendInvitationTo($email));
         }
 
-        return back();
+        return $event;
     }
 
     public function update(EventRequest $request, Calendar $calendar, CalendarEvent $event)
     {
         $event->update($request->validated());
 
-        return back();
+        return $event;
     }
 
     public function destroy(Calendar $calendar, CalendarEvent $event)
     {
         $event->delete();
 
-        return back();
+        return response()->noContent();
     }
 }

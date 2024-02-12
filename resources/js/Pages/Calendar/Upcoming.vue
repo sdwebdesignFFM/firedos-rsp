@@ -73,16 +73,12 @@
             data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
         });
     }
-
-    function visitWeek() {
-        router.visit(route('calendars.week.index', [props.calendar.id]));
-    }
 </script>
 
 <template>
     <Head :title="'Calendar: ' + dateInstance?.format('MMMM D, YYYY')" />
     <div class="container mx-auto flex flex-col sm:px-6 lg:px-8">
-        <CalendarHeader :calendar="calendar" :current-view="'upcoming'" :selectedStartDate="date" />
+        <CalendarHeader :calendar="calendar" :current-view="'upcoming'" />
         <div class="mt-6 px-5">
             <h2 class="text-base font-semibold leading-6 text-gray-900">Upcoming events</h2>
             <div class="lg:grid lg:grid-cols-12 lg:gap-x-16">
@@ -120,12 +116,11 @@
                         <Link
                             as="button"
                             :href="
-                                route('calendars.week.index', [
-                                    calendar.id,
-                                    day.date.year(),
-                                    day.date.month() + 1,
-                                    day.date.date(),
-                                ])
+                                route('calendars.view.index', {
+                                    calendar: calendar.id,
+                                    viewType: 'weekly',
+                                    date: day.date.format('YYYY-MM-DD'),
+                                })
                             "
                             v-for="(day, dayIdx) in days"
                             :key="day.date.format('YYYY-MM-DD')"

@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
+use App\Http\Controllers\Test2Controller;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -45,4 +47,14 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         Route::get('/customers', ERPCustomerController::class)
             ->name('erp.customers.index');
     });
+
+    // Events
+    Route::get('/calendars/{calendar}/events', [CalendarEventController::class, 'index'])
+        ->name('calendars.events.index');
+    Route::post('/calendars/{calendar}/events', [CalendarEventController::class, 'store'])
+        ->name('calendars.events.store');
+    Route::put('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'update'])
+        ->name('calendars.events.update');
+    Route::delete('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'destroy'])
+        ->name('calendars.events.destroy');
 });

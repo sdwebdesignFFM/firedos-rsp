@@ -1,0 +1,165 @@
+<script setup lang="ts">
+    import FullCalendar from '@fullcalendar/vue3';
+    import dayGridPlugin from '@fullcalendar/daygrid';
+    import timeGridPlugin from '@fullcalendar/timegrid';
+    import interactionPlugin from '@fullcalendar/interaction';
+    import { ref, computed } from 'vue';
+    import { CalendarOptions, EventChangeArg, EventInput } from '@fullcalendar/core/index.js';
+    import { CalendarEvent } from '../../types/calendar-event';
+    import esLocale from '@fullcalendar/core/locales/es';
+    import frLocale from '@fullcalendar/core/locales/fr';
+    import deLocale from '@fullcalendar/core/locales/de';
+    import enLocale from '@fullcalendar/core/locales/en-gb';
+    import { Head } from '@inertiajs/vue3';
+    import CalendarHeader from './Partials/CalendarHeader.vue';
+    import { Calendar, CalendarViewType } from '../../types/calendar';
+    import { BackendResource } from '../../types/backend-resource';
+    import EventPopover from './Partials/EventPopover.vue';
+    import dayjs from 'dayjs';
+    import { useMessage } from 'naive-ui';
+
+    const props = defineProps<{
+        calendar: Calendar;
+        viewType: CalendarViewType;
+    }>();
+
+    const fullCalendarViewType = computed(() => {
+        switch (props.viewType) {
+            case 'weekly':
+                return 'timeGridWeek';
+            case 'monthly':
+                return 'dayGridMonth';
+            default:
+                return 'dayGridMonth';
+        }
+    });
+
+    const calendarRef = ref<InstanceType<typeof FullCalendar>>();
+    const calendarHeader = ref<InstanceType<typeof CalendarHeader> | null>(null);
+    const headerTitle = ref<string>('');
+    const message = useMessage();
+
+    const startDate = () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const startsAt = urlParams.get('date');
+        return startsAt ? startsAt : undefined;
+    };
+
+    const calendarOptions = ref<CalendarOptions>({
+        height: '100%',
+        initialDate: startDate(),
+        locales: [enLocale, deLocale, esLocale, frLocale],
+        locale: 'de',
+        editable: true,
+        eventDurationEditable: true,
+        eventChange: (info) => {
+            updateEvent(info);
+        },
+        plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
+        initialView: fullCalendarViewType.value,
+        nowIndicator: true,
+        weekNumbers: true,
+        selectable: true,
+
+        headerToolbar: false,
+        datesSet: (dateInfo) => {
+            headerTitle.value = dateInfo.view.title;
+        },
+        events: async function (fetchInfo, successCallback, failureCallback) {
+            const startsAt = dayjs(fetchInfo.startStr).format('YYYY-MM-DD HH:mm:ss');
+            const endsAt = dayjs(fetchInfo.endStr).format('YYYY-MM-DD HH:mm:ss');
+            const { data } = await window.axios.get<BackendResource<CalendarEvent[]>>(
+                route('calendars.events.index', props.calendar.id),
+                {
+                    params: {
+                        startsAt,
+                        endsAt,
+                    },
+                }
+            );
+
+            updateURL(startsAt);
+            calendarRef.value?.getApi().removeAllEvents();
+            successCallback(transformEvents(data.data));
+        },
+    });
+
+    const transformEvents = (events: CalendarEvent[]): EventInput[] => {
+        return events.map((event) => {
+            return {
+                id: event.id.toString(),
+                allDay: false,
+                title: event.title,
+                start: event.starts_at,
+                end: event.ends_at,
+                interactive: true,
+                extendedProps: event,
+            };
+        });
+    };
+
+    const updateEvent = (event: EventChangeArg) => {
+        const calendarEvent = event.event.extendedProps as CalendarEvent;
+        const newStartAt = dayjs(event.event.start).utc().format('YYYY-MM-DD HH:mm:ss');
+        const newEndAt = dayjs(event.event.end).utc().format('YYYY-MM-DD HH:mm:ss');
+        const newEvent = { ...calendarEvent, starts_at: newStartAt, ends_at: newEndAt };
+        window.axios
+            .put(route('calendars.events.update', { calendar: props.calendar.id, event: newEvent.id }), newEvent)
+            .then((response) => {
+                calendarRef.value?.getApi().getEventById(newEvent.id.toString())?.remove();
+                calendarRef.value?.getApi().addEvent({
+                    id: response.data.id.toString(),
+                    allDay: false,
+                    title: response.data.title,
+                    start: response.data.starts_at,
+                    end: response.data.ends_at,
+                    interactive: true,
+                    extendedProps: response.data,
+                });
+                message.success('Event updated successfully');
+            });
+    };
+
+    const updateURL = (startsAt: string) => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('date', dayjs(startsAt).format('YYYY-MM-DD'));
+        window.history.pushState({}, '', url.toString());
+    };
+
+    const onEditEvent = (event: CalendarEvent) => {
+        calendarHeader.value?.editEvent(event);
+    };
+
+    const onDeleteEvent = (event: CalendarEvent) => {
+        calendarRef.value?.getApi().getEventById(event.id.toString())?.remove();
+    };
+</script>
+
+<template>
+    <Head :title="props.calendar.title + ' - ' + 'Calendar'" />
+    <div class="container mx-auto flex h-full flex-col sm:px-6 lg:px-8">
+        <CalendarHeader
+            ref="calendarHeader"
+            :calendar="calendar"
+            :current-view="viewType"
+            :calendar-ref="calendarRef"
+            :header-title="headerTitle" />
+        <FullCalendar ref="calendarRef" class="bg-white" :options="calendarOptions">
+            <template v-slot:eventContent="arg">
+                <EventPopover
+                    :calendar="calendar"
+                    :event="arg.event.extendedProps"
+                    @edit="onEditEvent"
+                    @delete="onDeleteEvent">
+                    <button class="fc-event-main-frame group flex h-full w-full items-baseline rounded text-left">
+                        <span class="fc-daygrid-event-dot border-red-400" v-if="viewType !== 'weekly'"></span>
+                        <span class="fc-event-time">{{ arg.timeText }}</span>
+                        <div class="fc-event-title-container overflow-hidden">
+                            <div class="fc-event-title fc-sticky">{{ arg.event.title }}</div>
+                        </div>
+                    </button>
+                </EventPopover>
+            </template>
+        </FullCalendar>
+    </div>
+</template>

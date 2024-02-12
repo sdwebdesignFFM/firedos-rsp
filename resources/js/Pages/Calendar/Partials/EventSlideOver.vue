@@ -4,7 +4,7 @@
     import SlideOver from '../../../Components/SlideOver.vue';
     import { CalendarEvent } from '../../../types/calendar-event';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NDatePicker, NTimePicker, NSelect, SelectRenderTag, NTag } from 'naive-ui';
+    import { NButton, NInput, NDatePicker, NTimePicker, NSelect, SelectRenderTag, NTag, useMessage } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import RichText from '../../../Components/Richtext/RichText.vue';
@@ -12,22 +12,29 @@
     import dayjs from 'dayjs';
     import { h } from 'vue';
     import { User } from '../../../types/User';
+    import FullCalendarComponent from '@fullcalendar/vue3';
 
     const props = defineProps<{
         calendar: Calendar;
+        calendarRef?: InstanceType<typeof FullCalendarComponent>;
         currentDate: string;
     }>();
+
+    const emit = defineEmits(['created', 'updated']);
 
     onMounted(() => {
         fetchParticipants();
     });
 
+    const message = useMessage();
     const isOpen = ref(false);
     const isEditMode = ref(false);
     const event = ref<CalendarEvent | null>(null);
+
     const startDate = ref<number | null>(null);
     const startTime = ref<number | null>(null);
-    const endDate = ref<Date | null>(null);
+
+    const endDate = ref<number | null>(null);
     const endTime = ref<number | null>(null);
 
     const participants = ref<{ value: string; label: string }[]>([]);
@@ -68,7 +75,7 @@
             isEditMode.value = true;
             startDate.value = dayjs(event.starts_at).valueOf();
             startTime.value = dayjs(event.starts_at).valueOf();
-            endDate.value = dayjs(event.ends_at).toDate();
+            endDate.value = dayjs(event.ends_at).valueOf();
             endTime.value = dayjs(event.ends_at).valueOf();
         }
         isOpen.value = true;
@@ -95,7 +102,7 @@
                     .format('YYYY-MM-DD HH:mm:ss');
             }
             if (endTime.value) {
-                form.ends_at = dayjs(startDate.value)
+                form.ends_at = dayjs(endDate.value)
                     .hour(dayjs(endTime.value).hour())
                     .minute(dayjs(endTime.value).minute())
                     .utc()
@@ -113,26 +120,46 @@
     }
 
     function create() {
-        form.post(route('calendars.events.store', props.calendar.id), {
-            preserveScroll: true,
-            onSuccess: () => {
+        window.axios
+            .post<CalendarEvent>(route('calendars.events.store', props.calendar.id), form.data())
+            .then((response) => {
+                props.calendarRef?.getApi().addEvent({
+                    id: response.data.id.toString(),
+                    allDay: false,
+                    title: response.data.title,
+                    start: response.data.starts_at,
+                    end: response.data.ends_at,
+                    interactive: true,
+                    extendedProps: response.data,
+                });
                 reset();
-            },
-        });
+                message.success('Event created successfully');
+            });
     }
 
     function update() {
-        form.put(route('calendars.events.update', { calendar: props.calendar.id, event: form.id! }), {
-            preserveScroll: true,
-            onSuccess: () => {
+        window.axios
+            .put(route('calendars.events.update', { calendar: props.calendar.id, event: form.id! }), form.data())
+            .then((response) => {
+                props.calendarRef?.getApi().getEventById(response.data.id.toString())?.remove();
+                props.calendarRef?.getApi().addEvent({
+                    id: response.data.id.toString(),
+                    title: response.data.title,
+                    start: response.data.starts_at,
+                    end: response.data.ends_at,
+                    allDay: false,
+                    interactive: true,
+                    extendedProps: response.data,
+                });
                 reset();
-            },
-        });
+                message.success('Event updated successfully');
+            });
     }
 
     function setDefaultDateSelection() {
         if (props.currentDate) {
             startDate.value = dayjs(props.currentDate).valueOf();
+            endDate.value = dayjs(props.currentDate).valueOf();
 
             const now = dayjs();
             const currentStartTime = dayjs(now)
@@ -204,8 +231,7 @@
                         :first-day-of-week="0"
                         :shortcuts="{ Today: () => new Date().getTime() }"
                         clearable />
-                    <div class="col-span-3 flex items-center gap-x-1">
-                        From:
+                    <div class="col-span-2 flex items-center gap-x-1">
                         <n-time-picker
                             class="border-none p-0"
                             v-model:value="startTime"
@@ -214,9 +240,10 @@
                             :minutes="15"
                             clearable />
                     </div>
-
-                    <div class="col-span-3 flex items-center gap-x-1">
-                        To:
+                    <span class="col-span-2 flex items-center justify-center">
+                        <fa-icon :icon="['far', 'long-arrow-alt-right']" class="text-gray-600" />
+                    </span>
+                    <div class="col-span-2 flex items-center gap-x-1">
                         <n-time-picker
                             class="border-none p-0"
                             v-model:value="endTime"
@@ -225,6 +252,13 @@
                             :minutes="15"
                             clearable />
                     </div>
+                    <n-date-picker
+                        class="col-span-3"
+                        v-model:value="endDate"
+                        type="date"
+                        :first-day-of-week="0"
+                        :shortcuts="{ Today: () => new Date().getTime() }"
+                        clearable />
                 </div>
                 <div class="mt-1 grid grid-cols-2">
                     <InputError class="col-span-1" :message="form.errors.starts_at" />

@@ -2,6 +2,7 @@
 
 use App\Mail\EventInvitation;
 use App\Models\Calendar;
+use App\Models\CalendarEvent;
 use App\Models\Enums\CalendarEventType;
 use App\Models\User;
 use Illuminate\Mail\Mailable;
@@ -10,12 +11,24 @@ use Illuminate\Support\Facades\Mail;
 
 it('should list events for a calendar', function () {
     $user = User::factory()->create();
-    $calendar = Calendar::factory()->hasEvents(3)->create();
+    $calendar = Calendar::factory()->create();
+    $events = CalendarEvent::factory(3)->sequence(
+        ['starts_at' => now()->subDays(3), 'ends_at' => now()->subDays(2)],
+        ['starts_at' => now()->subDays(2), 'ends_at' => now()->subDays(1)],
+        ['starts_at' => now()->subDays(1), 'ends_at' => now()],
+    )->create(['calendar_id' => $calendar->id]);
+
+    $startsAt = now()->subDays(7)->toDateString();
+    $endsAt = now()->toDateString();
 
     $this->actingAs($user)
-        ->getJson(route('calendars.events.index', $calendar))
+        ->getJson(route('calendars.events.index', [
+            $calendar,
+            'startsAt' => $startsAt,
+            'endsAt' => $endsAt,
+        ]))
         ->assertOk()
-        ->assertJsonCount(3);
+        ->assertJsonCount(3, 'data');
 });
 
 it('should create an event for a calendar', function () {
@@ -29,14 +42,14 @@ it('should create an event for a calendar', function () {
         'title' => 'Test Event',
         'type' => CalendarEventType::WEBINAR->value,
         'selectedParticipants' => [$user->email, $anotherUser->email, fake()->email],
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
     ];
 
     Mail::fake();
     $this->actingAs($user)
-        ->post(route('calendars.events.store', $calendar), $data)
-        ->assertRedirect();
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
 
     $this->assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
@@ -58,15 +71,15 @@ it('should update an event for a calendar', function () {
     $calendar = Calendar::factory()->hasEvents(1)->create();
 
     $this->actingAs($user)
-        ->put(route('calendars.events.update', [
+        ->putJson(route('calendars.events.update', [
             $calendar, $calendar->events->first()
         ]), [
             'title' => 'Test Event',
             'type' => CalendarEventType::WEBINAR->value,
-            'starts_at' => now(),
-            'ends_at' => now()->addHour(),
+            'starts_at' => now()->toDateTimeString(),
+            'ends_at' => now()->addHour()->toDateTimeString(),
         ])
-        ->assertRedirect();
+        ->assertOk();
 
     $this->assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
@@ -80,10 +93,10 @@ it('should delete an event for a calendar', function () {
     $calendar = Calendar::factory()->hasEvents(1)->create();
 
     $this->actingAs($user)
-        ->delete(route('calendars.events.destroy', [
+        ->deleteJson(route('calendars.events.destroy', [
             $calendar, $calendar->events->first()
         ]))
-        ->assertRedirect();
+        ->assertNoContent();
 
     $this->assertDatabaseMissing('calendar_events', [
         'id' => $calendar->events->first()->id,
