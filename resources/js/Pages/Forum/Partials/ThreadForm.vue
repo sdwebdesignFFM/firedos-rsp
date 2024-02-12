@@ -14,6 +14,7 @@
         thread?: ForumThread;
         show?: boolean;
         categories?: ForumCategory[];
+        activeCategory?: ForumCategory;
     }>();
     const emit = defineEmits(['update:show', 'reply']);
 
@@ -68,6 +69,7 @@
         () => {
             if (props.show) {
                 generateDraftId();
+                props.activeCategory ? (form.categoryId = props.activeCategory.id) : (form.categoryId = null);
             } else {
                 deleteDraftId();
             }

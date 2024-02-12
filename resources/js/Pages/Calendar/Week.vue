@@ -3,7 +3,6 @@
     import CalendarHeader from './Partials/CalendarHeader.vue';
     import { Calendar } from '../../types/calendar';
     import { CalendarEvent } from '../../types/calendar-event';
-    import EventPopover from '../Folders/Partials/EventPopover.vue';
     import { ref, onMounted } from 'vue';
     import dayjs from 'dayjs';
     import { Day } from '../../types/day';
@@ -369,7 +368,7 @@
                                             getRowSpan(event.starts_at, event.ends_at)
                                         "
                                         v-for="event in events">
-                                        <EventPopover
+                                        <!-- <EventPopover
                                             :calendar="calendar"
                                             :event="event"
                                             @edit="openEditEventSlideOver(event)">
@@ -384,7 +383,7 @@
                                                     </time>
                                                 </p>
                                             </a>
-                                        </EventPopover>
+                                        </EventPopover> -->
                                     </li>
                                     <!-- <li class="relative mt-px flex sm:col-start-3" style="grid-row: 92 / span 30">
                                             <a

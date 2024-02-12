@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Http\Resources\ConversationResource;
+use App\Http\Resources\UserResource;
 use App\Models\Calendar;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -48,7 +49,7 @@ class HandleInertiaRequests extends Middleware
 
         return array_merge(parent::share($request), [
             'auth' => [
-                'user' => $request->user()?->load('userSettings'),
+                'user' => $request->user() ? UserResource::make($request->user()?->load('userSettings')) : null,
             ],
             'permissions' => $request->user()?->getAllPermissions()->pluck('name') ?? [],
             'flash' => [

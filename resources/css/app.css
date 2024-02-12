@@ -11,4 +11,32 @@
     .n-message-container.n-message-container--top-right {
         @apply !top-20;
     }
+
+    .fc-daygrid-week-number {
+        @apply !px-1.5;
+    }
+
+    .fc .fc-highlight {
+        @apply !bg-red-50;
+    }
+
+    .fc-col-header-cell {
+        @apply !py-2 font-semibold text-xs text-gray-700;
+    }
+
+    .fc-daygrid-day-top {
+        @apply !py-1.5 px-2;
+    }
+
+    .fc-daygrid-day-number {
+        @apply text-gray-700 text-xs;
+    }
+
+    .fc-day-other {
+        @apply bg-gray-50;
+    }
+
+    .fc-day-today .fc-daygrid-day-number {
+        @apply !bg-red-500 rounded w-6 h-6 font-semibold flex items-center justify-center text-white;
+    }
 @tailwind utilities;

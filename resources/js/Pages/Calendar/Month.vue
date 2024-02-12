@@ -6,7 +6,7 @@
     import { Day } from '../../types/day';
     import { Head } from '@inertiajs/vue3';
     import CalendarHeader from './Partials/CalendarHeader.vue';
-    import EventPopover from '../Folders/Partials/EventPopover.vue';
+    import EventPopover from '../Calendar/Partials/EventPopover.vue';
 
     const props = defineProps<{
         calendar: Calendar;

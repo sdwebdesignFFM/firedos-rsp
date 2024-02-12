@@ -1,4 +1,5 @@
 import { LocaleType } from './locale-type';
+import { Media } from './media';
 import { Organization } from './organization';
 import { Role } from './role';
 import { UserSetting } from './user-setting';
@@ -10,10 +11,11 @@ export interface User {
     name: string;
     email: string;
     role: Role;
+    avatar?: string;
     permissions: string[];
     locale: LocaleType;
     email_verified_at: string;
-    user_settings?: UserSetting[];
+    settings?: UserSetting[];
     used_storage_volume: number;
     created_at: string;
 }

@@ -18,7 +18,7 @@
     const availableLocales = ref<LocaleType[]>(['EN', 'DE']);
 
     onMounted(() => {
-        const locale = page.props.auth.user.locale;
+        const locale = page.props.auth.user.data.locale;
 
         if (!availableLocales.value.includes(locale)) {
             availableLocales.value.unshift(locale);

@@ -33,8 +33,8 @@
     const selectedCountry = ref<string>('');
 
     onMounted(() => {
-        addressForm.email = page.props.auth.user.email;
-        addressForm.name = page.props.auth.user.name;
+        addressForm.email = page.props.auth.user.data.email;
+        addressForm.name = page.props.auth.user.data.name;
     });
 
     function removeOrderItem(orderItem: OrderItem) {

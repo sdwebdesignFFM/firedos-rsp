@@ -60,7 +60,7 @@
     }
 
     function toggleLike(stickyNote: StickyNote) {
-        if (!stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.id)) {
+        if (!stickyNote.likes?.some((like) => like.user_id === page.props.auth.user.data.id)) {
             window.axios
                 .post(
                     route('sticky-notes.likes.store', stickyNote.id),
@@ -75,7 +75,7 @@
                     stickyNote.likes?.push(like.data);
                 });
         } else {
-            const like = stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.id);
+            const like = stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.data.id);
             window.axios
                 .delete(route('likes.destroy', like?.id), {
                     headers: {
@@ -83,7 +83,9 @@
                     },
                 })
                 .then(() => {
-                    stickyNote.likes = stickyNote.likes?.filter((like) => like.user_id !== page.props.auth.user.id);
+                    stickyNote.likes = stickyNote.likes?.filter(
+                        (like) => like.user_id !== page.props.auth.user.data.id
+                    );
                 });
         }
     }
@@ -219,7 +221,7 @@
                                         <span
                                             v-if="
                                                 stickyNote.likes?.some(
-                                                    (like) => like.user_id === $page.props.auth.user.id
+                                                    (like) => like.user_id === $page.props.auth.user.data.id
                                                 )
                                             ">
                                             <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />

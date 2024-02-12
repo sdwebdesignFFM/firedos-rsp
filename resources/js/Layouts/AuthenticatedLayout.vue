@@ -23,7 +23,7 @@
 
     const hasSmallSidebar = computed(() => {
         return !!(
-            page.props.auth.user.user_settings?.find(
+            page.props.auth.user.data.settings?.find(
                 (setting: UserSetting) => setting.key === 'hasCollapsedLeftSidebar'
             )?.value ?? false
         );

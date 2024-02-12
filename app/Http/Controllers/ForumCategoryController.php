@@ -26,7 +26,7 @@ class ForumCategoryController extends Controller
                     ->where('forum_category_id', $forumCategory->id)
                     ->withCount('posts')
                     ->latest()
-                    ->get()
+                    ->paginate()
             ),
             'categories' => ForumCategory::latest()->get(),
             'activeCategory' => $forumCategory,

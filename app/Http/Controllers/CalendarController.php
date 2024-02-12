@@ -39,7 +39,7 @@ class CalendarController extends Controller
             ->take(5)
             ->get();
 
-        return inertia('Calendar/Day', [
+        return inertia('Calendar/Upcoming', [
             'calendar' => $calendar,
             'monthlyEvents' => $monthlyEvents,
             'upcomingEvents' => $upcomingEvents,

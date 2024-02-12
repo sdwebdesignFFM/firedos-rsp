@@ -5,7 +5,7 @@ import { Conversation } from './conversation';
 
 export type PageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {
     auth: {
-        user: User;
+        user: BackendResource<User>;
     };
     permissions: string[];
     flash: {

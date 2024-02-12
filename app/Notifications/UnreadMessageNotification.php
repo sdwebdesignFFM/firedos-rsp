@@ -39,7 +39,7 @@ class UnreadMessageNotification extends Notification implements ShouldQueue
             ->subject('[New Message] You have ' . $this->messageReads->count() . ' unread message(s)')
             ->markdown('mail.conversation.unread-message', [
                 'unreadMessagesCount' => $this->messageReads->count(),
-                'participants' => $this->messageReads->first()->conversation->participants,
+                'participants' => $this->messageReads->first()->conversation->participants->where('id', '!=', $notifiable->id),
                 'latestMessage' => $this->messageReads->sortByDesc('created_at')
                     ->first()
                     ->message,

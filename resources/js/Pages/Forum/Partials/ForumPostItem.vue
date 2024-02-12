@@ -71,7 +71,7 @@
             return;
         }
 
-        const existingLike = postOrReply.likes?.find((like) => like.user_id === page.props.auth.user.id);
+        const existingLike = postOrReply.likes?.find((like) => like.user_id === page.props.auth.user.data.id);
         if (existingLike) {
             router.delete(route('likes.destroy', existingLike.id), {
                 preserveScroll: true,
@@ -138,7 +138,7 @@
                         <n-button
                             class="invisible group-hover:visible"
                             @click="toggleSolved(post)"
-                            v-if="thread.user_id === $page.props.auth.user.id">
+                            v-if="thread.user_id === $page.props.auth.user.data.id">
                             <span v-if="!isSolution">Mark as Solution</span>
                             <span v-else>Unmark as Solution</span>
                         </n-button>
@@ -187,7 +187,7 @@
                             <n-button
                                 class="invisible group-hover:visible"
                                 @click="toggleSolved(reply)"
-                                v-if="thread.user_id === $page.props.auth.user.id">
+                                v-if="thread.user_id === $page.props.auth.user.data.id">
                                 <span v-if="reply.id !== thread.solution_id">Mark as Solution</span>
                                 <span v-else>Unmark as Solution</span>
                             </n-button>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { NPopover, useDialog } from 'naive-ui';
+    import { NPopover, useDialog, useMessage } from 'naive-ui';
     import { CalendarEvent } from '../../../types/calendar-event';
     import { router } from '@inertiajs/vue3';
     import { ref } from 'vue';
@@ -9,9 +9,10 @@
         calendar: Calendar;
         event: CalendarEvent;
     }>();
-    const emit = defineEmits(['edit']);
+    const emit = defineEmits(['edit', 'delete']);
 
     const dialog = useDialog();
+    const message = useMessage();
     const showPopover = ref<number | null>(null);
 
     function openPopover(eventId: number) {
@@ -35,8 +36,13 @@
             positiveButtonProps: { type: 'error' },
             positiveText: 'Delete',
             onPositiveClick: () => {
-                router.delete(route('calendars.events.destroy', { calendar: props.calendar.id, event: event.id }));
-                closePopover();
+                window.axios
+                    .delete(route('calendars.events.destroy', { calendar: props.calendar.id, event: event.id }))
+                    .then(() => {
+                        closePopover();
+                        message.success('Event deleted successfully');
+                        emit('delete', event);
+                    });
             },
             negativeText: 'Cancel',
         });
@@ -52,7 +58,7 @@
         :show="showPopover === event.id"
         @clickoutside="showPopover = null">
         <template #trigger>
-            <div class="w-full" @click="openPopover(event.id)">
+            <div class="h-full w-full px-1" @click="openPopover(event.id)">
                 <slot />
             </div>
         </template>
