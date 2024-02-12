@@ -16,7 +16,7 @@
         threads: BackendResource<ForumThread[]>;
         categories: ForumCategory[];
         activeCategory?: ForumCategory;
-        queryParams: any;
+        queryParams?: any;
     }>();
 
     const emit = defineEmits<{}>();
@@ -102,5 +102,5 @@
             </section>
         </div>
     </div>
-    <ThreadForm v-model:show="active" :categories="categories" />
+    <ThreadForm v-model:show="active" :categories="categories" :active-category="activeCategory" />
 </template>
