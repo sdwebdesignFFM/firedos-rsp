@@ -7,6 +7,7 @@ use App\Http\Resources\CalendarEventResource;
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CalendarEventController extends Controller
 {
@@ -22,38 +23,42 @@ class CalendarEventController extends Controller
             ->whereDate('ends_at', '<=', $request->endsAt)
             ->get();
 
-        return CalendarEventResource::collection($events);
+        return CalendarEventResource::collection($events->load('invitees'));
     }
 
     public function store(EventRequest $request, Calendar $calendar)
     {
-        $event = $calendar->events()->create([
-            ...$request->safe()->only([
-                'title',
-                'description',
-                'type',
-                'starts_at',
-                'ends_at',
-                'location',
-                'link',
-                'reminder_time_in_minutes',
-            ]),
-            'user_id' => auth()->id(),
-        ]);
+        $event = DB::transaction(function () use ($calendar, $request) {
+            $event = $calendar->events()->create([
+                ...$request->safe()->only([
+                    'title',
+                    'description',
+                    'type',
+                    'starts_at',
+                    'ends_at',
+                    'location',
+                    'link',
+                    'reminder_time_in_minutes',
+                ]),
+                'user_id' => auth()->id(),
+            ]);
 
-        if ($request->filled('selectedParticipants')) {
-            $request->collect('selectedParticipants')
-                ->each(fn ($email) => $event->sendInvitationTo($email));
-        }
+            if ($request->filled('selectedParticipants')) {
+                $request->collect('selectedParticipants')
+                    ->each(fn ($participant) => $event->invite($participant));
+            }
 
-        return $event;
+            return $event;
+        });
+
+        return CalendarEventResource::make($event->load('invitees'));
     }
 
     public function update(EventRequest $request, Calendar $calendar, CalendarEvent $event)
     {
         $event->update($request->validated());
 
-        return $event;
+        return CalendarEventResource::make($event->load('invitees'));
     }
 
     public function destroy(Calendar $calendar, CalendarEvent $event)

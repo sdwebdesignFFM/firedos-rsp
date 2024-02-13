@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Mail\EventInvitation;
 use App\Models\Enums\CalendarEventType;
+use App\Models\Enums\InviteeStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -86,8 +87,15 @@ class CalendarEvent extends Model
         return $query->whereBetween('starts_at', [$start, $end]);
     }
 
-    public function sendInvitationTo(string $email)
+    public function invite(string $email)
     {
+        $invitee = Invitee::firstOrCreate(['email' => $email]);
+
+        $this->invitees()->attach(
+            $invitee,
+            ['invitation_status' => InviteeStatus::Pending]
+        );
+
         Mail::to($email)->queue(new EventInvitation($this));
     }
 }

@@ -13,6 +13,7 @@
     import { h } from 'vue';
     import { User } from '../../../types/User';
     import FullCalendarComponent from '@fullcalendar/vue3';
+    import { BackendResource } from '../../../types/backend-resource';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -54,12 +55,18 @@
 
     const fetchParticipants = window._.debounce((query?: string) => {
         window.axios.get(route('users.index', { q: query ?? '' })).then((response) => {
-            participants.value = response.data.data.map((user: User) => ({
-                value: user.email,
-                label: user.name,
-            }));
+            const fetchedUsers = response.data.data.filter((user: User) => {
+                return !participants.value.some((participant) => participant.value === user.email);
+            });
+
+            participants.value = [
+                ...fetchedUsers.map((user: User) => {
+                    return { value: user.email, label: user.name + ' <' + user.email + '>' };
+                }),
+                ...participants.value,
+            ];
         });
-    }, 500);
+    }, 300);
 
     function open(event?: CalendarEvent) {
         if (event) {
@@ -71,6 +78,7 @@
             form.ends_at = event.ends_at;
             form.location = event.location ?? '';
             form.link = event.link ?? '';
+            form.selectedParticipants = event.invitees?.map((participant) => participant.email) ?? [];
             form.reminder_time_in_minutes = event.reminder_time_in_minutes;
             isEditMode.value = true;
             startDate.value = dayjs(event.starts_at).valueOf();
@@ -121,16 +129,16 @@
 
     function create() {
         window.axios
-            .post<CalendarEvent>(route('calendars.events.store', props.calendar.id), form.data())
+            .post<BackendResource<CalendarEvent>>(route('calendars.events.store', props.calendar.id), form.data())
             .then((response) => {
                 props.calendarRef?.getApi().addEvent({
-                    id: response.data.id.toString(),
+                    id: response.data.data.id.toString(),
                     allDay: false,
-                    title: response.data.title,
-                    start: response.data.starts_at,
-                    end: response.data.ends_at,
+                    title: response.data.data.title,
+                    start: response.data.data.starts_at,
+                    end: response.data.data.ends_at,
                     interactive: true,
-                    extendedProps: response.data,
+                    extendedProps: response.data.data,
                 });
                 reset();
                 message.success('Event created successfully');
@@ -139,17 +147,19 @@
 
     function update() {
         window.axios
-            .put(route('calendars.events.update', { calendar: props.calendar.id, event: form.id! }), form.data())
+            .put<
+                BackendResource<CalendarEvent>
+            >(route('calendars.events.update', { calendar: props.calendar.id, event: form.id! }), form.data())
             .then((response) => {
-                props.calendarRef?.getApi().getEventById(response.data.id.toString())?.remove();
+                props.calendarRef?.getApi().getEventById(response.data.data.id.toString())?.remove();
                 props.calendarRef?.getApi().addEvent({
-                    id: response.data.id.toString(),
-                    title: response.data.title,
-                    start: response.data.starts_at,
-                    end: response.data.ends_at,
+                    id: response.data.data.id.toString(),
+                    title: response.data.data.title,
+                    start: response.data.data.starts_at,
+                    end: response.data.data.ends_at,
                     allDay: false,
                     interactive: true,
-                    extendedProps: response.data,
+                    extendedProps: response.data.data,
                 });
                 reset();
                 message.success('Event updated successfully');

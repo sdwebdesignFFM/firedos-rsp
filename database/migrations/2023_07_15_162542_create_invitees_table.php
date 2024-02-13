@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('invitees', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('name')->nullable();
             $table->string('email');
             $table->foreignId('user_id')->nullable()->constrained()->deleteOnCascade();
             $table->timestamps();
