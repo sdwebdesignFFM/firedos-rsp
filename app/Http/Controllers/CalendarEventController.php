@@ -56,7 +56,23 @@ class CalendarEventController extends Controller
 
     public function update(EventRequest $request, Calendar $calendar, CalendarEvent $event)
     {
-        $event->update($request->validated());
+        $event->update($request->only([
+            'title',
+            'description',
+            'type',
+            'starts_at',
+            'ends_at',
+            'location',
+            'link',
+            'reminder_time_in_minutes',
+        ]));
+
+        $event->invitees()->delete();
+
+        if ($request->filled('selectedParticipants')) {
+            $request->collect('selectedParticipants')
+                ->each(fn ($participant) => $event->invite($participant));
+        }
 
         return CalendarEventResource::make($event->load('invitees'));
     }
