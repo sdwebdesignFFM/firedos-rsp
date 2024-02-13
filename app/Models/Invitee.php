@@ -20,10 +20,12 @@ class Invitee extends Model
         parent::booted();
 
         static::creating(function ($invitee) {
-            if ($invitee->user_id) {
-                $user = User::find($invitee->user_id);
+            $user = User::query()->where('email', $invitee->email)->first();
+
+            if ($user) {
                 $invitee->email = $user->email;
                 $invitee->name = $user->name;
+                $invitee->user_id = $user->id;
             }
         });
     }

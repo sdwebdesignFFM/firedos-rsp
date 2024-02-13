@@ -8,6 +8,8 @@
     import { Day } from '../../types/day';
     import { computed } from 'vue';
     import useDateFormat from '../../Composables/useDateFormat';
+    import { NTooltip, NButton, NDropdown } from 'naive-ui';
+    import EventSlideOver from './Partials/EventSlideOver.vue';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -22,6 +24,7 @@
     const selectedDay = computed(() => {
         return days.value.find((day) => day.isSelected);
     });
+    const eventSlideOver = ref<InstanceType<typeof EventSlideOver>>();
 
     onMounted(() => {
         if (props.date !== undefined) {
@@ -73,6 +76,14 @@
             data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
         });
     }
+
+    const handleSelect = (key: string, event: CalendarEvent) => {
+        if (key === 'edit') {
+            // eventSlideOver.value?.open(event);
+        } else if (key === 'delete') {
+            //
+        }
+    };
 </script>
 
 <template>
@@ -126,7 +137,7 @@
                             :key="day.date.format('YYYY-MM-DD')"
                             type="button"
                             :class="[
-                                'relative py-1.5 hover:bg-gray-100 focus:z-10',
+                                'relative hover:bg-gray-100 focus:z-10',
                                 day.isCurrentMonth ? 'bg-white' : 'bg-gray-50',
                                 (day.isSelected || day.isToday) && 'font-semibold',
                                 day.isSelected && 'text-white',
@@ -138,18 +149,40 @@
                                 dayIdx === days.length - 7 && 'rounded-bl-lg',
                                 dayIdx === days.length - 1 && 'rounded-br-lg',
                             ]">
-                            <div class="absolute left-1.5 top-1.5 flex w-full flex-wrap gap-0.5">
-                                <span class="h-1 w-1 rounded-full bg-red-500" v-for="event in day.events"></span>
-                            </div>
-                            <time
-                                :datetime="day.date.format('YYYY-MM-DD')"
-                                :class="[
-                                    'mx-auto flex h-7 w-7 items-center justify-center rounded-full',
-                                    day.isSelected && day.isToday && 'bg-indigo-600',
-                                    day.isSelected && !day.isToday && 'bg-gray-900',
-                                ]"
-                                >{{ day.date.format('YYYY-MM-DD').split('-').pop()?.replace(/^0/, '') }}</time
-                            >
+                            <n-tooltip trigger="hover" :disabled="day.events.length === 0">
+                                <template #trigger>
+                                    <div class="py-1.5">
+                                        <div class="absolute left-1.5 top-1.5 flex w-full flex-wrap gap-0.5">
+                                            <span
+                                                class="h-1 w-1 rounded-full bg-red-500"
+                                                v-for="event in day.events"></span>
+                                        </div>
+                                        <time
+                                            :datetime="day.date.format('YYYY-MM-DD')"
+                                            :class="[
+                                                'mx-auto flex h-7 w-7 items-center justify-center rounded-full',
+                                                day.isSelected && day.isToday && 'bg-indigo-600',
+                                                day.isSelected && !day.isToday && 'bg-gray-900',
+                                            ]"
+                                            >{{
+                                                day.date.format('YYYY-MM-DD').split('-').pop()?.replace(/^0/, '')
+                                            }}</time
+                                        >
+                                    </div>
+                                </template>
+                                <div>
+                                    <ul class="flex flex-col divide-y divide-gray-100">
+                                        <li v-for="event in day.events">
+                                            <small
+                                                ><time :datetime="event.starts_at"
+                                                    >{{ dayjs(event.starts_at).format('hh:mm') }}:</time
+                                                ></small
+                                            >
+                                            {{ event.title }}
+                                        </li>
+                                    </ul>
+                                </div>
+                            </n-tooltip>
                         </Link>
                     </div>
                 </div>
@@ -157,7 +190,7 @@
                     <li
                         v-for="event in upcomingEvents"
                         :key="event.id"
-                        class="relative my-2 flex items-center space-x-6 rounded bg-white px-6 py-5 shadow-sm xl:static">
+                        class="group relative my-2 flex items-center space-x-6 rounded bg-white px-6 py-5 shadow-sm">
                         <div
                             class="flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center rounded bg-red-500 text-2xl font-bold text-white">
                             {{ useDateFormat(event.starts_at, 'DD') }}
@@ -166,18 +199,19 @@
                         <div class="flex-auto">
                             <h3 class="pr-10 text-base font-semibold text-gray-900 xl:pr-0">{{ event.title }}</h3>
                             <dl class="mt-2 flex flex-col text-gray-500 xl:flex-row">
-                                <div class="flex items-start space-x-3">
+                                <div class="flex items-start">
                                     <dt class="mt-0.5">
                                         <span class="sr-only">Date</span>
                                         <fa-icon :icon="['far', 'calendar']" class="h-5 w-5 text-gray-400" />
                                     </dt>
-                                    <dd>
+                                    <dd class="ml-2">
                                         <time :datetime="event.starts_at"
                                             >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} at
                                             {{ useDateFormat(event.starts_at, 'HH:mm') }}</time
                                         >
                                     </dd>
                                 </div>
+
                                 <div
                                     class="mt-2 flex items-start space-x-3 xl:ml-3.5 xl:mt-0 xl:border-l xl:border-gray-400 xl:border-opacity-50 xl:pl-3.5"
                                     v-if="event.location">
@@ -187,56 +221,40 @@
                                     </dt>
                                     <dd>{{ event.location }}</dd>
                                 </div>
+                                <div
+                                    class="mt-2 flex items-start space-x-3 xl:ml-3.5 xl:mt-0 xl:border-l xl:border-gray-400 xl:border-opacity-50 xl:pl-3.5"
+                                    v-if="event.link">
+                                    <dt class="mt-0.5">
+                                        <span class="sr-only">Link</span>
+                                        <fa-icon :icon="['far', 'link']" class="h-5 w-5 text-gray-400" />
+                                    </dt>
+                                    <dd>
+                                        <a :href="event.link" class="text-red-700 hover:underline" target="_blank">{{
+                                            event.link
+                                        }}</a>
+                                    </dd>
+                                </div>
                             </dl>
                         </div>
-                        <!-- <Menu
-                                as="div"
-                                class="absolute right-0 top-6 xl:relative xl:right-auto xl:top-auto xl:self-center">
-                                <div>
-                                    <MenuButton
-                                        class="-m-2 flex items-center rounded-full p-2 text-gray-500 hover:text-gray-600">
-                                        <span class="sr-only">Open options</span>
-                                        <EllipsisHorizontalIcon class="h-5 w-5" aria-hidden="true" />
-                                    </MenuButton>
-                                </div>
-                                <transition
-                                    enter-active-class="transition ease-out duration-100"
-                                    enter-from-class="transform opacity-0 scale-95"
-                                    enter-to-class="transform opacity-100 scale-100"
-                                    leave-active-class="transition ease-in duration-75"
-                                    leave-from-class="transform opacity-100 scale-100"
-                                    leave-to-class="transform opacity-0 scale-95">
-                                    <MenuItems
-                                        class="absolute right-0 z-10 mt-2 w-36 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                        <div class="py-1">
-                                            <MenuItem v-slot="{ active }">
-                                                <a
-                                                    href="#"
-                                                    :class="[
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
-                                                        'block px-4 py-2 text-sm',
-                                                    ]"
-                                                    >Edit</a
-                                                >
-                                            </MenuItem>
-                                            <MenuItem v-slot="{ active }">
-                                                <a
-                                                    href="#"
-                                                    :class="[
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
-                                                        'block px-4 py-2 text-sm',
-                                                    ]"
-                                                    >Cancel</a
-                                                >
-                                            </MenuItem>
-                                        </div>
-                                    </MenuItems>
-                                </transition>
-                            </Menu> -->
+                        <!-- <div class="absolute right-4 hidden text-sm focus-within:flex group-hover:flex">
+                            <n-dropdown
+                                trigger="click"
+                                :show-arrow="true"
+                                :options="[
+                                    { label: 'Edit', key: 'edit' },
+                                    { label: 'Delete', key: 'delete' },
+                                ]"
+                                @select="handleSelect($event, event)">
+                                <n-button class="invisible focus:visible group-hover:visible">
+                                    <fa-icon :icon="['far', 'ellipsis']" class="text-gray-400" />
+                                </n-button>
+                            </n-dropdown>
+                        </div> -->
                     </li>
                     <li class="py-6 text-center italic" v-if="upcomingEvents.length === 0">No upcoming events.</li>
                 </ol>
             </div>
         </div>
     </div>
+    <event-slide-over ref="eventSlideOver" :calendar="calendar" :currentDate="new Date().toDateString()" />
 </template>

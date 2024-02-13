@@ -99,7 +99,9 @@ it('has many post likes', function () {
 
 it('has one invitee', function () {
     $user = User::factory()->create();
-    $invitee = $user->invitee()->create();
+    $invitee = $user->invitee()->create([
+        'email' => $user->email,
+    ]);
 
     expect($user->invitee)->toBeInstanceOf(Invitee::class);
     expect($user->invitee->id)->toEqual($invitee->id);

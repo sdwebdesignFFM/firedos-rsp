@@ -104,17 +104,19 @@
         const newEndAt = dayjs(event.event.end).utc().format('YYYY-MM-DD HH:mm:ss');
         const newEvent = { ...calendarEvent, starts_at: newStartAt, ends_at: newEndAt };
         window.axios
-            .put(route('calendars.events.update', { calendar: props.calendar.id, event: newEvent.id }), newEvent)
+            .put<
+                BackendResource<CalendarEvent>
+            >(route('calendars.events.update', { calendar: props.calendar.id, event: newEvent.id }), newEvent)
             .then((response) => {
                 calendarRef.value?.getApi().getEventById(newEvent.id.toString())?.remove();
                 calendarRef.value?.getApi().addEvent({
-                    id: response.data.id.toString(),
+                    id: response.data.data.id.toString(),
                     allDay: false,
-                    title: response.data.title,
-                    start: response.data.starts_at,
-                    end: response.data.ends_at,
+                    title: response.data.data.title,
+                    start: response.data.data.starts_at,
+                    end: response.data.data.ends_at,
                     interactive: true,
-                    extendedProps: response.data,
+                    extendedProps: response.data.data,
                 });
                 message.success('Event updated successfully');
             });

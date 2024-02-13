@@ -1,3 +1,5 @@
+import { Invitee } from './invitee';
+
 export type CalendarEventType = 'default' | 'webinar' | 'training' | 'vacation';
 
 export interface CalendarEvent {
@@ -12,6 +14,7 @@ export interface CalendarEvent {
     location: string | null;
     link: string | null;
     reminder_time_in_minutes: number | null;
+    invitees?: Invitee[];
     created_at: string;
     updated_at: string;
 }
