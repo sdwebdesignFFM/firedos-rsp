@@ -96,6 +96,6 @@ class CalendarEvent extends Model
             ['invitation_status' => InviteeStatus::Pending]
         );
 
-        Mail::to($email)->queue(new EventInvitation($this));
+        Mail::to($email)->queue(new EventInvitation($this, $email));
     }
 }

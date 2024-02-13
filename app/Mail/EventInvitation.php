@@ -6,9 +6,13 @@ use App\Models\CalendarEvent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Spatie\IcalendarGenerator\Components\Calendar;
+use Spatie\IcalendarGenerator\Components\Event;
+use Spatie\IcalendarGenerator\Enums\ParticipationStatus;
 
 class EventInvitation extends Mailable
 {
@@ -17,9 +21,9 @@ class EventInvitation extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public CalendarEvent $event)
+    public function __construct(public CalendarEvent $event, public string $recipient)
     {
-        //
+        $this->createICalAttachment();
     }
 
     /**
@@ -49,6 +53,24 @@ class EventInvitation extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        return [
+            Attachment::fromData(fn () => $this->createICalAttachment(), 'event.ics'),
+        ];
+    }
+
+    public function createICalAttachment(): string
+    {
+        return Calendar::create()
+            ->event(Event::create()
+                ->name($this->event->title)
+                ->description($this->event->description ?? '')
+                ->attendee(
+                    email: $this->recipient,
+                    participationStatus: ParticipationStatus::needs_action(),
+                    requiresResponse: true
+                )
+                ->startsAt($this->event->starts_at)
+                ->endsAt($this->event->ends_at))
+            ->get();
     }
 }
