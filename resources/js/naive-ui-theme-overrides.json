@@ -68,5 +68,11 @@
         "borderHover": "1px solid rgba(243, 244, 246, 1)",
         "borderFocus": "1px solid rgba(243, 244, 246, 1)",
         "boxShadowFocus": "0 0 0 2px rgba(229, 231, 235, 1)"
+    },
+    "Checkbox": {
+        "colorChecked": "#e30613",
+        "borderChecked": "1px solid #e30613",
+        "borderFocus": "1px solid #e30613",
+        "boxShadowFocus": "0 0 0 2px rgba(227, 6, 19, 0.2)"
     }
 }

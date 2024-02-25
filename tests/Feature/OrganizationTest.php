@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Address;
 use App\Models\Organization;
 use App\Models\User;
+use Illuminate\Support\Collection;
 
 it('has many users', function () {
     $organization = Organization::factory()->create();
@@ -12,4 +14,14 @@ it('has many users', function () {
 
     expect($organization->users)->toHaveCount(5);
     expect($organization->users->first()->id)->toEqual($users->first()->id);
+});
+
+it('has many addresses', function () {
+    $organization = Organization::factory()
+        ->hasAddresses()
+        ->create();
+
+    expect($organization->addresses)
+        ->toBeInstanceOf(Collection::class)->toHaveCount(1)
+        ->first()->toBeInstanceOf(Address::class);
 });

@@ -1,4 +1,5 @@
 import { User } from './User';
+import { Address } from './address';
 import { OrderItem } from './order-items';
 
 export interface Order {
@@ -8,6 +9,8 @@ export interface Order {
     totalPrice: number;
     status: string;
     orderItems: OrderItem[];
+    billingAddress?: Address;
+    shippingAddress?: Address;
     orderedAt: string;
     createdAt: string;
     updatedAt: string;

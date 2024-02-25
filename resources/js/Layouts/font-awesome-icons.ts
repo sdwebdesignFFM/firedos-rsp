@@ -74,6 +74,7 @@ import {
     faCartShopping as falFaCartShopping,
     faFileInvoiceDollar as falFaFileInvoiceDollar,
     faGraduationCap as falGraduationCap,
+    faBoxesPacking as falBoxesPacking,
 } from '@fortawesome/pro-light-svg-icons';
 
 import {
@@ -201,6 +202,7 @@ const icons = [
     faKey,
     fasFaImage,
     faLongArrowAltRight,
+    falBoxesPacking,
 ];
 
 library.add(...icons);

@@ -15,19 +15,20 @@ return new class extends Migration
             return;
         }
 
-        if (Schema::connection('erp')->hasTable('bckcustomer')) {
+        if (Schema::connection('erp')->hasTable('paulyitcust011')) {
             return;
         }
 
         Schema::connection('erp')
-            ->create('bckcustomer', function (Blueprint $table) {
+            ->create('paulyitcust011', function (Blueprint $table) {
                 $table->string('CUSTOMER')->primary();
                 $table->string('NAME1');
                 $table->string('NAME2');
                 $table->string('ZIPSTREET');
+                $table->string('ADDRESSLINE1');
                 $table->string('CITY');
-                $table->string('COUNTRY');
-                $table->string('CURRENCY');
+                $table->string('TELNUM');
+                $table->string('TLXNUM');
             });
     }
 
@@ -38,7 +39,7 @@ return new class extends Migration
     {
         if (app()->environment() === 'testing') {
             Schema::connection('erp')
-                ->dropIfExists('bckcustomer');
+                ->dropIfExists('paulyitcust011');
         };
     }
 };

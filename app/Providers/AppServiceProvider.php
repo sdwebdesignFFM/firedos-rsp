@@ -7,6 +7,8 @@ use App\Models\File;
 use App\Models\Folder;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
+use App\Models\Order;
+use App\Models\Organization;
 use App\Models\Product;
 use App\Models\StickyNote;
 use App\Models\TemporaryMedia;
@@ -52,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
             'product' => Product::class,
             'user' => User::class,
             'temporary_media' => TemporaryMedia::class,
+            'order' => Order::class,
+            'organization' => Organization::class,
         ]);
 
         // Model::shouldBeStrict();

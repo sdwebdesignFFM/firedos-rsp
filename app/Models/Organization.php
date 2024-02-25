@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Addressable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,12 +13,16 @@ class Organization extends Model
 {
     use HasFactory;
     use Searchable;
+    use Addressable;
 
     protected $fillable = [
         'erp_id',
         'name',
+        'additional_information',
         'logo',
     ];
+
+    protected $with = ['billingAddress', 'shippingAddress'];
 
     public function toSearchableArray(): array
     {

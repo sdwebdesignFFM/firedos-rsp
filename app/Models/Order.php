@@ -16,6 +16,8 @@ use App\Models\StateMachines\Order\{
     ShippedOrderState,
     ReturnedOrderState,
 };
+use App\Models\Traits\Addressable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     use HasFactory;
+    use Addressable;
 
     protected $fillable = [
         'user_id',
@@ -88,5 +91,10 @@ class Order extends Model
                 fn (OrderItem $orderItem) => $orderItem->price_at_time_of_purchase * $orderItem->quantity
             ),
         ]);
+    }
+
+    public function scopeWithoutDrafts(Builder $query)
+    {
+        $query->where('status', '!=', OrderStatus::DRAFT);
     }
 }

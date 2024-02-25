@@ -10,6 +10,7 @@ class DraftOrderState extends BaseOrderState
     {
         $this->order->update([
             'status' => OrderStatus::PENDING,
+            'ordered_at' => now(),
         ]);
     }
 

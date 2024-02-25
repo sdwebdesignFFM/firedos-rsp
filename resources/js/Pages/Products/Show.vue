@@ -103,7 +103,7 @@
                 </n-button>
             </div>
         </div>
-        <div class="bg-white py-16 sm:pb-24">
+        <div class="bg-white py-16 shadow-sm sm:pb-24">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="lg:grid lg:auto-rows-min lg:grid-cols-12 lg:gap-x-8">
                     <div class="lg:col-span-5 lg:col-start-8">

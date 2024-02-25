@@ -8,5 +8,5 @@ class ERPCustomer extends ERPModel
 {
     use HasFactory;
 
-    protected $table = 'bckcustomer';
+    protected $table = 'paulyitcust011';
 }

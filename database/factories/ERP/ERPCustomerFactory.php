@@ -20,10 +20,11 @@ class ERPCustomerFactory extends Factory
             'CUSTOMER' => fake()->unique()->numberBetween(100000, 999999),
             'NAME1' => fake()->company(),
             'NAME2' => fake()->companySuffix(),
-            'ZIPSTREET' => fake()->streetAddress(),
+            'ADDRESSLINE1' => fake()->streetAddress(),
+            'ZIPSTREET' => fake()->postcode(),
             'CITY' => fake()->city(),
-            'COUNTRY' => fake()->country(),
-            'CURRENCY' => fake()->currencyCode(),
+            'TELNUM' => fake()->phoneNumber(),
+            'TLXNUM' => fake()->email(),
         ];
     }
 }

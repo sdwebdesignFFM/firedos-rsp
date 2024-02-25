@@ -20,6 +20,7 @@ class UserController extends Controller
         ]);
 
         $results = QueryBuilder::for(User::class)
+            ->with('organization')
             ->when($request->withUsedStorageVolume, function ($query) {
                 $query->with(['ownedFiles'])
                     ->withUsedStorageVolume();

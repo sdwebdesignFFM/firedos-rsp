@@ -14,6 +14,16 @@ class OrganizationResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'erp_id' => $this->erp_id,
+            'name' => $this->name,
+            'additional_information' => $this->additional_information,
+            'logo' => $this->logo,
+            'billingAddress' => $this->whenLoaded('billingAddress'),
+            'shippingAddress' => $this->whenLoaded('shippingAddress'),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+        ];
     }
 }
