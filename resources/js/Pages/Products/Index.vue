@@ -278,7 +278,7 @@
                                                     {{ product.name }}
                                                 </Link>
                                             </h3>
-                                            <p class="text-sm text-gray-500">{{ product.description }}</p>
+                                            <p class="line-clamp-5 text-sm text-gray-500">{{ product.description }}</p>
                                             <div class="flex flex-1 flex-col justify-end">
                                                 <p class="text-sm italic text-gray-500" v-if="product.is_digital">
                                                     Digital product
