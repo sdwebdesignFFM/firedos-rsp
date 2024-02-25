@@ -12,6 +12,10 @@
         @apply !top-20;
     }
 
+    .n-empty__description {
+        @apply !text-gray-500;
+    }
+
     .fc-daygrid-week-number {
         @apply !px-1.5;
     }

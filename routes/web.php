@@ -30,6 +30,7 @@ use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ForumThreadSolutionController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -218,6 +219,13 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Order Summary
     Route::get('/order-summary', OrderSummaryController::class)
         ->name('order-summary.index');
+
+    // Order Creation
+    Route::post('/orders', [OrderController::class, 'store'])
+        ->name('orders.store');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->name('orders.show');
 
     // Billing
     Route::get('/billing', BillingController::class)

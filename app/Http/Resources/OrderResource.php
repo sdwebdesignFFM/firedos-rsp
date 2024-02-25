@@ -20,8 +20,11 @@ class OrderResource extends JsonResource
             'user' => UserResource::make($this->whenLoaded('user')),
             'totalPrice' => $this->total_price,
             'orderItems' => OrderItemResource::collection($this->whenLoaded('orderItems')),
+            'addresses' => $this->whenLoaded('addresses'),
+            'billingAddress' => $this->whenLoaded('billingAddress'),
+            'shippingAddress' => $this->whenLoaded('shippingAddress'),
             'status' => $this->status,
-            'orderedAt' => $this->ordered_at,
+            'orderedAt' => $this->ordered_at?->format('Y-m-d'),
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,
         ];

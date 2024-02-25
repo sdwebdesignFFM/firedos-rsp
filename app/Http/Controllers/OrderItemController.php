@@ -14,7 +14,7 @@ class OrderItemController extends Controller
      */
     public function store(StoreOrderItemRequest $request)
     {
-        $orderItem = CreateOrderItem::run(
+        CreateOrderItem::run(
             productId: $request->safe()->productId,
             quantity: $request->safe()->quantity
         );

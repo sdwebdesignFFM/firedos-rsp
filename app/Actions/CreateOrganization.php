@@ -2,8 +2,10 @@
 
 namespace App\Actions;
 
+use App\Models\Enums\AddressType;
 use App\Models\ERP\ERPCustomer;
 use App\Models\Organization;
+use Illuminate\Support\Facades\DB;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 class CreateOrganization
@@ -16,9 +18,26 @@ class CreateOrganization
             ->where('CUSTOMER', $erpId)
             ->firstOrFail();
 
-        return Organization::create([
-            'erp_id' => $customerFromERP->CUSTOMER,
-            'name' => $customerFromERP->NAME1,
-        ]);
+        $organization = DB::transaction(function () use ($customerFromERP) {
+            $organization = Organization::create([
+                'erp_id' => $customerFromERP->CUSTOMER,
+                'name' => $customerFromERP->NAME1,
+                'additional_information' => $customerFromERP->NAME2,
+            ]);
+
+            $organization->addresses()->create([
+                'street' => $customerFromERP->ADDRESSLINE1,
+                'zip_code' => $customerFromERP->ZIPSTREET,
+                'city' => $customerFromERP->CITY,
+                'phone' => $customerFromERP->TELNUM,
+                'email' => $customerFromERP->TLXNUM,
+                'type' => AddressType::BILLING,
+            ]);
+
+            return $organization;
+        });
+
+
+        return $organization;
     }
 }

@@ -10,7 +10,13 @@ class BillingController extends Controller
     public function __invoke()
     {
         return inertia('Billing/Index', [
-            'orders' => OrderResource::collection(auth()->user()->orders()->with('orderItems.product')->get()),
+            'orders' => OrderResource::collection(
+                auth()->user()
+                    ->orders()
+                    ->withoutDrafts()
+                    ->with('orderItems.product')
+                    ->get()
+            ),
         ]);
     }
 }

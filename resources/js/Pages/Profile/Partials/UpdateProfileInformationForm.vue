@@ -28,6 +28,11 @@
             <p class="mt-1 text-sm text-gray-600">Update your account's profile information and email address.</p>
         </header>
 
+        <div class="mt-6 flex flex-col">
+            <small>Company:</small>
+            <span class="font-semibold">{{ $page.props.auth.user.data.organization?.name }}</span>
+        </div>
+
         <form @submit.prevent="form.patch(route('profile.update'))" class="mt-6 space-y-6">
             <div>
                 <InputLabel for="name" value="Name" />

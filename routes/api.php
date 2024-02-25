@@ -8,7 +8,6 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
-use App\Http\Controllers\Test2Controller;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;

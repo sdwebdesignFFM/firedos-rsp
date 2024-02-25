@@ -62,11 +62,18 @@
                                     <span class="sr-only">Open user menu</span>
                                     <Avatar :size="32" :user="$page.props?.auth?.user.data" />
                                     <span class="hidden lg:flex lg:items-center">
-                                        <span
-                                            class="ml-4 text-sm font-semibold leading-6 text-gray-900"
-                                            aria-hidden="true"
-                                            >{{ $page.props?.auth?.user?.data.name }}</span
-                                        >
+                                        <div
+                                            class="ml-4 flex flex-col items-start text-sm font-semibold leading-4 text-gray-900"
+                                            aria-hidden="true">
+                                            <span>
+                                                {{ $page.props?.auth?.user?.data.name }}
+                                            </span>
+                                            <small
+                                                class="font-medium"
+                                                v-if="$page.props.auth.user.data.role === 'partner'">
+                                                {{ $page.props.auth.user.data.organization?.name }}
+                                            </small>
+                                        </div>
                                         <span class="ml-2 h-5 w-5 text-base text-gray-400">
                                             <fa-icon :icon="['far', 'fa-angle-down']" />
                                         </span>

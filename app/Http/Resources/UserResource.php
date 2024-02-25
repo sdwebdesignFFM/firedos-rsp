@@ -17,7 +17,7 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'organization_id' => $this->organization_id,
-            'organization' => $this->whenLoaded('organization'),
+            'organization' => OrganizationResource::make($this->whenLoaded('organization')),
             'name' => $this->name,
             'email' => $this->email,
             'locale' => $this->locale,

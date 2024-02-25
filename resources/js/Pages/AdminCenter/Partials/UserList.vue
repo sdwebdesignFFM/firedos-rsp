@@ -110,13 +110,18 @@
                 <div class="min-w-0">
                     <div class="flex items-start gap-x-3">
                         <p class="text-sm font-semibold leading-6 text-gray-900">{{ user.name }}</p>
-                        <p class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
-                            {{ user.email }}
+                        <p
+                            class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium"
+                            v-if="user.role === 'partner'">
+                            ({{ user.organization?.name }})
                         </p>
                     </div>
                     <div class="mt-1 flex items-center gap-x-2 text-xs leading-5 text-gray-500">
                         <p class="whitespace-nowrap">
                             Created on <time :datetime="user.created_at">{{ useDateFormat(user.created_at) }}</time>
+                        </p>
+                        <p class="whitespace-nowrap">
+                            {{ user.email }}
                         </p>
                     </div>
                 </div>

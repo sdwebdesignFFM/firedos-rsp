@@ -48,3 +48,31 @@ it('should store an organization', function () {
         'erp_id' => $customerFromERP->CUSTOMER,
     ]);
 });
+
+it('should store an organization with an address', function () {
+    $customerFromERP = ERPCustomer::factory()->create();
+
+    $admin = createAdmin();
+
+    $data = [
+        'customerId' => $customerFromERP->CUSTOMER,
+    ];
+
+    $this->actingAs($admin)
+        ->post(route('organizations.store'), $data)
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('organizations', [
+        'name' => $customerFromERP->NAME1,
+        'erp_id' => $customerFromERP->CUSTOMER,
+    ]);
+
+    $this->assertDatabaseCount('addresses', 1);
+    $this->assertDatabaseHas('addresses', [
+        'street' => $customerFromERP->ADDRESSLINE1,
+        'zip_code' => $customerFromERP->ZIPSTREET,
+        'city' => $customerFromERP->CITY,
+        'phone' => $customerFromERP->TELNUM,
+        'email' => $customerFromERP->TLXNUM,
+    ]);
+});

@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Address;
+use App\Models\Enums\AddressType;
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -42,6 +44,16 @@ it('has many order items', function () {
     expect($order->orderItems)
         ->toHaveCount(3)
         ->each->toBeInstanceOf(OrderItem::class);
+});
+
+it('has a shipping address', function () {
+    $order = Order::factory()
+        ->has(Address::factory([
+            'type' => AddressType::SHIPPING
+        ]), 'addresses')
+        ->create();
+
+    expect($order->shippingAddress)->toBeInstanceOf(Address::class);
 });
 
 it('can be finalized', function () {
@@ -164,4 +176,17 @@ it('should update the total price', function () {
     expect($order->fresh()->total_price)->toBe(
         $product->price + $anotherProduct->price * 12
     );
+});
+
+it('should list all non draft orders', function () {
+    $draftOrders = Order::factory()->count(3)->create([
+        'status' => OrderStatus::DRAFT,
+    ]);
+    $nonDraftOrders = Order::factory()->count(2)->create([
+        'status' => OrderStatus::PENDING,
+    ]);
+
+    $results = Order::query()->withoutDrafts()->get();
+
+    expect($results)->toHaveCount(2);
 });

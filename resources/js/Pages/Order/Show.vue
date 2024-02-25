@@ -1,0 +1,151 @@
+<script setup lang="ts">
+    import { Order } from '@/types/order';
+    import { Link } from '@inertiajs/vue3';
+    import { BackendResource } from '../../types/backend-resource';
+    import { useCurrency } from '../../Composables/useCurrency';
+
+    const props = defineProps<{
+        order: BackendResource<Order>;
+    }>();
+
+    const { formatCurrency } = useCurrency();
+</script>
+
+<template>
+    <div class="mx-auto max-w-5xl sm:px-6 lg:px-8 lg:pb-24">
+        <div class="rounded bg-white px-4 pb-24 pt-8 shadow-sm sm:px-6 sm:pt-12 lg:px-8 lg:py-16">
+            <div class="mx-auto max-w-3xl">
+                <div class="max-w-xl">
+                    <h1 class="text-base font-semibold text-red-700">Thank you!</h1>
+                    <p class="mt-2 text-4xl font-bold tracking-tight">Your order has been placed.</p>
+                    <p class="mt-2 text-base text-gray-500">
+                        Your order #{{ order.data.id }} will be verified. We will inform you when about the status of
+                        your order.
+                    </p>
+                </div>
+
+                <section aria-labelledby="order-heading" class="mt-10 border-t border-gray-200">
+                    <h2 id="order-heading" class="sr-only">Your order</h2>
+
+                    <h3 class="sr-only">Items</h3>
+                    <div
+                        v-for="orderItem in order.data.orderItems"
+                        :key="orderItem.product?.id"
+                        class="flex space-x-6 border-b border-gray-200 py-10">
+                        <img
+                            :src="orderItem.product?.featured_image?.original_url"
+                            :alt="orderItem.product?.featured_image?.original_url"
+                            class="h-20 w-20 flex-none rounded-lg bg-gray-100 object-cover object-center sm:h-40 sm:w-40" />
+                        <div class="flex flex-auto flex-col">
+                            <div>
+                                <h4 class="font-semibold text-gray-900">
+                                    <Link
+                                        class="hover:underline"
+                                        :href="route('products.show', orderItem.product?.id)"
+                                        >{{ orderItem.product?.name }}</Link
+                                    >
+                                </h4>
+                                <p class="mt-2 text-sm text-gray-600">{{ orderItem.product?.description }}</p>
+                            </div>
+                            <div class="mt-6 flex flex-1 items-end">
+                                <dl class="flex space-x-4 divide-x divide-gray-200 text-sm sm:space-x-6">
+                                    <div class="flex">
+                                        <dt class="font-semibold text-gray-900">Quantity</dt>
+                                        <dd class="ml-2 text-gray-700">{{ orderItem.quantity }}</dd>
+                                    </div>
+                                    <div class="flex pl-4 sm:pl-6">
+                                        <dt class="font-semibold text-gray-900">Price</dt>
+                                        <dd class="ml-2 text-gray-700">
+                                            {{ formatCurrency(orderItem.priceAtTimeOfPurchase) }}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:ml-40 sm:pl-6">
+                        <h3 class="sr-only">Your information</h3>
+
+                        <h4 class="sr-only">Addresses</h4>
+                        <dl class="grid grid-cols-2 gap-x-6 py-10 text-sm">
+                            <div>
+                                <dt class="font-semibold text-gray-900">Shipping address</dt>
+                                <dd class="mt-2 text-gray-700">
+                                    <address class="not-italic">
+                                        <span class="block">{{ order.data.user?.organization?.name }}</span>
+                                        <span class="block">{{ order.data.billingAddress?.street }}</span>
+                                        <span class="block">
+                                            {{ order.data.billingAddress?.zip_code }}
+                                            {{ order.data.billingAddress?.city }}
+                                        </span>
+                                    </address>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="font-semibold text-gray-900">Billing address</dt>
+                                <dd class="mt-2 text-gray-700">
+                                    <address class="not-italic">
+                                        <span class="block">{{ order.data.user?.organization?.name }}</span>
+                                        <span class="block">{{ order.data.shippingAddress?.street }}</span>
+                                        <span class="block"
+                                            >{{ order.data.shippingAddress?.zip_code }}
+                                            {{ order.data.shippingAddress?.city }}</span
+                                        >
+                                    </address>
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <!-- <h4 class="sr-only">Payment</h4>
+                        <dl class="grid grid-cols-2 gap-x-6 border-t border-gray-200 py-10 text-sm">
+                            <div>
+                                <dt class="font-semibold text-gray-900">Payment method</dt>
+                                <dd class="mt-2 text-gray-700">
+                                    <p>Apple Pay</p>
+                                    <p>Mastercard</p>
+                                    <p>
+                                        <span aria-hidden="true">••••</span><span class="sr-only">Ending in </span>1545
+                                    </p>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="font-semibold text-gray-900">Shipping method</dt>
+                                <dd class="mt-2 text-gray-700">
+                                    <p>DHL</p>
+                                    <p>Takes up to 3 working days</p>
+                                </dd>
+                            </div>
+                        </dl> -->
+
+                        <h3 class="sr-only">Summary</h3>
+
+                        <dl class="space-y-6 border-t border-gray-200 pt-10 text-sm">
+                            <div class="flex justify-between">
+                                <dt class="font-semibold text-gray-900">Subtotal</dt>
+                                <dd class="text-gray-700">{{ formatCurrency(order.data.totalPrice) }}</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="flex font-semibold text-gray-900">
+                                    Discount
+                                    <span class="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-600"
+                                        >FIREDOS30</span
+                                    >
+                                </dt>
+                                <dd class="text-gray-700">-$18.00 (50%)</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="font-semibold text-gray-900">Shipping</dt>
+                                <dd class="text-gray-700">$5.00</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="font-semibold text-gray-900">Total</dt>
+                                <dd class="text-gray-900">{{ formatCurrency(order.data.totalPrice) }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</template>

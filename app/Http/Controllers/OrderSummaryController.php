@@ -14,7 +14,9 @@ class OrderSummaryController extends Controller
     {
         return inertia('Products/OrderSummary', [
             'activeOrder' => auth()->user()->activeOrder ?
-                OrderResource::make(auth()->user()->activeOrder->load('orderItems.product')) : null
+                OrderResource::make(auth()->user()->activeOrder->load([
+                    'orderItems.product',
+                ])) : null
         ]);
     }
 }

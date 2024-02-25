@@ -14,7 +14,7 @@ class ERPCustomerController extends Controller
     public function __invoke()
     {
         try {
-            $erpCustomers = ERPCustomer::all();
+            $erpCustomers = ERPCustomer::query()->orderBy('NAME1')->get();
             $organizations = Organization::all();
         } catch (\Throwable $th) {
             abort(404, 'Could not fetch customers from ERP system.');
