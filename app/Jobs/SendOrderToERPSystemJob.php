@@ -5,12 +5,14 @@ namespace App\Jobs;
 use App\Models\ERPOrderHead;
 use App\Models\ERPOrderItem;
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class SendOrderToERPSystemJob implements ShouldQueue
@@ -37,20 +39,16 @@ class SendOrderToERPSystemJob implements ShouldQueue
         }
 
         try {
-            $this->createERPOrderHead();
-            $this->createERPOrderItem();
+            DB::transaction(function () {
+                $this->createERPOrderHead();
+                $this->createERPOrderItems();
 
-            $this->order->markAsSentToERP();
+                $this->order->markAsSentToERP();
+            });
         } catch (Throwable $exception) {
             $this->fail($exception);
         }
     }
-
-    // public function failed(?Throwable $exception)
-    // {
-    //     ray($exception);
-    //     $admins = User::role(RoleType::ADMIN->value)->get();
-    // }
 
     private function createERPOrderHead()
     {
@@ -70,12 +68,16 @@ class SendOrderToERPSystemJob implements ShouldQueue
         ]);
     }
 
-    private function createERPOrderItem()
+    private function createERPOrderItems()
     {
-        // ERPOrderItem::create([
-        //     'order_id' => $this->order->id,
-        //     'product_id' => $this->order->orderItems->first()->product_id,
-        //     'quantity' => $this->order->orderItems->first()->quantity,
-        // ]);
+        $this->order->orderItems->each(function (OrderItem $orderItem) {
+            ERPOrderItem::create([
+                'ORDERNUM' => $orderItem->order_id,
+                'MATERIAL' => $orderItem->product->erp_id,
+                'QUANTITY' => $orderItem->quantity,
+                'PRICE' => $orderItem->price_at_time_of_purchase,
+                // 'COMMENT' => $this->order->...
+            ]);
+        });
     }
 }
