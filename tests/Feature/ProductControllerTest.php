@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ERPProduct;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\TemporaryMedia;
@@ -43,6 +44,7 @@ it('can store a product', function () {
 
     Storage::fake();
     $data = [
+        'erp_id' => ERPProduct::factory()->create()->MATERIAL,
         'name' => 'Test Product',
         'categoryIds' => $productCategories->pluck('id')->toArray(),
         'description' => 'Test Description',

@@ -23,6 +23,7 @@ class StoreProductRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string'],
+            'erp_id' => ['required', 'string'],
             'categoryIds' => ['required', 'array'],
             'categoryIds.*' => ['exists:product_categories,id'],
             'description' => ['nullable', 'string'],

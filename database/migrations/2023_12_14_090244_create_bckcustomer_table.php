@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (app()->environment() !== 'testing') {
+        if (!app()->runningUnitTests()) {
             return;
         }
 
@@ -37,7 +37,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (app()->environment() === 'testing') {
+        if (app()->runningUnitTests()) {
             Schema::connection('erp')
                 ->dropIfExists('paulyitcust011');
         };

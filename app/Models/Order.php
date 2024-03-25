@@ -34,11 +34,13 @@ class Order extends Model
         'total_price',
         'status',
         'ordered_at',
+        'sent_to_erp_at',
     ];
 
     protected $casts = [
         'status' => OrderStatus::class,
         'ordered_at' => 'datetime',
+        'sent_to_erp_at' => 'datetime',
     ];
 
     protected $attributes = [
@@ -82,6 +84,18 @@ class Order extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function isSentToERP()
+    {
+        return !is_null($this->sent_to_erp_at);
+    }
+
+    public function markAsSentToERP()
+    {
+        $this->update([
+            'sent_to_erp_at' => now(),
+        ]);
     }
 
     public function updateTotalPrice()

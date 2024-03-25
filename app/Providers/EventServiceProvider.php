@@ -4,12 +4,8 @@ namespace App\Providers;
 
 use App\Events\FileDeletedEvent;
 use App\Events\ForumPostCreated;
-use App\Events\OrderFinalized;
 use App\Listeners\DisableProductAfterFileDeletionListener;
-use App\Listeners\LogOrderFinalizationListener;
-use App\Listeners\NotifyAdminListener;
 use App\Listeners\SendNewPostNotificationListener;
-use App\Listeners\SendOrderConfirmationListener;
 use App\Models\Message;
 use App\Observers\MessageObserver;
 use Illuminate\Auth\Events\Registered;
@@ -41,11 +37,6 @@ class EventServiceProvider extends ServiceProvider
         ],
         ForumPostCreated::class => [
             SendNewPostNotificationListener::class,
-        ],
-        OrderFinalized::class => [
-            SendOrderConfirmationListener::class,
-            NotifyAdminListener::class,
-            LogOrderFinalizationListener::class,
         ],
     ];
 

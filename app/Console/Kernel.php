@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Jobs\CheckERPOrderStatusJob;
 use App\Jobs\SendUnreadMessageNotificationJob;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
@@ -19,6 +20,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('model:prune')->daily();
 
         $schedule->job(new SendUnreadMessageNotificationJob())
+            ->everyThirtyMinutes();
+
+        $schedule->job(new CheckERPOrderStatusJob())
             ->everyThirtyMinutes();
     }
 

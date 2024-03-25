@@ -23,8 +23,6 @@ class OrderController extends Controller
 
         $activeOrder->state()->finalize();
 
-        OrderFinalized::dispatch($activeOrder);
-
         return to_route('orders.show', $activeOrder->id);
     }
 

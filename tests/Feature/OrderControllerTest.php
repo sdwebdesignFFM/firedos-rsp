@@ -1,18 +1,20 @@
 <?php
 
-use App\Events\OrderFinalized;
-use App\Listeners\LogOrderFinalizationListener;
-use App\Listeners\NotifyAdminListener;
-use App\Listeners\SendOrderConfirmationListener;
+use App\Jobs\SendOrderToERPSystemJob;
 use App\Models\Address;
 use App\Models\Enums\AddressType;
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Organization;
+use App\Notifications\OrderConfirmationNotification;
+use App\Notifications\OrderFinalizedNotification;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
 
 it('should finalize the activeOrder', function () {
+    $admin = createAdmin();
     $anotherUser = createPartner();
     $organization = Organization::factory()
         ->hasUsers()
@@ -29,7 +31,8 @@ it('should finalize the activeOrder', function () {
 
     $this->assertDatabaseCount('addresses', 1);
 
-    Event::fake();
+    Bus::fake();
+    Notification::fake();
     $this->actingAs($anotherUser)
         ->post(route('orders.store'), [
             'hasDifferentShippingAddress' => false
@@ -44,10 +47,17 @@ it('should finalize the activeOrder', function () {
 
     expect($activeOrder->fresh()->status)->toBe(OrderStatus::PENDING);
 
-    Event::assertDispatched(OrderFinalized::class);
-    Event::assertListening(OrderFinalized::class, SendOrderConfirmationListener::class);
-    Event::assertListening(OrderFinalized::class, NotifyAdminListener::class);
-    Event::assertListening(OrderFinalized::class, LogOrderFinalizationListener::class);
+    Notification::assertSentTo(
+        notifiable: $organization->users->first(),
+        notification: OrderConfirmationNotification::class
+    );
+
+    Notification::assertSentTo(
+        notifiable: $admin,
+        notification: OrderFinalizedNotification::class
+    );
+
+    Bus::assertDispatched(SendOrderToERPSystemJob::class);
 });
 
 it('should create an order billing and shipping address from an organization address', function () {

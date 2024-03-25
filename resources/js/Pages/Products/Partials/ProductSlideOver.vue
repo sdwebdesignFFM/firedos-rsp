@@ -14,13 +14,17 @@
     import { ProductCategory } from '../../../types/productCategory';
     import ImageGalleryUpload from '../../../Components/ImageGalleryUpload.vue';
     import { ProductStoreForm } from '../../../types/product-store-form';
+    import { ErpProduct } from '@/types/erp-product';
 
     const props = defineProps<{
         categories?: ProductCategory[];
     }>();
 
     const categoryOptions = ref<{ label: string; value: number }[]>([]);
+    const erpProducts = ref<ErpProduct[]>([]);
+    const erpProductsOptions = ref<{ label: string; value: number; disabled: boolean }[]>([]);
     const isOpen = ref(false);
+    const hasLoadedERPProducts = ref(false);
     const isEditMode = ref(false);
     const message = useMessage();
     const productRef = ref<Product | null>(null);
@@ -30,6 +34,7 @@
     const form = useForm<ProductStoreForm>({
         categoryIds: [],
         name: '',
+        erp_id: undefined,
         description: '',
         price: 0,
         quantity: 0,
@@ -53,6 +58,7 @@
         if (product) {
             productRef.value = product;
             form.id = product.id;
+            form.erp_id = product.erp_id;
             form.name = product.name;
             form.description = product.description ?? '';
             form.price = product.price;
@@ -68,6 +74,7 @@
 
             isEditMode.value = true;
         }
+        fetchERPProducts();
         isOpen.value = true;
     }
 
@@ -82,6 +89,8 @@
         productRef.value = null;
         selectedFile.value = null;
         isEditMode.value = false;
+        hasLoadedERPProducts.value = false;
+        erpProducts.value = [];
         close();
     }
 
@@ -134,6 +143,28 @@
         selectedFile.value = file;
         form.file_id = file.id;
     }
+
+    const fetchERPProducts = async () => {
+        await window.axios.get(route('erp.products.index')).then((response) => {
+            erpProducts.value = response.data;
+
+            erpProductsOptions.value = response.data
+                .filter((product: ErpProduct) => product.LANG === 'E')
+                .map((product: ErpProduct) => ({
+                    label: product.STEXT,
+                    value: product.MATERIAL,
+                    disabled: product.is_active,
+                }));
+            hasLoadedERPProducts.value = true;
+        });
+    };
+
+    const setPriceForSelectedErpProduct = (erpId?: string) => {
+        const selectedErpProduct = erpProducts.value.find((product) => product.MATERIAL === erpId);
+        if (selectedErpProduct) {
+            form.price = selectedErpProduct.PACKPRICE;
+        }
+    };
 </script>
 
 <template>
@@ -143,115 +174,125 @@
             <span v-else>Update Product</span>
         </template>
 
-        <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
+        <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()" v-if="hasLoadedERPProducts">
             <div>
-                <InputLabel for="name" value="Name" />
-                <n-input
-                    v-model:value="form.name"
-                    @update-value="form.errors.name = ''"
-                    type="text"
-                    placeholder="Enter Product Name..." />
-                <InputError class="mt-1" :message="form.errors.name" />
-            </div>
-
-            <div>
-                <InputLabel for="categoryIds" value="Categories" />
+                <InputLabel for="erp_id" value="ERP Product" />
                 <n-select
-                    v-model:value="form.categoryIds"
-                    :options="categoryOptions"
+                    v-model:value="form.erp_id"
+                    @update:value="setPriceForSelectedErpProduct(form.erp_id)"
+                    :options="erpProductsOptions"
                     filterable
-                    multiple
-                    placeholder="Select at least one Category..."
+                    placeholder="Select a ERP Product..."
                     required />
-                <InputError class="mt-1" :message="form.errors.categoryIds" />
+                <InputError class="mt-1" :message="form.errors.erp_id" />
             </div>
-
-            <div>
-                <InputLabel for="description" value="Description" />
-                <n-input
-                    type="textarea"
-                    rows="7"
-                    v-model:value="form.description"
-                    @update-value="form.errors.description = ''"
-                    placeholder="Enter description..." />
-                <InputError class="mt-1" :message="form.errors.description" />
-            </div>
-
-            <div class="flex items-center gap-x-8">
+            <div class="flex flex-col gap-y-6" v-if="form.erp_id">
                 <div>
-                    <InputLabel class="mb-1" for="is_internal" value="Visibility" />
-                    <n-radio-group v-model:value="form.is_internal" name="is_internal">
-                        <n-radio-button :value="false" :label="'Default'" />
-                        <n-radio-button :value="true" :label="'Only For Internal Use'" />
-                    </n-radio-group>
+                    <InputLabel for="name" value="Name" />
+                    <n-input
+                        v-model:value="form.name"
+                        @update-value="form.errors.name = ''"
+                        type="text"
+                        placeholder="Enter Custom Product Name..." />
+                    <InputError class="mt-1" :message="form.errors.name" />
                 </div>
                 <div>
-                    <InputLabel class="mb-1" for="is_digital" value="Type" />
-                    <n-radio-group v-model:value="form.is_digital" name="is_digital">
-                        <n-radio-button :value="false" :label="'Physical'" />
-                        <n-radio-button :value="true" :label="'Digital'" />
-                    </n-radio-group>
+                    <InputLabel for="categoryIds" value="Categories" />
+                    <n-select
+                        v-model:value="form.categoryIds"
+                        :options="categoryOptions"
+                        filterable
+                        multiple
+                        placeholder="Select at least one Category..."
+                        required />
+                    <InputError class="mt-1" :message="form.errors.categoryIds" />
                 </div>
-            </div>
-
-            <div v-if="!form.is_internal && !form.is_digital">
-                <InputLabel for="price" value="Price" />
-                <n-input-number
-                    v-model:value="form.price"
-                    @update-value="form.errors.price = ''"
-                    placeholder="Enter price..."
-                    :format="format"
-                    :parse="parseCurrency">
-                    <template #prefix> € </template>
-                </n-input-number>
-                <InputError class="mt-1" :message="form.errors.price" />
-            </div>
-
-            <div v-if="form.is_digital">
-                <InputLabel class="mb-1" for="File" value="Select a File from Data Storage" />
+                <div>
+                    <InputLabel for="description" value="Description" />
+                    <n-input
+                        type="textarea"
+                        rows="7"
+                        v-model:value="form.description"
+                        @update-value="form.errors.description = ''"
+                        placeholder="Enter description..." />
+                    <InputError class="mt-1" :message="form.errors.description" />
+                </div>
                 <div class="flex items-center gap-x-8">
-                    <div class="flex w-full items-center px-4 py-2" v-if="selectedFile">
-                        <FileIcon :file="selectedFile" class="mr-2 w-6 text-xl text-red-500" />
-                        <div class="flex flex-col">
-                            <span class="text-sm font-semibold">{{ selectedFile?.name }}</span>
-                            <span class="text-xs text-gray-500">{{ useReadableFileSize(selectedFile?.size) }}</span>
-                        </div>
+                    <div>
+                        <InputLabel class="mb-1" for="is_internal" value="Visibility" />
+                        <n-radio-group v-model:value="form.is_internal" name="is_internal">
+                            <n-radio-button :value="false" :label="'Default'" />
+                            <n-radio-button :value="true" :label="'Only For Internal Use'" />
+                        </n-radio-group>
                     </div>
-                    <n-button @click="openFilePicker()">
-                        <fa-icon :icon="['far', 'repeat']" class="mr-2 text-sm" v-if="selectedFile" />
-                        <fa-icon :icon="['far', 'plus']" class="mr-2 text-sm" v-else />
-                        <span v-if="!selectedFile">Select File</span>
-                        <span v-else>Change File</span>
-                    </n-button>
+                    <div>
+                        <InputLabel class="mb-1" for="is_digital" value="Type" />
+                        <n-radio-group v-model:value="form.is_digital" name="is_digital">
+                            <n-radio-button :value="false" :label="'Physical'" />
+                            <n-radio-button :value="true" :label="'Digital'" />
+                        </n-radio-group>
+                    </div>
                 </div>
-                <InputError class="mt-1" :message="form.errors.file_id" />
-            </div>
-
-            <div v-if="!form.is_digital">
-                <div class="w-28">
-                    <Counter v-model="form.quantity" :min="0" placeholder="Enter quantity..." />
+                <div v-if="!form.is_internal && !form.is_digital">
+                    <InputLabel for="price" value="Price" />
+                    <n-input-number
+                        v-model:value="form.price"
+                        @update-value="form.errors.price = ''"
+                        placeholder="Enter price..."
+                        :disabled="true"
+                        :format="format"
+                        :parse="parseCurrency">
+                        <template #prefix> € </template>
+                    </n-input-number>
+                    <InputError class="mt-1" :message="form.errors.price" />
                 </div>
-                <InputError class="mt-1" :message="form.errors.quantity" />
-            </div>
-
-            <div>
-                <InputLabel for="featured_image" value="Featured Image" />
-                <ImageGalleryUpload
-                    :images="productRef?.featured_image"
-                    v-model:temporary-images="form.temporary_featured_image"
-                    v-model:removed-image-ids="form.removed_image_ids" />
-                <InputError class="mt-1" :message="form.errors.temporary_featured_image" />
-            </div>
-
-            <div>
-                <InputLabel for="gallery_images" value="Other Images" />
-                <ImageGalleryUpload
-                    :images="productRef?.gallery_images ?? []"
-                    v-model:temporary-images="form.temporary_gallery_images"
-                    v-model:removed-image-ids="form.removed_image_ids" />
-                <InputError class="mt-1" :message="form.errors.temporary_gallery_images" />
+                <div v-if="form.is_digital">
+                    <InputLabel class="mb-1" for="File" value="Select a File from Data Storage" />
+                    <div class="flex items-center gap-x-8">
+                        <div class="flex w-full items-center px-4 py-2" v-if="selectedFile">
+                            <FileIcon :file="selectedFile" class="mr-2 w-6 text-xl text-red-500" />
+                            <div class="flex flex-col">
+                                <span class="text-sm font-semibold">{{ selectedFile?.name }}</span>
+                                <span class="text-xs text-gray-500">{{ useReadableFileSize(selectedFile?.size) }}</span>
+                            </div>
+                        </div>
+                        <n-button @click="openFilePicker()">
+                            <fa-icon :icon="['far', 'repeat']" class="mr-2 text-sm" v-if="selectedFile" />
+                            <fa-icon :icon="['far', 'plus']" class="mr-2 text-sm" v-else />
+                            <span v-if="!selectedFile">Select File</span>
+                            <span v-else>Change File</span>
+                        </n-button>
+                    </div>
+                    <InputError class="mt-1" :message="form.errors.file_id" />
+                </div>
+                <div v-if="!form.is_digital">
+                    <div class="w-28">
+                        <Counter v-model="form.quantity" :min="0" placeholder="Enter quantity..." />
+                    </div>
+                    <InputError class="mt-1" :message="form.errors.quantity" />
+                </div>
+                <div>
+                    <InputLabel for="featured_image" value="Featured Image" />
+                    <ImageGalleryUpload
+                        :images="productRef?.featured_image"
+                        v-model:temporary-images="form.temporary_featured_image"
+                        v-model:removed-image-ids="form.removed_image_ids" />
+                    <InputError class="mt-1" :message="form.errors.temporary_featured_image" />
+                </div>
+                <div>
+                    <InputLabel for="gallery_images" value="Other Images" />
+                    <ImageGalleryUpload
+                        :images="productRef?.gallery_images ?? []"
+                        v-model:temporary-images="form.temporary_gallery_images"
+                        v-model:removed-image-ids="form.removed_image_ids" />
+                    <InputError class="mt-1" :message="form.errors.temporary_gallery_images" />
+                </div>
             </div>
         </form>
+        <div class="flex h-64 flex-col items-center justify-center" v-else>
+            <fa-icon :icon="['fas', 'circle-notch']" class="animate-spin text-4xl text-red-500" />
+            <span class="mt-2">Loading ERP Products...</span>
+        </div>
 
         <template #footer>
             <n-button @click="reset()" :disabled="form.processing">Cancel</n-button>

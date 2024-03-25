@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\ERPProduct;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,6 +18,7 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         return [
+            'erp_id' => ERPProduct::factory(),
             'name' => $this->faker->word,
             'description' => $this->faker->text,
             'price' => $this->faker->randomFloat(2, 1, 1000),

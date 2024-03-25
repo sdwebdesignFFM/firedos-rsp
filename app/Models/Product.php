@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -15,8 +16,11 @@ class Product extends Model implements HasMedia
     use HasFactory;
     use InteractsWithMedia;
 
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'name',
+        'erp_id',
         'description',
         'price',
         'quantity',
@@ -83,6 +87,11 @@ class Product extends Model implements HasMedia
     public function productCategories(): BelongsToMany
     {
         return $this->belongsToMany(ProductCategory::class);
+    }
+
+    public function erpProduct(): BelongsTo
+    {
+        return $this->belongsTo(ERPProduct::class, 'erp_id', 'MATERIAL');
     }
 
     public function publish(): void
