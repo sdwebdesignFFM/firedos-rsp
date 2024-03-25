@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ERPProduct;
 use App\Models\File;
 use App\Models\Product;
 use App\Models\User;
@@ -54,6 +55,15 @@ it('has belongs to a file', function () {
     $product->file()->associate($file)->save();
 
     expect($product->file->name)->toBe('File');
+});
+
+it('belongs to a ERPProduct', function () {
+    $erpProduct = ERPProduct::factory()->create();
+    $product = Product::factory()->create([
+        'erp_id' => $erpProduct->MATERIAL,
+    ]);
+
+    expect($product->erpProduct)->toBeInstanceOf(ERPProduct::class);
 });
 
 it('should be published', function () {

@@ -17,6 +17,7 @@ class CreateProduct
         return DB::transaction(function () use ($request) {
             $product = Product::create($request->only([
                 'name',
+                'erp_id',
                 'description',
                 'price',
                 'quantity',

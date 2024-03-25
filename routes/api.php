@@ -4,6 +4,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ERPCustomerController;
+use App\Http\Controllers\ERPProductController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\TemporaryMediaController;
@@ -45,6 +46,10 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         // Customers
         Route::get('/customers', ERPCustomerController::class)
             ->name('erp.customers.index');
+
+        // Products
+        Route::get('/erp-products', ERPProductController::class)
+            ->name('erp.products.index');
     });
 
     // Events

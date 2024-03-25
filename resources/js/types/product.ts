@@ -4,6 +4,7 @@ import { ProductCategory } from './productCategory';
 
 export interface Product {
     id?: number;
+    erp_id?: string;
     productCategories?: ProductCategory[];
     name: string;
     description: string;

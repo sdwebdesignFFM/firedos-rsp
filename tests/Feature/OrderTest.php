@@ -190,3 +190,20 @@ it('should list all non draft orders', function () {
 
     expect($results)->toHaveCount(2);
 });
+
+it('should check if the order was sent to ERP', function () {
+    $order = Order::factory()->create();
+    expect($order->isSentToERP())->toBeFalse();
+
+    $order->update(['sent_to_erp_at' => now()]);
+
+    expect($order->fresh()->isSentToERP())->toBeTrue();
+});
+
+it('should mark the order as sent to ERP', function () {
+    $order = Order::factory()->create();
+
+    $order->markAsSentToERP();
+
+    expect($order->isSentToERP())->toBeTrue();
+});
