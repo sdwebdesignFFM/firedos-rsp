@@ -37,11 +37,11 @@ class SendOrderToERPSystemJob implements ShouldQueue
         if ($this->order->isSentToERP()) {
             return;
         }
+        $this->createERPOrderHead();
+        $this->createERPOrderItems();
 
         try {
             DB::transaction(function () {
-                $this->createERPOrderHead();
-                $this->createERPOrderItems();
 
                 $this->order->markAsSentToERP();
             });
@@ -50,9 +50,14 @@ class SendOrderToERPSystemJob implements ShouldQueue
         }
     }
 
-    private function createERPOrderHead()
+    public function createERPOrderHead()
     {
         $shippingAddress = $this->order->shippingAddress()->first();
+
+        throw_if(
+            is_null($shippingAddress),
+            new \Exception('Shipping address is required to send order to ERP system')
+        );
 
         ERPOrderHead::create([
             'ORDERNUM' => $this->order->id,
@@ -68,7 +73,7 @@ class SendOrderToERPSystemJob implements ShouldQueue
         ]);
     }
 
-    private function createERPOrderItems()
+    public function createERPOrderItems()
     {
         $this->order->orderItems->each(function (OrderItem $orderItem) {
             ERPOrderItem::create([

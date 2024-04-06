@@ -9,4 +9,6 @@ class ERPCustomer extends ERPModel
     use HasFactory;
 
     protected $table = 'paulyitcust011';
+
+    protected $primaryKey = 'CUSTOMER';
 }

@@ -43,12 +43,14 @@
         "@fullcalendar/vue3": "^6.1.10",
         "@headlessui/vue": "^1.7.14",
         "@tiptap/extension-image": "^2.0.3",
+        "@tiptap/extension-link": "^2.2.5",
         "@tiptap/extension-placeholder": "^2.0.3",
         "@tiptap/pm": "^2.0.3",
         "@tiptap/starter-kit": "^2.0.3",
         "@tiptap/vue-3": "^2.0.3",
         "@types/lodash": "^4.14.195",
         "dayjs": "^1.11.9",
-        "laravel-precognition-vue-inertia": "^0.5.1"
+        "laravel-precognition-vue-inertia": "^0.5.1",
+        "vue-advanced-cropper": "^2.8.8"
     }
 }

@@ -98,7 +98,7 @@
                                     alt="" />
                                 <h2 class="sr-only">Description</h2>
                                 <div
-                                    class="prose max-w-none"
+                                    class="prose max-w-none prose-a:text-red-600"
                                     v-html="
                                         withTranslation
                                             ? stickyNote.data.translations?.find((t) => t.field === 'body')?.content ??

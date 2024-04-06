@@ -73,9 +73,26 @@
             action: () => props?.editor?.chain().focus().toggleOrderedList().run(),
             isActive: () => props?.editor?.isActive('orderedList') || false,
         },
-        // {
-        //     type: 'divider',
-        // },
+        {
+            type: 'divider',
+        },
+        {
+            icon: 'fa-link',
+            title: 'Link',
+            action: () => {
+                if (props?.editor?.isActive('link')) {
+                    return props?.editor?.chain().focus().unsetLink().run();
+                }
+                let url = window.prompt('URL');
+                if (url) {
+                    if (!url.startsWith('https://') && !url.startsWith('http://')) {
+                        url = `https://${url}`;
+                    }
+                    props?.editor?.chain().focus().toggleLink({ href: url }).run();
+                }
+            },
+            isActive: () => props?.editor?.isActive('link') || false,
+        },
         // {
         //     icon: 'fa-image',
         //     title: 'Add Image',

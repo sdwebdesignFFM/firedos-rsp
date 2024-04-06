@@ -112,14 +112,14 @@
                                 :icon="'fa-calendar'"
                                 :only-icon="hasSmallSidebar"
                                 :active="route().current('calendars.*', { calendar: 1 })">
-                                Fairs
+                                Trade shows
                             </NavLink>
                             <NavLink
                                 :href="route('calendars.show', 2)"
                                 :icon="'fa-graduation-cap'"
                                 :only-icon="hasSmallSidebar"
                                 :active="route().current('calendars.*', { calendar: 2 })">
-                                Webinars & Events
+                                Webinars & Trainings
                             </NavLink>
                             <NavLink
                                 :href="route('folders.index')"

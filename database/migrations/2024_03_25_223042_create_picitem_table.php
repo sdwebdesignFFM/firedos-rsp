@@ -15,7 +15,7 @@ return new class extends Migration
             return;
         }
 
-        if (Schema::connection('erp')->hasTable('pichead')) {
+        if (Schema::connection('erp')->hasTable('picitem')) {
             return;
         }
 
@@ -25,7 +25,7 @@ return new class extends Migration
                 $table->string('MATERIAL');
                 $table->integer('QUANTITY');
                 $table->decimal('PRICE');
-                $table->text('COMMENT');
+                $table->text('COMMENT')->nullable();
             });
     }
 

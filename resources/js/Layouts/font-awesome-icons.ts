@@ -105,6 +105,8 @@ import {
     faHeartBroken as fasFaHeartBroken,
     faImage as fasFaImage,
     faCircleNotch as fasFaCircleNotch,
+    faLink as fasLink,
+    faUnlink as fasUnlink,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -183,6 +185,7 @@ const icons = [
     fasFaCalendarAlt,
     fasFaMapMarkerAlt,
     faLink,
+    fasLink,
     faLocationDot,
     faSubtitles,
     faThList,
@@ -205,6 +208,7 @@ const icons = [
     faLongArrowAltRight,
     falBoxesPacking,
     fasFaCircleNotch,
+    fasUnlink,
 ];
 
 library.add(...icons);

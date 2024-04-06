@@ -19,6 +19,7 @@ class UpdateProduct
         return DB::transaction(function () use ($request, $product) {
             $product->update($request->only([
                 'name',
+                'erp_id',
                 'description',
                 'price',
                 'quantity',
