@@ -13,6 +13,7 @@
     "overrides": [
         {
             "files": ["*.blade.php"],
+            "excludeFiles": ["./resources/views/mail/**/*.blade.php"],
             "options": {
                 "tabWidth": 4,
                 "parser": "blade"

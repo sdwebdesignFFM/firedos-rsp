@@ -42,6 +42,7 @@ it('should create an event for a calendar', function () {
         'title' => 'Test Event',
         'type' => CalendarEventType::WEBINAR->value,
         'selectedParticipants' => [$user->email, $anotherUser->email, fake()->email],
+        'is_full_day' => false,
         'starts_at' => now()->toDateTimeString(),
         'ends_at' => now()->addHour()->toDateTimeString(),
     ];
@@ -79,6 +80,7 @@ it('should update an event for a calendar', function () {
         ]), [
             'title' => 'Test Event',
             'type' => CalendarEventType::WEBINAR->value,
+            'is_full_day' => false,
             'starts_at' => now()->toDateTimeString(),
             'ends_at' => now()->addHour()->toDateTimeString(),
         ])

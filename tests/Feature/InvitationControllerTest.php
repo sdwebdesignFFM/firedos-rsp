@@ -1,0 +1,58 @@
+<?php
+
+use App\Models\CalendarEvent;
+use App\Models\Enums\InvitationStatus;
+use App\Models\Invitation;
+use Illuminate\Support\Facades\URL;
+use Inertia\Testing\AssertableInertia;
+
+it('can accept an invitation', function () {
+
+    $invitation = Invitation::factory()
+        ->for(CalendarEvent::factory([
+            'starts_at' => now()->addDays(3),
+        ]), 'event')
+        ->create([
+            'invitation_status' => InvitationStatus::PENDING,
+        ]);
+
+    $signedUrl = URL::temporarySignedRoute(
+        'invitations.accept',
+        $invitation->event()->first()->starts_at,
+        ['invitation' => $invitation->id, 'status' => InvitationStatus::ACCEPTED->value]
+    );
+
+    $this->get($signedUrl)
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Calendar/Invitation/Show'));
+
+    $this->assertDatabaseHas('calendar_event_invitee', [
+        'id' => $invitation->id,
+        'invitation_status' => InvitationStatus::ACCEPTED,
+    ]);
+});
+
+it('can decline an invitation', function () {
+    $invitation = Invitation::factory()
+        ->for(CalendarEvent::factory([
+            'starts_at' => now()->addDays(3),
+        ]), 'event')
+        ->create([
+            'invitation_status' => InvitationStatus::PENDING,
+        ]);
+
+    $signedUrl = URL::temporarySignedRoute(
+        'invitations.accept',
+        $invitation->event()->first()->starts_at,
+        ['invitation' => $invitation->id, 'status' => InvitationStatus::DECLINED->value]
+    );
+
+    $this->get($signedUrl)
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Calendar/Invitation/Show'));
+
+    $this->assertDatabaseHas('calendar_event_invitee', [
+        'id' => $invitation->id,
+        'invitation_status' => InvitationStatus::DECLINED,
+    ]);
+});

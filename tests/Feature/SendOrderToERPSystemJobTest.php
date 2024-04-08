@@ -21,7 +21,6 @@ it('should not send an already sent order to the ERP system ', function () {
 });
 
 it('should send order to ERP system', function () {
-    $this->withoutExceptionHandling();
     $order = Order::factory()
         ->has(OrderItem::factory()->count(3))
         ->has(Address::factory([
@@ -31,6 +30,7 @@ it('should send order to ERP system', function () {
             'sent_to_erp_at' => null,
             'ordered_at' => now(),
         ]);
+
     expect($order->orderItems()->count())->toBe(3);
 
     SendOrderToERPSystemJob::dispatchSync($order);

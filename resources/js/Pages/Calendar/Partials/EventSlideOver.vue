@@ -89,8 +89,6 @@
             form.ends_at = event.is_full_day
                 ? dayjs(event.ends_at).subtract(1, 'day').format('YYYY-MM-DD')
                 : event.ends_at;
-            console.log(dayjs(event.ends_at).subtract(1, 'day').format('YYYY-MM-DD'), event.is_full_day, event.ends_at);
-
             form.is_full_day = event.is_full_day;
             form.location = event.location ?? '';
             form.link = event.link ?? '';

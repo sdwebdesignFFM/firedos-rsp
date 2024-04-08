@@ -2,6 +2,7 @@
 
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -23,6 +24,15 @@ it('has many invitees', function () {
         ->create();
 
     expect($event->invitees)->toHaveCount(3);
+});
+
+it('has many invitations', function () {
+    $event = CalendarEvent::factory()
+        ->hasInvitations(3)
+        ->create();
+
+    expect($event->invitations)->toHaveCount(3)
+        ->first()->toBeInstanceOf(Invitation::class);
 });
 
 it('has a scope to get upcoming events', function () {

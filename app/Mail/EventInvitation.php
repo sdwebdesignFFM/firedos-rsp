@@ -3,6 +3,8 @@
 namespace App\Mail;
 
 use App\Models\CalendarEvent;
+use App\Models\Enums\InvitationStatus;
+use App\Models\Invitation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -10,6 +12,7 @@ use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\URL;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
 use Spatie\IcalendarGenerator\Enums\ParticipationStatus;
@@ -21,7 +24,7 @@ class EventInvitation extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public CalendarEvent $event, public string $recipient)
+    public function __construct(public CalendarEvent $event, public Invitation $invitation)
     {
         $this->createICalAttachment();
     }
@@ -43,6 +46,10 @@ class EventInvitation extends Mailable
     {
         return new Content(
             markdown: 'mail.event-invitation',
+            with: [
+                'acceptUrl' => $this->createSignedAcceptUrl(),
+                'declineUrl' => $this->createSignedDeclineUrl()
+            ]
         );
     }
 
@@ -65,12 +72,36 @@ class EventInvitation extends Mailable
                 ->name($this->event->title)
                 ->description($this->event->description ?? '')
                 ->attendee(
-                    email: $this->recipient,
+                    email: $this->invitation->invitee->email,
                     participationStatus: ParticipationStatus::needs_action(),
                     requiresResponse: true
                 )
                 ->startsAt($this->event->starts_at)
                 ->endsAt($this->event->ends_at))
             ->get();
+    }
+
+    private function createSignedAcceptUrl(): string
+    {
+        return URL::temporarySignedRoute(
+            'invitations.accept',
+            $this->event->starts_at,
+            [
+                'invitation' => $this->invitation->id,
+                'status' => InvitationStatus::ACCEPTED->value
+            ]
+        );
+    }
+
+    private function createSignedDeclineUrl(): string
+    {
+        return URL::temporarySignedRoute(
+            'invitations.accept',
+            $this->event->starts_at,
+            [
+                'invitation' => $this->invitation->id,
+                'status' => InvitationStatus::DECLINED->value
+            ]
+        );
     }
 }

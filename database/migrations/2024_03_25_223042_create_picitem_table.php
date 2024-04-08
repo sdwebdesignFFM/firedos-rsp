@@ -21,7 +21,7 @@ return new class extends Migration
 
         Schema::connection('erp')
             ->create('picitem', function (Blueprint $table) {
-                $table->string('ORDERNUM')->primary();
+                $table->string('ORDERNUM');
                 $table->string('MATERIAL');
                 $table->integer('QUANTITY');
                 $table->decimal('PRICE');
