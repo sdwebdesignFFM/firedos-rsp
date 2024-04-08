@@ -4,7 +4,17 @@
     import SlideOver from '../../../Components/SlideOver.vue';
     import { CalendarEvent } from '../../../types/calendar-event';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NDatePicker, NTimePicker, NSelect, SelectRenderTag, NTag, useMessage } from 'naive-ui';
+    import {
+        NButton,
+        NInput,
+        NDatePicker,
+        NTimePicker,
+        NSelect,
+        SelectRenderTag,
+        NTag,
+        useMessage,
+        NSwitch,
+    } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import RichText from '../../../Components/Richtext/RichText.vue';
@@ -48,6 +58,7 @@
         selectedParticipants: [] as string[],
         starts_at: '',
         ends_at: '',
+        is_full_day: false,
         location: '',
         link: '',
         reminder_time_in_minutes: null as number | null,
@@ -75,7 +86,12 @@
             form.description = event.description ?? '';
             form.type = event.type;
             form.starts_at = event.starts_at;
-            form.ends_at = event.ends_at;
+            form.ends_at = event.is_full_day
+                ? dayjs(event.ends_at).subtract(1, 'day').format('YYYY-MM-DD')
+                : event.ends_at;
+            console.log(dayjs(event.ends_at).subtract(1, 'day').format('YYYY-MM-DD'), event.is_full_day, event.ends_at);
+
+            form.is_full_day = event.is_full_day;
             form.location = event.location ?? '';
             form.link = event.link ?? '';
             form.selectedParticipants = event.invitees?.map((participant) => participant.email) ?? [];
@@ -83,8 +99,8 @@
             isEditMode.value = true;
             startDate.value = dayjs(event.starts_at).valueOf();
             startTime.value = dayjs(event.starts_at).valueOf();
-            endDate.value = dayjs(event.ends_at).valueOf();
-            endTime.value = dayjs(event.ends_at).valueOf();
+            endDate.value = dayjs(form.ends_at).valueOf();
+            endTime.value = dayjs(form.ends_at).valueOf();
         }
         isOpen.value = true;
     }
@@ -101,22 +117,31 @@
 
     watch(
         () => [startDate.value, startTime.value, endDate.value, endTime.value],
-        () => {
-            if (startDate.value && startTime.value) {
-                form.starts_at = dayjs(startDate.value)
-                    .hour(dayjs(startTime.value).hour())
-                    .minute(dayjs(startTime.value).minute())
+        ([newStartDate, newStartTime, newEndDate, newEndTime], [oldStartDate]) => {
+            // Check if startDate has changed, and update endDate accordingly if the endDate is before the new startDate
+            if (newStartDate !== oldStartDate && newEndDate && dayjs(newEndDate).isBefore(newStartDate)) {
+                endDate.value = newStartDate;
+            }
+
+            // Existing logic to update form.starts_at
+            if (newStartDate && newStartTime) {
+                form.starts_at = dayjs(newStartDate)
+                    .hour(dayjs(newStartTime).hour())
+                    .minute(dayjs(newStartTime).minute())
                     .utc()
                     .format('YYYY-MM-DD HH:mm:ss');
             }
-            if (endTime.value) {
-                form.ends_at = dayjs(endDate.value)
-                    .hour(dayjs(endTime.value).hour())
-                    .minute(dayjs(endTime.value).minute())
+
+            // Updated logic to handle form.ends_at, taking into account the new endDate logic
+            if (newEndTime) {
+                form.ends_at = dayjs(endDate.value) // This now uses the potentially updated endDate
+                    .hour(dayjs(newEndTime).hour())
+                    .minute(dayjs(newEndTime).minute())
                     .utc()
                     .format('YYYY-MM-DD HH:mm:ss');
             }
-        }
+        },
+        { deep: true } // Use deep watcher if necessary, especially for detecting changes in arrays or objects
     );
 
     function submit() {
@@ -133,7 +158,7 @@
             .then((response) => {
                 props.calendarRef?.getApi().addEvent({
                     id: response.data.data.id.toString(),
-                    allDay: false,
+                    allDay: response.data.data.is_full_day,
                     title: response.data.data.title,
                     start: response.data.data.starts_at,
                     end: response.data.data.ends_at,
@@ -157,7 +182,7 @@
                     title: response.data.data.title,
                     start: response.data.data.starts_at,
                     end: response.data.data.ends_at,
-                    allDay: false,
+                    allDay: response.data.data.is_full_day,
                     interactive: true,
                     extendedProps: response.data.data,
                 });
@@ -231,6 +256,10 @@
                     placeholder="Enter Title..." />
                 <InputError class="mt-1" :message="form.errors.title" />
             </div>
+            <div class="flex items-center">
+                <n-switch v-model:value="form.is_full_day" @update-value="form.errors.is_full_day = ''" class="mr-2" />
+                <InputLabel for="is_full_day" value="All Day Event" />
+            </div>
             <div>
                 <InputLabel for="range" value="Date and Time" />
                 <div class="grid grid-cols-12 gap-x-3">
@@ -241,7 +270,7 @@
                         :first-day-of-week="0"
                         :shortcuts="{ Today: () => new Date().getTime() }"
                         clearable />
-                    <div class="col-span-2 flex items-center gap-x-1">
+                    <div class="col-span-2 flex items-center gap-x-1" :class="{ 'opacity-0': form.is_full_day }">
                         <n-time-picker
                             class="border-none p-0"
                             v-model:value="startTime"
@@ -253,7 +282,7 @@
                     <span class="col-span-2 flex items-center justify-center">
                         <fa-icon :icon="['far', 'long-arrow-alt-right']" class="text-gray-600" />
                     </span>
-                    <div class="col-span-2 flex items-center gap-x-1">
+                    <div class="col-span-2 flex items-center gap-x-1" :class="{ 'opacity-0': form.is_full_day }">
                         <n-time-picker
                             class="border-none p-0"
                             v-model:value="endTime"

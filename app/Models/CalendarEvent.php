@@ -27,10 +27,14 @@ class CalendarEvent extends Model
         'location',
         'link',
         'reminder_time_in_minutes',
+        'is_full_day',
     ];
 
     protected $casts = [
         'type' => CalendarEventType::class,
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'is_full_day' => 'boolean',
     ];
 
     public function calendar()

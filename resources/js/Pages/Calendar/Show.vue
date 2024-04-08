@@ -88,7 +88,7 @@
         return events.map((event) => {
             return {
                 id: event.id.toString(),
-                allDay: false,
+                allDay: event.is_full_day,
                 title: event.title,
                 start: event.starts_at,
                 end: event.ends_at,
@@ -111,7 +111,7 @@
                 calendarRef.value?.getApi().getEventById(newEvent.id.toString())?.remove();
                 calendarRef.value?.getApi().addEvent({
                     id: response.data.data.id.toString(),
-                    allDay: false,
+                    allDay: response.data.data.is_full_day,
                     title: response.data.data.title,
                     start: response.data.data.starts_at,
                     end: response.data.data.ends_at,
