@@ -68,6 +68,18 @@ return [
             'root' => env('DO_SPACES_ROOT'),
         ],
 
+        'do_backup' => [
+            'driver' => 's3',
+            'key' => env('DO_BACKUP_SPACES_KEY'),
+            'secret' => env('DO_BACKUP_SPACES_SECRET'),
+            'region' => env('DO_BACKUP_SPACES_REGION'),
+            'bucket' => env('DO_BACKUP_SPACES_BUCKET'),
+            'url' => env('DO_BACKUP_SPACES_URL'),
+            'endpoint' => env('DO_BACKUP_SPACES_ENDPOINT'),
+            'visibility' => 'private',
+            'root' => 'backups',
+        ],
+
     ],
 
     /*
