@@ -36,12 +36,20 @@ class CalendarEventController extends Controller
                     'type',
                     'starts_at',
                     'ends_at',
+                    'is_full_day',
                     'location',
                     'link',
                     'reminder_time_in_minutes',
                 ]),
                 'user_id' => auth()->id(),
             ]);
+
+            if ($request->boolean('is_full_day')) {
+                $event->update([
+                    'starts_at' => $event->starts_at->startOfDay(),
+                    'ends_at' => $event->ends_at->addDay()->startOfDay(),
+                ]);
+            }
 
             if ($request->filled('selectedParticipants')) {
                 $request->collect('selectedParticipants')
@@ -62,10 +70,18 @@ class CalendarEventController extends Controller
             'type',
             'starts_at',
             'ends_at',
+            'is_full_day',
             'location',
             'link',
             'reminder_time_in_minutes',
         ]));
+
+        if ($request->boolean('is_full_day')) {
+            $event->update([
+                'starts_at' => $event->starts_at->startOfDay(),
+                'ends_at' => $event->ends_at->addDay()->startOfDay(),
+            ]);
+        }
 
         $event->invitees()->delete();
 

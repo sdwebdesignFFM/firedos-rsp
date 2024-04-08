@@ -11,6 +11,8 @@ class ERPOrderItem extends ERPModel
 
     protected $table = 'picitem';
 
+    protected $primaryKey = 'ORDERNUM';
+
     protected $fillable = [
         'ORDERNUM',
         'MATERIAL',

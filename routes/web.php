@@ -8,6 +8,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ExternalUserFileController;
 use App\Http\Controllers\ExternalUserFileDownloadController;
 use App\Http\Controllers\FileController;
@@ -237,6 +238,12 @@ Route::middleware(['auth', 'password.check'])->group(function () {
 });
 
 Route::middleware(['signed'])->group(function () {
+    // Invitation Acceptance / Decline
+    Route::get('invitations/{invitation}/accept', InvitationController::class)
+        ->name('invitations.accept');
+    Route::get('invitations/{invitation}/decline', InvitationController::class)
+        ->name('invitations.decline');
+
     Route::get('/external-users/{externalUser}/files', ExternalUserFileController::class)
         ->name('external-users.files.index');
     Route::get('/external-users/{externalUser}/files/{file}/download', ExternalUserFileDownloadController::class)

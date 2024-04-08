@@ -17,7 +17,7 @@ class ERPOrderHeadFactory extends Factory
     public function definition(): array
     {
         return [
-            'CUSTOMER' => fake()->name,
+            'CUSTOMER' => fake()->unique()->name,
             'NAME1' => fake()->name,
             'ADDRESS' => fake()->address,
             'LANGU' => 'EN',

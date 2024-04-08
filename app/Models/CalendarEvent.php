@@ -27,10 +27,14 @@ class CalendarEvent extends Model
         'location',
         'link',
         'reminder_time_in_minutes',
+        'is_full_day',
     ];
 
     protected $casts = [
         'type' => CalendarEventType::class,
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'is_full_day' => 'boolean',
     ];
 
     public function calendar()
@@ -45,7 +49,13 @@ class CalendarEvent extends Model
 
     public function invitees()
     {
-        return $this->belongsToMany(Invitee::class)->withPivot('invitation_status');
+        return $this->belongsToMany(Invitee::class)
+            ->withPivot('invitation_status');
+    }
+
+    public function invitations()
+    {
+        return $this->hasMany(Invitation::class);
     }
 
     protected function startsAt(): Attribute
@@ -96,6 +106,10 @@ class CalendarEvent extends Model
             ['invitation_status' => InviteeStatus::Pending]
         );
 
-        Mail::to($email)->queue(new EventInvitation($this, $email));
+        $invitation = $this->invitations()
+            ->where('invitee_id', $invitee->id)
+            ->first();
+
+        Mail::to($email)->queue(new EventInvitation($this, $invitation));
     }
 }

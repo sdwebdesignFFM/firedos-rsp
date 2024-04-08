@@ -76,10 +76,29 @@
         </template>
         <div class="flex flex-col p-2">
             <h2 class="text-lg font-bold text-gray-800">{{ event.title }}</h2>
-            <span class="font-semibold text-gray-600"
-                >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} -
-                {{ useDateFormat(event.starts_at, 'HH:mm') }} to {{ useDateFormat(event.ends_at, 'HH:mm') }}</span
-            >
+            <div v-if="!event.is_full_day">
+                <span
+                    class="font-semibold text-gray-600"
+                    v-if="useDateFormat(event.starts_at, 'YYYY-MM-DD') === useDateFormat(event.ends_at, 'YYYY-MM-DD')"
+                    >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} -
+                    {{ useDateFormat(event.starts_at, 'HH:mm') }} to {{ useDateFormat(event.ends_at, 'HH:mm') }}</span
+                >
+                <span class="font-semibold text-gray-600" v-else
+                    >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD, HH:mm') }} to
+                    {{ useDateFormat(event.ends_at, 'dddd, MMMM DD, HH:mm') }}</span
+                >
+            </div>
+            <div v-else>
+                <span
+                    class="font-semibold text-gray-600"
+                    v-if="useDateFormat(event.starts_at, 'YYYY-MM-DD') === useDateFormat(event.ends_at, 'YYYY-MM-DD')"
+                    >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} - All Day</span
+                >
+                <span class="font-semibold text-gray-600" v-else
+                    >{{ useDateFormat(event.starts_at, 'MMMM DD') }} -
+                    {{ useDateFormat(event.ends_at, 'MMMM DD') }}</span
+                >
+            </div>
             <div class="mt-4 flex items-start" v-if="event.description">
                 <fa-icon :icon="['far', 'subtitles']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
                 <p class="prose text-sm text-gray-600" v-html="event.description"></p>

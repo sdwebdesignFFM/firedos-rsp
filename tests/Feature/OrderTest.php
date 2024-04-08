@@ -57,7 +57,11 @@ it('has a shipping address', function () {
 });
 
 it('can be finalized', function () {
-    $order = Order::factory()->create();
+    $order = Order::factory()
+        ->has(Address::factory([
+            'type' => AddressType::SHIPPING
+        ]), 'addresses')
+        ->create();
 
     $order->state()->finalize();
 

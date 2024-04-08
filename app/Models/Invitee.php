@@ -34,4 +34,10 @@ class Invitee extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function events()
+    {
+        return $this->belongsToMany(CalendarEvent::class)
+            ->withPivot('invitation_status');
+    }
 }

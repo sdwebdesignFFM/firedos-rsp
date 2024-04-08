@@ -18,7 +18,7 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         return [
-            'erp_id' => ERPProduct::factory(),
+            'erp_id' => fake()->unique()->randomNumber(5),
             'name' => $this->faker->word,
             'description' => $this->faker->text,
             'price' => $this->faker->randomFloat(2, 1, 1000),

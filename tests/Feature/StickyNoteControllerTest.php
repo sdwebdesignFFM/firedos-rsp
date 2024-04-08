@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Inertia\Testing\AssertableInertia;
-use Tests\TestCase;
 
 it('can list sticky notes', function () {
     $user = User::factory()->create();
@@ -37,6 +36,14 @@ it('can create a news', function () {
     $this->actingAs($partner)
         ->post(route('sticky-notes.store', $board), $data)
         ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->post(route('sticky-notes.store', $board), [
+            'type' => StickyNoteType::NEWS->value,
+            'title' => '::title::',
+            'body' => '::body::',
+        ])
+        ->assertInvalid('locale');
 
     $this->actingAs($admin)
         ->post(route('sticky-notes.store', $board), $data)

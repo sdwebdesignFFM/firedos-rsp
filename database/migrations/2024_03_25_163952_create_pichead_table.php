@@ -28,7 +28,7 @@ return new class extends Migration
                 $table->string('LANGU');
                 $table->string('COUNTRY');
                 $table->timestamp('ORDERDATE');
-                $table->text('COMMENT');
+                $table->text('COMMENT')->nullable();
                 $table->string('STATUS');
             });
     }

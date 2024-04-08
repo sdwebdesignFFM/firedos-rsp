@@ -99,8 +99,9 @@
             @move="moveFileOrFolder" />
         <div class="mt-4 sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <p class="mt-2 text-sm text-gray-700">
-                    A list of all the users in your account including their name, title, email and role.
+                <p class="mt-2 text-sm text-gray-700" v-if="isRootFolder">
+                    Store, share, and manage your files easily with our cloud storage feature. Keep your documents,
+                    photos, and videos secure and accessible from anywhere.
                 </p>
             </div>
             <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">

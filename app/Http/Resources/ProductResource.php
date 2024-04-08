@@ -16,6 +16,7 @@ class ProductResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'erp_id' => $this->erp_id,
             'name' => $this->name,
             'productCategories' => ProductCategoryResource::collection($this->whenLoaded('productCategories')),
             'description' => $this->description,

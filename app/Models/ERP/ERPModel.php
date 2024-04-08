@@ -12,4 +12,5 @@ class ERPModel extends Model
     protected $connection = 'erp';
 
     public $timestamps = false;
+    public $incrementing = false;
 }

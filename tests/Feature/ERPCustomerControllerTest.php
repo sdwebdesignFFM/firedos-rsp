@@ -38,7 +38,7 @@ it('should flag customers as is_active which do have an organizations account', 
             'is_active' => true,
         ]);
 
-    expect($response->json('data'))->toHaveCount(6)
+    expect($response->json('data'))->toHaveCount(7)
         ->each->toHaveKeys([
             'id',
             'company_name',

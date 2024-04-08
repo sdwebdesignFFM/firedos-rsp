@@ -6,6 +6,7 @@
     import { onBeforeUnmount } from 'vue';
     import { watch } from 'vue';
     import { Image } from './Extensions/Image';
+    import { Link } from '@tiptap/extension-link';
 
     const props = defineProps<{
         modelValue: string;
@@ -24,6 +25,10 @@
         },
         extensions: [
             StarterKit,
+            Link.configure({
+                openOnClick: false,
+                validate: (href) => /^https?:\/\//.test(href),
+            }),
             Image.configure({
                 draftId: props.draftId ?? '',
             }),
@@ -31,7 +36,7 @@
         ],
         editorProps: {
             attributes: {
-                class: `prose dark:prose-invert overflow-y-auto prose-sm p-3 focus:outline-none flex-1 ${
+                class: `prose prose-a:text-red-600 dark:prose-invert overflow-y-auto prose-sm p-3 focus:outline-none flex-1 ${
                     props.maxWidth ?? 'max-w-none'
                 } ${props.maxHeight ?? 'max-h-[50vh]'}`,
             },

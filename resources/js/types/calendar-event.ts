@@ -11,6 +11,7 @@ export interface CalendarEvent {
     type: CalendarEventType;
     starts_at: string;
     ends_at: string;
+    is_full_day: boolean;
     location: string | null;
     link: string | null;
     reminder_time_in_minutes: number | null;
