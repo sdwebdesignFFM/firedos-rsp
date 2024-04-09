@@ -23,7 +23,7 @@
         fetchUsers();
     });
 
-    function fetchUsers() {
+    const fetchUsers = () => {
         window.axios
             .get(
                 route('users.index', {
@@ -37,7 +37,7 @@
                 users.value = response.data.data;
                 itemCount.value = response.data.meta.total;
             });
-    }
+    };
 
     function changePage(newPage: number) {
         page.value = newPage;
@@ -101,7 +101,7 @@
                 <template #prefix> <fa-icon :icon="['far', 'search']" /> </template>
             </n-input>
         </div>
-        <n-button type="primary" @click="openUserSlideOver">Create user</n-button>
+        <n-button type="primary" @click="openUserSlideOver">Create User</n-button>
     </div>
     <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">
         <li v-for="user in users" :key="user.id" class="flex items-center justify-between gap-x-6 px-4 py-5">

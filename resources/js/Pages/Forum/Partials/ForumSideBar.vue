@@ -139,7 +139,11 @@
         </template>
         <template v-else>
             <n-button type="primary" class="w-full" :size="'large'" @click="openPostForm()">Reply to Thread</n-button>
-            <n-button class="group w-full" :size="'large'" @click="approve()" v-if="!thread?.published_at">
+            <n-button
+                class="group w-full"
+                :size="'large'"
+                @click="approve()"
+                v-if="!thread?.published_at && $can('publish threads')">
                 Approve Thread
             </n-button>
             <n-button class="group w-full" :size="'large'" @click="follow()" v-if="!thread?.isFollowing">

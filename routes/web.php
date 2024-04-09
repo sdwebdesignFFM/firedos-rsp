@@ -31,6 +31,7 @@ use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ForumThreadSolutionController;
+use App\Http\Controllers\GroupController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PublishedForumThreadController;
 use App\Http\Controllers\StickyNoteCommentController;
@@ -186,6 +187,14 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::post('/users/{user}/reset-password', ResetPasswordController::class)
         ->name('users.reset-password');
 
+    // Groups
+    Route::post('/groups', [GroupController::class, 'store'])
+        ->name('groups.store');
+    Route::put('/groups/{group}', [GroupController::class, 'update'])
+        ->name('groups.update');
+    Route::delete('/groups/{group}', [GroupController::class, 'destroy'])
+        ->name('groups.destroy');
+
     // User Settings
     Route::post('/user-settings', [UserSettingController::class, 'store'])
         ->name('user-settings.store');
@@ -241,6 +250,7 @@ Route::middleware(['auth', 'password.check'])->group(function () {
         ->name('organizations.store');
 });
 
+// Signed Routes
 Route::middleware(['signed'])->group(function () {
     // Invitation Acceptance / Decline
     Route::get('invitations/{invitation}/accept', InvitationController::class)
