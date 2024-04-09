@@ -4,6 +4,7 @@
     import { Head } from '@inertiajs/vue3';
     import { NTabs, NTabPane, TabsInst } from 'naive-ui';
     import UserList from './Partials/UserList.vue';
+    import GroupList from './Partials/GroupList.vue';
     import { onMounted, ref, nextTick } from 'vue';
     import NewsList from './Partials/NewsList.vue';
     import OrganizationList from './Partials/OrganizationList.vue';
@@ -11,10 +12,9 @@
     const navigation = [
         { label: 'Organizations', key: 'organizations', component: OrganizationList },
         { label: 'Users', key: 'users', component: UserList },
+        { label: 'Groups', key: 'groups', component: GroupList },
         { label: 'News & Post-its', key: 'news', component: NewsList },
         { label: 'Calendars', key: 'calendars', component: CalendarList },
-        // { label: 'Teams', key: 'teams' },
-        // { label: 'Integrations', key: 'integrations' },
     ];
 
     const tabsInstRef = ref<TabsInst | null>(null);
