@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { Link } from '@inertiajs/vue3';
     import { ForumThread } from '../../../types/forum-thread';
-    import { NTooltip } from 'naive-ui';
+    import { NTooltip, NTag } from 'naive-ui';
     import ThreadMeta from './ThreadMeta.vue';
     import { useDiffForHumans } from '../../../Composables/useDiffForHumans';
     import Avatar from '../../../Components/Avatar.vue';
@@ -21,10 +21,15 @@
                 <Avatar class="mr-5" :size="56" :user="thread.user" />
                 <div class="flex flex-1 flex-col">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-xl font-semibold hover:underline">
-                            <small v-if="thread.pinned_at">[Pinned] </small>
-                            {{ thread.title }}
-                        </h3>
+                        <div class="flex items-center">
+                            <h3 class="text-xl font-semibold hover:underline">
+                                <small class="mr-1.5" v-if="thread.pinned_at">[Pinned] </small>
+                                {{ thread.title }}
+                            </h3>
+                            <n-tag class="ml-2" v-if="!thread.published_at" type="error" size="small"
+                                >Waiting for approval</n-tag
+                            >
+                        </div>
                         <ThreadMeta :thread="thread" />
                     </div>
                     <p class="mt-3 line-clamp-2 text-sm">{{ thread.strippedBody }}</p>

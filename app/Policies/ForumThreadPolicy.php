@@ -82,4 +82,11 @@ class ForumThreadPolicy
             ? Response::allow()
             : Response::deny('You do not own this thread.');
     }
+
+    public function publish(User $user, ForumThread $forumThread): Response
+    {
+        return $user->hasRole('admin')
+            ? Response::allow()
+            : Response::deny('You do not have permission to publish threads.');
+    }
 }

@@ -11,6 +11,7 @@
     import { ForumCategory } from '../../types/forum-category';
     import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
     import { BackendResource } from '../../types/backend-resource';
+    import { NTag } from 'naive-ui';
 
     const props = defineProps<{
         thread: BackendResource<ForumThread>;
@@ -34,6 +35,9 @@
                 <ForumSideBar :thread="thread.data" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">
+                <div class="mb-2 flex justify-end" v-if="!thread.data?.published_at">
+                    <n-tag class="mt-2" type="error" size="small">Waiting for approval</n-tag>
+                </div>
                 <div
                     class="relative mb-3 ml-14 flex items-center justify-between rounded border border-gray-200/70 bg-white py-3 pl-5 pr-6 before:absolute before:-left-8 before:top-1/2 before:block before:h-[26px] before:w-6 before:border-[3px] before:border-b-0 before:border-r-0">
                     <div class="hidden items-center gap-x-1 lg:flex">

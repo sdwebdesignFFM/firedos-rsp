@@ -34,6 +34,7 @@ class ForumThreadResource extends JsonResource
             'is_solved_at' => $this->is_solved_at,
             'solution_id' => $this->solution_id,
             'pinned_at' => $this->pinned_at,
+            'published_at' => $this->published_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

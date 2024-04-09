@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { NButton, useMessage } from 'naive-ui';
+    import { NButton, useDialog, useMessage } from 'naive-ui';
     import { ForumThread } from '../../../types/forum-thread';
     import { inject, onMounted, ref } from 'vue';
     import { router } from '@inertiajs/vue3';
@@ -12,6 +12,7 @@
     const openPostForm: any = inject('openPostForm', null);
     const activeFilter = ref<string | null>(null);
     const message = useMessage();
+    const dialog = useDialog();
     const filters: { value: string | null; label: string | null }[] = [
         {
             value: 'all',
@@ -105,6 +106,30 @@
             },
         });
     }
+
+    const approve = () => {
+        dialog.warning({
+            title: 'Approve Thread?',
+            transformOrigin: 'center',
+            content: 'Are you sure you want to approve this thread?',
+            positiveText: 'Approve',
+            positiveButtonProps: { type: 'primary', size: 'medium' },
+            negativeText: 'Cancel',
+            negativeButtonProps: { type: 'tertiary', size: 'medium' },
+            onPositiveClick: () => {
+                router.patch(
+                    route('threads.publish', props.thread?.id),
+                    {},
+                    {
+                        preserveScroll: true,
+                        onSuccess: () => {
+                            message.success('Thread approved successfully.');
+                        },
+                    }
+                );
+            },
+        });
+    };
 </script>
 
 <template>
@@ -114,6 +139,9 @@
         </template>
         <template v-else>
             <n-button type="primary" class="w-full" :size="'large'" @click="openPostForm()">Reply to Thread</n-button>
+            <n-button class="group w-full" :size="'large'" @click="approve()" v-if="!thread?.published_at">
+                Approve Thread
+            </n-button>
             <n-button class="group w-full" :size="'large'" @click="follow()" v-if="!thread?.isFollowing">
                 <fa-icon :icon="['far', 'heart']" class="mr-2 group-hover:hidden" />
                 <fa-icon :icon="['fas', 'heart']" class="mr-2 hidden group-hover:flex" />

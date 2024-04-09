@@ -82,3 +82,24 @@ it('can be unpinned', function () {
     $thread->unpin();
     expect($thread->pinned_at)->toBeNull();
 });
+
+it('can be published', function () {
+    $thread = ForumThread::factory()
+        ->forUser()
+        ->create();
+
+    $thread->publish();
+
+    expect($thread->published_at)->not->toBeNull();
+});
+
+it('can be unpublished', function () {
+    $thread = ForumThread::factory()
+        ->forUser()
+        ->published()
+        ->create();
+
+    $thread->unpublish();
+
+    expect($thread->published_at)->toBeNull();
+});
