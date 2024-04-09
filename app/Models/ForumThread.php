@@ -29,11 +29,13 @@ class ForumThread extends Model implements HasMedia
         'is_solved_at',
         'pinned_at',
         'solution_id',
+        'published_at'
     ];
 
     protected $casts = [
         'is_solved_at' => 'datetime',
         'pinned_at' => 'datetime',
+        'published_at' => 'datetime',
     ];
 
     public function category(): BelongsTo
@@ -134,5 +136,29 @@ class ForumThread extends Model implements HasMedia
     public function scopeUnsolved(Builder $query)
     {
         $query->whereNull('solution_id');
+    }
+
+    public function scopePublished(Builder $query)
+    {
+        if (auth()->user()->hasPermissionTo('publish threads')) {
+            return $query;
+        }
+
+        return $query->whereNotNull('published_at')
+            ->orWhere('user_id', auth()->id());
+    }
+
+    public function publish()
+    {
+        $this->update([
+            'published_at' => now(),
+        ]);
+    }
+
+    public function unpublish()
+    {
+        $this->update([
+            'published_at' => null,
+        ]);
     }
 }

@@ -25,4 +25,11 @@ class ForumThreadFactory extends Factory
             'forum_category_id' => ForumCategory::factory(),
         ];
     }
+
+    public function published(): self
+    {
+        return $this->state([
+            'published_at' => now(),
+        ]);
+    }
 }

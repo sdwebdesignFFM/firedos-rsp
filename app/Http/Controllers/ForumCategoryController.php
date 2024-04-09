@@ -24,6 +24,7 @@ class ForumCategoryController extends Controller
             'threads' => ForumThreadResource::collection(
                 ForumThread::with(['category', 'user', 'latestPost.user'])
                     ->where('forum_category_id', $forumCategory->id)
+                    ->published()
                     ->withCount('posts')
                     ->latest()
                     ->paginate()

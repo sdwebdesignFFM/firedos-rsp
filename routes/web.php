@@ -32,6 +32,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PublishedForumThreadController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -95,6 +96,9 @@ Route::middleware(['auth', 'password.check'])->group(function () {
         ->name('threads.update');
     Route::delete('/forum/{forumThread}', [ForumThreadController::class, 'destroy'])
         ->name('threads.destroy');
+
+    Route::patch('/forum/{forumThread}/publish', PublishedForumThreadController::class)
+        ->name('threads.publish');
 
     Route::post('/forum/{forumThread}/solution', ForumThreadSolutionController::class)
         ->name('threads.solution.store');

@@ -7,7 +7,9 @@ use Inertia\Testing\AssertableInertia;
 
 it('should list all forum threads', function () {
     $user = User::factory()->create();
-    $threads = ForumThread::factory()->count(3)->create();
+    $threads = ForumThread::factory()->count(3)->create([
+        'published_at' => now(),
+    ]);
 
     $this->actingAs($user)
         ->get(route('threads.index'))

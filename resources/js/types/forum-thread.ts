@@ -20,6 +20,7 @@ export interface ForumThread {
     solution_id?: number;
     pinned_at: string;
     view_count: number;
+    published_at: string | null;
     created_at: string;
     updated_at: string;
 }

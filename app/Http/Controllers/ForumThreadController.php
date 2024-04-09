@@ -33,6 +33,7 @@ class ForumThreadController extends Controller
                 AllowedFilter::scope('solved'),
                 AllowedFilter::scope('unsolved'),
             ])->with(['category', 'user', 'latestPost.user'])
+            ->published()
             ->withCount('posts')
             ->orderBy('pinned_at', 'desc')
             ->latest()
