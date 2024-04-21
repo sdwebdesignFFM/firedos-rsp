@@ -12,7 +12,7 @@ it('should store a file for a rootFolder', function () {
 
     $this->actingAs($fileOwner)
         ->post(route('files.store'), [
-            'file' => UploadedFile::fake()->create('test.pdf', 1024, 'application/pdf'),
+            'files' => [UploadedFile::fake()->create('test.pdf', 1024, 'application/pdf')],
         ])
         ->assertRedirect();
 

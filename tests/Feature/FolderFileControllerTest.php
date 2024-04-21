@@ -15,7 +15,7 @@ it('should store a file for a subFolder', function () {
 
     $this->actingAs($folderOwner)
         ->post(route('folders.files.store', $subFolder), [
-            'file' => UploadedFile::fake()->create('test.pdf', 1024, 'application/pdf'),
+            'files' => [UploadedFile::fake()->create('test.pdf', 1024, 'application/pdf')],
         ])
         ->assertRedirect();
 
