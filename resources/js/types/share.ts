@@ -1,5 +1,6 @@
 import { User } from './User';
 import { ExternalUser } from './external-user';
+import { Group } from './group';
 
 export type SharePermission = 'read' | 'write' | 'delete';
 
@@ -11,7 +12,7 @@ export interface Share {
     shared_with_id?: number;
     shared_with_user?: User;
     group_id?: number;
-    group?: any;
+    shared_with_group?: Group;
     external_user_id?: number;
     shared_with_external_user?: ExternalUser;
     permission: SharePermission;

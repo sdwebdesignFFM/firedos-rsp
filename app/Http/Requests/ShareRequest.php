@@ -24,18 +24,18 @@ class ShareRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'shareWithUsers' => 'nullable|array',
-            'shareWithUsers.*.internal_user_id' => [
-                'nullable', 'exists:users,id', 'required_without:shareWithUsers.*.external_email'
+            'userShares' => 'nullable|array',
+            'userShares.*.internal_user_id' => [
+                'nullable', 'exists:users,id', 'required_without:userShares.*.external_email'
             ],
-            'shareWithUsers.*.external_email' => [
-                'nullable', 'email', 'required_without:shareWithUsers.*.internal_user_id'
+            'userShares.*.external_email' => [
+                'nullable', 'email', 'required_without:userShares.*.internal_user_id'
             ],
-            'shareWithUsers.*.permission' => ['required', new Enum(SharePermissionType::class)],
+            'userShares.*.permission' => ['required', new Enum(SharePermissionType::class)],
 
-            'shareWithGroups' => 'nullable|array',
-            'shareWithGroups.*.group_id' => ['exists:groups,id', 'required'],
-            'shareWithGroups.*.permission' => ['required', new Enum(SharePermissionType::class)],
+            'groupShares' => 'nullable|array',
+            'groupShares.*.group_id' => ['exists:groups,id', 'required'],
+            'groupShares.*.permission' => ['required', new Enum(SharePermissionType::class)],
 
             'message' => 'nullable|string',
         ];

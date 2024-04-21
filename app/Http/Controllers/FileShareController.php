@@ -17,8 +17,8 @@ class FileShareController extends Controller
 
         CreateOrUpdateShares::run(
             shareable: $file,
-            users: $request->safe()->shareWithUsers ?? [],
-            groups: $request->safe()->shareWithGroups ?? [],
+            userShares: $request->safe()->userShares ?? [],
+            groupShares: $request->safe()->groupShares ?? [],
             message: $request->safe()?->message ?? null,
         );
 

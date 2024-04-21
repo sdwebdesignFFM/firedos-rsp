@@ -2,19 +2,27 @@
 
 use App\Models\Enums\SharePermissionType;
 use App\Models\Folder;
+use App\Models\Group;
 use App\Models\User;
 
 it('should create a share for a folder', function () {
     $user = User::factory()->create();
+    $group = Group::factory()->create();
     $anotherUser = User::factory()->create();
     $sharedSubFolder = Folder::factory()->create([
         'parent_id' => $user->getRootFolder()->id,
     ]);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => $anotherUser->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+        'groupShares' => [
+            [
+                'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],
@@ -28,16 +36,24 @@ it('should create a share for a folder', function () {
         ->post(route('folders.shares.upsert', $sharedSubFolder), $data)
         ->assertRedirect();
 
+    $this->assertDatabaseCount('shares', 2);
     $this->assertDatabaseHas('shares', [
         'shareable_id' => $sharedSubFolder->id,
         'shareable_type' => 'folder',
         'shared_with_id' => $anotherUser->id,
         'permission' => SharePermissionType::READ,
     ]);
+    $this->assertDatabaseHas('shares', [
+        'shareable_id' => $sharedSubFolder->id,
+        'shareable_type' => 'folder',
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::READ,
+    ]);
 });
 
 it('should update a share for a folder', function () {
     $user = User::factory()->create();
+    $group = Group::factory()->create();
     $sharedSubFolder = Folder::factory()->create([
         'parent_id' => $user->getRootFolder()->id,
     ]);
@@ -48,11 +64,22 @@ it('should update a share for a folder', function () {
         'shared_with_id' => $userToShareWith->id,
         'permission' => SharePermissionType::WRITE,
     ]);
+    $groupShare = $sharedSubFolder->shares()->create([
+        'owner_id' => $user->id,
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::WRITE,
+    ]);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => $userToShareWith->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+        'groupShares' => [
+            [
+                'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],
@@ -62,11 +89,17 @@ it('should update a share for a folder', function () {
         ->post(route('folders.shares.upsert', $sharedSubFolder), $data)
         ->assertRedirect();
 
-    $this->assertDatabaseCount('shares', 1);
+    $this->assertDatabaseCount('shares', 2);
     $this->assertDatabaseHas('shares', [
         'shareable_id' => $sharedSubFolder->id,
         'shareable_type' => 'folder',
         'shared_with_id' => $userToShareWith->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+    $this->assertDatabaseHas('shares', [
+        'shareable_id' => $sharedSubFolder->id,
+        'shareable_type' => 'folder',
+        'group_id' => $group->id,
         'permission' => SharePermissionType::READ,
     ]);
 });
@@ -87,7 +120,7 @@ it('should delete a share for a folder', function () {
     $this->assertDatabaseCount('shares', 1);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,

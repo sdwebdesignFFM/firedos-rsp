@@ -53,6 +53,7 @@ import {
     faHeart,
     faKey,
     faLongArrowAltRight,
+    faFileExcel,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -209,6 +210,7 @@ const icons = [
     falBoxesPacking,
     fasFaCircleNotch,
     fasUnlink,
+    faFileExcel,
 ];
 
 library.add(...icons);

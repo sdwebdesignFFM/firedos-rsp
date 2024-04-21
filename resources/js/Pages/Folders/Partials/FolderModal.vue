@@ -198,7 +198,7 @@
                             v-model="form.shareWithUsers"
                             bind-label="email"
                             bind-value="id"
-                            :items="users"
+                            :users="users"
                             @search="fetchUsers" />
 
                         <n-popselect

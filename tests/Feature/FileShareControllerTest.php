@@ -4,10 +4,12 @@ use App\Mail\FileSharedExternalMail;
 use App\Models\Enums\SharePermissionType;
 use App\Models\ExternalUser;
 use App\Models\File;
+use App\Models\Group;
 use Illuminate\Support\Facades\Mail;
 
 it('should create a share for a file', function () {
     $admin = createAdmin();
+    $group = Group::factory()->create();
     $anotherUser = createPartner();
     $sharedFile = File::factory()
         ->for($admin, 'owner')
@@ -16,9 +18,15 @@ it('should create a share for a file', function () {
         ]);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => $anotherUser->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+        'groupShares' => [
+            [
+                'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],
@@ -32,16 +40,24 @@ it('should create a share for a file', function () {
         ->post(route('files.shares.upsert', $sharedFile), $data)
         ->assertRedirect();
 
+    $this->assertDatabaseCount('shares', 2);
     $this->assertDatabaseHas('shares', [
         'shareable_id' => $sharedFile->id,
         'shareable_type' => 'file',
         'shared_with_id' => $anotherUser->id,
         'permission' => SharePermissionType::READ,
     ]);
+    $this->assertDatabaseHas('shares', [
+        'shareable_id' => $sharedFile->id,
+        'shareable_type' => 'file',
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::READ,
+    ]);
 });
 
 it('should update a share for a file', function () {
     $user = createAdmin();
+    $group = Group::factory()->create();
     $sharedFile = File::factory()
         ->for($user, 'owner')
         ->create([
@@ -54,11 +70,22 @@ it('should update a share for a file', function () {
         'shared_with_id' => $userToShareWith->id,
         'permission' => SharePermissionType::WRITE,
     ]);
+    $groupShare = $sharedFile->shares()->create([
+        'owner_id' => $user->id,
+        'group_id' => $group->id,
+        'permission' => SharePermissionType::WRITE,
+    ]);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => $userToShareWith->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+        'groupShares' => [
+            [
+                'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],
@@ -68,11 +95,17 @@ it('should update a share for a file', function () {
         ->post(route('files.shares.upsert', $sharedFile), $data)
         ->assertRedirect();
 
-    $this->assertDatabaseCount('shares', 1);
+    $this->assertDatabaseCount('shares', 2);
     $this->assertDatabaseHas('shares', [
         'shareable_id' => $sharedFile->id,
         'shareable_type' => 'file',
         'shared_with_id' => $userToShareWith->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+    $this->assertDatabaseHas('shares', [
+        'shareable_id' => $sharedFile->id,
+        'shareable_type' => 'file',
+        'group_id' => $group->id,
         'permission' => SharePermissionType::READ,
     ]);
 });
@@ -96,7 +129,7 @@ it('should delete a share for a file', function () {
     $this->assertDatabaseCount('shares', 1);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
@@ -137,7 +170,7 @@ it('should create a share for a file for an external user', function () {
         ]);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => null,
                 'external_email' => $externalUserMail,
@@ -198,7 +231,7 @@ it('should create a share for additional external users', function () {
     ]);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => null,
                 'external_email' => $externalUserMail,
@@ -243,7 +276,7 @@ it('should send an email to an external user when sharing a file', function () {
         ]);
 
     $data = [
-        'shareWithUsers' => [
+        'userShares' => [
             [
                 'internal_user_id' => null,
                 'external_email' => $externalUserMail,
