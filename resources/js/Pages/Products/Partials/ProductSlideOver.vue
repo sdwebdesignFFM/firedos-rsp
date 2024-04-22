@@ -301,7 +301,8 @@
                 attr-type="submit"
                 type="primary"
                 :disabled="form.processing"
-                :loading="form.processing">
+                :loading="form.processing"
+                v-if="hasLoadedERPProducts">
                 <span v-if="!isEditMode">Create</span>
                 <span v-else>Update</span>
             </n-button>

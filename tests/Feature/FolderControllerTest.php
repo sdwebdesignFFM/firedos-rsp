@@ -97,17 +97,18 @@ it('can create a new folder and share it with internal users and groups', functi
         ->post(route('folders.store'), [
             'name' => 'New Folder',
             'parentId' => $user->getRootFolder()->id,
-            'shareWithUsers' => [
+            'userShares' => [
                 [
-                    'id' => $anotherUser->id,
+                    'internal_user_id' => $anotherUser->id,
+                    'permission' => SharePermissionType::READ->value,
                 ]
             ],
-            'shareWithGroups' => [
+            'groupShares' => [
                 [
-                    'id' => $group->id,
+                    'group_id' => $group->id,
+                    'permission' => SharePermissionType::READ->value,
                 ]
             ],
-            'permission' => SharePermissionType::READ->value,
         ])
         ->assertRedirect();
 

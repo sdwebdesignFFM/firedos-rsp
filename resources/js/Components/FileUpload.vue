@@ -24,23 +24,31 @@
     const isDragging = ref(false);
     const input = ref<HTMLInputElement>();
     const form = useForm({
-        file: null as File | null,
+        files: null as File[] | null,
     });
 
     defineExpose({
         input,
     });
 
-    function onFileChange(event: any) {
+    const onFileChange = (event: any) => {
         const files = (event.target as HTMLInputElement).files as FileList;
-        setFile(files[0]);
-    }
+        // iterate over the files and add them to the form
+        for (let i = 0; i < files.length; i++) {
+            setFile(files[i]);
+        }
+    };
 
-    function setFile(file?: File) {
+    const setFile = (file?: File) => {
         if (!file) {
             return;
         }
-        form.file = file;
+
+        if (form.files === null) {
+            form.files = [];
+        }
+
+        form.files?.push(file);
         form.post(props.routeTo, {
             preserveScroll: true,
             onSuccess: () => {
@@ -51,7 +59,7 @@
                 showErrorDialog(err);
             },
         });
-    }
+    };
 
     function showErrorDialog(err: any) {
         dialog.error({
@@ -101,6 +109,7 @@
                             name="file-upload"
                             type="file"
                             class="sr-only"
+                            multiple
                             @input="onFileChange($event)" />
                         <!-- <p class="pl-1">
                             <span

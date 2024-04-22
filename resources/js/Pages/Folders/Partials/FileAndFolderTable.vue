@@ -146,7 +146,7 @@
 </script>
 
 <template>
-    <div class="mt-8 flow-root overflow-hidden">
+    <div class="mt-8 flow-root overflow-auto">
         <table class="w-full text-left">
             <thead class="bg-white">
                 <tr>

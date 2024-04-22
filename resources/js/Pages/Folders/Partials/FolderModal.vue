@@ -2,12 +2,13 @@
     import { useForm } from 'laravel-precognition-vue-inertia';
     import { ref } from 'vue';
     import { Folder } from '@/types/folder';
-    import { SharePermission } from '@/types/share';
+    import { Share, SharePermission } from '@/types/share';
     import { NModal, NInput, NButton, NPopselect, useMessage } from 'naive-ui';
-    import InputError from '../../../Components/InputError.vue';
-    import InputLabel from '../../../Components/InputLabel.vue';
-    import DynamicTags from '../../../Components/DynamicTags.vue';
-    import { User } from '../../../types/User';
+    import InputError from '@/Components/InputError.vue';
+    import InputLabel from '@/Components/InputLabel.vue';
+    import DynamicTags from '@/Components/DynamicTags.vue';
+    import { User } from '@/types/User';
+    import { Group } from '@/types/group';
 
     const props = defineProps<{
         folder?: Folder;
@@ -20,6 +21,7 @@
     const isEditMode = ref(false);
     const folderRef = ref<Folder | null>(null);
     const users = ref<User[]>([]);
+    const groups = ref<Group[]>([]);
     const permissionOptions = ref<{ value: string; label: string }[]>([
         { value: 'read', label: 'Read' },
         { value: 'write', label: 'Write' },
@@ -29,8 +31,8 @@
     const form = useForm('post', route('folders.store'), {
         name: '',
         parentId: null as number | null,
-        shareWithUsers: [] as string[],
-        shareWithGroups: [] as number[],
+        userShares: [] as Share[],
+        groupShares: [] as Share[],
         permission: 'read' as SharePermission,
         message: '',
     });
@@ -51,6 +53,19 @@
         if (props.folder) {
             form.parentId = props.folder.id;
         }
+        console.log(form.userShares, form.groupShares);
+
+        form.userShares = form.userShares.map((share: Share) => {
+            return {
+                internal_user_id: typeof share.shared_with_id === 'number' ? share.shared_with_id : null,
+                external_email: typeof share.shared_with_id === 'number' ? null : share.shared_with_id,
+                permission: form.permission,
+            };
+        });
+
+        form.groupShares = form.groupShares.map((share: Share) => {
+            return { group_id: share.group_id, permission: form.permission };
+        });
 
         form.submit({
             preserveScroll: true,
@@ -94,24 +109,50 @@
         showShareForm.value = false;
     }
 
-    const fetchUsers = window._.debounce((q = '') => {
+    const fetchUsersAndGroups = window._.debounce(async (q = '') => {
         if (q === '' || q.length < 2) {
-            return [];
-        } else {
-            window.axios
-                .get(route('users.search.index', { q }))
-                .then((response) => {
-                    users.value = response.data.data;
-                })
-                .catch((error) => {
-                    console.log(error);
-                });
+            users.value = [];
+            groups.value = [];
+            return;
         }
+        try {
+            const userPromise = fetchUsers(q);
+            const groupPromise = fetchGroups(q);
+
+            const [userResponse, groupResponse] = await Promise.all([userPromise, groupPromise]);
+
+            users.value = userResponse.data.data.filter((user: User) => {
+                return (
+                    !form.userShares.some((share: Share) => share.id === user.id) &&
+                    folderRef.value?.owner?.id !== user.id
+                );
+            });
+
+            groups.value = groupResponse.data.data.filter((group: Group) => {
+                return !form.groupShares.some((share: Share) => share.id === group.id);
+            });
+        } catch (error) {
+            console.error(error);
+            users.value = [];
+            groups.value = [];
+        }
+        window.axios
+            .get(route('users.search.index', { q }))
+            .then((response) => {
+                users.value = response.data.data;
+            })
+            .catch((error) => {
+                console.log(error);
+            });
     }, 300);
 
-    function fetchGroups() {
-        //
-    }
+    const fetchUsers = (q = '') => {
+        return window.axios.get(route('users.search.index', { q }));
+    };
+
+    const fetchGroups = (q = '') => {
+        return window.axios.get(route('groups.index', { q }));
+    };
 </script>
 
 <template>
@@ -195,11 +236,11 @@
                 <div class="flex flex-col">
                     <div class="flex items-center gap-x-3 border-b border-t border-gray-200 py-2">
                         <DynamicTags
-                            v-model="form.shareWithUsers"
-                            bind-label="email"
-                            bind-value="id"
-                            :items="users"
-                            @search="fetchUsers" />
+                            v-model:userShares="form.userShares"
+                            v-model:groupShares="form.groupShares"
+                            :users="users"
+                            :groups="groups"
+                            @search="fetchUsersAndGroups" />
 
                         <n-popselect
                             v-model:value="form.permission"

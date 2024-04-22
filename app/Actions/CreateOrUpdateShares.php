@@ -16,17 +16,17 @@ class CreateOrUpdateShares
 
     public function handle(
         Folder | File $shareable,
-        array $users,
-        array $groups,
+        array $userShares,
+        array $groupShares,
         ?string $message
     ): Collection {
         $shares = collect();
 
-        foreach ($users as $user) {
+        foreach ($userShares as $user) {
             $this->createUserShare($shareable, $user, $shares, $message);
         }
 
-        foreach ($groups as $group) {
+        foreach ($groupShares as $group) {
             $this->createGroupShare($shareable, $group, $shares);
         }
 

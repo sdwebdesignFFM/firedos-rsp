@@ -30,6 +30,7 @@ class ForumThreadController extends Controller
                 AllowedFilter::scope('most-liked'),
                 AllowedFilter::scope('no-replies'),
                 AllowedFilter::scope('participating'),
+                AllowedFilter::scope('unpublished'),
                 AllowedFilter::scope('solved'),
                 AllowedFilter::scope('unsolved'),
             ])->with(['category', 'user', 'latestPost.user'])

@@ -14,8 +14,8 @@ class FolderShareController extends Controller
 
         CreateOrUpdateShares::run(
             shareable: $folder,
-            users: $request->safe()->shareWithUsers ?? [],
-            groups: $request->safe()->shareWithGroups ?? [],
+            userShares: $request->safe()->userShares ?? [],
+            groupShares: $request->safe()->groupShares ?? [],
             message: $request->safe()?->message ?? null,
         );
 
