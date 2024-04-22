@@ -97,12 +97,13 @@
             return;
         }
 
-        if (currentIndex.value > -1 && currentIndex.value < filteredItems.value.length) {
-            selectItem(filteredItems.value[currentIndex.value]);
-            currentIndex.value = -1;
-        } else if (inputValue.value.trim()) {
-            selectItem({ id: inputValue.value, email: inputValue.value });
+        if (currentIndex.value < filteredItems.value.users.length) {
+            selectItem(filteredItems.value.users[currentIndex.value]);
+        } else {
+            selectItem(filteredItems.value.groups[currentIndex.value - filteredItems.value.users.length]);
         }
+
+        focusInput();
     };
 
     const selectItem = (item: User | Group | { id: string; email: string }): void => {
@@ -181,7 +182,7 @@
                     @keydown.down="incrementIndex"
                     @keydown.up="decrementIndex"
                     @keydown.backspace="onBackspace"
-                    @keydown.enter.prevent="selectItem(filteredItems.users.concat(filteredItems.groups)[currentIndex])"
+                    @keydown.enter.prevent="onEnter"
                     autocomplete="off"
                     aria-autocomplete="none"
                     :placeholder="
