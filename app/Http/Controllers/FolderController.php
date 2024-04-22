@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateOrUpdateShares;
 use App\Actions\DeleteFoldersRecursively;
 use App\Actions\GetAccessibleFiles;
 use App\Actions\GetAccessibleFolders;
@@ -39,11 +40,12 @@ class FolderController extends Controller
             'owner_id' => auth()->id(),
         ]);
 
-        if ($request->filled('shareWithUsers') || $request->filled('shareWithGroups')) {
-            $folder->share(
-                users: $request->safe()->shareWithUsers ?? [],
-                groups: $request->safe()->shareWithGroups ?? [],
-                permission: $request->safe()->permission ?? 'read'
+        if ($request->filled('userShares') || $request->filled('groupShares')) {
+            CreateOrUpdateShares::run(
+                shareable: $folder,
+                userShares: $request->safe()->userShares ?? [],
+                groupShares: $request->safe()->groupShares ?? [],
+                message: $request->safe()?->message ?? null,
             );
         }
 
@@ -86,9 +88,9 @@ class FolderController extends Controller
     public function destroy(Folder $folder)
     {
         $this->authorize('delete', $folder);
-
+        $parentFolder = $folder->parent;
         DeleteFoldersRecursively::run($folder);
 
-        return back();
+        return to_route('folders.show', $parentFolder);
     }
 }

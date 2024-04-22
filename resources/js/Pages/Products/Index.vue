@@ -75,7 +75,6 @@
             data: {
                 filter,
             },
-            preserveScroll: true,
             queryStringArrayFormat: undefined,
         });
     }

@@ -40,13 +40,20 @@ class FolderRequest extends FormRequest
                 new WritableParentFolderRule()
             ],
 
-            'shareWithUsers' => 'nullable|array',
-            'shareWithUsers.*.id' => 'exists:users,id',
+            'userShares' => 'nullable|array',
+            'userShares.*.internal_user_id' => [
+                'nullable', 'exists:users,id', 'required_without:userShares.*.external_email'
+            ],
+            'userShares.*.external_email' => [
+                'nullable', 'email', 'required_without:userShares.*.internal_user_id'
+            ],
+            'userShares.*.permission' => ['required', new Enum(SharePermissionType::class)],
 
-            'shareWithGroups' => 'nullable|array',
-            'shareWithGroups.*.id' => 'exists:groups,id',
+            'groupShares' => 'nullable|array',
+            'groupShares.*.group_id' => ['exists:groups,id', 'required'],
+            'groupShares.*.permission' => ['required', new Enum(SharePermissionType::class)],
 
-            'permission' => ['nullable', 'required_with:shareWithUsers,shareWithGroups', new Enum(SharePermissionType::class)],
+            'message' => 'nullable|string',
         ];
     }
 }
