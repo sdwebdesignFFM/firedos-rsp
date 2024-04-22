@@ -121,7 +121,7 @@
                                         <img
                                             :src="image?.original_url ?? '/img/FD_placeholder.png'"
                                             alt=""
-                                            class="h-full w-full object-cover object-center" />
+                                            class="h-full w-full object-contain object-center" />
                                     </span>
                                     <span
                                         :class="[
@@ -138,7 +138,8 @@
                                     <img
                                         :src="image?.original_url ?? '/img/FD_placeholder.png'"
                                         :alt="image?.original_url"
-                                        class="h-full w-full object-cover object-center sm:rounded-lg" />
+                                        class="h-full w-full object-center sm:rounded-lg"
+                                        :class="image?.original_url ? 'object-contain' : 'object-cover'" />
                                 </div>
                             </TabPanel>
                         </TabPanels>

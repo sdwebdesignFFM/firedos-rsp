@@ -16,7 +16,6 @@ class FolderFileController extends Controller
         collect($request->file('files'))
             ->each(fn ($file) => StoreFile::run($file, $folder));
 
-
         // $request->whenFilled('tags', fn ($tags) => AssignTagsToModel::run($tags, $file));
 
         return back();
