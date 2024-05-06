@@ -20,7 +20,7 @@ class UserController extends Controller
         ]);
 
         $results = QueryBuilder::for(User::class)
-            ->with('organization')
+            ->with(['organization', 'groups'])
             ->when($request->withUsedStorageVolume, function ($query) {
                 $query->with(['ownedFiles'])
                     ->withUsedStorageVolume();
@@ -55,6 +55,10 @@ class UserController extends Controller
 
         if ($request->filled('role')) {
             $user->syncRoles($request->safe()->role);
+        }
+
+        if ($request->filled('groupIds')) {
+            $user->groups()->sync($request->safe()->groupIds);
         }
 
         return back();

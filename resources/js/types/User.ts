@@ -1,3 +1,4 @@
+import { Group } from './group';
 import { LocaleType } from './locale-type';
 import { Media } from './media';
 import { Organization } from './organization';
@@ -8,6 +9,7 @@ export interface User {
     id: number;
     organization_id: number;
     organization?: Organization;
+    groups?: Group[];
     name: string;
     email: string;
     role: Role;

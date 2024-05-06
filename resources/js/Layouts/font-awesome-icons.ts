@@ -54,6 +54,7 @@ import {
     faKey,
     faLongArrowAltRight,
     faFileExcel,
+    faScreenUsers,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -108,6 +109,7 @@ import {
     faCircleNotch as fasFaCircleNotch,
     faLink as fasLink,
     faUnlink as fasUnlink,
+    faArrowRightArrowLeft as fasArrowRightArrowLeft,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -211,6 +213,8 @@ const icons = [
     fasFaCircleNotch,
     fasUnlink,
     faFileExcel,
+    fasArrowRightArrowLeft,
+    faScreenUsers,
 ];
 
 library.add(...icons);

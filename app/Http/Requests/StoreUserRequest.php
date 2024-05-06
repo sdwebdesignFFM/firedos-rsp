@@ -27,6 +27,8 @@ class StoreUserRequest extends FormRequest
             'name' => 'required|string',
             'email' => 'required|email|unique:users,email',
             'role' => ['required', new Enum(RoleType::class)],
+            'groupIds' => 'array|nullable',
+            'groupIds.*' => 'exists:groups,id',
             'organization_id' => 'nullable|required_if:role,partner|exists:organizations,id|prohibited_if:role,admin,staff',
         ];
     }

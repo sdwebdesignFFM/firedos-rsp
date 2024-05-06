@@ -16,4 +16,21 @@ enum LocaleType: string
 
         return array_map(fn ($case) => $case->value, $cases);
     }
+
+    // return value and label
+    public static function withLabels()
+    {
+        $cases = self::cases();
+
+        return array_map(fn ($case) => [
+            'value' => $case->value,
+            'label' => match ($case) {
+                self::EN => 'English',
+                self::DE => 'German',
+                self::FR => 'French',
+                self::ES => 'Spanish',
+                self::IT => 'Italian',
+            },
+        ], $cases);
+    }
 }

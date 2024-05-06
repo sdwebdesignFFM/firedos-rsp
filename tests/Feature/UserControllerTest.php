@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Group;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 
@@ -28,11 +29,13 @@ it('can create a user', function () {
     Mail::fake();
     $admin = createAdmin();
     $partner = createPartner();
+    $group = Group::factory()->create();
 
     $data = [
         'name' => 'John Doe',
         'email' => fake()->email,
         'organization_id' => null,
+        'groupIds' => [$group->id],
         'role' => 'admin',
     ];
 
@@ -50,6 +53,11 @@ it('can create a user', function () {
         'organization_id' => null,
     ]);
 
+    $this->assertDatabaseHas('group_user', [
+        'user_id' => User::where('email', $data['email'])->first()->id,
+        'group_id' => $group->id,
+    ]);
+
     expect(User::where('email', $data['email'])
         ->first()
         ->hasRole('admin'))
@@ -60,11 +68,13 @@ it('can update a user', function () {
     $admin = createAdmin();
     $partner = createPartner();
     $userToUpdate = createStaff();
+    $group = Group::factory()->create();
 
     $data = [
         'name' => 'John Doe',
         'email' => fake()->email,
         'organization_id' => null,
+        'groupIds' => [$group->id],
         'role' => 'admin',
     ];
 
@@ -80,6 +90,11 @@ it('can update a user', function () {
         'name' => $data['name'],
         'email' => $data['email'],
         'organization_id' => null,
+    ]);
+
+    $this->assertDatabaseHas('group_user', [
+        'user_id' => $userToUpdate->id,
+        'group_id' => $group->id,
     ]);
     expect($userToUpdate->fresh()->hasRole('admin'))->toBeTrue();
 });

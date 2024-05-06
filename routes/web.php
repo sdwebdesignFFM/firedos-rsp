@@ -31,6 +31,7 @@ use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ForumThreadSolutionController;
+use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PublishedForumThreadController;
@@ -248,6 +249,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Organizations
     Route::post('/organizations', [OrganizationController::class, 'store'])
         ->name('organizations.store');
+
+    // Glossaries
+    Route::post('/glossaries', [GlossaryController::class, 'store'])->name('glossaries.store');
+    Route::put('/glossaries/{glossary}', [GlossaryController::class, 'update'])->name('glossaries.update');
 });
 
 // Signed Routes
