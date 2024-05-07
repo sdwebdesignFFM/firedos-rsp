@@ -71,7 +71,7 @@ stages:
                 artifact: drop
               - bash: |
                   mkdir /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
-                  tar -xvkf /home/forge/normatecazagent/_work/1/drop/drop.tar -C /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
+                  tar -xvkf /home/forge/firedosazagent/_work/1/drop/drop.tar -C /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
 
                   rm -rf /home/forge/test-partnerinfo.firedos.de/current
 
