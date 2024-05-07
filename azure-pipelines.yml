@@ -1,85 +1,136 @@
 trigger:
-  branches:
-    include:
-    - develop
+- develop
 
 pool:
   vmImage: 'ubuntu-20.04'
 
-variables:
-  phpVersion: 8.2
-  composerVersion: 2.*
-  nodeVersion: 14.x
-  appName: 'Partner Information System'
 
-steps:
+stages:
+- stage: Build
+  jobs:
+    - job:
+      displayName: Build the application
+      steps:
+      - script: |
+          sudo systemctl start mysql
+        displayName: 'Init MySQL'
 
-- script: |
-    sudo systemctl start mysql
-  displayName: 'Init MySQL'
+      - task: MysqlDeploymentOnMachineGroup@1
+        inputs:
+          TaskNameSelector: 'InlineSqlTask'
+          SqlInline: 'CREATE DATABASE IF NOT EXISTS `firedoserptesting`; CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
+          DatabaseName: 'firedostesting'
+          SqlUsername: 'root'
+          SqlPassword: 'root'
+        displayName: Create Testing Database
 
-- task: MysqlDeploymentOnMachineGroup@1
-  inputs:
-    TaskNameSelector: 'InlineSqlTask'
-    SqlInline: 'CREATE DATABASE IF NOT EXISTS `firedoserptesting`; CREATE USER ''firedos''@''localhost'' IDENTIFIED BY ''$(DB_PASSWORD)''; GRANT ALL PRIVILEGES ON *.* TO ''firedos''@''localhost'' WITH GRANT OPTION;'
-    DatabaseName: 'firedostesting'
-    SqlUsername: 'root'
-    SqlPassword: 'root'
-  displayName: Create Testing Database
+      - script: |
+          composer install --optimize-autoloader
+          cp .env.example .env
+          php artisan key:generate
+        displayName: 'composer install'
+      
+      - script: touch .npmrc && echo "@fortawesome:registry=https://npm.fontawesome.com/" >> .npmrc && echo "//npm.fontawesome.com/:_authToken=$(FONTAWESOME)" >> .npmrc
+        displayName: 'Create .npmrc file'
 
-- script: |
-    sudo update-alternatives --set php /usr/bin/php$(phpVersion)
-    sudo update-alternatives --set phar /usr/bin/phar$(phpVersion)
-    sudo update-alternatives --set phpdbg /usr/bin/phpdbg$(phpVersion)
-    sudo update-alternatives --set php-cgi /usr/bin/php-cgi$(phpVersion)
-    sudo update-alternatives --set phar.phar /usr/bin/phar.phar$(phpVersion)
-    php -version
-  displayName: 'Use PHP version $(phpVersion)'
+      - script: |
+          npm install && npm run build
+        displayName: 'npm install and build'
 
-- script: composer install --no-interaction --prefer-dist
-  displayName: 'Composer install'
+      - script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test --parallel
+        retryCountOnTaskFailure: 3
+        displayName: 'Run testsuite'
 
-- script: cp .env.example .env
-  displayName: 'Copy .env.example to .env'
+      - task: CopyFiles@2
+        inputs:
+          SourceFolder: '$(Build.SourcesDirectory)'
+          Contents: '**'
+          TargetFolder: '$(Build.ArtifactStagingDirectory)'
 
-- script: php artisan key:generate
-  displayName: 'Generate application key'
+      - task: PublishBuildArtifacts@1
+        inputs:
+          PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+          ArtifactName: 'drop'
+          publishLocation: 'Container'
+          StoreAsTar: true
+- stage: Staging
+  dependsOn:
+    - Build
+  jobs:
+    - deployment:
+      displayName: Staging Deploy
+      environment:
+        name: Staging
+        resourceName: paulydev
+        resourceType: virtualMachine
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+              - download: current
+                artifact: drop
+              - bash: |
+                  mkdir /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
+                  tar -xvkf /home/forge/normatecazagent/_work/1/drop/drop.tar -C /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
 
-- script: touch .npmrc && echo "@fortawesome:registry=https://npm.fontawesome.com/" >> .npmrc && echo "//npm.fontawesome.com/:_authToken=$(FONTAWESOME)" >> .npmrc
-  displayName: 'Create .npmrc file'
+                  rm -rf /home/forge/test-partnerinfo.firedos.de/current
 
-- script: npm ci
-  displayName: 'Install Node.js dependencies'
+                  ln -s /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId) /home/forge/test-partnerinfo.firedos.de/current
 
-- script: npm run build
-  displayName: 'Build front-end assets'
+                  rm /home/forge/test-partnerinfo.firedos.de/current/.env
+                  ln -s /home/forge/test-partnerinfo.firedos.de/.env /home/forge/test-partnerinfo.firedos.de/current/.env
 
-- script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test --parallel
-  retryCountOnTaskFailure: 3
-  displayName: 'Run testsuite'
+                  ( flock -w 10 9 || exit 1
+                      echo 'Restarting FPM...'; sudo -S service php8.2-fpm reload ) 9>/tmp/fpmlock
+                displayName: 'Link new release'
+              - bash: |
+                  php /home/forge/test-partnerinfo.firedos.de/current/artisan migrate --force
+                  php /home/forge/test-partnerinfo.firedos.de/current/artisan storage:link
+                  php /home/forge/test-partnerinfo.firedos.de/current/artisan queue:restart
 
-- script: php artisan config:cache
-  displayName: 'Cache configuration'
+                  cd /home/forge/test-partnerinfo.firedos.de/releases
+                  for folder in $(ls -1 | grep "^Release-" | sort -r | tail -n +4); do
+                      rm -rf $folder
+                  done
+                displayName: 'Migrate && Seed'
+- stage: Production
+  dependsOn:
+    - Build
+    - Staging
+  jobs:
+    - deployment:
+      displayName: Production Deploy
+      environment:
+        name: Production
+        resourceName: firedos-production
+        resourceType: virtualMachine
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+              - download: current
+                artifact: drop
+              - bash: |
+                  mkdir /home/forge/insight.firedos.com/releases/$(Build.BuildId)
+                  tar -xvkf /home/forge/azagent/_work/1/drop/drop.tar -C /home/forge/insight.firedos.com/releases/$(Build.BuildId)
 
-- script: php artisan route:cache
-  displayName: 'Cache routes'
+                  rm -rf /home/forge/insight.firedos.com/current
 
-- script: php artisan view:cache
-  displayName: 'Cache views'
+                  ln -s /home/forge/insight.firedos.com/releases/$(Build.BuildId) /home/forge/insight.firedos.com/current
 
-- script: php artisan storage:link
-  displayName: 'Create storage symlink'
+                  rm /home/forge/insight.firedos.com/current/.env
+                  ln -s /home/forge/insight.firedos.com/.env /home/forge/insight.firedos.com/current/.env
 
-- task: ArchiveFiles@2
-  inputs:
-    rootFolderOrFile: '$(Build.SourcesDirectory)'
-    includeRootFolder: false
-    archiveType: 'zip'
-    archiveFile: '$(Build.ArtifactStagingDirectory)/$(appName).zip'
-    replaceExistingArchive: true
+                  ( flock -w 10 9 || exit 1
+                      echo 'Restarting FPM...'; sudo -S service php8.3-fpm reload ) 9>/tmp/fpmlock
+                displayName: 'Link new release'
+              - bash: |
+                  php /home/forge/insight.firedos.com/current/artisan migrate --force
+                  php /home/forge/insight.firedos.com/current/artisan storage:link
+                  php /home/forge/insight.firedos.com/current/artisan queue:restart
 
-- task: PublishBuildArtifacts@1
-  inputs:
-    pathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    artifactName: 'drop'
-    publishLocation: 'Container'
+                  cd /home/forge/insight.firedos.com/releases
+                  for folder in $(ls -1 | grep "^Release-" | sort -r | tail -n +4); do
+                      rm -rf $folder
+                  done
+                displayName: 'Migrate && Seed'
