@@ -38,6 +38,7 @@ use App\Http\Controllers\PublishedForumThreadController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
+use App\Http\Controllers\TradeShowRequestController;
 use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
@@ -253,6 +254,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Glossaries
     Route::post('/glossaries', [GlossaryController::class, 'store'])->name('glossaries.store');
     Route::put('/glossaries/{glossary}', [GlossaryController::class, 'update'])->name('glossaries.update');
+
+    // TradeShowRequest
+    Route::get('/trade-show-request', [TradeShowRequestController::class, 'create'])
+        ->name('trade-show-request.create');
 });
 
 // Signed Routes
