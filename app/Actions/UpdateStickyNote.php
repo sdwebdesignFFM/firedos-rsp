@@ -34,6 +34,6 @@ class UpdateStickyNote
         }
 
         $stickyNote->addMediaFromRequest('image')
-            ->toMediaCollection('sticky-note-images');
+            ->toMediaCollection('sticky-note-images', 'do_public');
     }
 }
