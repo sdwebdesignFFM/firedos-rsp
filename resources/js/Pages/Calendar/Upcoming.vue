@@ -41,7 +41,19 @@
 
         for (let i = 0; i < 42; i++) {
             const dayEvents =
-                props.monthlyEvents?.filter((event) => dayjs(event.starts_at).isSame(cursor, 'day')) ?? [];
+                props.monthlyEvents.filter((event) => {
+                    const dates = [];
+                    const startDate = dayjs(event.starts_at);
+                    const endDate = dayjs(event.ends_at);
+
+                    let currentDate = startDate.clone();
+                    while (currentDate.isBefore(endDate) || currentDate.isSame(endDate, 'day')) {
+                        dates.push(currentDate);
+                        currentDate = currentDate.add(1, 'day');
+                    }
+
+                    return dates.some((date) => date.isSame(cursor, 'day'));
+                }) ?? [];
 
             days.value.push({
                 date: cursor,
