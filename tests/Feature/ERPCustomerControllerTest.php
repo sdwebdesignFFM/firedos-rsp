@@ -26,7 +26,6 @@ it('should flag customers as is_active which do have an organizations account', 
     $organization = Organization::factory()->create([
         'erp_id' => $erpCustomer->CUSTOMER,
     ]);
-
     $otherErpCustomers = ERPCustomer::factory(5)->create();
 
     $admin = createAdmin();
