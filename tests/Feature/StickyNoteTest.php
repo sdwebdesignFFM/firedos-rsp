@@ -5,7 +5,6 @@ use App\Models\Comment;
 use App\Models\StickyNote;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 it('has media', function () {
@@ -14,7 +13,6 @@ it('has media', function () {
         ->forUser()
         ->create();
 
-    Storage::fake('public');
     $image = UploadedFile::fake()->image('image.jpg');
     $stickyNote->addMedia($image)->toMediaCollection('images');
     expect($stickyNote->getFirstMedia('images'))->not()->toBeNull();

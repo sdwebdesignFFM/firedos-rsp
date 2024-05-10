@@ -34,6 +34,6 @@ class CreateStickyNote
     private function appendImage(StickyNote $stickyNote): void
     {
         $stickyNote->addMediaFromRequest('image')
-            ->toMediaCollection('sticky-note-images');
+            ->toMediaCollection('sticky-note-images', 'do_public');
     }
 }

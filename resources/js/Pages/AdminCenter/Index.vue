@@ -8,6 +8,7 @@
     import { onMounted, ref, nextTick } from 'vue';
     import NewsList from './Partials/NewsList.vue';
     import OrganizationList from './Partials/OrganizationList.vue';
+    import GlossaryList from './Partials/GlossaryList.vue';
 
     const navigation = [
         { label: 'Organizations', key: 'organizations', component: OrganizationList },
@@ -15,6 +16,7 @@
         { label: 'Groups', key: 'groups', component: GroupList },
         { label: 'News & Post-its', key: 'news', component: NewsList },
         { label: 'Calendars', key: 'calendars', component: CalendarList },
+        { label: 'Glossaries', key: 'glossaries', component: GlossaryList },
     ];
 
     const tabsInstRef = ref<TabsInst | null>(null);

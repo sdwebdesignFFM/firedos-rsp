@@ -5,7 +5,10 @@ use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\ERPProductController;
+use App\Http\Controllers\GlossaryController;
+use App\Http\Controllers\GlossaryEntryController;
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\TemporaryMediaController;
@@ -31,6 +34,9 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store'])->name('conversationMessages.store');
     Route::put('/conversations/{conversation}/messages/{message}', [MessageController::class, 'update'])->name('conversationMessages.update');
     Route::get('/conversations/{conversation}/messages/{message}', [MessageController::class, 'show'])->name('conversationMessages.show');
+
+    // Locale
+    Route::get('/locales', LocaleController::class)->name('locales.index');
 
     // Users
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
@@ -64,4 +70,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         ->name('calendars.events.update');
     Route::delete('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'destroy'])
         ->name('calendars.events.destroy');
+
+    // Glossaries
+    Route::get('/glossaries', [GlossaryController::class, 'index'])->name('glossaries.index');
+    Route::get('/glossaries/{glossary}', [GlossaryController::class, 'show'])->name('glossaries.show');
 });

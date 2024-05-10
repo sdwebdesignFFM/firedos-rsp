@@ -8,6 +8,7 @@ use DeepL\TextResult;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -20,6 +21,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        Storage::fake('do_public');
         $this->mockDeepLTranslations();
         $this->setUpRoles();
     }

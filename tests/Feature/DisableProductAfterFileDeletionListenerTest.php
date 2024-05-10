@@ -2,6 +2,7 @@
 
 use App\Models\File;
 use App\Models\Product;
+use Illuminate\Support\Facades\Storage;
 
 it('should set the product to unpublished after a file is deleted', function () {
     $product = Product::factory()->create([
@@ -9,6 +10,7 @@ it('should set the product to unpublished after a file is deleted', function () 
         'published_at' => now(),
     ]);
 
+    Storage::fake('do');
     $product->file->delete();
 
     $product->refresh();

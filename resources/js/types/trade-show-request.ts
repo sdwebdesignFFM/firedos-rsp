@@ -1,0 +1,31 @@
+export interface TradeShowRequest {
+    id?: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+    trade_show_name: string;
+    location: string;
+    starts_at: string;
+    ends_at: string;
+    exhibits_details: string;
+    tools_needed: string;
+    shipping_method: string;
+    banner_type: string;
+    banner_quantity: number;
+    rollup_type: string;
+    rollup_quantity: number;
+    brochure_type: string;
+    brochure_quantity: number;
+    flyer_type: string;
+    flyer_quantity: number;
+    giveaway_type: string;
+    giveaway_quantity: number;
+    documentation_stand_type: string;
+    documentation_stand_quantity: number;
+    brochure_stand_needed: boolean;
+    table_cloths_needed: number;
+    additional_equipment: string;
+    exhibitor_pass_names: string[];
+    parking_tickets_quantity: number;
+    created_at?: string;
+}

@@ -7,7 +7,7 @@ use App\Events\MessageSent;
 use App\Models\Message;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 
-class MessageObserver implements ShouldHandleEventsAfterCommit
+class MessageObserver
 {
     /**
      * Handle the Message "created" event.

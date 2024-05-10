@@ -23,6 +23,7 @@ class CreateUser
             'password' => bcrypt($temporaryPassword),
         ]);
 
+        $user->groups()->sync($data['groupIds'] ?? []);
         $user->assignRole($data['role']);
 
         Mail::to($user)->send(new NewUserWelcomeMail($user, $temporaryPassword));

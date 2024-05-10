@@ -111,6 +111,14 @@
                 <fa-icon :icon="['far', 'location-dot']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
                 {{ event.location }}
             </div>
+            <div class="mt-4 flex items-start" v-if="event.location">
+                <fa-icon :icon="['far', 'screen-users']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
+                <ul class="flex flex-wrap items-center gap-2">
+                    <li v-for="invitee of event.invitees">
+                        {{ invitee.name }} <span class="italic" v-if="invitee.email">({{ invitee.email }})</span>
+                    </li>
+                </ul>
+            </div>
         </div>
     </n-popover>
 </template>

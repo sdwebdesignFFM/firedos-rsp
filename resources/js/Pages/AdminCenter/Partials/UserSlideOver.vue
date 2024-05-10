@@ -14,6 +14,7 @@
     const isEditMode = ref(false);
     const userRef = ref<User | null>(null);
     const dialog = useDialog();
+    const groups = ref<{ label: string; value: number }[]>([]);
     const roleOptions = ref<{ label: string; value: string }[]>([
         { label: 'Admin', value: 'admin' },
         { label: 'Staff', value: 'staff' },
@@ -21,20 +22,23 @@
     ]);
     const organizationOptions = ref<{ label: string; value: number }[]>([]);
 
-    const form = useForm<Partial<User>>({
+    const form = useForm<Partial<User> & { groupIds: number[] }>({
         id: undefined,
         name: '',
         email: '',
+        groupIds: [],
         organization_id: undefined,
         role: undefined,
     });
 
     function open(user?: User) {
+        fetchGroups();
         if (user) {
             form.id = user?.id;
             form.name = user?.name;
             form.email = user?.email;
             form.role = user?.role;
+            form.groupIds = user?.groups?.map((group) => group.id) ?? [];
             form.organization_id = user?.organization_id;
             userRef.value = user;
             isEditMode.value = true;
@@ -62,6 +66,10 @@
     }
 
     function submit() {
+        if (form.role !== 'partner' && form.organization_id) {
+            form.organization_id = undefined;
+        }
+
         if (!isEditMode.value) {
             create();
         } else {
@@ -113,6 +121,15 @@
         });
     }
 
+    const fetchGroups = () => {
+        window.axios.get(route('groups.index')).then((response) => {
+            groups.value = response.data.data.map((group: any) => ({
+                label: group.name,
+                value: group.id,
+            }));
+        });
+    };
+
     function reset() {
         form.reset();
         form.clearErrors();
@@ -163,6 +180,11 @@
             <div>
                 <InputLabel for="role" value="Role" />
                 <n-select :options="roleOptions" v-model:value="form.role" placeholder="Select Role..." required />
+                <InputError class="mt-1" :message="form.errors.role" />
+            </div>
+            <div>
+                <InputLabel for="groups" value="Groups" />
+                <n-select :options="groups" multiple v-model:value="form.groupIds" placeholder="Select Group..." />
                 <InputError class="mt-1" :message="form.errors.role" />
             </div>
             <div v-if="form.role === 'partner'">

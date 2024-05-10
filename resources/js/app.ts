@@ -9,6 +9,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy/dist/vue.m';
 import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
+import CountryFlag from 'vue-country-flag-next';
 
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -51,6 +52,7 @@ createInertiaApp({
             const { userPermissions } = usePermissions();
             return userPermissions.value.includes(permission);
         };
+        app.component('country-flag', CountryFlag);
 
         app.use(plugin).use(ZiggyVue, Ziggy).component('fa-icon', FontAwesomeIcon).mount(el);
     },

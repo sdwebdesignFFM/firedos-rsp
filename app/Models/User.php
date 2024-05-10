@@ -179,6 +179,7 @@ class User extends Authenticatable implements HasMedia
     {
         $this->addMediaCollection('avatar')
             ->singleFile()
+            ->useDisk('do_public')
             ->registerMediaConversions(function (Media $media = null) {
                 $this->addMediaConversion('thumb')
                     ->width(100)

@@ -42,7 +42,7 @@ it('can store a product', function () {
             ->toMediaCollection('image');
     });
 
-    Storage::fake();
+    Storage::fake('do_public');
     $data = [
         'erp_id' => ERPProduct::factory()->create()->MATERIAL,
         'name' => 'Test Product',
