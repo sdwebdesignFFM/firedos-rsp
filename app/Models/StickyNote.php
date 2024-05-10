@@ -99,6 +99,13 @@ class StickyNote extends Model implements HasMedia
         return Attribute::make(get: fn () => $this->getFirstMediaUrl());
     }
 
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('images')
+            ->useDisk('do_public')
+            ->singleFile();
+    }
+
     public function scopeNews(Builder $query)
     {
         $query->where('type', StickyNoteType::NEWS);

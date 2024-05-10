@@ -19,7 +19,7 @@ class TemporaryMediaController extends Controller
 
         if ($request->hasFile('image')) {
             $temp->addMediaFromRequest('image')
-                ->toMediaCollection('image', 'do_public');
+                ->toMediaCollection('image');
         }
 
         if ($request->hasFile('other_file')) {

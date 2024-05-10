@@ -15,4 +15,16 @@ class TemporaryMedia extends Model implements HasMedia
     protected $fillable = [
         'draft_id',
     ];
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('image')
+            ->useDisk('public');
+
+        $this->addMediaCollection('other_file')
+            ->useDisk('public');
+
+        $this->addMediaCollection('default')
+            ->useDisk('public');
+    }
 }

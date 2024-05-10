@@ -7,7 +7,6 @@ it('can upload an avatar', function () {
     $admin = createAdmin();
     $partner = createPartner();
 
-    Storage::fake();
     $this->actingAs($partner)
         ->post(route('user.avatar.store', $admin), [
             'avatar' => $file = UploadedFile::fake()->image('avatar.jpg'),
@@ -34,7 +33,6 @@ it('can update an avatar', function () {
         ->image('avatar.jpg'))
         ->toMediaCollection('avatar');
 
-    Storage::fake();
     $this->actingAs($partner)
         ->post(route('user.avatar.store', $admin), [
             'avatar' => $file = UploadedFile::fake()->image('avatar2.jpg'),
@@ -70,7 +68,6 @@ it('can delete an avatar', function () {
         ->image('avatar.jpg'))
         ->toMediaCollection('avatar');
 
-    Storage::fake();
     $this->actingAs($partner)
         ->delete(route('user.avatar.destroy', $admin))
         ->assertForbidden();
