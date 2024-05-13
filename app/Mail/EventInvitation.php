@@ -17,7 +17,7 @@ use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
 use Spatie\IcalendarGenerator\Enums\ParticipationStatus;
 
-class EventInvitation extends Mailable
+class EventInvitation extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 

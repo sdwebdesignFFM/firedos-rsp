@@ -47,7 +47,7 @@
                     const endDate = dayjs(event.ends_at);
 
                     let currentDate = startDate.clone();
-                    while (currentDate.isBefore(endDate) || currentDate.isSame(endDate, 'day')) {
+                    while (currentDate.isBefore(endDate)) {
                         dates.push(currentDate);
                         currentDate = currentDate.add(1, 'day');
                     }
@@ -91,10 +91,16 @@
 
     const handleSelect = (key: string, event: CalendarEvent) => {
         if (key === 'edit') {
-            // eventSlideOver.value?.open(event);
+            eventSlideOver.value?.open(event);
         } else if (key === 'delete') {
             //
         }
+    };
+
+    const refreshPage = () => {
+        router.visit(route('calendars.show', props.calendar.id), {
+            data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
+        });
     };
 </script>
 
@@ -248,7 +254,7 @@
                                 </div>
                             </dl>
                         </div>
-                        <!-- <div class="absolute right-4 hidden text-sm focus-within:flex group-hover:flex">
+                        <div class="absolute right-4 hidden text-sm focus-within:flex group-hover:flex">
                             <n-dropdown
                                 trigger="click"
                                 :show-arrow="true"
@@ -261,12 +267,17 @@
                                     <fa-icon :icon="['far', 'ellipsis']" class="text-gray-400" />
                                 </n-button>
                             </n-dropdown>
-                        </div> -->
+                        </div>
                     </li>
                     <li class="py-6 text-center italic" v-if="upcomingEvents.length === 0">No upcoming events.</li>
                 </ol>
             </div>
         </div>
     </div>
-    <event-slide-over ref="eventSlideOver" :calendar="calendar" :currentDate="new Date().toDateString()" />
+    <event-slide-over
+        ref="eventSlideOver"
+        :calendar="calendar"
+        :currentDate="new Date().toDateString()"
+        @created="refreshPage()"
+        @updated="refreshPage()" />
 </template>
