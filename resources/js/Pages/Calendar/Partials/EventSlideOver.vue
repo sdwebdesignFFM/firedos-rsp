@@ -165,6 +165,7 @@
                 });
                 reset();
                 message.success('Event created successfully');
+                emit('created');
             });
     }
 
@@ -186,6 +187,7 @@
                 });
                 reset();
                 message.success('Event updated successfully');
+                emit('updated');
             });
     }
 
