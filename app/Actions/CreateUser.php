@@ -40,6 +40,8 @@ class CreateUser
     {
         $organization = Organization::query()->firstWhere('name', 'FireDos');
 
+        throw_if(is_null($organization), \Exception::class, 'Organization "FireDos" not found.');
+
         $user->update([
             'organization_id' => $organization->id,
         ]);

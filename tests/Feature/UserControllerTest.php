@@ -2,6 +2,7 @@
 
 use App\Models\Group;
 use App\Models\User;
+use Database\Seeders\OrganizationSeeder;
 use Illuminate\Support\Facades\Mail;
 
 it('should list users', function () {
@@ -26,6 +27,8 @@ it('should list users', function () {
 });
 
 it('can create a user', function () {
+    $this->seed(OrganizationSeeder::class);
+
     Mail::fake();
     $admin = createAdmin();
     $partner = createPartner();
@@ -50,7 +53,6 @@ it('can create a user', function () {
     $this->assertDatabaseHas('users', [
         'name' => $data['name'],
         'email' => $data['email'],
-        'organization_id' => null,
     ]);
 
     $this->assertDatabaseHas('group_user', [
