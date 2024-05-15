@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import ApplicationLogo from '../Components/ApplicationLogo.vue';
-import ResponsiveNavLink from '../Components/ResponsiveNavLink.vue';
+    import { Link } from '@inertiajs/vue3';
+    import ApplicationLogo from '../Components/ApplicationLogo.vue';
+    import ResponsiveNavLink from '../Components/ResponsiveNavLink.vue';
 
-defineProps<{
-    open: boolean;
-}>();
+    defineProps<{
+        open: boolean;
+    }>();
 
-let emit = defineEmits(['update:open']);
+    let emit = defineEmits(['update:open']);
 </script>
 <template>
     <div v-if="open" class="relative z-50 lg:hidden" role="dialog" aria-modal="true">
@@ -56,20 +56,23 @@ let emit = defineEmits(['update:open']);
                 </div>
                 <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 pb-4 ring-1 ring-white/10">
                     <div class="flex h-24 shrink-0 items-center">
-                        <Link :href="route('dashboard')">
+                        <Link :href="route('boards.show', 1)">
                             <ApplicationLogo class="block h-10 w-auto fill-current text-gray-600"></ApplicationLogo>
                         </Link>
+                        <!-- <Link :href="route('dashboard')">
+                            <ApplicationLogo class="block h-10 w-auto fill-current text-gray-600"></ApplicationLogo>
+                        </Link> -->
                     </div>
                     <nav class="flex flex-1 flex-col">
                         <ul role="list" class="flex flex-1 flex-col gap-y-7">
                             <li>
                                 <ul role="list" class="-mx-2 space-y-1">
-                                    <ResponsiveNavLink
+                                    <!-- <ResponsiveNavLink
                                         :href="route('dashboard')"
                                         :icon="'fa-home'"
                                         :active="route().current('dashboard')">
                                         Dashboard
-                                    </ResponsiveNavLink>
+                                    </ResponsiveNavLink> -->
                                     <ResponsiveNavLink
                                         :href="route('boards.show', 1)"
                                         :icon="'fa-home'"

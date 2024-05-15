@@ -119,6 +119,8 @@
     };
 
     const refreshPage = () => {
+        console.log('Refreshing page');
+
         router.visit(route('calendars.show', props.calendar.id), {
             data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
         });
@@ -316,6 +318,6 @@
         ref="eventSlideOver"
         :calendar="calendar"
         :currentDate="new Date().toDateString()"
-        @created="refreshPage()"
-        @updated="refreshPage()" />
+        @createdd="refreshPage"
+        @updated="refreshPage" />
 </template>

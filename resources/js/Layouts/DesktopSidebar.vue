@@ -63,7 +63,10 @@
                         <span v-else>Collapse</span>
                     </div>
                 </n-tooltip>
-                <Link :href="route('dashboard')">
+                <!-- <Link :href="route('dashboard')">
+                    <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
+                </Link> -->
+                <Link :href="route('boards.show', 1)">
                     <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
                 </Link>
             </div>
@@ -72,13 +75,13 @@
                     <li>
                         <!-- Primary Navigation -->
                         <ul role="list" class="space-y-1" :class="hasSmallSidebar ? '' : '-mx-2'">
-                            <NavLink
+                            <!-- <NavLink
                                 :href="route('dashboard')"
                                 :icon="'fa-home'"
                                 :only-icon="hasSmallSidebar"
                                 :active="route().current('dashboard')">
                                 Dashboard
-                            </NavLink>
+                            </NavLink> -->
                             <NavLink
                                 :href="route('boards.show', 1)"
                                 :icon="'fa-thumbtack'"
