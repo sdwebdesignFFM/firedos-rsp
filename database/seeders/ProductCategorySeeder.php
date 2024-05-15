@@ -13,6 +13,8 @@ class ProductCategorySeeder extends Seeder
      */
     public function run(): void
     {
-        ProductCategory::factory()->count(10)->create();
+        if (app()->environment(['local'])) {
+            ProductCategory::factory()->count(10)->create();
+        }
     }
 }

@@ -16,7 +16,7 @@ class FolderSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = User::all();
+        // $users = User::all();
         // dd($users[0]->getRootFolder());
         // foreach ($users as $user) {
         //     $user->ownedFolders()->create([

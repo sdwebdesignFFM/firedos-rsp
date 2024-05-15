@@ -14,14 +14,16 @@ class CalendarSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = User::all();
+        if (app()->environment(['local'])) {
+            $users = User::all();
 
-        Calendar::factory(2)
-            ->has(CalendarEvent::factory()->recycle($users)->count(3), 'events')
-            ->sequence(
-                ['title' => 'Fairs'],
-                ['title' => 'Webinars/Trainings'],
-            )
-            ->create();
+            Calendar::factory(2)
+                ->has(CalendarEvent::factory()->recycle($users)->count(3), 'events')
+                ->sequence(
+                    ['title' => 'Fairs'],
+                    ['title' => 'Webinars/Trainings'],
+                )
+                ->create();
+        }
     }
 }

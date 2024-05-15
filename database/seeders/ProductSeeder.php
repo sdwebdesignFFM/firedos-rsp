@@ -14,10 +14,12 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
-        $products = Product::factory()->count(10)->create();
+        if (app()->environment(['local'])) {
+            $products = Product::factory()->count(10)->create();
 
-        $products->each(function (Product $product) {
-            $product->productCategories()->attach(ProductCategory::inRandomOrder()->first());
-        });
+            $products->each(function (Product $product) {
+                $product->productCategories()->attach(ProductCategory::inRandomOrder()->first());
+            });
+        }
     }
 }

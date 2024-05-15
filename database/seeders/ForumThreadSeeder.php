@@ -14,14 +14,16 @@ class ForumThreadSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = User::all();
-        ForumThread::factory()
-            ->recycle($users)
-            ->forCategory()
-            ->forUser()
-            ->hasPosts(3)
-            ->create([
-                'title' => 'First Thread',
-            ]);
+        if (app()->environment(['local'])) {
+            $users = User::all();
+            ForumThread::factory()
+                ->recycle($users)
+                ->forCategory()
+                ->forUser()
+                ->hasPosts(3)
+                ->create([
+                    'title' => 'First Thread',
+                ]);
+        }
     }
 }

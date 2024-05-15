@@ -16,18 +16,20 @@ class BoardSeeder extends Seeder
      */
     public function run(): void
     {
-        $board = Board::create([
+        $board = Board::updateOrCreate([
             'title' => 'Pinboard',
         ]);
 
-        $users = User::all();
+        if (app()->environment(['local'])) {
+            $users = User::all();
 
-        StickyNote::withoutEvents(function () use ($board, $users) {
-            StickyNote::factory()->count(50)->recycle($users)->create([
-                'board_id' => $board->id,
-                'type' => StickyNoteType::NOTE,
-                'color' => 'bg-white',
-            ]);
-        });
+            StickyNote::withoutEvents(function () use ($board, $users) {
+                StickyNote::factory()->count(50)->recycle($users)->create([
+                    'board_id' => $board->id,
+                    'type' => StickyNoteType::NOTE,
+                    'color' => 'bg-white',
+                ]);
+            });
+        }
     }
 }
