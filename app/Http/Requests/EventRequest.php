@@ -36,6 +36,8 @@ class EventRequest extends FormRequest
 
             'selectedParticipants' => ['nullable', 'array'],
             'selectedParticipants.*' => ['required', 'string', 'email'],
+            'selectedGroups' => ['nullable', 'array'],
+            'selectedGroups.*' => ['required', 'integer', 'exists:groups,id'],
         ];
     }
 }
