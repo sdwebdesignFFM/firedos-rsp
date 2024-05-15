@@ -33,6 +33,7 @@ class CalendarController extends Controller
             ->get();
 
         $upcomingEvents = $calendar->events()
+            ->with('invitees:name,email')
             ->where('user_id', $request->user()->id)
             ->whereDate('starts_at', '>', now())
             ->orderBy('starts_at')

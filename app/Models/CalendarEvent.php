@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Mail\EventInvitation;
 use App\Models\Enums\CalendarEventType;
 use App\Models\Enums\InviteeStatus;
+use App\Observers\CalendarEventObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
+#[ObservedBy(CalendarEventObserver::class)]
 class CalendarEvent extends Model
 {
     use HasFactory;
@@ -97,7 +100,7 @@ class CalendarEvent extends Model
         return $query->whereBetween('starts_at', [$start, $end]);
     }
 
-    public function invite(string $email)
+    public function invite(string $email): void
     {
         $invitee = Invitee::firstOrCreate(['email' => $email]);
 

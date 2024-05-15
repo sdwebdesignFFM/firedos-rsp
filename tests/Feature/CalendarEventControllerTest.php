@@ -1,9 +1,11 @@
 <?php
 
+use App\Mail\EventDeletionMail;
 use App\Mail\EventInvitation;
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use App\Models\Enums\CalendarEventType;
+use App\Models\Invitee;
 use App\Models\User;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
@@ -106,4 +108,26 @@ it('should delete an event for a calendar', function () {
     $this->assertDatabaseMissing('calendar_events', [
         'id' => $calendar->events->first()->id,
     ]);
+});
+
+it('should inform invitees if an event was deleted', function () {
+    $user = User::factory()->create();
+    $calendar = Calendar::factory()
+        ->has(CalendarEvent::factory()
+            ->has(Invitee::factory(3)), 'events')
+        ->create();
+
+    Mail::fake();
+    $this->actingAs($user)
+        ->deleteJson(route('calendars.events.destroy', [
+            $calendar, $calendar->events->first()
+        ]))
+        ->assertNoContent();
+
+    $this->assertDatabaseMissing('calendar_events', [
+        'id' => $calendar->events->first()->id,
+    ]);
+
+    Mail::assertQueued(EventDeletionMail::class);
+    Mail::assertQueuedCount(3);
 });
