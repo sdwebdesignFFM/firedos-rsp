@@ -24,6 +24,7 @@
     import { User } from '../../../types/User';
     import FullCalendarComponent from '@fullcalendar/vue3';
     import { BackendResource } from '../../../types/backend-resource';
+    import { Group } from '../../../types/group';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -35,6 +36,7 @@
 
     onMounted(() => {
         fetchParticipants();
+        fetchGroups();
     });
 
     const message = useMessage();
@@ -49,6 +51,7 @@
     const endTime = ref<number | null>(null);
 
     const participants = ref<{ value: string; label: string }[]>([]);
+    const groups = ref<{ value: number; label: string }[]>([]);
 
     const form = useForm({
         id: null as number | null,
@@ -56,6 +59,7 @@
         description: '',
         type: 'default',
         selectedParticipants: [] as string[],
+        selectedGroups: [] as number[],
         starts_at: '',
         ends_at: '',
         is_full_day: false,
@@ -78,6 +82,14 @@
             ];
         });
     }, 300);
+
+    const fetchGroups = (query?: string) => {
+        window.axios.get(route('groups.index')).then((response) => {
+            groups.value = response.data.data.map((group: Group) => {
+                return { value: group.id, label: group.name };
+            });
+        });
+    };
 
     function open(event?: CalendarEvent) {
         if (event) {
@@ -315,6 +327,20 @@
                     @search="fetchParticipants"
                     :render-tag="renderParticipants"
                     placeholder="Input, press enter to create participant" />
+                <InputError
+                    class="mt-1"
+                    :message="(form.errors as any)['selectedParticipants.' + index]"
+                    v-for="(_, index) in form.selectedParticipants" />
+            </div>
+            <div>
+                <InputLabel for="range" value="Groups" />
+                <n-select
+                    v-model:value="form.selectedGroups"
+                    :options="groups"
+                    filterable
+                    multiple
+                    @search="fetchGroups"
+                    placeholder="Select Groups" />
                 <InputError
                     class="mt-1"
                     :message="(form.errors as any)['selectedParticipants.' + index]"

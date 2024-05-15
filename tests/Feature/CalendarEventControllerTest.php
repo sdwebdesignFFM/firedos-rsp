@@ -5,6 +5,7 @@ use App\Mail\EventInvitation;
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use App\Models\Enums\CalendarEventType;
+use App\Models\Group;
 use App\Models\Invitee;
 use App\Models\User;
 use Illuminate\Mail\Mailable;
@@ -130,4 +131,44 @@ it('should inform invitees if an event was deleted', function () {
 
     Mail::assertQueued(EventDeletionMail::class);
     Mail::assertQueuedCount(3);
+});
+
+it('should invite groups and participants', function () {
+    Carbon::setTestNow(now());
+
+    $user = createAdmin();
+    $anotherUser = createStaff();
+    $group = Group::factory()->hasAttached(User::factory(4))->create();
+    $group->users()->attach($user);
+    $calendar = Calendar::factory()->create();
+
+    $data = [
+        'title' => 'Test Event',
+        'type' => CalendarEventType::WEBINAR->value,
+        'selectedParticipants' => [$user->email, $anotherUser->email, fake()->email],
+        'selectedGroups' => [$group->id],
+        'is_full_day' => false,
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
+    ];
+
+    Mail::fake();
+    $this->actingAs($user)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
+
+    $this->assertDatabaseHas('calendar_events', [
+        'title' => 'Test Event',
+        'starts_at' => now(),
+        'ends_at' => now()->addHour(),
+    ]);
+
+    Mail::assertQueuedCount(7);
+    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($group) {
+        return $mail->hasTo($group->users->first()->email);
+    });
+
+    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($anotherUser) {
+        return $mail->hasTo($anotherUser->email);
+    });
 });
