@@ -29,7 +29,7 @@ stages:
           cp .env.example .env
           php artisan key:generate
         displayName: 'composer install'
-      
+
       - script: touch .npmrc && echo "@fortawesome:registry=https://npm.fontawesome.com/" >> .npmrc && echo "//npm.fontawesome.com/:_authToken=$(FONTAWESOME)" >> .npmrc
         displayName: 'Create .npmrc file'
 
@@ -71,7 +71,7 @@ stages:
                 artifact: drop
               - bash: |
                   mkdir /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
-                  tar -xvkf /home/forge/firedosazagent/_work/1/drop/drop.tar -C /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
+                  tar -xvkf /home/forge/azagentfiredos/_work/1/drop/drop.tar -C /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
 
                   rm -rf /home/forge/test-partnerinfo.firedos.de/current
 
