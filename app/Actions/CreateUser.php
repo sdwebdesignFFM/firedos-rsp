@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Mail\NewUserWelcomeMail;
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -26,8 +27,21 @@ class CreateUser
         $user->groups()->sync($data['groupIds'] ?? []);
         $user->assignRole($data['role']);
 
+        if ($user->hasRole(['admin', 'staff'])) {
+            $this->assignOrganizationToAdminsAndStaff($user);
+        }
+
         Mail::to($user)->send(new NewUserWelcomeMail($user, $temporaryPassword));
 
         return $user;
+    }
+
+    public function assignOrganizationToAdminsAndStaff(User $user): void
+    {
+        $organization = Organization::query()->firstWhere('name', 'FireDos');
+
+        $user->update([
+            'organization_id' => $organization->id,
+        ]);
     }
 }
