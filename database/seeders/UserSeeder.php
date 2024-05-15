@@ -79,13 +79,15 @@ class UserSeeder extends Seeder
             ])->assignRole('admin');
         }
 
-        $admins = User::factory(20)->create();
-        $admins->each->assignRole('admin');
+        if (app()->environment(['local'])) {
+            $admins = User::factory(20)->create();
+            $admins->each->assignRole('admin');
 
-        $staffUsers = User::factory(20)->create();
-        $staffUsers->each->assignRole('staff');
+            $staffUsers = User::factory(20)->create();
+            $staffUsers->each->assignRole('staff');
 
-        $partners = User::factory(20)->create();
-        $partners->each->assignRole('partner');
+            $partners = User::factory(20)->create();
+            $partners->each->assignRole('partner');
+        }
     }
 }

@@ -12,6 +12,8 @@ class TagSeeder extends Seeder
      */
     public function run(): void
     {
-        Tag::factory()->count(10)->create();
+        if (app()->environment('local')) {
+            Tag::factory()->count(10)->create();
+        }
     }
 }

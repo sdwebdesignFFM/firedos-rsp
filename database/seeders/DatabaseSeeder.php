@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             GroupSeeder::class,
             ProductCategorySeeder::class,
             ProductSeeder::class,
+            OrganizationSeeder::class,
         ]);
     }
 }

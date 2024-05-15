@@ -14,11 +14,15 @@ class OrganizationSeeder extends Seeder
      */
     public function run(): void
     {
-        $organization = Organization::create([
+        $organization = Organization::updateOrCreate([
             'name' => 'FireDos'
         ]);
 
-        $organization->billingAddress()->create([
+        if ($organization->billingAddress()->exists()) {
+            return;
+        }
+
+        $organization->billingAddress()->updateOrCreate([
             'street' => 'Auf d. Kaulbahn 6',
             'zip_code' => '61200',
             'city' => 'Wölfersheim',
