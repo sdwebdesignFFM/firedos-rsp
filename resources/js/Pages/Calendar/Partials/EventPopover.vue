@@ -111,7 +111,7 @@
                 <fa-icon :icon="['far', 'location-dot']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
                 {{ event.location }}
             </div>
-            <div class="mt-4 flex items-start" v-if="event.location">
+            <div class="mt-4 flex items-start" v-if="event.invitees?.length !== 0">
                 <fa-icon :icon="['far', 'screen-users']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
                 <ul class="flex flex-wrap items-center gap-2">
                     <li v-for="invitee of event.invitees">
