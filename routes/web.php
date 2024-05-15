@@ -49,7 +49,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'password.check'])->group(function () {
     Route::redirect('/', '/dashboard');
     // Dashboard
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    // Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', function () {
+        return to_route('boards.show', ['board' => 1]);
+    })->name('dashboard');
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');

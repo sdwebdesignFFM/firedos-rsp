@@ -3,7 +3,12 @@
 use App\Actions\CreateUser;
 use App\Mail\NewUserWelcomeMail;
 use App\Models\Organization;
+use Database\Seeders\OrganizationSeeder;
 use Illuminate\Support\Facades\Mail;
+
+beforeEach(function () {
+    $this->seed(OrganizationSeeder::class);
+});
 
 it('should create a new user as admin', function () {
     Mail::fake();
@@ -19,9 +24,9 @@ it('should create a new user as admin', function () {
     $this->assertDatabaseHas('users', [
         'name' => $data['name'],
         'email' => $data['email'],
-        'organization_id' => null
     ]);
     expect($user->hasRole('admin'))->toBeTrue();
+    expect($user->organization->name)->toBe('FireDos');
 });
 
 it('should create a new user as staff', function () {
@@ -38,9 +43,9 @@ it('should create a new user as staff', function () {
     $this->assertDatabaseHas('users', [
         'name' => $data['name'],
         'email' => $data['email'],
-        'organization_id' => null
     ]);
     expect($user->hasRole('staff'))->toBeTrue();
+    expect($user->organization->name)->toBe('FireDos');
 });
 
 it('should create a new user as partner', function () {
@@ -61,6 +66,7 @@ it('should create a new user as partner', function () {
     ]);
     expect($user->organization_id)->not->toBeNull();
     expect($user->hasRole('partner'))->toBeTrue();
+    expect($user->organization->name)->not->toBe('FireDos');
 });
 
 it('should notify the user for their new account', function () {
