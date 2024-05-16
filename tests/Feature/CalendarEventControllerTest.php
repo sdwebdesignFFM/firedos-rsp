@@ -76,20 +76,29 @@ it('should update an event for a calendar', function () {
     Carbon::setTestNow();
 
     $user = User::factory()->create();
+    $admin = createAdmin();
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])
         ->hasEvents(1)
         ->create();
 
+    $data = [
+        'title' => 'Test Event',
+        'type' => CalendarEventType::WEBINAR->value,
+        'is_full_day' => false,
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
+    ];
+
     $this->actingAs($user)
         ->putJson(route('calendars.events.update', [
             $calendar, $calendar->events->first()
-        ]), [
-            'title' => 'Test Event',
-            'type' => CalendarEventType::WEBINAR->value,
-            'is_full_day' => false,
-            'starts_at' => now()->toDateTimeString(),
-            'ends_at' => now()->addHour()->toDateTimeString(),
-        ])
+        ]), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->putJson(route('calendars.events.update', [
+            $calendar, $calendar->events->first()
+        ]), $data)
         ->assertOk();
 
     $this->assertDatabaseHas('calendar_events', [
@@ -101,9 +110,16 @@ it('should update an event for a calendar', function () {
 
 it('should delete an event for a calendar', function () {
     $user = User::factory()->create();
+    $admin = createAdmin();
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])->hasEvents(1)->create();
 
     $this->actingAs($user)
+        ->deleteJson(route('calendars.events.destroy', [
+            $calendar, $calendar->events->first()
+        ]))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->deleteJson(route('calendars.events.destroy', [
             $calendar, $calendar->events->first()
         ]))
@@ -115,14 +131,14 @@ it('should delete an event for a calendar', function () {
 });
 
 it('should inform invitees if an event was deleted', function () {
-    $user = User::factory()->create();
+    $admin = createAdmin();
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])
         ->has(CalendarEvent::factory()
             ->has(Invitee::factory(3)), 'events')
         ->create();
 
     Mail::fake();
-    $this->actingAs($user)
+    $this->actingAs($admin)
         ->deleteJson(route('calendars.events.destroy', [
             $calendar, $calendar->events->first()
         ]))
