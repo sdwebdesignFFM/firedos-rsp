@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Calendar;
 use App\Models\Enums\CalendarEventType;
+use App\Models\Enums\CalendarType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,7 +21,7 @@ class CalendarEventFactory extends Factory
     public function definition(): array
     {
         return [
-            'calendar_id' => Calendar::factory(),
+            'calendar_id' => Calendar::factory(['type' => CalendarType::EVENT]),
             'user_id' => User::factory(),
             'title' => $this->faker->words(3, true),
             'description' => $this->faker->paragraph,

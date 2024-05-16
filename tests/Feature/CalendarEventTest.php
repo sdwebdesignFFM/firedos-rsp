@@ -2,6 +2,7 @@
 
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
+use App\Models\Enums\CalendarType;
 use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -89,7 +90,7 @@ it('should convert a starts_at and ends_at to the users timezone', function () {
         'timezone' => 'Europe/Berlin',
     ]);
 
-    $calendar = Calendar::factory()
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])
         ->has(CalendarEvent::factory([
             'starts_at' => now(),
             'ends_at' => now()->addHour(),

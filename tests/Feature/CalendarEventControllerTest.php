@@ -5,6 +5,7 @@ use App\Mail\EventInvitation;
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use App\Models\Enums\CalendarEventType;
+use App\Models\Enums\CalendarType;
 use App\Models\Group;
 use App\Models\Invitee;
 use App\Models\User;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Mail;
 
 it('should list events for a calendar', function () {
     $user = User::factory()->create();
-    $calendar = Calendar::factory()->create();
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])->create();
     $events = CalendarEvent::factory(3)->sequence(
         ['starts_at' => now()->subDays(3), 'ends_at' => now()->subDays(2)],
         ['starts_at' => now()->subDays(2), 'ends_at' => now()->subDays(1)],
@@ -75,7 +76,9 @@ it('should update an event for a calendar', function () {
     Carbon::setTestNow();
 
     $user = User::factory()->create();
-    $calendar = Calendar::factory()->hasEvents(1)->create();
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])
+        ->hasEvents(1)
+        ->create();
 
     $this->actingAs($user)
         ->putJson(route('calendars.events.update', [
@@ -98,7 +101,7 @@ it('should update an event for a calendar', function () {
 
 it('should delete an event for a calendar', function () {
     $user = User::factory()->create();
-    $calendar = Calendar::factory()->hasEvents(1)->create();
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])->hasEvents(1)->create();
 
     $this->actingAs($user)
         ->deleteJson(route('calendars.events.destroy', [
@@ -113,7 +116,7 @@ it('should delete an event for a calendar', function () {
 
 it('should inform invitees if an event was deleted', function () {
     $user = User::factory()->create();
-    $calendar = Calendar::factory()
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])
         ->has(CalendarEvent::factory()
             ->has(Invitee::factory(3)), 'events')
         ->create();
