@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Calendar;
+use App\Models\Enums\CalendarType;
 use Illuminate\Http\Request;
 
 class CalendarController extends Controller
@@ -25,7 +26,6 @@ class CalendarController extends Controller
         ]);
 
         $monthlyEvents = $calendar->events()
-            ->where('user_id', $request->user()->id)
             ->whereBetween('starts_at', [
                 $request->date('selectedMonth')?->startOfMonth() ?? now()->startOfMonth(),
                 $request->date('selectedMonth')?->endOfMonth() ?? now()->endOfMonth(),
@@ -34,7 +34,6 @@ class CalendarController extends Controller
 
         $upcomingEvents = $calendar->events()
             ->with('invitees:name,email')
-            ->where('user_id', $request->user()->id)
             ->whereDate('starts_at', '>', now())
             ->orderBy('starts_at')
             ->take(5)

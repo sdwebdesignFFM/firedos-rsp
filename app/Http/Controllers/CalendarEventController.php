@@ -29,6 +29,8 @@ class CalendarEventController extends Controller
 
     public function store(EventRequest $request, Calendar $calendar)
     {
+        $this->authorize('create', [CalendarEvent::class, $calendar]);
+
         $event = DB::transaction(function () use ($calendar, $request) {
             $event = $calendar->events()->create([
                 ...$request->safe()->only([
@@ -72,6 +74,8 @@ class CalendarEventController extends Controller
 
     public function update(EventRequest $request, Calendar $calendar, CalendarEvent $event)
     {
+        $this->authorize('update', $event);
+
         $event->update($request->only([
             'title',
             'description',
@@ -110,6 +114,7 @@ class CalendarEventController extends Controller
 
     public function destroy(Calendar $calendar, CalendarEvent $event)
     {
+        $this->authorize('delete', $event);
         $event->delete();
 
         return response()->noContent();

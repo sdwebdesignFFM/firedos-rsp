@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Mail\EventInvitation;
 use App\Models\Enums\CalendarEventType;
 use App\Models\Enums\InviteeStatus;
+use App\Models\Scopes\CalendarEventVisibilityScope;
 use App\Observers\CalendarEventObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 #[ObservedBy(CalendarEventObserver::class)]
+#[ScopedBy([CalendarEventVisibilityScope::class])]
 class CalendarEvent extends Model
 {
     use HasFactory;
