@@ -10,11 +10,12 @@
     import useDateFormat from '../../Composables/useDateFormat';
     import { NTooltip, NButton, NDropdown, useDialog, useMessage } from 'naive-ui';
     import EventSlideOver from './Partials/EventSlideOver.vue';
+    import { BackendResource } from '../../types/backend-resource';
 
     const props = defineProps<{
         calendar: Calendar;
         monthlyEvents: CalendarEvent[];
-        upcomingEvents: CalendarEvent[];
+        upcomingEvents: BackendResource<CalendarEvent[]>;
         date: string;
         selectedMonth: string | null;
     }>();
@@ -184,7 +185,7 @@
                                 day.isSelected && 'text-white',
                                 !day.isSelected && day.isCurrentMonth && !day.isToday && 'text-gray-900',
                                 !day.isSelected && !day.isCurrentMonth && !day.isToday && 'text-gray-400',
-                                day.isToday && !day.isSelected && 'text-red-600',
+                                day.isToday && !day.isSelected && '!bg-red-50 text-red-600',
                                 dayIdx === 0 && 'rounded-tl-lg',
                                 dayIdx === 6 && 'rounded-tr-lg',
                                 dayIdx === days.length - 7 && 'rounded-bl-lg',
@@ -229,7 +230,7 @@
                 </div>
                 <ol class="mt-4 divide-y divide-gray-100 text-sm leading-6 lg:col-span-7 xl:col-span-8">
                     <li
-                        v-for="event in upcomingEvents"
+                        v-for="event in upcomingEvents.data"
                         :key="event.id"
                         class="group relative my-2 flex space-x-6 rounded bg-white px-6 py-5 shadow-sm"
                         :class="event.invitees?.length === 0 ? 'items-center' : 'items-start'">
@@ -280,22 +281,6 @@
                                     </dd>
                                 </div>
                             </dl>
-                            <div
-                                class="mt-2 flex items-start space-x-3"
-                                v-if="event.invitees && event.invitees?.length !== 0">
-                                <dt class="mt-0.5">
-                                    <span class="sr-only">Participants</span>
-                                    <fa-icon :icon="['far', 'screen-users']" class="h-5 w-5 text-gray-400" />
-                                </dt>
-                                <dd>
-                                    <ul class="flex flex-wrap items-center gap-2">
-                                        <li v-for="invitee of event.invitees">
-                                            {{ invitee.name }}
-                                            <span class="italic" v-if="invitee.email">({{ invitee.email }})</span>
-                                        </li>
-                                    </ul>
-                                </dd>
-                            </div>
                         </div>
                         <div class="absolute right-4 hidden text-sm focus-within:flex group-hover:flex">
                             <n-dropdown
@@ -312,7 +297,7 @@
                             </n-dropdown>
                         </div>
                     </li>
-                    <li class="py-6 text-center italic" v-if="upcomingEvents.length === 0">No upcoming events.</li>
+                    <li class="py-6 text-center italic" v-if="upcomingEvents.data.length === 0">No upcoming events.</li>
                 </ol>
             </div>
         </div>

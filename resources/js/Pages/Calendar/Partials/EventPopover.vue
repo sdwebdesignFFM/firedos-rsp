@@ -4,6 +4,7 @@
     import { ref } from 'vue';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { Calendar } from '../../../types/calendar';
+    import { computed } from 'vue';
     const props = defineProps<{
         calendar: Calendar;
         event: CalendarEvent;
@@ -13,6 +14,10 @@
     const dialog = useDialog();
     const message = useMessage();
     const showPopover = ref<number | null>(null);
+
+    const acceptedInvitees = computed(() => {
+        return props.event.invitees?.filter((invitee) => invitee.invitation_status === 'accepted');
+    });
 
     function openPopover(eventId: number) {
         showPopover.value = eventId;
@@ -99,25 +104,28 @@
                     {{ useDateFormat(event.ends_at, 'MMMM DD') }}</span
                 >
             </div>
-            <div class="mt-4 flex items-start" v-if="event.description">
+            <div class="mt-4 flex items-start border-t border-gray-300 pt-3" v-if="event.description">
                 <fa-icon :icon="['far', 'subtitles']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
                 <p class="prose text-sm text-gray-600" v-html="event.description"></p>
             </div>
-            <div class="mt-4 flex items-start" v-if="event.link">
+            <div class="mt-4 flex items-start border-t border-gray-300 pt-3" v-if="event.link">
                 <fa-icon :icon="['far', 'link']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
                 <a :href="event.link" target="_blank" class="text-red-500 hover:underline">{{ event.link }}</a>
             </div>
-            <div class="mt-4 flex items-start" v-if="event.location">
+            <div class="mt-4 flex items-start border-t border-gray-300 pt-3" v-if="event.location">
                 <fa-icon :icon="['far', 'location-dot']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
                 {{ event.location }}
             </div>
-            <div class="mt-4 flex items-start" v-if="event.invitees?.length !== 0">
+            <div class="mt-4 flex border-t border-gray-300 pt-3" v-if="acceptedInvitees?.length !== 0">
                 <fa-icon :icon="['far', 'screen-users']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
-                <ul class="flex flex-wrap items-center gap-2">
-                    <li v-for="invitee of event.invitees">
-                        {{ invitee.name }} <span class="italic" v-if="invitee.email">({{ invitee.email }})</span>
-                    </li>
-                </ul>
+                <div class="flex flex-col items-start">
+                    <h5 class="font-semibold">{{ acceptedInvitees?.length }} invitees accepted</h5>
+                    <ul class="flex flex-wrap items-center gap-2">
+                        <li v-for="invitee of acceptedInvitees">
+                            {{ invitee.name }} <span class="italic" v-if="invitee.email">({{ invitee.email }})</span>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </n-popover>
