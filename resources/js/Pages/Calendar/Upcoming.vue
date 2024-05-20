@@ -238,9 +238,9 @@
                             {{ useDateFormat(event.starts_at, 'DD') }}
                             <span class="text-xs">{{ useDateFormat(event.starts_at, 'MMMM') }}</span>
                         </div>
-                        <div class="flex-auto">
+                        <div class="flex-auto pr-14">
                             <h3 class="pr-10 text-base font-semibold text-gray-900 xl:pr-0">{{ event.title }}</h3>
-                            <dl class="mt-2 flex flex-col text-gray-500 xl:flex-row">
+                            <dl class="mt-2 flex flex-col overflow-hidden text-gray-500 xl:flex-row">
                                 <div class="flex shrink-0 items-start">
                                     <dt class="mt-0.5">
                                         <span class="sr-only">Date</span>
@@ -261,7 +261,7 @@
                                         <span class="sr-only">Location</span>
                                         <fa-icon :icon="['fas', 'map-marker-alt']" class="h-5 w-5 text-gray-400" />
                                     </dt>
-                                    <dd>{{ event.location }}</dd>
+                                    <dd class="line-clamp-2">{{ event.location }}</dd>
                                 </div>
                                 <div
                                     class="mt-2 flex shrink-0 items-start space-x-3 xl:ml-3.5 xl:mt-0 xl:border-l xl:border-gray-400 xl:border-opacity-50 xl:pl-3.5"
@@ -271,9 +271,12 @@
                                         <fa-icon :icon="['far', 'link']" class="h-5 w-5 text-gray-400" />
                                     </dt>
                                     <dd>
-                                        <a :href="event.link" class="text-red-700 hover:underline" target="_blank">{{
-                                            event.link
-                                        }}</a>
+                                        <a
+                                            :href="event.link"
+                                            class="truncate text-red-700 hover:underline"
+                                            target="_blank"
+                                            >{{ event.link }}</a
+                                        >
                                     </dd>
                                 </div>
                             </dl>
