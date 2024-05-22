@@ -38,14 +38,15 @@ it('should list events for a calendar', function () {
 it('should create an event for a calendar', function () {
     Carbon::setTestNow(now());
 
-    $user = createAdmin();
+    $user = User::factory()->create();
+    $admin = createAdmin();
     $anotherUser = createStaff();
     $calendar = Calendar::factory()->create();
 
     $data = [
         'title' => 'Test Event',
         'type' => CalendarEventType::WEBINAR->value,
-        'selectedParticipants' => [$user->email, $anotherUser->email, fake()->email],
+        'selectedParticipants' => [$admin->email, $anotherUser->email, fake()->email],
         'is_full_day' => false,
         'starts_at' => now()->toDateTimeString(),
         'ends_at' => now()->addHour()->toDateTimeString(),
@@ -53,6 +54,10 @@ it('should create an event for a calendar', function () {
 
     Mail::fake();
     $this->actingAs($user)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
         ->postJson(route('calendars.events.store', $calendar), $data)
         ->assertCreated();
 
@@ -63,8 +68,8 @@ it('should create an event for a calendar', function () {
     ]);
 
     Mail::assertQueuedCount(3);
-    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($user) {
-        return $mail->hasTo($user->email);
+    Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($admin) {
+        return $mail->hasTo($admin->email);
     });
 
     Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($anotherUser) {

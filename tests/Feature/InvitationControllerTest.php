@@ -3,6 +3,9 @@
 use App\Models\CalendarEvent;
 use App\Models\Enums\InvitationStatus;
 use App\Models\Invitation;
+use App\Notifications\SendInvitationAcceptedNotification;
+use App\Notifications\SendInvitationDeclinedNotification;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia;
 
@@ -22,6 +25,7 @@ it('can accept an invitation', function () {
         ['invitation' => $invitation->id, 'status' => InvitationStatus::ACCEPTED->value]
     );
 
+    Notification::fake();
     $this->get($signedUrl)
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Calendar/Invitation/Show'));
@@ -30,6 +34,8 @@ it('can accept an invitation', function () {
         'id' => $invitation->id,
         'invitation_status' => InvitationStatus::ACCEPTED,
     ]);
+
+    Notification::assertSentTo($invitation->event->creator, SendInvitationAcceptedNotification::class);
 });
 
 it('can decline an invitation', function () {
@@ -47,6 +53,7 @@ it('can decline an invitation', function () {
         ['invitation' => $invitation->id, 'status' => InvitationStatus::DECLINED->value]
     );
 
+    Notification::fake();
     $this->get($signedUrl)
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Calendar/Invitation/Show'));
@@ -55,4 +62,6 @@ it('can decline an invitation', function () {
         'id' => $invitation->id,
         'invitation_status' => InvitationStatus::DECLINED,
     ]);
+
+    Notification::assertSentTo($invitation->event->creator, SendInvitationDeclinedNotification::class);
 });

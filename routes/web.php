@@ -257,6 +257,7 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Glossaries
     Route::post('/glossaries', [GlossaryController::class, 'store'])->name('glossaries.store');
     Route::put('/glossaries/{glossary}', [GlossaryController::class, 'update'])->name('glossaries.update');
+    Route::delete('/glossaries/{glossary}', [GlossaryController::class, 'destroy'])->name('glossaries.destroy');
 
     // TradeShowRequest
     Route::get('/trade-show-request', [TradeShowRequestController::class, 'create'])

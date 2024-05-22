@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\CalendarEventResource;
 use App\Models\Calendar;
 use App\Models\Enums\CalendarType;
 use Illuminate\Http\Request;
@@ -32,12 +33,14 @@ class CalendarController extends Controller
             ])
             ->get();
 
-        $upcomingEvents = $calendar->events()
-            ->with('invitees:name,email')
-            ->whereDate('starts_at', '>', now())
-            ->orderBy('starts_at')
-            ->take(5)
-            ->get();
+        $upcomingEvents = CalendarEventResource::collection(
+            $calendar->events()
+                ->with('invitees')
+                ->whereDate('starts_at', '>', now())
+                ->orderBy('starts_at')
+                ->take(5)
+                ->get()
+        );
 
         return inertia('Calendar/Upcoming', [
             'calendar' => $calendar,

@@ -3,7 +3,6 @@
     import { Calendar } from '../../../types/calendar';
     import SlideOver from '../../../Components/SlideOver.vue';
     import { CalendarEvent } from '../../../types/calendar-event';
-    import { onMounted, ref } from 'vue';
     import {
         NButton,
         NInput,
@@ -18,13 +17,13 @@
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import RichText from '../../../Components/Richtext/RichText.vue';
-    import { watch } from 'vue';
     import dayjs from 'dayjs';
-    import { h } from 'vue';
+    import { h, computed, watch, onMounted, ref } from 'vue';
     import { User } from '../../../types/User';
     import FullCalendarComponent from '@fullcalendar/vue3';
     import { BackendResource } from '../../../types/backend-resource';
     import { Group } from '../../../types/group';
+    import { Invitee } from '../../../types/invitee';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -52,6 +51,11 @@
 
     const participants = ref<{ value: string; label: string }[]>([]);
     const groups = ref<{ value: number; label: string }[]>([]);
+    const invitees = ref<Invitee[]>([]);
+
+    const acceptedInvitees = computed(() => {
+        return invitees.value.filter((invitee) => invitee.invitation_status === 'accepted');
+    });
 
     const form = useForm({
         id: null as number | null,
@@ -76,12 +80,39 @@
 
             participants.value = [
                 ...fetchedUsers.map((user: User) => {
-                    return { value: user.email, label: user.name + ' <' + user.email + '>' };
+                    return {
+                        value: user.email,
+                        label: user.name + ' <' + user.email + '>',
+                        type: getInvitationStatusFromUser(user),
+                    };
                 }),
                 ...participants.value,
             ];
         });
     }, 300);
+
+    const getInvitationStatusFromUser = (use: User) => {
+        if (!invitees.value) {
+            return 'warning';
+        }
+
+        const invitee = invitees.value.find((invitee) => invitee.email === use.email);
+
+        if (!invitee) {
+            return 'warning';
+        }
+
+        switch (invitee.invitation_status) {
+            case 'accepted':
+                return 'success';
+            case 'declined':
+                return 'error';
+            case 'pending':
+                return 'warning';
+            default:
+                return 'default';
+        }
+    };
 
     const fetchGroups = (query?: string) => {
         window.axios.get(route('groups.index')).then((response) => {
@@ -111,6 +142,7 @@
             startTime.value = dayjs(event.starts_at).valueOf();
             endDate.value = dayjs(form.ends_at).valueOf();
             endTime.value = dayjs(form.ends_at).valueOf();
+            invitees.value = event.invitees ?? [];
         }
         isOpen.value = true;
     }
@@ -227,12 +259,6 @@
     }
 
     const renderParticipants: SelectRenderTag = ({ option, handleClose }) => {
-        // check if option is an email
-        if ((option.value as string)?.includes('@')) {
-            option.type = 'success';
-        } else {
-            option.type = 'error';
-        }
         return h(
             NTag,
             {
