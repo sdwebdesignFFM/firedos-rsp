@@ -74,5 +74,9 @@
         "borderChecked": "1px solid #e30613",
         "borderFocus": "1px solid #e30613",
         "boxShadowFocus": "0 0 0 2px rgba(227, 6, 19, 0.2)"
+    },
+    "Steps": {
+        "indicatorColorProcess": "#e30613",
+        "indicatorBorderColorProcess": "#e30613"
     }
 }

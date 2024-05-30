@@ -33,6 +33,7 @@ use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\InternalOrderFormController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PublishedForumThreadController;
 use App\Http\Controllers\StickyNoteCommentController;
@@ -43,6 +44,7 @@ use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
+use App\Models\InternalOrderForm;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -262,6 +264,11 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // TradeShowRequest
     Route::get('/trade-show-request', [TradeShowRequestController::class, 'create'])
         ->name('trade-show-request.create');
+
+    // Internal Order Form
+    Route::get('/internal-order-form', InternalOrderFormController::class)
+        ->can('create', InternalOrderForm::class)
+        ->name('internal-order-form.create');
 });
 
 // Signed Routes
