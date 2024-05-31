@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\TradeShowRequestRequest;
 
 class TradeShowRequestController extends Controller
 {
@@ -11,7 +11,7 @@ class TradeShowRequestController extends Controller
         return inertia('TradeShowRequest/Create');
     }
 
-    public function store(Request $request)
+    public function store(TradeShowRequestRequest $request)
     {
         return back();
     }

@@ -264,6 +264,8 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // TradeShowRequest
     Route::get('/trade-show-request', [TradeShowRequestController::class, 'create'])
         ->name('trade-show-request.create');
+    Route::post('/trade-show-request', [TradeShowRequestController::class, 'store'])
+        ->name('trade-show-request.store');
 
     // Internal Order Form
     Route::get('/internal-order-form', InternalOrderFormController::class)
