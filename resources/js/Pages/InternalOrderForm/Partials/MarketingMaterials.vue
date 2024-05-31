@@ -3,12 +3,12 @@
     import { useTradeShowForm } from './SharedForm';
     const emit = defineEmits<{}>();
 
-    const { typeOfExhibitForm } = useTradeShowForm();
+    const { marketingMaterials } = useTradeShowForm();
 </script>
 
 <template>
     <form action="">
         Step2
-        <n-input v-model="typeOfExhibitForm.exhibits_details" />
+        <n-input v-model="marketingMaterials.exhibits_details" />
     </form>
 </template>

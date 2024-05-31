@@ -78,5 +78,8 @@
     "Steps": {
         "indicatorColorProcess": "#e30613",
         "indicatorBorderColorProcess": "#e30613"
+    },
+    "Form": {
+        "labelFontWeight": "600"
     }
 }
