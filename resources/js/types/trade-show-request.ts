@@ -10,20 +10,32 @@ export interface TradeShowRequest {
     exhibits_details: string;
     tools_needed: string;
     shipping_method: string;
-    banner_type: string;
-    banner_quantity: number;
-    rollup_type: string;
-    rollup_quantity: number;
-    brochure_type: string;
-    brochure_quantity: number;
-    flyer_type: string;
-    flyer_quantity: number;
-    giveaway_type: string;
-    giveaway_quantity: number;
-    documentation_stand_type: string;
-    documentation_stand_quantity: number;
+    banners: {
+        type: string;
+        quantity: number;
+    }[];
+    rollups: {
+        type: string;
+        quantity: number;
+    }[];
+    brochures: {
+        type: string;
+        quantity: number;
+    }[];
+    flyers: {
+        type: string;
+        quantity: number;
+    }[];
+    giveaways: {
+        type: string;
+        quantity: number;
+    }[];
+    documentation_stands: {
+        type: string;
+        quantity: number;
+    }[];
     brochure_stand_needed: boolean;
-    table_cloths_needed: number;
+    table_cloth_quantity: number;
     additional_equipment: string;
     exhibitor_pass_names: string[];
     parking_tickets_quantity: number;

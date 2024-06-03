@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Enums\ExhibitsDetailType;
+use App\Models\Enums\ShippingMethod;
+use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,29 +23,32 @@ class TradeShowRequest extends Model
         'exhibits_details',
         'tools_needed',
         'shipping_method',
-        'banner_type',
-        'banner_quantity',
-        'rollup_type',
-        'rollup_quantity',
-        'brochure_type',
-        'brochure_quantity',
-        'flyer_type',
-        'flyer_quantity',
-        'giveaway_type',
-        'giveaway_quantity',
-        'documentation_stand_type',
-        'documentation_stand_quantity',
+        'banners',
+        'rollups',
+        'brochures',
+        'flyers',
+        'giveaways',
+        'documentation_stands',
         'brochure_stand_needed',
-        'table_cloths_needed',
+        'table_cloth_quantity',
         'additional_equipment',
         'exhibitor_pass_names',
-        'parking_tickets_quantity',
+        'table_cloth_quantity',
+        'parking_tickets_quantity'
     ];
 
     protected $casts = [
+        'exhibits_details' => ExhibitsDetailType::class,
+        'shipping_method' => ShippingMethod::class,
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'exhibitor_pass_names' => 'array',
+        'banners' => AsArrayObject::class,
+        'rollups' => AsArrayObject::class,
+        'brochures' => AsArrayObject::class,
         'brochure_stand_needed' => 'boolean',
+        'flyers' => AsArrayObject::class,
+        'giveaways' => AsArrayObject::class,
+        'documentation_stands' => AsArrayObject::class,
     ];
 }

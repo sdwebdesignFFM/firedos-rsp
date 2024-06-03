@@ -51,6 +51,7 @@
         "dayjs": "^1.11.9",
         "laravel-precognition-vue-inertia": "^0.5.1",
         "vue-advanced-cropper": "^2.8.8",
-        "vue-country-flag-next": "^2.3.2"
+        "vue-country-flag-next": "^2.3.2",
+        "vue3-form-wizard": "^0.2.3"
     }
 }
