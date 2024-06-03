@@ -11,7 +11,7 @@
 
     const currentStatusRef = ref<StepsProps['status']>('process');
     const currentStep = ref(1);
-    const steps = [ShowInformation, MarketingMaterials, ContactInformation];
+    const steps = [ShowInformation, MarketingMaterials, ContactInformation, TradeRequestOverview];
     const form = useForm({});
     const dialog = useDialog();
     const { showInformationForm, marketingMaterialForm, contactInformationForm } = useTradeShowForm();
@@ -68,10 +68,11 @@
     <div class="mx-auto mb-10 max-w-6xl">
         <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Trade Show Form" />
         <div class="flex flex-col rounded bg-white pt-6 shadow">
-            <n-steps class="border-b border-gray-200 px-4 pb-6" :current="currentStep" :status="currentStatusRef">
+            <n-steps class="border-b border-gray-200 pl-6 pb-6" :current="currentStep" :status="currentStatusRef">
                 <n-step title="Show Information" description="Please provide information about the trade show." />
                 <n-step title="Type of Exhibits" description="Please provide information about the exhibits." />
                 <n-step title="Contact Information" description="Please provide your contact information." />
+                <n-step class="flex-0" title="Overview" description="Review your trade show request." />
             </n-steps>
             <component
                 class="px-6"
