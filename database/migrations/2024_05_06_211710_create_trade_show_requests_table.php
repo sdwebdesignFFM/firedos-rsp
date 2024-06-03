@@ -23,27 +23,14 @@ return new class extends Migration
             $table->string('exhibits_details');
             $table->string('tools_needed')->nullable();
             $table->string('shipping_method');
-            // Banners
-            $table->string('banner_type');
-            $table->integer('banner_quantity');
-            // Rollups
-            $table->string('rollup_type');
-            $table->integer('rollup_quantity');
-            // Brochures
-            $table->string('brochure_type');
-            $table->integer('brochure_quantity');
-            // Flyers
-            $table->string('flyer_type');
-            $table->integer('flyer_quantity');
-            // Giveaways
-            $table->string('giveaway_type');
-            $table->integer('giveaway_quantity');
-            // Documentation Stands
-            $table->string('documentation_stand_type');
-            $table->integer('documentation_stand_quantity');
-
+            $table->json('banners');
+            $table->json('rollups');
+            $table->string('brochures');
+            $table->string('flyers');
+            $table->string('giveaways');
+            $table->string('documentation_stands');
             $table->boolean('brochure_stand_needed')->default(false);
-            $table->integer('table_cloths_needed')->default(0);
+            $table->integer('table_cloth_quantity')->default(0);
             $table->string('additional_equipment')->nullable();
             $table->json('exhibitor_pass_names');
             $table->integer('parking_tickets_quantity')->nullable();

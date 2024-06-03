@@ -3,11 +3,11 @@
 namespace App\Policies;
 
 use App\Models\Enums\RoleType;
-use App\Models\InternalOrderForm;
+use App\Models\TradeShowRequest;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-class InternalOrderFormPolicy
+class TradeShowRequestPolicy
 {
     public function before(User $user)
     {
@@ -18,7 +18,11 @@ class InternalOrderFormPolicy
         return false;
     }
 
-    public function create(User $user)
+
+    /**
+     * Determine whether the user can create models.
+     */
+    public function create(User $user): bool
     {
         return false;
     }

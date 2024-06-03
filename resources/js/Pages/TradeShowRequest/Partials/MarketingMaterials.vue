@@ -1,0 +1,549 @@
+<script setup lang="ts">
+    import { NInput, NButton, NSelect, NInputNumber, NCheckbox } from 'naive-ui';
+    import { useTradeShowForm } from './SharedForm';
+    import InputLabel from '../../../Components/InputLabel.vue';
+    import InputError from '../../../Components/InputError.vue';
+    const emit = defineEmits(['next', 'prev']);
+
+    const { marketingMaterialForm } = useTradeShowForm();
+
+    const bannerTypeOptions: { label: string; value: string }[] = [
+        {
+            label: 'Banner Zumischsystem stationär',
+            value: 'Banner Zumischsystem stationär',
+        },
+        {
+            label: 'Banner Löschmonitor',
+            value: 'Banner Löschmonitor',
+        },
+        {
+            label: 'Banner Feuerwehr',
+            value: 'Banner Feuerwehr',
+        },
+        {
+            label: 'Banner Trailer',
+            value: 'Banner Trailer',
+        },
+        {
+            label: 'Banner DZ LKW',
+            value: 'Banner DZ LKW',
+        },
+        {
+            label: 'Banner DZ Waldbrand',
+            value: 'Banner DZ Waldbrand',
+        },
+    ];
+
+    const rollupTypeOptions: { label: string; value: string }[] = [
+        {
+            label: 'Rollup DZ Outdoor EN',
+            value: 'Rollup DZ Outdoor EN',
+        },
+        {
+            label: 'Rollup Monitor Outdoor EN',
+            value: 'Rollup Monitor Outdoor EN',
+        },
+        {
+            label: 'Rollup Zumischsystem EN',
+            value: 'Rollup Zumischsystem EN',
+        },
+        {
+            label: 'Rollup Trailer EN',
+            value: 'Rollup Trailer EN',
+        },
+        {
+            label: 'Rollup Feuerwehr EN',
+            value: 'Rollup Feuerwehr EN',
+        },
+        {
+            label: 'Rollup Bypass EN',
+            value: 'Rollup Bypass EN',
+        },
+    ];
+
+    const brochureTypeOptions: { label: string; value: string }[] = [
+        {
+            label: 'Zumischsysteme stationär',
+            value: 'Zumischsysteme stationär',
+        },
+        {
+            label: 'Zumischsysteme stationär EN',
+            value: 'Zumischsysteme stationär EN',
+        },
+        {
+            label: 'Löschmonitore',
+            value: 'Löschmonitore',
+        },
+        {
+            label: 'Löschmonitore EN',
+            value: 'Löschmonitore EN',
+        },
+        {
+            label: 'Brandfrüherkennung',
+            value: 'Brandfrüherkennung',
+        },
+        {
+            label: 'Brandfrüherkennung EN',
+            value: 'Brandfrüherkennung EN',
+        },
+        {
+            label: 'Imagebroschüre DE',
+            value: 'Imagebroschüre DE',
+        },
+        {
+            label: 'Imagebroschüre EN',
+            value: 'Imagebroschüre EN',
+        },
+        {
+            label: 'Feuerwehr DE',
+            value: 'Feuerwehr DE',
+        },
+        {
+            label: 'Feuerwehr EN',
+            value: 'Feuerwehr EN',
+        },
+    ];
+
+    const flyerTypeOptions: { label: string; value: string }[] = [
+        {
+            label: 'DZ DE',
+            value: 'DZ DE',
+        },
+        {
+            label: 'DZ EN',
+            value: 'DZ EN',
+        },
+        {
+            label: 'ECO DE',
+            value: 'ECO DE',
+        },
+        {
+            label: 'ECO EN',
+            value: 'ECO EN',
+        },
+        {
+            label: 'Smarte Zumischsysteme',
+            value: 'Smarte Zumischsysteme',
+        },
+        {
+            label: 'Smarte Zumischsysteme EN',
+            value: 'Smarte Zumischsysteme EN',
+        },
+        {
+            label: 'GEN III DE',
+            value: 'GEN III DE',
+        },
+        {
+            label: 'GEN III EN',
+            value: 'GEN III EN',
+        },
+    ];
+
+    const giveawayTypeOptions: { label: string; value: string }[] = [
+        {
+            label: 'Kulis',
+            value: 'Kulis',
+        },
+        {
+            label: 'Shopper',
+            value: 'Shopper',
+        },
+        {
+            label: 'Erste-Hilfe-Set',
+            value: 'Erste-Hilfe-Set',
+        },
+        {
+            label: 'Ladekabel',
+            value: 'Ladekabel',
+        },
+        {
+            label: 'Glasquader',
+            value: 'Glasquader',
+        },
+        {
+            label: 'Thermobecher',
+            value: 'Thermobecher',
+        },
+    ];
+
+    const documentationStandTypeOptions: { label: string; value: string }[] = [
+        {
+            label: 'Leuchtkasten klein',
+            value: 'Leuchtkasten klein',
+        },
+        {
+            label: 'Leuchtkasten groß',
+            value: 'Leuchtkasten groß',
+        },
+        {
+            label: 'Tischdecken',
+            value: 'Tischdecken',
+        },
+    ];
+
+    const addExhibitorName = () => {
+        marketingMaterialForm.exhibitor_pass_names.push('');
+    };
+
+    const removeExhibitorName = (index: number) => {
+        marketingMaterialForm.exhibitor_pass_names.splice(index, 1);
+    };
+</script>
+
+<template>
+    <div class="flex flex-col gap-y-10 px-4 pb-6 pt-10">
+        <!-- Banners -->
+        <section class="grid grid-cols-12 gap-x-4 pb-6">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Banners</h3>
+                <p class="mt-2 text-sm text-gray-500">Please provide the types and quantities of banners needed.</p>
+            </aside>
+            <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div
+                    class="grid grid-cols-12 items-end gap-x-4"
+                    v-for="(banner, index) in marketingMaterialForm.banners"
+                    :key="index">
+                    <div class="col-span-8 flex flex-col">
+                        <InputLabel value="Banner Type" />
+                        <n-select
+                            :options="
+                                bannerTypeOptions.filter(
+                                    (option) => !marketingMaterialForm.banners.some((b: any) => b.type === option.value)
+                                )
+                            "
+                            v-model:value="marketingMaterialForm.banners[index].type" />
+                        <InputError :message="marketingMaterialForm.errors.banners?.[index].type" />
+                    </div>
+                    <div class="col-span-2 flex flex-col">
+                        <InputLabel value="Banner Count" />
+                        <n-input-number :min="0" v-model:value="marketingMaterialForm.banners[index].quantity" />
+                        <InputError :message="marketingMaterialForm.errors.banners?.[index].quantity" />
+                    </div>
+                    <n-button class="col-span-2" @click="marketingMaterialForm.banners.splice(index, 1)">
+                        <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                        Remove
+                    </n-button>
+                </div>
+                <div class="col-span-12 flex justify-center">
+                    <n-button
+                        @click="marketingMaterialForm.banners.push({ type: '', quantity: 1 })"
+                        v-if="marketingMaterialForm.banners.length !== bannerTypeOptions.length">
+                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
+                        <span v-if="marketingMaterialForm.banners.length === 0">Add Banner</span>
+                        <span v-else>Add Another Banner</span>
+                    </n-button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Roll-Ups -->
+        <section class="grid grid-cols-12 gap-x-4">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Roll-Ups</h3>
+                <p class="mt-2 text-sm text-gray-500">Please provide the types and quantities of roll-ups needed.</p>
+            </aside>
+            <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div
+                    class="grid grid-cols-12 items-end gap-x-4"
+                    v-for="(rollup, index) in marketingMaterialForm.rollups"
+                    :key="index">
+                    <div class="col-span-8 flex flex-col">
+                        <InputLabel value="Roll-Up Type" />
+                        <n-select
+                            :options="
+                                rollupTypeOptions.filter(
+                                    (option) => !marketingMaterialForm.rollups.some((r: any) => r.type === option.value)
+                                )
+                            "
+                            v-model:value="marketingMaterialForm.rollups[index].type" />
+                        <InputError :message="marketingMaterialForm.errors.rollups?.[index].type" />
+                    </div>
+                    <div class="col-span-2 flex flex-col">
+                        <InputLabel value="Banner Count" />
+                        <n-input-number :min="0" v-model:value="marketingMaterialForm.rollups[index].quantity" />
+                        <InputError :message="marketingMaterialForm.errors.rollups?.[index].quantity" />
+                    </div>
+                    <n-button class="col-span-2" @click="marketingMaterialForm.rollups.splice(index, 1)">
+                        <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                        Remove
+                    </n-button>
+                </div>
+                <div class="col-span-12 flex justify-center">
+                    <n-button
+                        @click="marketingMaterialForm.rollups.push({ type: '', quantity: 1 })"
+                        v-if="marketingMaterialForm.rollups.length !== bannerTypeOptions.length">
+                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
+                        <span v-if="marketingMaterialForm.rollups.length === 0">Add Roll-Up</span>
+                        <span v-else>Add Another Roll-Up</span>
+                    </n-button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Brochures -->
+        <section class="grid grid-cols-12 gap-x-4">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Brochures</h3>
+                <p class="mt-2 text-sm text-gray-500">Please provide the types and quantities of brochures needed.</p>
+            </aside>
+            <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div v-if="marketingMaterialForm.brochures.length > 0">
+                    <n-checkbox class="mt-2" v-model:checked="marketingMaterialForm.brochure_stand_needed">
+                        <span class="text-sm font-semibold">Brochure Stand Needed?</span>
+                    </n-checkbox>
+                </div>
+                <div
+                    class="grid grid-cols-12 items-end gap-x-4"
+                    v-for="(brochure, index) in marketingMaterialForm.brochures"
+                    :key="index">
+                    <div class="col-span-8 flex flex-col">
+                        <InputLabel value="Brochure Type" />
+                        <n-select
+                            :options="
+                                brochureTypeOptions.filter(
+                                    (option) =>
+                                        !marketingMaterialForm.brochures.some((b: any) => b.type === option.value)
+                                )
+                            "
+                            v-model:value="marketingMaterialForm.brochures[index].type" />
+                        <InputError :message="marketingMaterialForm.errors.brochures?.[index].type" />
+                    </div>
+                    <div class="col-span-2 flex flex-col">
+                        <InputLabel value="Banner Count" />
+                        <n-input-number :min="0" v-model:value="marketingMaterialForm.brochures[index].quantity" />
+                        <InputError :message="marketingMaterialForm.errors.brochures?.[index].quantity" />
+                    </div>
+                    <n-button class="col-span-2" @click="marketingMaterialForm.brochures.splice(index, 1)">
+                        <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                        Remove
+                    </n-button>
+                </div>
+                <div class="col-span-12 flex justify-center">
+                    <n-button
+                        @click="marketingMaterialForm.brochures.push({ type: '', quantity: 1 })"
+                        v-if="marketingMaterialForm.brochures.length !== bannerTypeOptions.length">
+                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
+                        <span v-if="marketingMaterialForm.brochures.length === 0">Add Brochure</span>
+                        <span v-else>Add Another Brochure</span>
+                    </n-button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Flyers -->
+        <section class="grid grid-cols-12 gap-x-4">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Flyers</h3>
+                <p class="mt-2 text-sm text-gray-500">Please provide the types and quantities of flyers needed.</p>
+            </aside>
+            <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div
+                    class="grid grid-cols-12 items-end gap-x-4"
+                    v-for="(flyer, index) in marketingMaterialForm.flyers"
+                    :key="index">
+                    <div class="col-span-8 flex flex-col">
+                        <InputLabel value="Flyer Type" />
+                        <n-select
+                            :options="
+                                flyerTypeOptions.filter(
+                                    (option) => !marketingMaterialForm.flyers.some((b: any) => b.type === option.value)
+                                )
+                            "
+                            v-model:value="marketingMaterialForm.flyers[index].type" />
+                        <InputError :message="marketingMaterialForm.errors.flyers?.[index].type" />
+                    </div>
+                    <div class="col-span-2 flex flex-col">
+                        <InputLabel value="Banner Count" />
+                        <n-input-number :min="0" v-model:value="marketingMaterialForm.flyers[index].quantity" />
+                        <InputError :message="marketingMaterialForm.errors.flyers?.[index].quantity" />
+                    </div>
+                    <n-button class="col-span-2" @click="marketingMaterialForm.flyers.splice(index, 1)">
+                        <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                        Remove
+                    </n-button>
+                </div>
+                <div class="col-span-12 flex justify-center">
+                    <n-button
+                        @click="marketingMaterialForm.flyers.push({ type: '', quantity: 1 })"
+                        v-if="marketingMaterialForm.flyers.length !== bannerTypeOptions.length">
+                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
+                        <span v-if="marketingMaterialForm.flyers.length === 0">Add Flyer</span>
+                        <span v-else>Add Another Flyer</span>
+                    </n-button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Giveaways -->
+        <section class="grid grid-cols-12 gap-x-4">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Giveaways</h3>
+                <p class="mt-2 text-sm text-gray-500">Please provide the types and quantities of giveaways needed.</p>
+            </aside>
+            <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div
+                    class="grid grid-cols-12 items-end gap-x-4"
+                    v-for="(giveaway, index) in marketingMaterialForm.giveaways"
+                    :key="index">
+                    <div class="col-span-8 flex flex-col">
+                        <InputLabel value="Giveaway Type" />
+                        <n-select
+                            :options="
+                                giveawayTypeOptions.filter(
+                                    (option) =>
+                                        !marketingMaterialForm.giveaways.some((b: any) => b.type === option.value)
+                                )
+                            "
+                            v-model:value="marketingMaterialForm.giveaways[index].type" />
+                        <InputError :message="marketingMaterialForm.errors.giveaways?.[index].type" />
+                    </div>
+                    <div class="col-span-2 flex flex-col">
+                        <InputLabel value="Banner Count" />
+                        <n-input-number :min="0" v-model:value="marketingMaterialForm.giveaways[index].quantity" />
+                        <InputError :message="marketingMaterialForm.errors.giveaways?.[index].quantity" />
+                    </div>
+                    <n-button class="col-span-2" @click="marketingMaterialForm.giveaways.splice(index, 1)">
+                        <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                        Remove
+                    </n-button>
+                </div>
+                <div class="col-span-12 flex justify-center">
+                    <n-button
+                        @click="marketingMaterialForm.giveaways.push({ type: '', quantity: 1 })"
+                        v-if="marketingMaterialForm.giveaways.length !== bannerTypeOptions.length">
+                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
+                        <span v-if="marketingMaterialForm.giveaways.length === 0">Add Giveaway</span>
+                        <span v-else>Add Another Giveaway</span>
+                    </n-button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Documentation Stand -->
+        <section class="grid grid-cols-12 gap-x-4">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Documentation Stand</h3>
+                <p class="mt-2 text-sm text-gray-500">
+                    Please provide the type and quantity of documentation stands needed.
+                </p>
+            </aside>
+            <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div
+                    class="grid grid-cols-12 items-end gap-x-4"
+                    v-for="(documentationStand, index) in marketingMaterialForm.documentation_stands"
+                    :key="index">
+                    <div class="col-span-8 flex flex-col">
+                        <InputLabel value="Documentation Stand Type" />
+                        <n-select
+                            :options="
+                                documentationStandTypeOptions.filter(
+                                    (option) =>
+                                        !marketingMaterialForm.documentation_stands.some(
+                                            (b: any) => b.type === option.value
+                                        )
+                                )
+                            "
+                            v-model:value="marketingMaterialForm.documentation_stands[index].type" />
+                        <InputError :message="marketingMaterialForm.errors.documentation_stands?.[index].type" />
+                    </div>
+                    <div class="col-span-2 flex flex-col">
+                        <InputLabel value="Banner Count" />
+                        <n-input-number
+                            :min="0"
+                            v-model:value="marketingMaterialForm.documentation_stands[index].quantity" />
+                        <InputError :message="marketingMaterialForm.errors.documentation_stands?.[index].quantity" />
+                    </div>
+                    <n-button class="col-span-2" @click="marketingMaterialForm.documentation_stands.splice(index, 1)">
+                        <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                        Remove
+                    </n-button>
+                </div>
+                <div class="col-span-12 flex justify-center">
+                    <n-button
+                        @click="marketingMaterialForm.documentation_stands.push({ type: '', quantity: 1 })"
+                        v-if="marketingMaterialForm.documentation_stands.length !== bannerTypeOptions.length">
+                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
+                        <span v-if="marketingMaterialForm.documentation_stands.length === 0"
+                            >Add Documentation Stand</span
+                        >
+                        <span v-else>Add Another Documentation Stand</span>
+                    </n-button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Additional Equipment -->
+        <section class="grid grid-cols-12 gap-x-4 gap-y-8">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Additional Equipment</h3>
+                <p class="mt-2 text-sm text-gray-500"></p>
+            </aside>
+            <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div class="flex flex-col">
+                    <InputLabel value="Additional Equipment" />
+                    <n-input type="textarea" :rows="5" v-model:value="marketingMaterialForm.additional_equipment" />
+                    <InputError :message="marketingMaterialForm.errors.additional_equipment" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Exhibitor Pass Names -->
+        <section class="grid grid-cols-12 gap-x-4 gap-y-8">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Exhibitor Pass Names</h3>
+                <p class="mt-2 text-sm text-gray-500"></p>
+            </aside>
+            <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div
+                    class="col-span-6 flex flex-col"
+                    v-for="(exhibitor_pass_name, index) in marketingMaterialForm.exhibitor_pass_names"
+                    :key="index">
+                    <InputLabel value="Name" />
+                    <div class="flex items-center gap-x-3">
+                        <n-input v-model:value="marketingMaterialForm.exhibitor_pass_names[index]" />
+                        <n-button @click="removeExhibitorName(index)">
+                            <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                            Remove
+                        </n-button>
+                    </div>
+                    <InputError :message="marketingMaterialForm.errors.exhibitor_pass_names?.[index]" />
+                </div>
+                <div class="col-span-12 flex justify-center">
+                    <n-button @click="addExhibitorName()">
+                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
+                        Add Exhibitor Pass Name
+                    </n-button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Parking Tickets Quantity -->
+        <section class="grid grid-cols-12 gap-x-4 gap-y-8">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Parking Tickets Quantity</h3>
+                <p class="mt-2 text-sm text-gray-500"></p>
+            </aside>
+            <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div class="col-span-12 flex flex-col">
+                    <InputLabel value="Parking Tickets Quantity" />
+                    <n-input-number :min="0" v-model:value="marketingMaterialForm.parking_tickets_quantity" />
+                    <InputError :message="marketingMaterialForm.errors.parking_tickets_quantity" />
+                </div>
+            </div>
+        </section>
+
+        <div class="flex items-center gap-x-3 self-end">
+            <n-button @click="emit('prev')">
+                <fa-icon :icon="['far', 'arrow-left']" class="mr-2" />
+                <span>Previous</span>
+            </n-button>
+            <n-button
+                type="primary"
+                :disabled="marketingMaterialForm.processing || marketingMaterialForm.hasErrors"
+                @click="emit('next')">
+                <span>Proceed</span>
+                <fa-icon :icon="['far', 'arrow-right']" class="ml-2" />
+            </n-button>
+        </div>
+    </div>
+</template>
