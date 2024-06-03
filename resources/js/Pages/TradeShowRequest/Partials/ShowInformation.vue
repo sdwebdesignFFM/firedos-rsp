@@ -4,10 +4,20 @@
     import { ref } from 'vue';
     import InputError from '../../../Components/InputError.vue';
     import InputLabel from '../../../Components/InputLabel.vue';
+    import { computed } from 'vue';
 
     const emit = defineEmits(['next', 'prev']);
 
     const { showInformationForm } = useTradeShowForm();
+    const canProceed = computed(
+        () =>
+            showInformationForm.valid('trade_show_name') &&
+            showInformationForm.valid('location') &&
+            showInformationForm.valid('starts_at') &&
+            showInformationForm.valid('ends_at') &&
+            showInformationForm.valid('exhibits_details') &&
+            showInformationForm.valid('shipping_method')
+    );
 
     const dateRange = ref<[number, number]>();
 
@@ -46,8 +56,6 @@
     ];
 
     const setStartAndEndeDate = (range: [number, number]) => {
-        showInformationForm.validate('starts_at');
-
         if (range) {
             showInformationForm.starts_at = new Date(range[0]).toISOString();
             showInformationForm.ends_at = new Date(range[1]).toISOString();
@@ -55,6 +63,9 @@
             showInformationForm.starts_at = '';
             showInformationForm.ends_at = '';
         }
+
+        showInformationForm.validate('starts_at');
+        showInformationForm.validate('ends_at');
     };
 </script>
 
@@ -149,9 +160,14 @@
         </section>
         <div class="flex self-end">
             <n-button
+                :loading="showInformationForm.processing || showInformationForm.validating"
                 type="primary"
                 :disabled="
-                    showInformationForm.processing || showInformationForm.hasErrors || !showInformationForm.isDirty
+                    showInformationForm.processing ||
+                    showInformationForm.validating ||
+                    showInformationForm.hasErrors ||
+                    !showInformationForm.isDirty ||
+                    !canProceed
                 "
                 @click="emit('next')">
                 <span>Proceed</span>

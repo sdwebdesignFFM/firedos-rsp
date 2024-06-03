@@ -104,8 +104,8 @@ A new trade show request has been created. <br>Here are the details:<br>
 <br>
 
 **Parking Tickets:**
-@if($tradeShowRequest->parking_tickets_quantity && count($tradeShowRequest->parking_tickets_quantity) > 0)
-- **Parking Tickets Needed:** {{ count($tradeShowRequest->parking_tickets_quantity) }}<br>
+@if($tradeShowRequest->parking_tickets_quantity && $tradeShowRequest->parking_tickets_quantity > 0)
+- **Parking Tickets Needed:** {{ $tradeShowRequest->parking_tickets_quantity }}<br>
 @else
 - No Parking Tickets Needed
 @endif

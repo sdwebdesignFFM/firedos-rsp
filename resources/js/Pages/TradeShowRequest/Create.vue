@@ -4,7 +4,7 @@
     import ShowInformation from './Partials/ShowInformation.vue';
     import MarketingMaterials from './Partials/MarketingMaterials.vue';
     import ContactInformation from './Partials/ContactInformation.vue';
-    import { useForm } from '@inertiajs/vue3';
+    import { Head, useForm } from '@inertiajs/vue3';
     import { useTradeShowForm } from './Partials/SharedForm';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
 
@@ -47,6 +47,7 @@
 </script>
 
 <template>
+    <Head title="Trade Show Form" />
     <div class="mx-auto mb-10 max-w-6xl">
         <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Trade Show Form" />
         <div class="flex flex-col rounded bg-white pt-6 shadow">
