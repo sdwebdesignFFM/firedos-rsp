@@ -65,6 +65,6 @@ class TradeShowRequestCreatedNotification extends Notification implements Should
 
     public function createExcelExport()
     {
-        return Excel::download(new TradeShowRequestExport, 'trade-show-requests.xlsx');
+        return Excel::download(new TradeShowRequestExport($this->tradeShowRequest), 'trade-show-requests.xlsx');
     }
 }
