@@ -5,7 +5,7 @@
     import InputError from '../../../Components/InputError.vue';
     import { computed } from 'vue';
 
-    const emit = defineEmits(['confirm', 'prev']);
+    const emit = defineEmits(['next', 'prev']);
 
     const { contactInformationForm } = useTradeShowForm();
     const canProceed = computed(
@@ -71,8 +71,8 @@
                     !contactInformationForm.isDirty ||
                     !canProceed
                 "
-                @click="emit('confirm')">
-                <span>Confirm</span>
+                @click="emit('next')">
+                <span>Next</span>
             </n-button>
         </div>
     </div>
