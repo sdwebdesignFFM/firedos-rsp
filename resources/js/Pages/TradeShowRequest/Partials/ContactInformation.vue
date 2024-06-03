@@ -3,10 +3,17 @@
     import { useTradeShowForm } from './SharedForm';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
+    import { computed } from 'vue';
 
     const emit = defineEmits(['confirm', 'prev']);
 
     const { contactInformationForm } = useTradeShowForm();
+    const canProceed = computed(
+        () =>
+            contactInformationForm.valid('first_name') &&
+            contactInformationForm.valid('last_name') &&
+            contactInformationForm.valid('email')
+    );
 </script>
 
 <template>
@@ -55,8 +62,15 @@
                 <span>Previous</span>
             </n-button>
             <n-button
+                :loading="contactInformationForm.processing || contactInformationForm.validating"
                 type="primary"
-                :disabled="contactInformationForm.processing || contactInformationForm.hasErrors"
+                :disabled="
+                    contactInformationForm.processing ||
+                    contactInformationForm.validating ||
+                    contactInformationForm.hasErrors ||
+                    !contactInformationForm.isDirty ||
+                    !canProceed
+                "
                 @click="emit('confirm')">
                 <span>Confirm</span>
             </n-button>
