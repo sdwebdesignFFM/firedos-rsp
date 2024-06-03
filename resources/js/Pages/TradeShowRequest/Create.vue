@@ -1,9 +1,10 @@
 <script setup lang="ts">
-    import { NSteps, NStep, StepsProps } from 'naive-ui';
+    import { NSteps, NStep, StepsProps, useDialog } from 'naive-ui';
     import { ref } from 'vue';
     import ShowInformation from './Partials/ShowInformation.vue';
     import MarketingMaterials from './Partials/MarketingMaterials.vue';
     import ContactInformation from './Partials/ContactInformation.vue';
+    import TradeRequestOverview from './Partials/TradeRequestOverview.vue';
     import { Head, useForm } from '@inertiajs/vue3';
     import { useTradeShowForm } from './Partials/SharedForm';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
@@ -12,6 +13,7 @@
     const currentStep = ref(1);
     const steps = [ShowInformation, MarketingMaterials, ContactInformation];
     const form = useForm({});
+    const dialog = useDialog();
     const { showInformationForm, marketingMaterialForm, contactInformationForm } = useTradeShowForm();
 
     const nextStep = () => {
@@ -36,11 +38,26 @@
             };
         }).post(route('trade-show-request.store'), {
             onSuccess: () => {
+                showSuccessDialog();
+            },
+        });
+    };
+
+    const showSuccessDialog = () => {
+        dialog.success({
+            title: 'Trade Show Request Submitted',
+            content: 'Your trade show request has been submitted successfully.',
+            onAfterLeave() {
                 showInformationForm.reset();
                 marketingMaterialForm.reset();
                 contactInformationForm.reset();
 
                 currentStep.value = 1;
+            },
+            positiveText: 'Close',
+            positiveButtonProps: {
+                type: 'primary',
+                size: 'medium',
             },
         });
     };
