@@ -3,6 +3,7 @@
     import { useTradeShowForm } from './SharedForm';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
+    import { Step } from '@tiptap/pm/transform';
     const emit = defineEmits(['next', 'prev']);
 
     const { marketingMaterialForm } = useTradeShowForm();
@@ -181,12 +182,49 @@
         },
     ];
 
+    const tableClothesOptions: { label: string; value: string }[] = [
+        {
+            label: 'No',
+            value: 'No',
+        },
+        {
+            label: '1',
+            value: '1',
+        },
+        {
+            label: '2',
+            value: '2',
+        },
+    ];
+
     const addExhibitorName = () => {
         marketingMaterialForm.exhibitor_pass_names.push('');
     };
 
     const removeExhibitorName = (index: number) => {
         marketingMaterialForm.exhibitor_pass_names.splice(index, 1);
+    };
+
+    const getStep = (type: string) => {
+        const stepTypes10 = ['Kappen', 'Tassen', 'Ladekabel', 'Glasquader', 'Thermobecher', 'Erste-Hilfe-Set'];
+        const stepTypes50 = ['Kulis', 'Taschen'];
+
+        if (stepTypes10.includes(type)) return 10;
+        if (stepTypes50.includes(type)) return 50;
+
+        return 1;
+    };
+
+    const adjustStep = (type: string) => {
+        // // adjust the correct step for the quantity input
+        // // e.g. if the input is 2 for Kulis, the step should be 50
+        // console.log(type, getStep(type));
+        // marketingMaterialForm.giveaways.forEach((giveaway: any) => {
+        //     console.log(giveaway);
+        //     if (giveaway.type === type) {
+        //         giveaway.quantity = Math.ceil(giveaway.quantity / getStep(type)) * getStep(type);
+        //     }
+        // });
     };
 </script>
 
@@ -216,7 +254,10 @@
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Banner Count" />
-                        <n-input-number :min="0" v-model:value="marketingMaterialForm.banners[index].quantity" />
+                        <n-input-number
+                            :min="0"
+                            :disabled="!marketingMaterialForm.banners[index].type"
+                            v-model:value="marketingMaterialForm.banners[index].quantity" />
                         <InputError :message="marketingMaterialForm.errors.banners?.[index].quantity" />
                     </div>
                     <n-button class="col-span-2" @click="marketingMaterialForm.banners.splice(index, 1)">
@@ -260,7 +301,10 @@
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Banner Count" />
-                        <n-input-number :min="0" v-model:value="marketingMaterialForm.rollups[index].quantity" />
+                        <n-input-number
+                            :min="0"
+                            :disabled="!marketingMaterialForm.rollups[index].type"
+                            v-model:value="marketingMaterialForm.rollups[index].quantity" />
                         <InputError :message="marketingMaterialForm.errors.rollups?.[index].quantity" />
                     </div>
                     <n-button class="col-span-2" @click="marketingMaterialForm.rollups.splice(index, 1)">
@@ -310,7 +354,10 @@
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Banner Count" />
-                        <n-input-number :min="0" v-model:value="marketingMaterialForm.brochures[index].quantity" />
+                        <n-input-number
+                            :min="0"
+                            :disabled="!marketingMaterialForm.brochures[index].type"
+                            v-model:value="marketingMaterialForm.brochures[index].quantity" />
                         <InputError :message="marketingMaterialForm.errors.brochures?.[index].quantity" />
                     </div>
                     <n-button class="col-span-2" @click="marketingMaterialForm.brochures.splice(index, 1)">
@@ -354,7 +401,10 @@
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Banner Count" />
-                        <n-input-number :min="0" v-model:value="marketingMaterialForm.flyers[index].quantity" />
+                        <n-input-number
+                            :min="0"
+                            :disabled="!marketingMaterialForm.flyers[index].type"
+                            v-model:value="marketingMaterialForm.flyers[index].quantity" />
                         <InputError :message="marketingMaterialForm.errors.flyers?.[index].quantity" />
                     </div>
                     <n-button class="col-span-2" @click="marketingMaterialForm.flyers.splice(index, 1)">
@@ -398,8 +448,13 @@
                         <InputError :message="marketingMaterialForm.errors.giveaways?.[index].type" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Banner Count" />
-                        <n-input-number :min="0" v-model:value="marketingMaterialForm.giveaways[index].quantity" />
+                        <InputLabel value="Count" />
+                        <n-input-number
+                            :min="0"
+                            :step="getStep(marketingMaterialForm.giveaways[index].type)"
+                            :disabled="!marketingMaterialForm.giveaways[index].type"
+                            v-model:value="marketingMaterialForm.giveaways[index].quantity"
+                            @update-value="adjustStep(giveaway.type)" />
                         <InputError :message="marketingMaterialForm.errors.giveaways?.[index].quantity" />
                     </div>
                     <n-button class="col-span-2" @click="marketingMaterialForm.giveaways.splice(index, 1)">
@@ -447,9 +502,10 @@
                         <InputError :message="marketingMaterialForm.errors.documentation_stands?.[index].type" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Banner Count" />
+                        <InputLabel value="Count" />
                         <n-input-number
                             :min="0"
+                            :disabled="!marketingMaterialForm.documentation_stands[index].type"
                             v-model:value="marketingMaterialForm.documentation_stands[index].quantity" />
                         <InputError :message="marketingMaterialForm.errors.documentation_stands?.[index].quantity" />
                     </div>
@@ -470,6 +526,23 @@
                     </n-button>
                 </div>
             </form>
+        </section>
+
+        <!-- Table Clothes -->
+        <section class="grid grid-cols-12 gap-x-4 gap-y-8">
+            <aside class="col-span-4 shrink-0">
+                <h3 class="text-base font-bold">Table Clothes</h3>
+                <p class="mt-2 text-sm text-gray-500"></p>
+            </aside>
+            <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div class="flex flex-col">
+                    <InputLabel value="Do you need Table Clothes?" />
+                    <n-select
+                        :options="tableClothesOptions"
+                        v-model:value="marketingMaterialForm.table_cloth_quantity" />
+                    <InputError :message="marketingMaterialForm.errors.table_cloth_quantity" />
+                </div>
+            </div>
         </section>
 
         <!-- Additional Equipment -->

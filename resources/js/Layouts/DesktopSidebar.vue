@@ -133,6 +133,22 @@
                             </NavLink>
                         </ul>
                     </li>
+                    <li v-if="$can('view erp data')">
+                        <div
+                            class="text-xs font-semibold leading-6 text-gray-400"
+                            :class="hasSmallSidebar ? 'text-center' : ''">
+                            Internal
+                        </div>
+                        <ul role="list" class="-mx-2 mt-2 space-y-1">
+                            <NavLink
+                                :href="route('trade-show-request.create')"
+                                :icon="'fa-ballot-check'"
+                                :only-icon="hasSmallSidebar"
+                                :active="route().current('trade-show-request.*')">
+                                Trade Show Form
+                            </NavLink>
+                        </ul>
+                    </li>
                     <li class="mb-8 mt-auto" v-if="$can('view erp data')">
                         <n-tooltip trigger="hover" placement="right" :duration="0">
                             <template #trigger>
