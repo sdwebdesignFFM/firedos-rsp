@@ -35,7 +35,7 @@ export interface TradeShowRequest {
         quantity: number;
     }[];
     brochure_stand_needed: boolean;
-    table_cloth_quantity: number;
+    table_cloth_quantity: string;
     additional_equipment: string;
     exhibitor_pass_names: string[];
     parking_tickets_quantity: number;

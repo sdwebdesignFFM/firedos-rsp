@@ -23,7 +23,7 @@ const marketingMaterialForm = useForm<Partial<TradeShowRequest>>('post', route('
     documentation_stands: [],
     // Other
     brochure_stand_needed: false,
-    table_cloth_quantity: 0,
+    table_cloth_quantity: 'No',
     additional_equipment: '',
     exhibitor_pass_names: [],
     parking_tickets_quantity: 0,

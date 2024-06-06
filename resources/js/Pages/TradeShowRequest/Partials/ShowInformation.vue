@@ -38,6 +38,46 @@
             label: 'FD2000/3-S (FD2000-A09S1DL-007-01, Abmessungen: 112cmx74cmx120cm, Gewicht: 170 kg)',
             value: 'FD2000/3-S (FD2000-A09S1DL-007-01, Abmessungen: 112cmx74cmx120cm, Gewicht: 170 kg)',
         },
+        {
+            label: 'FD2000/0,3(0,1)-3-F (FD2000-A15FD3L-001-01)',
+            value: 'FD2000/0,3(0,1)-3-F (FD2000-A15FD3L-001-01)',
+        },
+        {
+            label: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Abmessungen: 225x90x178cm, Gewicht: 585 kg)',
+            value: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Abmessungen: 225x90x178cm, Gewicht: 585 kg)',
+        },
+        {
+            label: 'FD6000/1-S (FD6000-A07SD2L-000-01)',
+            value: 'FD6000/1-S (FD6000-A07SD2L-000-01)',
+        },
+        {
+            label: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Abmessungen: 135cmx95cmx145cm, Gewicht: 540 kg)',
+            value: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Abmessungen: 135cmx95cmx145cm, Gewicht: 540 kg)',
+        },
+        {
+            label: 'FD20000/3-S (FD20000-A09SD1L-003-01)',
+            value: 'FD20000/3-S (FD20000-A09SD1L-003-01)',
+        },
+        {
+            label: 'M2-DC/MPN2-DC/SU2-DC (MO2-00017-01)',
+            value: 'M2-DC/MPN2-DC/SU2-DC (MO2-00017-01)',
+        },
+        {
+            label: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Abmessungen: 120cmx80cmx160cm, Gewicht: 110-260 kg)',
+            value: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Abmessungen: 120cmx80cmx160cm, Gewicht: 110-260 kg)',
+        },
+        {
+            label: 'M3-MO/AMPN4 (MO3-00036-02, Abmessungen: 112cmx72cmx115cm, Gewicht: 130 kg)',
+            value: 'M3-MO/AMPN4 (MO3-00036-02, Abmessungen: 112cmx72cmx115cm, Gewicht: 130 kg)',
+        },
+        {
+            label: 'M5-MO/MPN12 (MO5-00010-01, Abmessungen: 125cmx105cmx145cm, Gewicht: 250 kg)',
+            value: 'M5-MO/MPN12 (MO5-00010-01, Abmessungen: 125cmx105cmx145cm, Gewicht: 250 kg)',
+        },
+        {
+            label: 'Pick-Up',
+            value: 'Pick-Up',
+        },
     ];
 
     const shippingMethodOptions: { label: string; value: string }[] = [

@@ -77,6 +77,7 @@ import {
     faFileInvoiceDollar as falFaFileInvoiceDollar,
     faGraduationCap as falGraduationCap,
     faBoxesPacking as falBoxesPacking,
+    faBallotCheck as falBallotCheck,
 } from '@fortawesome/pro-light-svg-icons';
 
 import {
@@ -215,6 +216,7 @@ const icons = [
     faFileExcel,
     fasArrowRightArrowLeft,
     faScreenUsers,
+    falBallotCheck,
 ];
 
 library.add(...icons);

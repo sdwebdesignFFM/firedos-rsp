@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Enums\ExhibitsDetailType;
 use App\Models\Enums\ShippingMethod;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -30,7 +29,7 @@ class TradeShowRequestRequest extends FormRequest
             'location' => 'required|string',
             'starts_at' => 'required|date',
             'ends_at' => 'required|date',
-            'exhibits_details' => ['required', new Enum(ExhibitsDetailType::class)],
+            'exhibits_details' => ['required', 'string'],
             'tools_needed' => 'nullable|string',
             'shipping_method' => ['required', new Enum(ShippingMethod::class)],
 
@@ -54,7 +53,7 @@ class TradeShowRequestRequest extends FormRequest
             'documentation_stands.*.type' => 'nullable|string',
             'documentation_stands.*.quantity' => 'integer|min:1',
             'brochure_stand_needed' => 'nullable|boolean',
-            'table_cloth_quantity' => 'nullable|integer',
+            'table_cloth_quantity' => 'required|string',
             'additional_equipment' => 'nullable|string',
             'exhibitor_pass_names' => 'nullable|array',
             'exhibitor_pass_names.*' => 'required|string',

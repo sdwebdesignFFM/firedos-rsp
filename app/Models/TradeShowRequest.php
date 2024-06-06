@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Enums\ExhibitsDetailType;
 use App\Models\Enums\ShippingMethod;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,7 +37,6 @@ class TradeShowRequest extends Model
     ];
 
     protected $casts = [
-        'exhibits_details' => ExhibitsDetailType::class,
         'shipping_method' => ShippingMethod::class,
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',

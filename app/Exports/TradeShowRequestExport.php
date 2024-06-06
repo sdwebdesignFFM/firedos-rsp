@@ -34,7 +34,7 @@ class TradeShowRequestExport implements FromCollection, WithMapping, WithHeading
             $tradeShowRequest->location,
             $tradeShowRequest->starts_at->format('Y-m-d'),
             $tradeShowRequest->ends_at->format('Y-m-d'),
-            $tradeShowRequest->exhibits_details->value,
+            $tradeShowRequest->exhibits_details,
             $tradeShowRequest->shipping_method->value,
             $tradeShowRequest->tools_needed,
             // banners with type and quantity
