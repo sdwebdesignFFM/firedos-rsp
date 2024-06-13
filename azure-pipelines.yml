@@ -70,12 +70,12 @@ stages:
               - download: current
                 artifact: drop
               - bash: |
-                  mkdir /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
-                  tar -xvkf /home/forge/azagentfiredos/_work/1/drop/drop.tar -C /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId)
+                  mkdir /home/forge/test-partnerinfo.firedos.de/releases/Release-$(Build.BuildId)
+                  tar -xvkf /home/forge/azagentfiredos/_work/1/drop/drop.tar -C /home/forge/test-partnerinfo.firedos.de/releases/Release-$(Build.BuildId)
 
                   rm -rf /home/forge/test-partnerinfo.firedos.de/current
 
-                  ln -s /home/forge/test-partnerinfo.firedos.de/releases/$(Build.BuildId) /home/forge/test-partnerinfo.firedos.de/current
+                  ln -s /home/forge/test-partnerinfo.firedos.de/releases/Release-$(Build.BuildId) /home/forge/test-partnerinfo.firedos.de/current
 
                   rm /home/forge/test-partnerinfo.firedos.de/current/.env
                   ln -s /home/forge/test-partnerinfo.firedos.de/.env /home/forge/test-partnerinfo.firedos.de/current/.env
@@ -111,12 +111,12 @@ stages:
               - download: current
                 artifact: drop
               - bash: |
-                  mkdir /home/forge/insight.firedos.com/releases/$(Build.BuildId)
-                  tar -xvkf /home/forge/azagent/_work/1/drop/drop.tar -C /home/forge/insight.firedos.com/releases/$(Build.BuildId)
+                  mkdir /home/forge/insight.firedos.com/releases/Release-$(Build.BuildId)
+                  tar -xvkf /home/forge/azagent/_work/1/drop/drop.tar -C /home/forge/insight.firedos.com/releases/Release-$(Build.BuildId)
 
                   rm -rf /home/forge/insight.firedos.com/current
 
-                  ln -s /home/forge/insight.firedos.com/releases/$(Build.BuildId) /home/forge/insight.firedos.com/current
+                  ln -s /home/forge/insight.firedos.com/releases/Release-$(Build.BuildId) /home/forge/insight.firedos.com/current
 
                   rm /home/forge/insight.firedos.com/current/.env
                   ln -s /home/forge/insight.firedos.com/.env /home/forge/insight.firedos.com/current/.env
