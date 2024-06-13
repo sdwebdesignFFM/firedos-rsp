@@ -26,6 +26,11 @@ class CheckERPOrderStatusJob implements ShouldQueue
             foreach ($erpoOrderHeads as $erpoOrderHead) {
                 $order = Order::find($erpoOrderHead->ORDERNUM);
 
+                if ($order === null) {
+                    // TODO: mail to me
+                    continue;
+                }
+
                 if ($order->status !== $erpoOrderHead->STATUS) {
                     $this->updateOrderStatus($order, $erpoOrderHead->STATUS);
                 }
