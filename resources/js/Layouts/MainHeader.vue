@@ -30,7 +30,7 @@
 
         <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
             <form class="relative flex flex-1" action="#" method="GET">
-                <label for="search-field" class="sr-only">Search</label>
+                <!-- <label for="search-field" class="sr-only">Search</label>
                 <span
                     class="pointer-events-none absolute inset-y-0 left-0 flex h-full w-5 items-center justify-center text-gray-400">
                     <fa-icon :icon="['far', 'fa-search']" class="text-lg" />
@@ -40,15 +40,15 @@
                     class="form-input block h-full w-full border-0 py-0 pl-8 pr-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm"
                     placeholder="Search..."
                     type="search"
-                    name="search" />
+                    name="search" /> -->
             </form>
             <div class="flex items-center gap-x-4 lg:gap-x-6">
-                <button type="button" class="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
+                <!-- <button type="button" class="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
                     <span class="sr-only">View notifications</span>
                     <span class="flex h-6 w-6 items-center justify-center text-xl">
                         <fa-icon :icon="['far', 'fa-bell']" />
                     </span>
-                </button>
+                </button> -->
 
                 <!-- Separator -->
                 <div class="hidden lg:block lg:h-6 lg:w-px lg:bg-gray-900/10" aria-hidden="true"></div>
