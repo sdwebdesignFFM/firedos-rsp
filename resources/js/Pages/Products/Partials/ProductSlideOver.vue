@@ -15,6 +15,7 @@
     import ImageGalleryUpload from '../../../Components/ImageGalleryUpload.vue';
     import { ProductStoreForm } from '../../../types/product-store-form';
     import { ErpProduct } from '@/types/erp-product';
+    import RichText from '../../../Components/Richtext/RichText.vue';
 
     const props = defineProps<{
         categories?: ProductCategory[];
@@ -209,11 +210,10 @@
                 </div>
                 <div>
                     <InputLabel for="description" value="Description" />
-                    <n-input
-                        type="textarea"
-                        rows="7"
-                        v-model:value="form.description"
-                        @update-value="form.errors.description = ''"
+                    <RichText
+                        class="border border-gray-200"
+                        v-model="form.description"
+                        @update:model-value="form.errors.description = ''"
                         placeholder="Enter description..." />
                     <InputError class="mt-1" :message="form.errors.description" />
                 </div>

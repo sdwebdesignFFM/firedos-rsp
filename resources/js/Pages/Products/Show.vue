@@ -182,7 +182,9 @@
                         </div>
                         <div class="mt-6">
                             <h3 class="sr-only">Description</h3>
-                            <div class="space-y-6 text-base text-gray-700" v-html="product.data.description" />
+                            <div
+                                class="space-y-6 text-base text-gray-700 prose prose-sm max-w-none prose-a:text-red-600"
+                                v-html="product.data.description" />
                         </div>
                         <form class="mt-6">
                             <div class="mt-10 flex">
