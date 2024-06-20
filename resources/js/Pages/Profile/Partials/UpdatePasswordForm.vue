@@ -39,7 +39,7 @@
             <h2 class="text-lg font-medium text-gray-900">Update Password</h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                Please choose a new password. Your password must be at least <strong>8 characters</strong> long and
+                Please choose a new password. Your password must be at least <strong>12 characters</strong> long and
                 contain at least <strong>1 number</strong> and <strong>1 special character</strong>.
             </p>
         </header>

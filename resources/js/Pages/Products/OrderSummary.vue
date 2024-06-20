@@ -4,7 +4,7 @@
     import { Order } from '@/types/order';
     import { BackendResource } from '@/types/backend-resource';
     import { useCurrency } from '@/Composables/useCurrency';
-    import { NButton, NInput, NSelect, NSwitch } from 'naive-ui';
+    import { NButton, NInput, NSelect, NSwitch, NAlert } from 'naive-ui';
     import { OrderItem } from '@/types/order-items';
     import ProductList from './Partials/ProductList.vue';
     import countries from '../../Utilities/countries.json';
@@ -223,6 +223,12 @@
                             @remove="removeOrderItem($event)"
                             @update-quantity="updateQuantity($event)" />
                         <dl class="space-y-6 border-t border-gray-200 px-4 py-6 sm:px-6">
+                            <n-alert
+                                title="Your cart is empty"
+                                type="warning"
+                                v-if="activeOrder.data.orderItems.length === 0">
+                                Please add some products to your cart before proceeding.
+                            </n-alert>
                             <div class="flex items-center justify-between">
                                 <dt class="text-sm">Subtotal</dt>
                                 <dd class="text-sm font-semibold text-gray-900">
@@ -251,7 +257,13 @@
 
                         <div class="border-t border-gray-200 px-4 py-6 sm:px-6">
                             <div class="flex w-full flex-col">
-                                <n-button type="primary" size="large" @click="submit()">Confirm order</n-button>
+                                <n-button
+                                    type="primary"
+                                    size="large"
+                                    :disabled="activeOrder.data.orderItems.length === 0"
+                                    @click="submit()"
+                                    >Confirm order</n-button
+                                >
                             </div>
                         </div>
                     </div>
