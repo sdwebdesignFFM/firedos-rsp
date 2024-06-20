@@ -2,7 +2,7 @@
     import { router, useForm } from '@inertiajs/vue3';
     import SlideOver from '../../../Components/SlideOver.vue';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NProgress, useDialog, NSelect } from 'naive-ui';
+    import { NButton, NInput, NProgress, useDialog, NSelect, useMessage } from 'naive-ui';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
     import { User } from '../../../types/User';
@@ -14,6 +14,7 @@
     const isEditMode = ref(false);
     const userRef = ref<User | null>(null);
     const dialog = useDialog();
+    const message = useMessage();
     const groups = ref<{ label: string; value: number }[]>([]);
     const roleOptions = ref<{ label: string; value: string }[]>([
         { label: 'Admin', value: 'admin' },
@@ -83,6 +84,7 @@
             onSuccess: () => {
                 reset();
                 emit('created');
+                message.success('User created successfully.');
             },
         });
     }
@@ -93,6 +95,7 @@
             onSuccess: () => {
                 reset();
                 emit('updated');
+                message.success('User updated successfully.');
             },
         });
     }
