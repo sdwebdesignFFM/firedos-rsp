@@ -23,7 +23,7 @@
         <Head title="Change Password" />
 
         <div class="mb-4 text-sm text-gray-600">
-            Please choose a new password. Your password must be at least <strong>8 characters</strong> long and contain
+            Please choose a new password. Your password must be at least <strong>12 characters</strong> long and contain
             at least <strong>1 number</strong> and <strong>1 special character</strong>.
         </div>
 

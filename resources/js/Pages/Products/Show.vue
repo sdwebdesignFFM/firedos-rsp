@@ -162,23 +162,6 @@
                         <!-- Reviews -->
                         <div class="mt-3">
                             <h3 class="sr-only">Reviews</h3>
-                            <div class="flex items-center">
-                                <div class="flex items-center">
-                                    <fa-icon :icon="['fas', 'star']" class="h-5 w-5 text-red-700" />
-                                    <fa-icon :icon="['fas', 'star']" class="h-5 w-5 text-red-700" />
-                                    <fa-icon :icon="['fas', 'star']" class="h-5 w-5 text-red-700" />
-                                    <fa-icon :icon="['fas', 'star']" class="h-5 w-5 text-red-700" />
-                                    <fa-icon :icon="['fal', 'star']" class="h-5 w-5 text-red-700" />
-                                    <!-- <StarIcon
-                                        v-for="rating in [0, 1, 2, 3, 4]"
-                                        :key="rating"
-                                        :class="[
-                                            product.rating > rating ? 'text-red-700' : 'text-gray-300',
-                                            'h-5 w-5 flex-shrink-0',
-                                        ]"
-                                        aria-hidden="true" /> -->
-                                </div>
-                            </div>
                         </div>
                         <div class="mt-6">
                             <h3 class="sr-only">Description</h3>

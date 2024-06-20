@@ -3,7 +3,7 @@
     import SectionHeading from '../../../Layouts/SectionHeading.vue';
     import { BackendResource } from '../../../types/backend-resource';
     import { Order } from '../../../types/order';
-    import { NPopover, NButton } from 'naive-ui';
+    import { NPopover, NButton, NAlert } from 'naive-ui';
     import ProductList from './ProductList.vue';
     import { Link } from '@inertiajs/vue3';
 
@@ -40,8 +40,15 @@
             </template>
             <div class="flex flex-col px-2 sm:w-80" :class="activeOrder ? 'pb-6' : ''">
                 <ProductList :order-items="activeOrder?.data.orderItems" size="small" />
+                <n-alert
+                    class="my-4"
+                    title="Your cart is empty"
+                    type="warning"
+                    v-if="activeOrder?.data.orderItems.length === 0">
+                    Please add some products to your cart before proceeding.
+                </n-alert>
                 <Link as="div" :href="route('order-summary.index')" class="flex w-full flex-col" v-if="activeOrder">
-                    <n-button type="primary">Checkout</n-button>
+                    <n-button type="primary" :disabled="activeOrder.data.orderItems.length === 0">Checkout</n-button>
                 </Link>
                 <div class="flex items-center justify-center font-semibold italic" v-else>No items in cart</div>
             </div>

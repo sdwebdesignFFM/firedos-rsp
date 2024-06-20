@@ -139,7 +139,7 @@
         ref="stickyNoteSlideOverRef"
         :boardId="board.id"
         @created="resetInfiniteScrollAfterCreatingNewStickyNote" />
-    <div class="container mx-auto sm:px-6 lg:px-8">
+    <div class="container mx-auto sm:px-6 lg:px-8 pb-6">
         <SectionHeading class="border-b border-gray-300 pb-4" title="News">
             <n-button type="primary" @click="openSlideOver('news')" v-if="$can('create news')">Create News</n-button>
         </SectionHeading>
@@ -282,7 +282,7 @@
         </div>
         <div ref="loadingTrigger"></div>
         <div class="mt-12 flex items-center justify-center" v-if="!canLoadMoreItems && items.length !== 0">
-            End of the line buddy!
+            <span class="text-gray-500 italic">No more post-its to show</span>
         </div>
     </div>
 </template>

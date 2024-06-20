@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { useDialog, NButton } from 'naive-ui';
+    import { useDialog, NButton, NTooltip, useMessage } from 'naive-ui';
     import useDateFormat from '../../../../Composables/useDateFormat';
     import { StickyNote } from '../../../../types/sticky-note';
     import { router, usePage } from '@inertiajs/vue3';
@@ -9,6 +9,7 @@
         stickyNote: StickyNote;
     }>();
     const emit = defineEmits(['edit']);
+    const message = useMessage();
     const dialog = useDialog();
     const page = usePage();
 
@@ -41,10 +42,19 @@
 
     function toggleLike() {
         if (!likedByMe.value) {
-            router.post(route('sticky-notes.likes.store', props.stickyNote.id));
+            router.post(
+                route('sticky-notes.likes.store', props.stickyNote.id),
+                {},
+                {
+                    onSuccess: () => {
+                        message.success('Post-It saved as favorite');
+                    },
+                }
+            );
         } else {
             const like = props.stickyNote.likes?.find((like) => like.user_id === page.props.auth.user.data.id);
             router.delete(route('likes.destroy', like?.id));
+            message.success('Post-It removed from favorites');
         }
     }
 </script>
@@ -58,14 +68,19 @@
                 <n-button @click="deleteStickyNote()" v-if="$can('edit news')">
                     <fa-icon :icon="['far', 'fa-trash']" />
                 </n-button>
-                <n-button type="tertiary" @click="toggleLike()">
-                    <span v-if="likedByMe">
-                        <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />
-                    </span>
-                    <span v-else>
-                        <fa-icon :icon="['far', 'fa-star']" class="text-yellow-500" />
-                    </span>
-                </n-button>
+                <n-tooltip trigger="hover" v-if="stickyNote.type !== 'news'">
+                    <template #trigger>
+                        <n-button type="tertiary" @click="toggleLike()">
+                            <span v-if="likedByMe">
+                                <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />
+                            </span>
+                            <span v-else>
+                                <fa-icon :icon="['far', 'fa-star']" class="text-yellow-500" />
+                            </span>
+                        </n-button>
+                    </template>
+                    Save as favorite
+                </n-tooltip>
             </div>
             <div class="flex items-center space-x-2">
                 <fa-icon :icon="['far', 'fa-lock-open']" class="w-5 text-green-500" />
