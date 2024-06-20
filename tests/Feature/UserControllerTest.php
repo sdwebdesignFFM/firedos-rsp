@@ -114,5 +114,5 @@ it('can delete a user', function () {
         ->delete(route('users.destroy', $userToDelete))
         ->assertRedirect();
 
-    $this->assertModelMissing($userToDelete);
+    $this->assertSoftDeleted($userToDelete);
 });
