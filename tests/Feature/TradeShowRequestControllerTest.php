@@ -1,0 +1,63 @@
+<?php
+
+use App\Mail\TradeShowRequestCreatedMail;
+use Illuminate\Support\Facades\Mail;
+use Inertia\Testing\AssertableInertia;
+
+it('should show the create page', function () {
+    $partner = createPartner();
+    $admin = createAdmin();
+
+    $this->actingAs($partner)
+        ->get(route('trade-show-request.create'))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->get(route('trade-show-request.create'))
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('TradeShowRequest/Create')
+        );
+});
+
+it('should create a trade show request', function () {
+    // $this->withoutExceptionHandling();
+    $partner = createPartner();
+    $admin = createAdmin();
+
+    $data = [
+        'trade_show_name' => 'Test Trade Show',
+        'location' => 'Test Location',
+        'starts_at' => now()->addDays(7)->format('Y-m-d'),
+        'ends_at' => now()->addDays(10)->format('Y-m-d'),
+        'exhibits_details' => 'Test Exhibits Details',
+        'shipping_method' => 'air',
+        'table_cloth_quantity' => 'Test Table Cloth Quantity',
+        'exhibitor_pass_names' => ['Test Exhibitor Pass Name'],
+        'first_name' => 'Test First Name',
+        'last_name' => 'Test Last Name',
+        'email' => 'example@example.com',
+        'banners' => [],
+        'rollups' => [],
+        'brochures' => [],
+        'flyers' => [],
+        'giveaways' => [],
+        'documentation_stands' => [],
+    ];
+
+    Mail::fake();
+
+    $this->actingAs($partner)
+        ->post(route('trade-show-request.store'), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->post(route('trade-show-request.store'), $data)
+        ->assertRedirect();
+
+    Mail::assertQueued(TradeShowRequestCreatedMail::class, function ($mail) {
+        return $mail->hasTo(config('mail.marketing_email_address'));
+    });
+
+    Mail::assertQueuedCount(1);
+});
