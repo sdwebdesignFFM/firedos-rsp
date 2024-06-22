@@ -14,6 +14,8 @@ class GlossaryController extends Controller
 {
     public function index(Request $request, DeepLService $service)
     {
+        $this->authorize('viewAny', Glossary::class);
+
         $validated = $this->validate($request, [
             'q' => 'nullable|string',
             'limit' => 'nullable|integer',
@@ -26,6 +28,8 @@ class GlossaryController extends Controller
 
     public function store(GlossaryRequest $request)
     {
+        $this->authorize('create', Glossary::class);
+
         CreateOrUpdateGlossary::run($request);
 
         return back();

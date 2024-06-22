@@ -25,8 +25,10 @@ class CreateOrUpdateGlossary
                 $this->deleteGlossary($glossary->glossary_id);
             }
 
+            $name = $this->createName($request->source_lang, $request->target_lang);
+
             $glossaryInfo = $this->service->createGlossary(
-                name: $request->name,
+                name: $name,
                 sourceLang: $request->source_lang,
                 targetLang: $request->target_lang,
                 entries: array_column($request->collect('entries')->toArray(), 'target', 'source')
@@ -34,7 +36,7 @@ class CreateOrUpdateGlossary
 
             $newGlossary = Glossary::create([
                 'glossary_id' => $glossaryInfo->glossaryId,
-                'name' => $request->name,
+                'name' => $name,
                 'source_lang' => $request->source_lang,
                 'target_lang' => $request->target_lang,
             ]);
@@ -57,6 +59,13 @@ class CreateOrUpdateGlossary
     {
         $this->service->deleteGlossary($deepLGlossaryId);
 
-        Glossary::where('glossary_id', $deepLGlossaryId)->delete();
+        Glossary::query()
+            ->where('glossary_id', $deepLGlossaryId)
+            ->delete();
+    }
+
+    public function createName(string $sourceLang, string $targetLang): string
+    {
+        return $sourceLang . ' to ' . $targetLang;
     }
 }

@@ -2,18 +2,26 @@
 
 namespace App\Policies;
 
+use App\Models\Enums\RoleType;
 use App\Models\Glossary;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
 class GlossaryPolicy
 {
+    public function before(User $user)
+    {
+        if ($user->hasRole(RoleType::ADMIN->value)) {
+            return true;
+        }
+    }
+
     /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
     {
-        //
+        return false;
     }
 
     /**
@@ -29,7 +37,7 @@ class GlossaryPolicy
      */
     public function create(User $user): bool
     {
-        //
+        return false;
     }
 
     /**

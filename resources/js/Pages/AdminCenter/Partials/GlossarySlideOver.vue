@@ -21,7 +21,6 @@
 
     const form = useForm({
         glossaryId: null as number | null,
-        name: '',
         source_lang: '',
         target_lang: '',
         entries: [
@@ -132,16 +131,6 @@
             <span v-else>Create Glossary</span>
         </template>
         <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
-            <div>
-                <InputLabel for="name" value="Name" />
-                <n-input
-                    v-model:value="form.name"
-                    @update-value="form.errors.name = ''"
-                    type="text"
-                    placeholder="Enter Name..." />
-                <InputError class="mt-1" :message="form.errors.name" />
-                <!-- <country-flag class="!mb-0 !ml-0 !mr-0 !mt-0" rounded :country="'DE'" size="normal" /> -->
-            </div>
             <div class="flex flex-col">
                 <div class="flex items-center justify-between">
                     <div>
