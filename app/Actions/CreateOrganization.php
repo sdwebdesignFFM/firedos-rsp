@@ -18,6 +18,10 @@ class CreateOrganization
             ->where('CUSTOMER', $erpId)
             ->firstOrFail();
 
+        if (!$this->hasAddress($customerFromERP)) {
+            throw new \InvalidArgumentException('A request to create an organization must include an address.');
+        }
+
         $organization = DB::transaction(function () use ($customerFromERP) {
             $organization = Organization::create([
                 'erp_id' => $customerFromERP->CUSTOMER,
@@ -39,5 +43,10 @@ class CreateOrganization
 
 
         return $organization;
+    }
+
+    private function hasAddress(ERPCustomer $customerFromERP): bool
+    {
+        return $customerFromERP->ADDRESSLINE1 !== null && $customerFromERP->ZIPSTREET !== null && $customerFromERP->CITY !== null;
     }
 }

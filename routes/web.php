@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AdminCenterController;
 use App\Http\Controllers\BillingController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
@@ -43,7 +42,6 @@ use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
-use App\Models\TradeShowRequest;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -262,7 +260,6 @@ Route::middleware(['auth', 'password.check'])->group(function () {
 
     // TradeShowRequest
     Route::get('/trade-show-request', [TradeShowRequestController::class, 'create'])
-        ->can('create', TradeShowRequest::class)
         ->name('trade-show-request.create');
     Route::post('/trade-show-request', [TradeShowRequestController::class, 'store'])
         ->middleware(HandlePrecognitiveRequests::class)

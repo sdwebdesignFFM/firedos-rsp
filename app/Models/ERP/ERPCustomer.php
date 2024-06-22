@@ -11,4 +11,8 @@ class ERPCustomer extends ERPModel
     protected $table = 'paulyitcust011';
 
     protected $primaryKey = 'CUSTOMER';
+
+    protected $casts = [
+        'CUSTOMER' => 'string',
+    ];
 }

@@ -1,6 +1,6 @@
 <x-mail::message>
 
-# Hi {{ $user->name }},
+# Hi Marketing Team,
 A new trade show request has been created. <br>Here are the details:<br>
 <br>
 

@@ -24,11 +24,11 @@ return new class extends Migration
                 $table->string('CUSTOMER')->primary();
                 $table->string('NAME1');
                 $table->string('NAME2');
-                $table->string('ZIPSTREET');
-                $table->string('ADDRESSLINE1');
-                $table->string('CITY');
-                $table->string('TELNUM');
-                $table->string('TLXNUM');
+                $table->string('ZIPSTREET')->nullable();
+                $table->string('ADDRESSLINE1')->nullable();
+                $table->string('CITY')->nullable();
+                $table->string('TELNUM')->nullable();
+                $table->string('TLXNUM')->nullable();
             });
     }
 

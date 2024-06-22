@@ -50,7 +50,6 @@ it('should store an organization', function () {
 });
 
 it('should store an organization with an address', function () {
-    $this->withoutExceptionHandling();
     $customerFromERP = ERPCustomer::factory()->create();
 
     $admin = createAdmin();

@@ -45,11 +45,12 @@
                                 <dd class="sm:mt-1">{{ formatCurrency(order.totalPrice) }}</dd>
                             </div>
                         </dl>
-                        <a
+                        <Link
+                            :href="route('orders.show', order.id)"
                             class="mt-6 flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-700 focus:ring-offset-2 sm:mt-0 sm:w-auto">
-                            View Invoice
+                            View Order Confirmation
                             <span class="sr-only">for order {{ order.id }}</span>
-                        </a>
+                        </Link>
                     </div>
                     <table class="mt-4 w-full text-gray-500 sm:mt-6">
                         <caption class="sr-only">

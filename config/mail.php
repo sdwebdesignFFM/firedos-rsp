@@ -115,4 +115,6 @@ return [
         ],
     ],
 
+    'marketing_email_address' => env('MAIL_MARKETING_EMAIL_ADDRESS', 'hello@example.com'),
+
 ];
