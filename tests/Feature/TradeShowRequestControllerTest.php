@@ -45,6 +45,7 @@ it('should create a trade show request', function () {
         'documentation_stands' => [],
     ];
 
+    config()->set('mail.marketing_email_address', 'hello@example.com');
     Mail::fake();
 
     $this->actingAs($partner)
