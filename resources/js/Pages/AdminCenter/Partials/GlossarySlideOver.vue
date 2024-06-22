@@ -78,7 +78,6 @@
 
     const open = (glossary?: Glossary) => {
         if (glossary) {
-            form.name = glossary.name;
             form.source_lang = glossary.source_lang;
             form.target_lang = glossary.target_lang;
             glossaryId.value = glossary.id;
