@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\Enums\ShippingMethod;
 use App\Models\TradeShowRequest;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -35,7 +36,7 @@ class TradeShowRequestExport implements FromCollection, WithMapping, WithHeading
             $tradeShowRequest->starts_at->format('Y-m-d'),
             $tradeShowRequest->ends_at->format('Y-m-d'),
             $tradeShowRequest->exhibits_details,
-            $tradeShowRequest->shipping_method->value,
+            ShippingMethod::getLabel($tradeShowRequest->shipping_method),
             $tradeShowRequest->tools_needed,
             // banners with type and quantity
             collect($tradeShowRequest->banners)->map(function ($banner) {
