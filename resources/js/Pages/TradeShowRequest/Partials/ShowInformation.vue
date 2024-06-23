@@ -23,36 +23,36 @@
 
     const exhibitsDetailOptions: { label: string; value: string }[] = [
         {
-            label: 'FD500/1-S Demoanlage (FD0500-A07SD2L-000-01, Abmessungen: 210cmx120cmx130cm, Gewicht: 450 kg)',
-            value: 'FD500/1-S Demoanlage (FD0500-A07SD2L-000-01, Abmessungen: 210cmx120cmx130cm, Gewicht: 450 kg)',
+            label: 'FD500/1-S Demo stand (FD0500-A07SD2L-000-01, Dimensions: 210cmx120cmx130cm, Weight: 450 kg)',
+            value: 'FD500/1-S Demo stand (FD0500-A07SD2L-000-01, Dimensions: 210cmx120cmx130cm, Weight: 450 kg)',
         },
         {
-            label: 'FD500/1-S Schnittmodell (FD0500-A07SD1L-001-01, Abmessungen: 60cmx47cmx28cm, Gewicht: 17 kg)',
-            value: 'FD500/1-S Schnittmodell (FD0500-A07SD1L-001-01, Abmessungen: 60cmx47cmx28cm, Gewicht: 17 kg)',
+            label: 'FD500/1-S Cut away model (FD0500-A07SD1L-001-01, Dimensions: 60cmx47cmx28cm, Weight: 17 kg)',
+            value: 'FD500/1-S Cut away model (FD0500-A07SD1L-001-01, Dimensions: 60cmx47cmx28cm, Weight: 17 kg)',
         },
         {
             label: 'FD1000/0,3-3(0,1-1)-F HLF/G6 "FZ1000" (FD1000-A68FD2L-000-00)',
             value: 'FD1000/0,3-3(0,1-1)-F HLF/G6 "FZ1000" (FD1000-A68FD2L-000-00)',
         },
         {
-            label: 'FD2000/3-S (FD2000-A09S1DL-007-01, Abmessungen: 112cmx74cmx120cm, Gewicht: 170 kg)',
-            value: 'FD2000/3-S (FD2000-A09S1DL-007-01, Abmessungen: 112cmx74cmx120cm, Gewicht: 170 kg)',
+            label: 'FD2000/3-S (FD2000-A09S1DL-007-01, Dimensions: 112cmx74cmx120cm, Weight: 170 kg)',
+            value: 'FD2000/3-S (FD2000-A09S1DL-007-01, Dimensions: 112cmx74cmx120cm, Weight: 170 kg)',
         },
         {
             label: 'FD2000/0,3(0,1)-3-F (FD2000-A15FD3L-001-01)',
             value: 'FD2000/0,3(0,1)-3-F (FD2000-A15FD3L-001-01)',
         },
         {
-            label: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Abmessungen: 225x90x178cm, Gewicht: 585 kg)',
-            value: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Abmessungen: 225x90x178cm, Gewicht: 585 kg)',
+            label: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Dimensions: 225x90x178cm, Weight: 585 kg)',
+            value: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Dimensions: 225x90x178cm, Weight: 585 kg)',
         },
         {
             label: 'FD6000/1-S (FD6000-A07SD2L-000-01)',
             value: 'FD6000/1-S (FD6000-A07SD2L-000-01)',
         },
         {
-            label: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Abmessungen: 135cmx95cmx145cm, Gewicht: 540 kg)',
-            value: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Abmessungen: 135cmx95cmx145cm, Gewicht: 540 kg)',
+            label: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Dimensions: 135cmx95cmx145cm, Weight: 540 kg)',
+            value: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Dimensions: 135cmx95cmx145cm, Weight: 540 kg)',
         },
         {
             label: 'FD20000/3-S (FD20000-A09SD1L-003-01)',
@@ -63,16 +63,16 @@
             value: 'M2-DC/MPN2-DC/SU2-DC (MO2-00017-01)',
         },
         {
-            label: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Abmessungen: 120cmx80cmx160cm, Gewicht: 110-260 kg)',
-            value: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Abmessungen: 120cmx80cmx160cm, Gewicht: 110-260 kg)',
+            label: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Dimensions: 120cmx80cmx160cm, Weight: 110-260 kg)',
+            value: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Dimensions: 120cmx80cmx160cm, Weight: 110-260 kg)',
         },
         {
-            label: 'M3-MO/AMPN4 (MO3-00036-02, Abmessungen: 112cmx72cmx115cm, Gewicht: 130 kg)',
-            value: 'M3-MO/AMPN4 (MO3-00036-02, Abmessungen: 112cmx72cmx115cm, Gewicht: 130 kg)',
+            label: 'M3-MO/AMPN4 (MO3-00036-02, Dimensions: 112cmx72cmx115cm, Weight: 130 kg)',
+            value: 'M3-MO/AMPN4 (MO3-00036-02, Dimensions: 112cmx72cmx115cm, Weight: 130 kg)',
         },
         {
-            label: 'M5-MO/MPN12 (MO5-00010-01, Abmessungen: 125cmx105cmx145cm, Gewicht: 250 kg)',
-            value: 'M5-MO/MPN12 (MO5-00010-01, Abmessungen: 125cmx105cmx145cm, Gewicht: 250 kg)',
+            label: 'M5-MO/MPN12 (MO5-00010-01, Dimensions: 125cmx105cmx145cm, Weight: 250 kg)',
+            value: 'M5-MO/MPN12 (MO5-00010-01, Dimensions: 125cmx105cmx145cm, Weight: 250 kg)',
         },
         {
             label: 'Pick-Up',
@@ -82,20 +82,20 @@
 
     const shippingMethodOptions: { label: string; value: string }[] = [
         {
-            label: 'Luftfracht',
+            label: 'Air Freight',
             value: 'air',
         },
         {
-            label: 'Seefracht',
+            label: 'Sea Freight',
             value: 'sea',
         },
         {
-            label: 'Fahrzeug (organisiert Vertrieb)',
+            label: 'Vehicle (organized by sales)',
             value: 'car',
         },
     ];
 
-    const setStartAndEndeDate = (range: [number, number]) => {
+    const setStartAndEndDate = (range: [number, number]) => {
         if (range) {
             showInformationForm.starts_at = new Date(range[0]).toISOString();
             showInformationForm.ends_at = new Date(range[1]).toISOString();
@@ -118,7 +118,7 @@
             </aside>
             <form class="col-span-8 flex flex-col gap-y-4 rounded border border-gray-200 px-4 py-6">
                 <div>
-                    <InputLabel value="Trade Show Information" required />
+                    <InputLabel value="Trade Show Name" required />
                     <n-input
                         class="mt-1"
                         v-model:value="showInformationForm.trade_show_name"
@@ -128,7 +128,7 @@
                     <InputError :message="showInformationForm.errors.trade_show_name" />
                 </div>
                 <div>
-                    <InputLabel value="Location" required />
+                    <InputLabel value="Where does the trade show take place?" required />
                     <n-input
                         class="mt-1"
                         v-model:value="showInformationForm.location"
@@ -138,14 +138,14 @@
                     <InputError :message="showInformationForm.errors.location" />
                 </div>
                 <div>
-                    <InputLabel value="Start and End Date" required />
+                    <InputLabel value="Event Period" required />
                     <n-date-picker
                         class="mt-1 w-full"
                         v-model:value="dateRange"
                         type="daterange"
                         clearable
                         required
-                        @update-value="setStartAndEndeDate" />
+                        @update-value="setStartAndEndDate" />
                     <InputError :message="showInformationForm.errors.starts_at" />
                     <InputError :message="showInformationForm.errors.ends_at" />
                 </div>
@@ -159,7 +159,7 @@
             </aside>
             <form class="col-span-8 flex flex-col gap-y-4 rounded border border-gray-200 px-4 py-6">
                 <div>
-                    <InputLabel value="Exhibits Details" required />
+                    <InputLabel value="Which exhibits will be presented?" required />
                     <n-select
                         class="mt-1"
                         :options="exhibitsDetailOptions"
@@ -170,7 +170,7 @@
                     <InputError :message="showInformationForm.errors.exhibits_details" />
                 </div>
                 <div>
-                    <InputLabel value="Tools Needed" />
+                    <InputLabel value="Which tools are needed for the build-up?" />
                     <n-input
                         v-model:value="showInformationForm.tools_needed"
                         @update:value="showInformationForm.validate('tools_needed')"
@@ -187,7 +187,7 @@
             </aside>
             <form class="col-span-8 flex flex-col gap-y-4 rounded border border-gray-200 px-4 py-6">
                 <div>
-                    <InputLabel value="Shipping Method" required />
+                    <InputLabel value="How to dispatch the exhibits?" required />
                     <n-select
                         :options="shippingMethodOptions"
                         v-model:value="showInformationForm.shipping_method"

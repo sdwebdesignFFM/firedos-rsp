@@ -10,175 +10,219 @@
 
     const bannerTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Banner Zumischsystem stationär',
-            value: 'Banner Zumischsystem stationär',
+            label: 'Stationary Proportioner (2 x)',
+            value: 'Stationary Proportioner (2 x)',
         },
         {
-            label: 'Banner Löschmonitor',
-            value: 'Banner Löschmonitor',
+            label: 'Monitor (2 x)',
+            value: 'Monitor (2 x)',
         },
         {
-            label: 'Banner Feuerwehr',
-            value: 'Banner Feuerwehr',
+            label: 'DZ1000 Wildfire (2 x)',
+            value: 'DZ1000 Wildfire (2 x)',
         },
         {
-            label: 'Banner Trailer',
-            value: 'Banner Trailer',
+            label: 'Trailer (2 x)',
+            value: 'Trailer (2 x)',
         },
         {
-            label: 'Banner DZ LKW',
-            value: 'Banner DZ LKW',
-        },
-        {
-            label: 'Banner DZ Waldbrand',
-            value: 'Banner DZ Waldbrand',
+            label: 'Firefighter (2 x)',
+            value: 'Firefighter (2 x)',
         },
     ];
 
     const rollupTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Rollup DZ Outdoor EN',
-            value: 'Rollup DZ Outdoor EN',
+            label: 'DZ1000',
+            value: 'DZ1000',
         },
         {
-            label: 'Rollup Monitor Outdoor EN',
-            value: 'Rollup Monitor Outdoor EN',
+            label: 'Monitor',
+            value: 'Monitor',
         },
         {
-            label: 'Rollup Zumischsystem EN',
-            value: 'Rollup Zumischsystem EN',
+            label: 'Indoor',
+            value: 'Indoor',
         },
         {
-            label: 'Rollup Trailer EN',
-            value: 'Rollup Trailer EN',
+            label: 'Proportioner',
+            value: 'Proportioner',
         },
         {
-            label: 'Rollup Feuerwehr EN',
-            value: 'Rollup Feuerwehr EN',
+            label: 'Trailer',
+            value: 'Trailer',
         },
         {
-            label: 'Rollup Bypass EN',
-            value: 'Rollup Bypass EN',
+            label: 'Firefighter',
+            value: 'Firefighter',
+        },
+        {
+            label: 'Bypass English',
+            value: 'Bypass English',
+        },
+        {
+            label: 'Working principle Stationary Proportioner German',
+            value: 'Working principle Stationary Proportioner German',
+        },
+        {
+            label: 'Working principle Stationary Proportioner English',
+            value: 'Working principle Stationary Proportioner English',
+        },
+        {
+            label: 'Benefits Stationary Proportioner German',
+            value: 'Benefits Stationary Proportioner German',
+        },
+        {
+            label: 'Benefits Stationary Proportioner English',
+            value: 'Benefits Stationary Proportioner English',
+        },
+        {
+            label: 'Working principle Proportioner for Firefighters German',
+            value: 'Working principle Proportioner for Firefighters German',
+        },
+        {
+            label: 'Working principle Proportioner for Firefighters English',
+            value: 'Working principle Proportioner for Firefighters English',
+        },
+        {
+            label: 'Benefits Proportioner for Firefighters German',
+            value: 'Benefits Proportioner for Firefighters German',
+        },
+        {
+            label: 'Benefits Proportioner for Firefighters English',
+            value: 'Benefits Proportioner for Firefighters English',
         },
     ];
 
     const brochureTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Zumischsysteme stationär',
-            value: 'Zumischsysteme stationär',
+            label: 'Stationary Proportioenrs German',
+            value: 'Stationary Proportioenrs German',
         },
         {
-            label: 'Zumischsysteme stationär EN',
-            value: 'Zumischsysteme stationär EN',
+            label: 'Stationary Proportioenrs English',
+            value: 'Stationary Proportioenrs English',
         },
         {
-            label: 'Löschmonitore',
-            value: 'Löschmonitore',
+            label: 'Monitors German',
+            value: 'Monitors German',
         },
         {
-            label: 'Löschmonitore EN',
-            value: 'Löschmonitore EN',
+            label: 'Monitors English',
+            value: 'Monitors English',
         },
         {
-            label: 'Brandfrüherkennung',
-            value: 'Brandfrüherkennung',
+            label: 'Early Fire Detection German',
+            value: 'Early Fire Detection German',
         },
         {
-            label: 'Brandfrüherkennung EN',
-            value: 'Brandfrüherkennung EN',
+            label: 'Early Fire Detection English',
+            value: 'Early Fire Detection English',
         },
         {
-            label: 'Imagebroschüre DE',
-            value: 'Imagebroschüre DE',
+            label: 'Image brochure German',
+            value: 'Image brochure German',
         },
         {
-            label: 'Imagebroschüre EN',
-            value: 'Imagebroschüre EN',
+            label: 'Image brochure English',
+            value: 'Image brochure English',
         },
         {
-            label: 'Feuerwehr DE',
-            value: 'Feuerwehr DE',
+            label: 'Brochure Firefighters German',
+            value: 'Brochure Firefighters German',
         },
         {
-            label: 'Feuerwehr EN',
-            value: 'Feuerwehr EN',
+            label: 'Brochure Firefighters English',
+            value: 'Brochure Firefighters English',
         },
     ];
 
     const flyerTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'DZ DE',
-            value: 'DZ DE',
+            label: 'DZ German',
+            value: 'DZ German',
         },
         {
-            label: 'DZ EN',
-            value: 'DZ EN',
+            label: 'DZ English',
+            value: 'DZ English',
         },
         {
-            label: 'ECO DE',
-            value: 'ECO DE',
+            label: 'ECO German',
+            value: 'ECO German',
         },
         {
-            label: 'ECO EN',
-            value: 'ECO EN',
+            label: 'ECO English',
+            value: 'ECO English',
         },
         {
-            label: 'Smarte Zumischsysteme',
-            value: 'Smarte Zumischsysteme',
+            label: 'Smart Proportioners German',
+            value: 'Smart Proportioners German',
         },
         {
-            label: 'Smarte Zumischsysteme EN',
-            value: 'Smarte Zumischsysteme EN',
+            label: 'Smart Proportioners English',
+            value: 'Smart Proportioners English',
         },
         {
-            label: 'GEN III DE',
-            value: 'GEN III DE',
+            label: 'GEN III German',
+            value: 'GEN III German',
         },
         {
-            label: 'GEN III EN',
-            value: 'GEN III EN',
+            label: 'GEN III English',
+            value: 'GEN III English',
         },
     ];
 
     const giveawayTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Kulis',
-            value: 'Kulis',
+            label: 'Pens',
+            value: 'Pens',
         },
         {
-            label: 'Shopper',
-            value: 'Shopper',
+            label: 'Cups',
+            value: 'Cups',
         },
         {
-            label: 'Erste-Hilfe-Set',
-            value: 'Erste-Hilfe-Set',
+            label: 'Bags',
+            value: 'Bags',
         },
         {
-            label: 'Ladekabel',
-            value: 'Ladekabel',
+            label: 'Caps',
+            value: 'Caps',
         },
         {
-            label: 'Glasquader',
-            value: 'Glasquader',
+            label: 'Thermo mug',
+            value: 'Thermo mug',
         },
         {
-            label: 'Thermobecher',
-            value: 'Thermobecher',
+            label: 'Charging cable',
+            value: 'Charging cable',
+        },
+        {
+            label: 'First aid kit',
+            value: 'First aid kit',
+        },
+        {
+            label: 'Glass cube',
+            value: 'Glass cube',
         },
     ];
 
     const documentationStandTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Leuchtkasten klein',
-            value: 'Leuchtkasten klein',
+            label: 'Tent',
+            value: 'Tent',
         },
         {
-            label: 'Leuchtkasten groß',
-            value: 'Leuchtkasten groß',
+            label: 'Lightbox small',
+            value: 'Lightbox small',
         },
         {
-            label: 'Tischdecken',
-            value: 'Tischdecken',
+            label: 'Lightbox big',
+            value: 'Lightbox big',
+        },
+        {
+            label: 'Tablecloth',
+            value: 'Tablecloth',
         },
     ];
 
@@ -253,7 +297,7 @@
                         <InputError :message="marketingMaterialForm.errors.banners?.[index].type" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Banner Count" />
+                        <InputLabel value="Count" />
                         <n-input-number
                             :min="0"
                             :disabled="!marketingMaterialForm.banners[index].type"
@@ -300,7 +344,7 @@
                         <InputError :message="marketingMaterialForm.errors.rollups?.[index].type" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Banner Count" />
+                        <InputLabel value="Count" />
                         <n-input-number
                             :min="0"
                             :disabled="!marketingMaterialForm.rollups[index].type"
@@ -353,7 +397,7 @@
                         <InputError :message="marketingMaterialForm.errors.brochures?.[index].type" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Banner Count" />
+                        <InputLabel value="1 package = 40 pieces" />
                         <n-input-number
                             :min="0"
                             :disabled="!marketingMaterialForm.brochures[index].type"
@@ -400,7 +444,7 @@
                         <InputError :message="marketingMaterialForm.errors.flyers?.[index].type" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Banner Count" />
+                        <InputLabel value="1 package = 300 pieces" />
                         <n-input-number
                             :min="0"
                             :disabled="!marketingMaterialForm.flyers[index].type"
@@ -545,15 +589,15 @@
             </div>
         </section>
 
-        <!-- Additional Equipment -->
+        <!-- Further equipment -->
         <section class="grid grid-cols-12 gap-x-4 gap-y-8">
             <aside class="col-span-4 shrink-0">
-                <h3 class="text-base font-bold">Additional Equipment</h3>
+                <h3 class="text-base font-bold">Further equipment</h3>
                 <p class="mt-2 text-sm text-gray-500"></p>
             </aside>
             <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
                 <div class="flex flex-col">
-                    <InputLabel value="Additional Equipment" />
+                    <InputLabel value="Further equipment" />
                     <n-input type="textarea" :rows="5" v-model:value="marketingMaterialForm.additional_equipment" />
                     <InputError :message="marketingMaterialForm.errors.additional_equipment" />
                 </div>
@@ -564,7 +608,7 @@
         <section class="grid grid-cols-12 gap-x-4 gap-y-8">
             <aside class="col-span-4 shrink-0">
                 <h3 class="text-base font-bold">Exhibitor Pass Names</h3>
-                <p class="mt-2 text-sm text-gray-500"></p>
+                <p class="mt-2 text-sm text-gray-500">Who needs an exhibitor passport?</p>
             </aside>
             <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
                 <div
@@ -594,7 +638,7 @@
         <section class="grid grid-cols-12 gap-x-4 gap-y-8">
             <aside class="col-span-4 shrink-0">
                 <h3 class="text-base font-bold">Parking Tickets Quantity</h3>
-                <p class="mt-2 text-sm text-gray-500"></p>
+                <p class="mt-2 text-sm text-gray-500">How many parking tickets are needed?</p>
             </aside>
             <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
                 <div class="col-span-12 flex flex-col">
