@@ -35,7 +35,7 @@ class TradeShowRequestExport implements FromCollection, WithMapping, WithHeading
             $tradeShowRequest->location,
             $tradeShowRequest->starts_at->format('Y-m-d'),
             $tradeShowRequest->ends_at->format('Y-m-d'),
-            $tradeShowRequest->exhibits_details,
+            collect($tradeShowRequest->exhibits_details)->implode(', '),
             ShippingMethod::getLabel($tradeShowRequest->shipping_method),
             $tradeShowRequest->tools_needed,
             // banners with type and quantity
@@ -80,7 +80,7 @@ class TradeShowRequestExport implements FromCollection, WithMapping, WithHeading
             'Location',
             'Start Date',
             'End Date',
-            'Exhibits Details',
+            'Present Exhibits',
             'Shipping Method',
             'Tools Needed',
             'Banners',

@@ -125,7 +125,7 @@
                                 <dt class="font-semibold text-gray-900">Subtotal</dt>
                                 <dd class="text-gray-700">{{ formatCurrency(order.data.totalPrice) }}</dd>
                             </div>
-                            <div class="flex justify-between">
+                            <!-- <div class="flex justify-between">
                                 <dt class="flex font-semibold text-gray-900">
                                     Discount
                                     <span class="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-600"
@@ -137,7 +137,7 @@
                             <div class="flex justify-between">
                                 <dt class="font-semibold text-gray-900">Shipping</dt>
                                 <dd class="text-gray-700">$5.00</dd>
-                            </div>
+                            </div> -->
                             <div class="flex justify-between">
                                 <dt class="font-semibold text-gray-900">Total</dt>
                                 <dd class="text-gray-900">{{ formatCurrency(order.data.totalPrice) }}</dd>

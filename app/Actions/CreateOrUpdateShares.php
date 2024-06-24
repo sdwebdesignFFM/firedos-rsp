@@ -6,6 +6,9 @@ use App\Mail\FileSharedExternalMail;
 use App\Models\ExternalUser;
 use App\Models\File;
 use App\Models\Folder;
+use App\Models\Group;
+use App\Models\User;
+use App\Notifications\FileSharedInternalNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -23,11 +26,21 @@ class CreateOrUpdateShares
         $shares = collect();
 
         foreach ($userShares as $user) {
-            $this->createUserShare($shareable, $user, $shares, $message);
+            $this->createUserShare(
+                shareable: $shareable,
+                user: $user,
+                shares: $shares,
+                message: $message
+            );
         }
 
         foreach ($groupShares as $group) {
-            $this->createGroupShare($shareable, $group, $shares);
+            $this->createGroupShare(
+                shareable: $shareable,
+                group: $group,
+                shares: $shares,
+                message: $message
+            );
         }
 
         $this->removeUnassignedShares($shareable, $shares);
@@ -50,7 +63,7 @@ class CreateOrUpdateShares
     ): void {
         $externalUser = $this->createExternalUser($user);
 
-        $shares->push($shareable->shares()->updateOrCreate(
+        $shares->push($share = $shareable->shares()->updateOrCreate(
             [
                 'owner_id' => $shareable->owner_id,
                 'shared_with_id' => $user['internal_user_id'] ?? null,
@@ -60,6 +73,15 @@ class CreateOrUpdateShares
                 'permission' => $user['permission'],
             ]
         ));
+
+        if (isset($user['internal_user_id']) && !is_null($user['internal_user_id']) && $share->wasRecentlyCreated) {
+            User::find($user['internal_user_id'])
+                ->notify(new FileSharedInternalNotification(
+                    shareable: $shareable,
+                    sharedBy: auth()->user(),
+                    message: $message,
+                ));
+        }
 
         if (!is_null($externalUser) && $externalUser->wasRecentlyCreated) {
             Mail::to($externalUser->email)->send(new FileSharedExternalMail(
@@ -74,9 +96,10 @@ class CreateOrUpdateShares
     private function createGroupShare(
         Folder | File $shareable,
         array $group,
-        Collection $shares
+        Collection $shares,
+        ?string $message
     ): void {
-        $shares->push($shareable->shares()->updateOrCreate(
+        $shares->push($share = $shareable->shares()->updateOrCreate(
             [
                 'owner_id' => $shareable->owner_id,
                 'group_id' => $group['group_id'],
@@ -85,6 +108,18 @@ class CreateOrUpdateShares
                 'permission' => $group['permission'],
             ]
         ));
+
+        if (!$share->wasRecentlyCreated) {
+            return;
+        }
+
+        Group::find($group['group_id'])
+            ->users()
+            ->each(fn ($user) => $user->notify(new FileSharedInternalNotification(
+                shareable: $shareable,
+                sharedBy: auth()->user(),
+                message: $message,
+            )));
     }
 
     private function createExternalUser(array $user): ExternalUser | null
@@ -96,9 +131,5 @@ class CreateOrUpdateShares
         return ExternalUser::firstOrCreate(
             ['email' => $user['external_email']],
         );
-    }
-
-    public function alreadySharedWith()
-    {
     }
 }

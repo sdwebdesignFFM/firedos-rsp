@@ -27,9 +27,10 @@ class TradeShowRequestRequest extends FormRequest
             // Show Information
             'trade_show_name' => 'required|string',
             'location' => 'required|string',
-            'starts_at' => 'required|date',
-            'ends_at' => 'required|date',
-            'exhibits_details' => ['required', 'string'],
+            'starts_at' => 'required|date|before:ends_at|after:today',
+            'ends_at' => 'required|date|after:starts_at|after:today',
+            'exhibits_details' => ['required', 'array', 'min:1'],
+            'exhibits_details.*' => 'required|string',
             'tools_needed' => 'nullable|string',
             'shipping_method' => ['required', new Enum(ShippingMethod::class)],
 

@@ -30,7 +30,7 @@ it('should create a trade show request', function () {
         'location' => 'Test Location',
         'starts_at' => now()->addDays(7)->format('Y-m-d'),
         'ends_at' => now()->addDays(10)->format('Y-m-d'),
-        'exhibits_details' => 'Test Exhibits Details',
+        'exhibits_details' => ['Test Exhibits Details'],
         'shipping_method' => 'air',
         'table_cloth_quantity' => 'Test Table Cloth Quantity',
         'exhibitor_pass_names' => ['Test Exhibitor Pass Name'],

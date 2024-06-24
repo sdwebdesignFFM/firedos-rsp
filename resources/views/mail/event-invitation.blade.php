@@ -3,6 +3,7 @@
 
 {!! $event->description !!}
 
+Please let us know if you can attend the event by accepting or declining the invitation.
 <x-mail::button :url="$acceptUrl">
     Accept Invitation
 </x-mail::button>

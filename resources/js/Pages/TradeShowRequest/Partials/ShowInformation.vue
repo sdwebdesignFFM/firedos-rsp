@@ -123,6 +123,7 @@
                         class="mt-1"
                         v-model:value="showInformationForm.trade_show_name"
                         placeholder="E.g. CES 2024"
+                        :status="showInformationForm.errors.trade_show_name ? 'error' : 'success'"
                         @update:value="showInformationForm.validate('trade_show_name')"
                         required />
                     <InputError :message="showInformationForm.errors.trade_show_name" />
@@ -132,6 +133,7 @@
                     <n-input
                         class="mt-1"
                         v-model:value="showInformationForm.location"
+                        :status="showInformationForm.errors.location ? 'error' : 'success'"
                         @update:value="showInformationForm.validate('location')"
                         placeholder="E.g. Las Vegas, NV"
                         required />
@@ -142,6 +144,7 @@
                     <n-date-picker
                         class="mt-1 w-full"
                         v-model:value="dateRange"
+                        :status="showInformationForm.errors.starts_at ? 'error' : 'success'"
                         type="daterange"
                         clearable
                         required
@@ -163,6 +166,7 @@
                     <n-select
                         class="mt-1"
                         :options="exhibitsDetailOptions"
+                        :multiple="true"
                         v-model:value="showInformationForm.exhibits_details"
                         @update:value="showInformationForm.validate('exhibits_details')"
                         placeholder="Select an option..."
