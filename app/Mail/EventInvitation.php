@@ -47,6 +47,7 @@ class EventInvitation extends Mailable implements ShouldQueue
         return new Content(
             markdown: 'mail.event-invitation',
             with: [
+                'invitee' => $this->invitation->invitee,
                 'acceptUrl' => $this->createSignedAcceptUrl(),
                 'declineUrl' => $this->createSignedDeclineUrl()
             ]
