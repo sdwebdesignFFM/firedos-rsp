@@ -16,7 +16,9 @@ We are delighted to invite you to the <strong>{{ $event->title }}</strong> event
     Date: {{ $event->starts_at->format('Y-m-d') }}
     Time: {{ $event->starts_at->format('H:i') }} - {{ $event->ends_at->format('H:i') }}
 @endif
+@if($event->location)
     Venue: {{ $event->location }}
+@endif
 
 @if ($event->description)
 Additional Informations:

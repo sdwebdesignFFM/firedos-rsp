@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\HandleEventParticipants;
 use App\Http\Requests\EventRequest;
 use App\Http\Resources\CalendarEventResource;
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use App\Models\Group;
+use App\Models\Invitee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -95,19 +97,7 @@ class CalendarEventController extends Controller
             ]);
         }
 
-        $event->invitees()->delete();
-
-        if ($request->filled('selectedGroups')) {
-            $groupParticipants = Group::find($request->selectedGroups)
-                ->flatMap(fn ($group) => $group->users)->pluck('email');
-        }
-
-        if ($request->filled('selectedParticipants')) {
-            $request->collect('selectedParticipants')
-                ->merge($groupParticipants ?? collect())
-                ->unique()
-                ->each(fn ($participant) => $event->invite($participant));
-        }
+        HandleEventParticipants::run($event, $request);
 
         return CalendarEventResource::make($event->load('invitees'));
     }

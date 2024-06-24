@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Mail\EventChangesMail;
 use App\Mail\EventInvitation;
 use App\Models\Enums\CalendarEventType;
 use App\Models\Enums\InviteeStatus;
@@ -117,5 +118,14 @@ class CalendarEvent extends Model
             ->first();
 
         Mail::to($email)->queue(new EventInvitation($this, $invitation));
+    }
+
+    public function informAboutChanges(string $email): void
+    {
+        $invitation = $this->invitations()
+            ->whereHas('invitee', fn ($query) => $query->where('email', $email))
+            ->first();
+
+        Mail::to($email)->queue(new EventChangesMail($this, $invitation));
     }
 }
