@@ -343,7 +343,7 @@
                 </div>
             </div>
             <div>
-                <InputLabel for="range" value="Participants" />
+                <InputLabel for="range" value="Participants" :optional="true" />
                 <n-select
                     v-model:value="form.selectedParticipants"
                     :options="participants"
@@ -359,7 +359,7 @@
                     v-for="(_, index) in form.selectedParticipants" />
             </div>
             <div>
-                <InputLabel for="range" value="Groups" />
+                <InputLabel for="range" value="Groups" :optional="true" />
                 <n-select
                     v-model:value="form.selectedGroups"
                     :options="groups"

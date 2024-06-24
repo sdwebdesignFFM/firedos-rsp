@@ -7,6 +7,7 @@ use App\Models\CalendarEvent;
 use App\Models\Enums\CalendarEventType;
 use App\Models\Enums\CalendarType;
 use App\Models\Group;
+use App\Models\Invitation;
 use App\Models\Invitee;
 use App\Models\User;
 use Illuminate\Mail\Mailable;
@@ -195,4 +196,34 @@ it('should invite groups and participants', function () {
     Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($anotherUser) {
         return $mail->hasTo($anotherUser->email);
     });
+});
+
+it('should inform invitees on event updates except for updating participants', function () {
+    Carbon::setTestNow(now());
+
+    $admin = createAdmin();
+
+    $eventData = [
+        'title' => 'Test Event',
+        'is_full_day' => false,
+        'starts_at' => now()->subDays(1),
+        'ends_at' => now()->subDays(1)->addHour(),
+        'type' => CalendarEventType::WEBINAR
+    ];
+
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])
+        ->has(CalendarEvent::factory($eventData)->has(Invitee::factory()), 'events')
+        ->create();
+
+    Mail::fake();
+    $this->actingAs($admin)
+        ->putJson(route('calendars.events.update', [
+            $calendar, $calendar->events->first()
+        ]), [
+            'selectedParticipants' => [$calendar->events->first()->invitees->first()->email],
+            ...$eventData,
+        ])
+        ->assertOk();
+
+    Mail::assertQueuedCount(0);
 });
