@@ -38,10 +38,7 @@
                     </Link>
                     <div class="flex h-52 w-full max-w-xl flex-1 flex-col">
                         <div class="mt-4 flex items-center gap-x-4 text-xs">
-                            <time :datetime="newsItem.created_at_for_humans" class="text-gray-500">{{
-                                newsItem.created_at_for_humans
-                            }}</time>
-                            <n-tag v-if="newsItem.is_pinned">Featured</n-tag>
+                            <span class="text-xs text-gray-500 uppercase">Featured</span>
                             <div class="ml-auto flex items-center gap-x-2 text-sm">
                                 <n-dropdown
                                     trigger="click"
@@ -64,7 +61,7 @@
                             <Link
                                 as="h3"
                                 :href="route('sticky-notes.show', newsItem.id)"
-                                class="mt-3 line-clamp-2 cursor-pointer text-3xl font-bold leading-8 text-gray-700 hover:underline group-hover:text-gray-600">
+                                class="line-clamp-2 cursor-pointer text-2xl font-bold leading-8 text-gray-700 hover:underline group-hover:text-gray-600">
                                 <a class="">
                                     {{
                                         newsItem.translations?.find((t) => t.field === 'title')?.content ??
@@ -73,7 +70,7 @@
                                 </a>
                             </Link>
                             <p
-                                class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600"
+                                class="mt-2 line-clamp-3 text-sm leading-6 text-gray-600"
                                 v-html="
                                     newsItem.translations?.find((t) => t.field === 'body')?.content ?? newsItem.body
                                 "></p>

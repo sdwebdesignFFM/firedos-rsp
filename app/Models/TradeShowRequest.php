@@ -41,6 +41,7 @@ class TradeShowRequest extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'exhibitor_pass_names' => 'array',
+        'exhibits_details' => AsArrayObject::class,
         'banners' => AsArrayObject::class,
         'rollups' => AsArrayObject::class,
         'brochures' => AsArrayObject::class,

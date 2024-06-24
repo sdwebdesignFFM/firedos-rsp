@@ -38,13 +38,17 @@
                     <span class="font-semibold col-span-1">Location:</span> {{ showInformationForm.location }}
                 </li>
                 <li class="grid grid-cols-2">
-                    <span class="font-semibold col-span-1">Date Range:</span>
+                    <span class="font-semibold col-span-1">Event Period:</span>
                     {{ dayjs(showInformationForm.starts_at).format('YYYY-MM-DD') }} -
                     {{ dayjs(showInformationForm.ends_at).format('YYYY-MM-DD') }}
                 </li>
                 <li class="grid grid-cols-2">
-                    <span class="font-semibold col-span-1">Exhibits Details:</span>
-                    {{ showInformationForm.exhibits_details }}
+                    <span class="font-semibold col-span-1">Present Exhibits:</span>
+                    <ul class="flex flex-col list-disc gap-y-2">
+                        <li v-for="exhibit in showInformationForm.exhibits_details">
+                            {{ exhibit }}
+                        </li>
+                    </ul>
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Tools Needed:</span>

@@ -5,7 +5,9 @@ use App\Models\Enums\SharePermissionType;
 use App\Models\ExternalUser;
 use App\Models\File;
 use App\Models\Group;
+use App\Notifications\FileSharedInternalNotification;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 it('should create a share for a file', function () {
     $admin = createAdmin();
@@ -53,6 +55,46 @@ it('should create a share for a file', function () {
         'group_id' => $group->id,
         'permission' => SharePermissionType::READ,
     ]);
+});
+
+it('should send an email to a single user and all group members when sharing a file', function () {
+    $admin = createAdmin();
+    $group = Group::factory()->create();
+    $group->users()->attach(createStaff());
+    $anotherUser = createPartner();
+
+    $sharedFile = File::factory()
+        ->for($admin, 'owner')
+        ->create([
+            'folder_id' => $admin->getRootFolder()->id,
+        ]);
+
+    $data = [
+        'userShares' => [
+            [
+                'internal_user_id' => $anotherUser->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+        'groupShares' => [
+            [
+                'group_id' => $group->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+    ];
+
+    Notification::fake();
+
+    $this->actingAs($admin)
+        ->post(route('files.shares.upsert', $sharedFile), $data)
+        ->assertRedirect();
+
+    Notification::assertSentToTimes($anotherUser, FileSharedInternalNotification::class, 1);
+
+    $group->users->each(function ($user) {
+        Notification::assertSentToTimes($user, FileSharedInternalNotification::class, 1);
+    });
 });
 
 it('should update a share for a file', function () {

@@ -18,7 +18,11 @@ A new trade show request has been created. <br>Here are the details:<br>
 - **Trade Show Start Date:**<br> {{ $tradeShowRequest->starts_at->format('Y-m-d') }}<br><br>
 - **Trade Show End Date:**<br> {{ $tradeShowRequest->ends_at->format('Y-m-d') }}<br><br>
 - **Trade Show Location:**<br> {{ $tradeShowRequest->location }}<br><br>
-- **Exhibits Details:**<br> {{ $tradeShowRequest->exhibits_details }}<br><br>
+**Present Exhibits:**
+@foreach ($tradeShowRequest->exhibits_details as $item)
+- {{ $item }}<br>
+@endforeach
+<br><br>
 - **Tools Needed:**<br> {{ $tradeShowRequest->tools_needed }}<br><br>
 - **Shipping Method:**<br> {{ $tradeShowRequest->shipping_method }}<br><br>
 
