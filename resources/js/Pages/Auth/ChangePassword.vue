@@ -4,12 +4,20 @@
     import InputError from '../../Components/InputError.vue';
     import InputLabel from '../../Components/InputLabel.vue';
     import { NInput, NButton } from 'naive-ui';
+    import { computed } from 'vue';
+    import { upperCase } from 'lodash';
 
     const form = useForm({
         current_password: '',
         password: '',
         password_confirmation: '',
     });
+
+    const hasLowercase = computed(() => /[a-z]/.test(form.password));
+    const hasUppercase = computed(() => /[A-Z]/.test(form.password));
+    const hasNumber = computed(() => /[0-9]/.test(form.password));
+    const hasSpecialCharacter = computed(() => /[^A-Za-z0-9]/.test(form.password));
+    const hasTwelveCharacters = computed(() => form.password.length >= 12);
 
     const submit = () => {
         form.put(route('password.update'), {
@@ -23,8 +31,14 @@
         <Head title="Change Password" />
 
         <div class="mb-4 text-sm text-gray-600">
-            Please choose a new password. Your password must be at least <strong>12 characters</strong> long and contain
-            at least <strong>1 number</strong> and <strong>1 special character</strong>.
+            Please choose a new password. Your password must be at least
+            <strong :class="hasTwelveCharacters ? 'text-green-500' : 'text-red-500'">12 characters</strong> long and
+            contain at least <strong :class="hasLowercase ? 'text-green-500' : 'text-red-500'">1 uppercase</strong> and
+            <strong :class="hasLowercase ? 'text-green-500' : 'text-red-500'">1 lowercase</strong> character,<strong
+                :class="hasNumber ? 'text-green-500' : 'text-red-500'">
+                1 number</strong
+            >
+            and <strong :class="hasSpecialCharacter ? 'text-green-500' : 'text-red-500'">1 special character</strong>.
         </div>
 
         <form class="flex flex-col gap-y-4">
