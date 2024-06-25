@@ -210,6 +210,13 @@
                 reset();
                 message.success('Event created successfully');
                 emit('created');
+            })
+            .catch((error) => {
+                if (error.response.data.errors) {
+                    for (const key in error.response.data.errors) {
+                        form.setError(key as any, error.response.data.errors[key][0]);
+                    }
+                }
             });
     }
 
@@ -291,6 +298,7 @@
                     v-model:value="form.title"
                     @update-value="form.errors.title = ''"
                     type="text"
+                    required
                     placeholder="Enter Title..." />
                 <InputError class="mt-1" :message="form.errors.title" />
             </div>
@@ -307,6 +315,10 @@
                         type="date"
                         :first-day-of-week="0"
                         :shortcuts="{ Today: () => new Date().getTime() }"
+                        @update-value="
+                            form.errors.starts_at = '';
+                            form.errors.ends_at = '';
+                        "
                         clearable />
                     <div class="col-span-2 flex items-center gap-x-1" :class="{ 'opacity-0': form.is_full_day }">
                         <n-time-picker
@@ -332,6 +344,10 @@
                     <n-date-picker
                         class="col-span-3"
                         v-model:value="endDate"
+                        @update-value="
+                            form.errors.starts_at = '';
+                            form.errors.ends_at = '';
+                        "
                         type="date"
                         :first-day-of-week="0"
                         :shortcuts="{ Today: () => new Date().getTime() }"

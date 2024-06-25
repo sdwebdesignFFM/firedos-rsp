@@ -29,6 +29,7 @@ class UserResource extends JsonResource
             'settings' => $this->whenLoaded('userSettings'),
             'used_storage_volume' => (int)$this->used_storage_volume,
             'created_at' => $this->created_at,
+            'has_pending_invitation' => $this->hasPendingInvitation(),
         ];
     }
 }

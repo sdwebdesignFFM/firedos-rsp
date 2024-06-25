@@ -20,4 +20,5 @@ export interface User {
     settings?: UserSetting[];
     used_storage_volume: number;
     created_at: string;
+    has_pending_invitation: boolean;
 }

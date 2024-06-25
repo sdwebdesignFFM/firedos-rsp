@@ -189,6 +189,11 @@ class User extends Authenticatable implements HasMedia
             });
     }
 
+    public function hasPendingInvitation(): bool
+    {
+        return is_null($this->password_changed_at);
+    }
+
     public function scopeSearch(Builder $query, string $search, bool $withTrashed = false)
     {
         $ids = self::search($search)
