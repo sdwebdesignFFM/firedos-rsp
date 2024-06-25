@@ -17,6 +17,7 @@ use App\Services\DeepLService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -57,6 +58,14 @@ class AppServiceProvider extends ServiceProvider
             'order' => Order::class,
             'organization' => Organization::class,
         ]);
+
+        Password::defaults(function () {
+            return Password::min(12)
+                ->mixedCase()
+                ->numbers()
+                ->symbols()
+                ->uncompromised();
+        });
 
         // Model::shouldBeStrict();
     }
