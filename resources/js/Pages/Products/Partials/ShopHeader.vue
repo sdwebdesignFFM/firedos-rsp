@@ -33,7 +33,7 @@
             <template #trigger>
                 <button
                     class="icon -m-2 flex items-center rounded p-2 hover:bg-gray-200 focus:bg-gray-200 focus:ring-1 focus:ring-gray-500 focus:ring-offset-2">
-                    <span class="mr-2"> Basket: </span>
+                    <span class="mr-2"> Cart: </span>
                     <fa-icon :icon="['far', 'shopping-bag']" class="h-5 w-5 text-gray-500" />
                     <span class="ml-2" :class="itemCount === 0 ? '' : 'text-base font-bold'">{{ itemCount }}</span>
                 </button>

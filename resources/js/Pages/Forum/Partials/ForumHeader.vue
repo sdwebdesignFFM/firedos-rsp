@@ -114,7 +114,10 @@
                 v-model:value="selectedCategory"
                 @update:value="$emit('changedCategory', $event)">
             </n-select>
-            <button class="icon ml-2 h-8 w-10 rounded text-gray-500 hover:bg-gray-200" @click="showModal = true">
+            <button
+                class="icon ml-2 h-8 w-10 rounded text-gray-500 hover:bg-gray-200"
+                @click="showModal = true"
+                v-if="$can('create categories')">
                 <fa-icon :icon="['far', 'fa-cog']" />
             </button>
             <n-modal preset="dialog" transform-origin="center" v-model:show="showModal">

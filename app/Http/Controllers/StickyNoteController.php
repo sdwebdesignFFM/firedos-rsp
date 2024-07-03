@@ -87,6 +87,6 @@ class StickyNoteController extends Controller
         $this->authorize('delete', $stickyNote);
         $stickyNote->delete();
 
-        return back();
+        return to_route('boards.show', $stickyNote->board_id);
     }
 }

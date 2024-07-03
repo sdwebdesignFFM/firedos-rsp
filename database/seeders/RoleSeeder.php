@@ -66,6 +66,12 @@ class RoleSeeder extends Seeder
             'edit products',
             'delete products',
 
+            // Forum (Categories)
+            'view categories',
+            'create categories',
+            'edit categories',
+            'delete categories',
+
             // Forum (Threads)
             'view threads',
             'create threads',

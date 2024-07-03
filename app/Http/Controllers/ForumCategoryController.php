@@ -13,6 +13,8 @@ class ForumCategoryController extends Controller
 {
     public function store(StoreForumCategoryRequest $request)
     {
+        $this->authorize('create', ForumCategory::class);
+
         $category = ForumCategory::create($request->validated());
 
         return to_route('forum-categories.show', $category);
@@ -36,6 +38,8 @@ class ForumCategoryController extends Controller
 
     public function destroy(ForumCategory $forumCategory)
     {
+        $this->authorize('delete', $forumCategory);
+
         $forumCategory->delete();
 
         return to_route('threads.index');
