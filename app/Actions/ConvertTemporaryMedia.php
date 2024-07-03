@@ -19,7 +19,7 @@ class ConvertTemporaryMedia
         TemporaryMedia::query()
             ->with('media')->where('draft_id', $draftId)->get()
             ->each(function ($temp) use ($model, $collectionName) {
-                $temp->media->each->switchModelTo($model, $collectionName);
+                $temp->media->each->move($model, $collectionName, 'do_public');
             });
     }
 }
