@@ -85,6 +85,7 @@ stages:
                 displayName: 'Link new release'
               - bash: |
                   php /home/forge/test-partnerinfo.firedos.de/current/artisan migrate --force
+                  php /home/forge/test-partnerinfo.firedos.de/current/artisan db:seed RoleSeeder
                   php /home/forge/test-partnerinfo.firedos.de/current/artisan storage:link
                   php /home/forge/test-partnerinfo.firedos.de/current/artisan horizon:terminate
 
@@ -126,6 +127,7 @@ stages:
                 displayName: 'Link new release'
               - bash: |
                   php /home/forge/insight.firedos.com/current/artisan migrate --force
+                  php /home/forge/insight.firedos.com/current/artisan db:seed RoleSeeder
                   php /home/forge/insight.firedos.com/current/artisan storage:link
                   php /home/forge/insight.firedos.com/current/artisan horizon:terminate
 
