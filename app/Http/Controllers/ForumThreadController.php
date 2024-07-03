@@ -37,7 +37,7 @@ class ForumThreadController extends Controller
             ->published()
             ->withCount('posts')
             ->orderBy('pinned_at', 'desc')
-            ->latest()
+            ->latest('latest_posted_at')
             ->paginate(20)
             ->appends($queryParams);
 

@@ -2,7 +2,7 @@
     import { ref, onMounted } from 'vue';
     import { router } from '@inertiajs/vue3';
     import { User } from '../../../types/User';
-    import { NPagination, NProgress, NButton, useDialog, useMessage, NInput } from 'naive-ui';
+    import { NPagination, NProgress, NButton, useDialog, useMessage, NInput, NTag } from 'naive-ui';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
     import UserSlideOver from './UserSlideOver.vue';
@@ -127,7 +127,8 @@
                 </div>
             </div>
             <div class="flex flex-none items-center gap-x-4">
-                <div>
+                <div class="flex items-center gap-x-2">
+                    <n-tag type="info" size="small" v-if="user.has_pending_invitation">Pending Invite</n-tag>
                     <RoleTag :role="user.role" />
                 </div>
                 <p class="whitespace-nowrap">

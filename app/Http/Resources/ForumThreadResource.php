@@ -24,7 +24,7 @@ class ForumThreadResource extends JsonResource
             'body' => $this->body,
             'strippedBody' => $this->strippedBody,
             'posts' => $this->whenLoaded('posts'),
-            'latestPost' => $this->whenLoaded('latestPost'),
+            'latest_post' => $this->whenLoaded('latestPost'),
             'posts_count' => $this->posts_count,
             'view_count' => $this->view_count,
             'likes_count' => $this->likes_count,

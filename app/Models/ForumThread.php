@@ -29,13 +29,15 @@ class ForumThread extends Model implements HasMedia
         'is_solved_at',
         'pinned_at',
         'solution_id',
-        'published_at'
+        'published_at',
+        'latest_posted_at'
     ];
 
     protected $casts = [
         'is_solved_at' => 'datetime',
         'pinned_at' => 'datetime',
         'published_at' => 'datetime',
+        'latest_posted_at' => 'datetime',
     ];
 
     public function category(): BelongsTo

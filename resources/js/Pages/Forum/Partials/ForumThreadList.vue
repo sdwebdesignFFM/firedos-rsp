@@ -34,14 +34,20 @@
                     </div>
                     <p class="mt-3 line-clamp-2 text-sm">{{ thread.strippedBody }}</p>
                     <div class="mt-3 flex items-center space-x-1 text-xs" v-if="thread.latest_post">
-                        <span class="text-red-500 hover:underline">{{ thread.latest_post?.user?.name }}</span>
+                        <span class="text-red-500 hover:underline">{{
+                            thread.latest_post?.user?.id === $page.props.auth.user.data.id
+                                ? 'You'
+                                : thread.latest_post?.user?.name
+                        }}</span>
                         <span class="font-semibold text-gray-500">replied</span>
                         <span class="font-semibold text-gray-500">{{
                             useDiffForHumans(thread.latest_post?.updated_at)
                         }}</span>
                     </div>
                     <div class="mt-3 flex items-center space-x-1 text-xs" v-else>
-                        <span class="text-red-500 hover:underline">{{ thread.user?.name }}</span>
+                        <span class="text-red-500 hover:underline">{{
+                            thread.user_id === $page.props.auth.user.data.id ? 'You' : thread.user?.name
+                        }}</span>
                         <span class="font-semibold text-gray-500">posted</span>
                         <span class="font-semibold text-gray-500">{{ useDiffForHumans(thread.created_at) }}</span>
                     </div>

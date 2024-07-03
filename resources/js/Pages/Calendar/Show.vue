@@ -102,7 +102,8 @@
         const calendarEvent = event.event.extendedProps as CalendarEvent;
         const newStartAt = dayjs(event.event.start).utc().format('YYYY-MM-DD HH:mm:ss');
         const newEndAt = dayjs(event.event.end).utc().format('YYYY-MM-DD HH:mm:ss');
-        const newEvent = { ...calendarEvent, starts_at: newStartAt, ends_at: newEndAt };
+        const selectedParticipants = calendarEvent.invitees?.map((invitee) => invitee.email) || [];
+        const newEvent = { ...calendarEvent, starts_at: newStartAt, ends_at: newEndAt, selectedParticipants };
         window.axios
             .put<
                 BackendResource<CalendarEvent>
