@@ -36,13 +36,13 @@ it('should create a new forum thread', function () {
             'body' => 'This is the body of my first thread',
             'categoryId' => $category->id,
         ])
-        ->assertRedirect(route('threads.show', ForumThread::first()));
+        ->assertRedirect(route('threads.show', $thread = ForumThread::first()));
 
-    $this->assertDatabaseHas('forum_threads', [
-        'title' => 'My first thread',
-        'body' => 'This is the body of my first thread',
-        'forum_category_id' => $category->id,
-    ]);
+    expect($thread)
+        ->title->toBe('My first thread')
+        ->body->toBe('This is the body of my first thread')
+        ->forum_category_id->toBe($category->id)
+        ->latest_posted_at->not->toBeNull();
 });
 
 it('should follow a new forum thread', function () {

@@ -6,7 +6,7 @@ Hi {{ $notifiable->name }},
 There's a new post in the thread **"{{ $forumThread->title }}"** that you are following.
 
 @component('mail::panel')
-{{ $forumPost->excerpt }}
+{{ $excerpt }} ...
 @endcomponent
 
 @component('mail::button', ['url' => $url])
