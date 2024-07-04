@@ -37,7 +37,7 @@ class ForumThreadController extends Controller
             ->published()
             ->withCount('posts')
             ->orderBy('pinned_at', 'desc')
-            ->latest('latest_posted_at')
+            ->orderByLatestPost()
             ->paginate(20)
             ->appends($queryParams);
 
@@ -57,6 +57,7 @@ class ForumThreadController extends Controller
             'title' => $request->safe()->title,
             'body' => $request->safe()->body,
             'forum_category_id' => $request->safe()->categoryId,
+            'latest_posted_at' => now(),
         ]);
 
         $thread->followers()->attach($request->user());

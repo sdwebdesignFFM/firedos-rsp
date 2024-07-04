@@ -153,11 +153,16 @@ class ForumThread extends Model implements HasMedia
     public function scopeUnpublished(Builder $query)
     {
         if (auth()->user()->hasPermissionTo('publish threads')) {
-            return $query;
+            return $query->whereNull('published_at');
         }
 
         return $query->whereNull('published_at')
-            ->orWhere('user_id', auth()->id());
+            ->whereBelongsTo(auth()->user());
+    }
+
+    public function scopeOrderByLatestPost(Builder $query)
+    {
+        $query->latest('latest_posted_at');
     }
 
     public function publish()
