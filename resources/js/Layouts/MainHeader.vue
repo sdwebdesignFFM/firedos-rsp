@@ -73,6 +73,9 @@
                                                 v-if="$page.props.auth.user.data.role === 'partner'">
                                                 {{ $page.props.auth.user.data.organization?.name }}
                                             </small>
+                                            <small class="font-medium first-letter:uppercase text-left" v-else>
+                                                {{ $page.props.auth.user.data.role }}
+                                            </small>
                                         </div>
                                         <span class="ml-2 h-5 w-5 text-base text-gray-400">
                                             <fa-icon :icon="['far', 'fa-angle-down']" />
