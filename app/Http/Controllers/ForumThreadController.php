@@ -43,7 +43,7 @@ class ForumThreadController extends Controller
 
         return Inertia::render('Forum/Index', [
             'threads' => ForumThreadResource::collection($threads),
-            'categories' => ForumCategory::latest()->get(),
+            'categories' => ForumCategory::query()->orderBy('title')->get(),
             'queryParams' => $queryParams,
         ]);
     }
