@@ -33,7 +33,7 @@
         <div class="mb-4 text-sm text-gray-600">
             Please choose a new password. Your password must be at least
             <strong :class="hasTwelveCharacters ? 'text-green-500' : 'text-red-500'">12 characters</strong> long and
-            contain at least <strong :class="hasLowercase ? 'text-green-500' : 'text-red-500'">1 uppercase</strong> and
+            contain at least <strong :class="hasUppercase ? 'text-green-500' : 'text-red-500'">1 uppercase</strong> and
             <strong :class="hasLowercase ? 'text-green-500' : 'text-red-500'">1 lowercase</strong> character,<strong
                 :class="hasNumber ? 'text-green-500' : 'text-red-500'">
                 1 number</strong

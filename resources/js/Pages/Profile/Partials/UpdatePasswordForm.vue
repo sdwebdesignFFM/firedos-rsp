@@ -4,7 +4,7 @@
     import PrimaryButton from '@/Components/PrimaryButton.vue';
     import TextInput from '@/Components/TextInput.vue';
     import { useForm } from '@inertiajs/vue3';
-    import { ref } from 'vue';
+    import { ref, computed } from 'vue';
 
     const passwordInput = ref<HTMLInputElement | null>(null);
     const currentPasswordInput = ref<HTMLInputElement | null>(null);
@@ -14,6 +14,12 @@
         password: '',
         password_confirmation: '',
     });
+
+    const hasLowercase = computed(() => /[a-z]/.test(form.password));
+    const hasUppercase = computed(() => /[A-Z]/.test(form.password));
+    const hasNumber = computed(() => /[0-9]/.test(form.password));
+    const hasSpecialCharacter = computed(() => /[^A-Za-z0-9]/.test(form.password));
+    const hasTwelveCharacters = computed(() => form.password.length >= 12);
 
     const updatePassword = () => {
         form.put(route('password.update'), {
@@ -39,8 +45,16 @@
             <h2 class="text-lg font-medium text-gray-900">Update Password</h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                Please choose a new password. Your password must be at least <strong>12 characters</strong> long and
-                contain at least <strong>1 number</strong> and <strong>1 special character</strong>.
+                Please choose a new password. Your password must be at least
+                <strong :class="hasTwelveCharacters ? 'text-green-500' : 'text-red-500'">12 characters</strong> long and
+                contain at least
+                <strong :class="hasUppercase ? 'text-green-500' : 'text-red-500'">1 uppercase</strong> and
+                <strong :class="hasLowercase ? 'text-green-500' : 'text-red-500'">1 lowercase</strong> character,<strong
+                    :class="hasNumber ? 'text-green-500' : 'text-red-500'">
+                    1 number</strong
+                >
+                and
+                <strong :class="hasSpecialCharacter ? 'text-green-500' : 'text-red-500'">1 special character</strong>.
             </p>
         </header>
 
