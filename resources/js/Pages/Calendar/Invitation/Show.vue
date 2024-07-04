@@ -1,12 +1,37 @@
 <script setup lang="ts">
     import GuestLayout from '../../../Layouts/GuestLayout.vue';
     import { Invitation } from '@/types/invitation';
-    import { Head } from '@inertiajs/vue3';
+    import { Head, useForm } from '@inertiajs/vue3';
     import { NTag } from 'naive-ui';
+    import { ref, onMounted } from 'vue';
 
     const props = defineProps<{
         invitation: Invitation;
     }>();
+
+    const form = useForm({
+        status: '',
+    });
+
+    const signature = ref<string | undefined | null>(null);
+    const expiration = ref<string | undefined | null>(null);
+
+    onMounted(() => {
+        signature.value = new URLSearchParams(window.location.search).get('signature');
+        expiration.value = new URLSearchParams(window.location.search).get('expires');
+    });
+
+    const submit = (status: 'accepted' | 'declined') => {
+        form.status = status;
+
+        form.patch(
+            route('invitations.update', {
+                invitation: props.invitation,
+                expires: expiration.value,
+                signature: signature.value,
+            })
+        );
+    };
 </script>
 
 <template>
@@ -30,7 +55,21 @@
             <p>We hope to see you at the next event</p>
         </div>
         <div v-else>
-            <p class="text-sm font-semibold">You have not responded to the invitation</p>
+            <p class="text-sm font-semibold">You have not responded to the invitation yet</p>
+        </div>
+        <div
+            class="flex items-center justify-center gap-x-3 mt-6 pb-2"
+            v-if="invitation.invitation_status === 'pending'">
+            <button
+                class="px-4 rounded bg-green-100 text-green-900 py-1.5 font-semibold shadow hover:opacity-85 focus:ring-1 focus:ring-green-500 focus:outline-none"
+                @click="submit('accepted')">
+                Accept
+            </button>
+            <button
+                class="px-4 rounded bg-red-100 text-red-900 py-1.5 font-semibold shadow hover:opacity-85 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                @click="submit('declined')">
+                Decline
+            </button>
         </div>
     </GuestLayout>
 </template>

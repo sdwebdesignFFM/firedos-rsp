@@ -48,8 +48,7 @@ class EventInvitation extends Mailable implements ShouldQueue
             markdown: 'mail.event-invitation',
             with: [
                 'invitee' => $this->invitation->invitee,
-                'acceptUrl' => $this->createSignedAcceptUrl(),
-                'declineUrl' => $this->createSignedDeclineUrl()
+                'answerUrl' => $this->createSignedAnswerUrl(),
             ]
         );
     }
@@ -82,26 +81,13 @@ class EventInvitation extends Mailable implements ShouldQueue
             ->get();
     }
 
-    private function createSignedAcceptUrl(): string
+    private function createSignedAnswerUrl(): string
     {
         return URL::temporarySignedRoute(
-            'invitations.accept',
+            'invitations.show',
             $this->event->starts_at,
             [
                 'invitation' => $this->invitation->id,
-                'status' => InvitationStatus::ACCEPTED->value
-            ]
-        );
-    }
-
-    private function createSignedDeclineUrl(): string
-    {
-        return URL::temporarySignedRoute(
-            'invitations.accept',
-            $this->event->starts_at,
-            [
-                'invitation' => $this->invitation->id,
-                'status' => InvitationStatus::DECLINED->value
             ]
         );
     }

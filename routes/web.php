@@ -269,10 +269,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
 // Signed Routes
 Route::middleware(['signed'])->group(function () {
     // Invitation Acceptance / Decline
-    Route::get('invitations/{invitation}/accept', InvitationController::class)
-        ->name('invitations.accept');
-    Route::get('invitations/{invitation}/decline', InvitationController::class)
-        ->name('invitations.decline');
+    Route::get('invitations/{invitation}', [InvitationController::class, 'show'])
+        ->name('invitations.show');
+    Route::patch('invitations/{invitation}', [InvitationController::class, 'update'])
+        ->name('invitations.update');
 
     Route::get('/external-users/{externalUser}/files', ExternalUserFileController::class)
         ->name('external-users.files.index');
