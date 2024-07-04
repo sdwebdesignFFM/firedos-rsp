@@ -26,20 +26,10 @@ Additional Informations:
 {!! $event->description !!}</br>
 @endif
 
-Please confirm your attendance by clicking the appropriate button below.</br>
-<table style="width: 100%">
-<tr>
-<td style="width: 50%">
-<x-mail::button :url="$acceptUrl" color="success">
-Accept Invitation
-</x-mail::button></td>
-<td style="width: 50%">
-<x-mail::button :url="$declineUrl" color="error">
-Decline Invitation
+Please accept/decline your attendance by clicking button below.</br>
+<x-mail::button :url="$answerUrl">
+Accept/Decline Invitation
 </x-mail::button>
-</td>
-</tr>
-</table>
 
 Best Regards,<br>
 {{ config('app.name') }}

@@ -10,7 +10,14 @@ class InvitationController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request, Invitation $invitation)
+    public function show(Request $request, Invitation $invitation)
+    {
+        return inertia('Calendar/Invitation/Show', [
+            'invitation' => $invitation->load('event'),
+        ]);
+    }
+
+    public function update(Request $request,  Invitation $invitation)
     {
         abort_if(!isset($request->status), 403, 'Invalid status');
 
@@ -22,8 +29,6 @@ class InvitationController extends Controller
             $invitation->decline();
         }
 
-        return inertia('Calendar/Invitation/Show', [
-            'invitation' => $invitation->load('event'),
-        ]);
+        return back();
     }
 }

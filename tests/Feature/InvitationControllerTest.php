@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia;
 
-it('can accept an invitation', function () {
-
+it('can show an invitation', function () {
     $invitation = Invitation::factory()
         ->for(CalendarEvent::factory([
             'starts_at' => now()->addDays(3),
@@ -20,15 +19,35 @@ it('can accept an invitation', function () {
         ]);
 
     $signedUrl = URL::temporarySignedRoute(
-        'invitations.accept',
+        'invitations.show',
         $invitation->event()->first()->starts_at,
-        ['invitation' => $invitation->id, 'status' => InvitationStatus::ACCEPTED->value]
+        ['invitation' => $invitation->id]
     );
 
     Notification::fake();
     $this->get($signedUrl)
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Calendar/Invitation/Show'));
+});
+
+it('can accept an invitation', function () {
+    $invitation = Invitation::factory()
+        ->for(CalendarEvent::factory([
+            'starts_at' => now()->addDays(3),
+        ]), 'event')
+        ->create([
+            'invitation_status' => InvitationStatus::PENDING,
+        ]);
+
+    $signedUrl = URL::temporarySignedRoute(
+        'invitations.show',
+        $invitation->event()->first()->starts_at,
+        ['invitation' => $invitation->id, 'status' => InvitationStatus::ACCEPTED->value]
+    );
+
+    Notification::fake();
+    $this->patch($signedUrl)
+        ->assertRedirect();
 
     $this->assertDatabaseHas('calendar_event_invitee', [
         'id' => $invitation->id,
@@ -48,15 +67,14 @@ it('can decline an invitation', function () {
         ]);
 
     $signedUrl = URL::temporarySignedRoute(
-        'invitations.accept',
+        'invitations.show',
         $invitation->event()->first()->starts_at,
         ['invitation' => $invitation->id, 'status' => InvitationStatus::DECLINED->value]
     );
 
     Notification::fake();
-    $this->get($signedUrl)
-        ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('Calendar/Invitation/Show'));
+    $this->patch($signedUrl)
+        ->assertRedirect();
 
     $this->assertDatabaseHas('calendar_event_invitee', [
         'id' => $invitation->id,

@@ -266,7 +266,7 @@
             <textarea
                 v-model="form.message"
                 name="message"
-                class="h-full w-full resize-none rounded-md border border-none border-gray-200 bg-gray-50 text-sm outline-none"
+                class="h-full form-textarea w-full resize-none rounded border border-none border-gray-200 bg-gray-50 text-sm outline-none"
                 placeholder="Write a message..."
                 id="message"
                 cols="30"
