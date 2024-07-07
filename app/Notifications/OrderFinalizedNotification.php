@@ -38,6 +38,7 @@ class OrderFinalizedNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject('[Order Finalized] Order #' . $this->order->id . ' has been finalized')
             ->markdown('mail.order.finalized', [
+                'user' => $notifiable,
                 'order' => $this->order->load([
                     'billingAddress',
                     'shippingAddress',

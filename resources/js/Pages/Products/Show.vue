@@ -1,18 +1,17 @@
 <script setup lang="ts">
-    import { Product } from '../../types/product';
-    import { ref } from 'vue';
-    import { Head, router } from '@inertiajs/vue3';
-    import { useCurrency } from '@/Composables/useCurrency';
-    import { NButton, useDialog, useMessage } from 'naive-ui';
-    import { BackendResource } from '../../types/backend-resource';
     import Counter from '@/Components/Product/Counter.vue';
-    import ShopHeader from './Partials/ShopHeader.vue';
-    import { Order } from '../../types/order';
-    import { useReadableFileSize } from '../../Composables/useReadableFileSize';
-    import ProductSlideOver from './Partials/ProductSlideOver.vue';
-    import { ProductCategory } from '../../types/productCategory';
+    import { useCurrency } from '@/Composables/useCurrency';
     import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/vue';
-    import { computed } from 'vue';
+    import { Head, router } from '@inertiajs/vue3';
+    import { NButton, useDialog, useMessage } from 'naive-ui';
+    import { computed, ref } from 'vue';
+    import { useReadableFileSize } from '../../Composables/useReadableFileSize';
+    import { BackendResource } from '../../types/backend-resource';
+    import { Order } from '../../types/order';
+    import { Product } from '../../types/product';
+    import { ProductCategory } from '../../types/productCategory';
+    import ProductSlideOver from './Partials/ProductSlideOver.vue';
+    import ShopHeader from './Partials/ShopHeader.vue';
 
     const props = defineProps<{
         product: BackendResource<Product>;
@@ -59,6 +58,9 @@
             },
             onPositiveClick: () => {
                 router.visit(route('order-summary.index'));
+            },
+            onNegativeClick: () => {
+                router.visit(route('products.index'));
             },
         });
     };
@@ -157,7 +159,7 @@
                             <p class="text-3xl tracking-tight text-gray-900">
                                 {{ formatCurrency(product.data.price) }}
                             </p>
-                            <span class="text-sm font-medium text-gray-500">+19% VAT included </span>
+                            <span class="text-sm font-medium text-gray-500">19% VAT included </span>
                         </div>
                         <!-- Reviews -->
                         <div class="mt-3">

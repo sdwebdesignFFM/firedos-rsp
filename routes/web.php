@@ -42,6 +42,9 @@ use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
+use App\Models\Order;
+use App\Notifications\OrderConfirmationNotification;
+use App\Notifications\OrderFinalizedNotification;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +55,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::get('/dashboard', function () {
         return to_route('boards.show', ['board' => 1]);
     })->name('dashboard');
+
+    Route::get('tt', function () {
+        return (new OrderFinalizedNotification(Order::find(39)))->toMail(auth()->user());
+    });
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');

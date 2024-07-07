@@ -1,9 +1,9 @@
 <script setup lang="ts">
-    import GuestLayout from '../../../Layouts/GuestLayout.vue';
     import { Invitation } from '@/types/invitation';
     import { Head, useForm } from '@inertiajs/vue3';
     import { NTag } from 'naive-ui';
-    import { ref, onMounted } from 'vue';
+    import { onMounted, ref } from 'vue';
+    import GuestLayout from '../../../Layouts/GuestLayout.vue';
 
     const props = defineProps<{
         invitation: Invitation;
