@@ -1,15 +1,55 @@
 <x-mail::message>
 # New Order Finalized
 
-Customer: {{ $order->user->organization->name }}<br>
+Hello {{ $user->name }},
 
-Order ID: {{ $order->id }}<br>
+a new order has been finalized.<br>
 
-Order Date: {{ $order->created_at->format('d/m/Y') }}<br>
+## Order Details:<hr>
+<table>
+<tr>
+<td><small>Order: #{{ $order->id }}</small></td>
+</tr>
+<tr>
+<td><small>Customer: (#{{ $order->user->organization->erp_id }}) {{ $order->user->organization->name }}</small></td>
+</tr>
+<tr><td><small>Status:</small> <div class="badge yellow">{{ $order->status }}</div></td></tr>
+<tr><td><small>Ordered on: {{ $order->created_at->format('d/m/Y H:i') }}</small></td></tr>
+</table>
 
-Order Total: {{ number_format($order->total_price, 2) }}€<br>
+<table style="width: 100%; border-spacing: 0 1rem">
+@foreach ($order->orderItems as $item)
+<tr>
+<td style="width: 33%; padding-right:1rem"><img src="{{ isset($item->product->getMedia('featured')[0]) ? $item->product->getMedia('featured')[0]->getUrl() : '' }}" alt="" style="border: 1px solid #ddd"></td>
+<td style="width: 33%; vertical-align: top; padding-right:1rem">
+    <div>
+        <div><small>Article No.: {{ $item->product->erp_id }}</small></div>
+        <div><strong>{{ $item->quantity }}x {{ $item->product->name }}</strong></div>
+    </div>
+</td>
+<td style="width: 33%; text-align: right; vertical-align: top">
+<div>
+<strong style="display:block">EUR {{ number_format($item->price_at_time_of_purchase * $item->quantity, 2) }}</strong>
+<small style="display:block">(EUR {{ number_format($item->price_at_time_of_purchase, 2) }} each)</small>
+</div>
+</td>
+</tr>
+@endforeach
+</table>
+<hr>
+<hr>
 
-Order Status: {{ $order->status }}<br>
+<small>
+<table style="width: 100%">
+<tr>
+<td style="text-align: right">Order Total:</td>
+<td style="text-align: right; width: 20%"> <strong>{{ number_format($order->total_price, 2) }}€</strong><br></td>
+</tr>
+</table>
+</small>
+<br>
+
+The order was stored in the ERP system and is now ready for processing.<br>
 
 <x-mail::button :url="$url">
     View Order
