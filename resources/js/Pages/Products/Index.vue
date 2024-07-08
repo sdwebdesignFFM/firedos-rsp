@@ -1,6 +1,7 @@
 <script setup lang="ts">
-    import { Head, Link, router } from '@inertiajs/vue3';
-    import { ref, watch } from 'vue';
+    import { Order } from '@/types/order';
+    import { Product } from '@/types/product';
+    import { ProductCategory } from '@/types/productCategory';
     import {
         Dialog,
         DialogPanel,
@@ -10,16 +11,14 @@
         TransitionChild,
         TransitionRoot,
     } from '@headlessui/vue';
-    import { Product } from '@/types/product';
-    import { Order } from '@/types/order';
-    import { ProductCategory } from '@/types/productCategory';
-    import { onMounted } from 'vue';
-    import { BackendResource } from '../../types/backend-resource';
-    import { NCheckbox, NCheckboxGroup, NButton, NDropdown, useDialog, useMessage } from 'naive-ui';
-    import ShopHeader from './Partials/ShopHeader.vue';
+    import { Head, Link, router } from '@inertiajs/vue3';
+    import { NButton, NCheckbox, NCheckboxGroup, NDropdown, useDialog, useMessage } from 'naive-ui';
+    import { onMounted, ref, watch } from 'vue';
     import { useCurrency } from '../../Composables/useCurrency';
-    import ProductSlideOver from './Partials/ProductSlideOver.vue';
+    import { BackendResource } from '../../types/backend-resource';
     import ProductCategoryModal from './Partials/ProductCategoryModal.vue';
+    import ProductSlideOver from './Partials/ProductSlideOver.vue';
+    import ShopHeader from './Partials/ShopHeader.vue';
 
     const props = defineProps<{
         products: BackendResource<Product[]>;
@@ -126,10 +125,10 @@
 </script>
 <template>
     <Head title="Shop" />
-    <div class="container mx-auto pb-24 sm:px-6 lg:px-8">
+    <div class="container mx-auto pb-24 sm:px-6 lg:px-8 -mt-4">
         <ShopHeader :active-order="activeOrder" />
         <div class="flex items-start gap-x-10">
-            <aside class="sticky top-24 w-56 shrink-0">
+            <aside class="sticky top-36 w-56 shrink-0">
                 <h2 class="sr-only">Filters</h2>
                 <button type="button" class="inline-flex items-center lg:hidden" @click="mobileFiltersOpen = true">
                     <span class="text-sm font-semibold text-gray-700">Filters</span>

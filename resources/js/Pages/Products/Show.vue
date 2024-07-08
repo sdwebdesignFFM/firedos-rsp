@@ -92,7 +92,7 @@
 
 <template>
     <Head :title="product.data.name + ' - Shop'" />
-    <div class="mx-auto mb-12 max-w-2xl sm:container sm:px-6 lg:px-8">
+    <div class="mx-auto mb-12 max-w-2xl sm:container sm:px-6 lg:px-8 -mt-4">
         <ShopHeader :active-order="activeOrder" :sub-title="product.data.name" />
         <div class="mx-auto max-w-7xl">
             <div class="mb-4 flex w-full justify-end" v-if="$can('edit products')">

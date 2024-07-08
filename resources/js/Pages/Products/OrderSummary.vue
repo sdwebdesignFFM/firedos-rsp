@@ -1,16 +1,15 @@
 <script setup lang="ts">
-    import { Head, router, useForm, usePage } from '@inertiajs/vue3';
-    import ShopHeader from './Partials/ShopHeader.vue';
-    import { Order } from '@/types/order';
-    import { BackendResource } from '@/types/backend-resource';
-    import { useCurrency } from '@/Composables/useCurrency';
-    import { NButton, NInput, NSelect, NSwitch, NAlert } from 'naive-ui';
-    import { OrderItem } from '@/types/order-items';
-    import ProductList from './Partials/ProductList.vue';
-    import countries from '../../Utilities/countries.json';
     import InputError from '@/Components/InputError.vue';
     import InputLabel from '@/Components/InputLabel.vue';
-    import { ref } from 'vue';
+    import { useCurrency } from '@/Composables/useCurrency';
+    import { BackendResource } from '@/types/backend-resource';
+    import { Order } from '@/types/order';
+    import { OrderItem } from '@/types/order-items';
+    import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+    import { NAlert, NButton, NInput, NSelect, NSwitch } from 'naive-ui';
+    import countries from '../../Utilities/countries.json';
+    import ProductList from './Partials/ProductList.vue';
+    import ShopHeader from './Partials/ShopHeader.vue';
 
     defineProps<{
         activeOrder: BackendResource<Order>;
@@ -56,7 +55,7 @@
 
 <template>
     <Head title="Order summary" />
-    <main class="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
+    <main class="container mx-auto px-4 pb-24 sm:px-6 lg:px-8 -mt-4">
         <ShopHeader :active-order="activeOrder" :sub-title="'Order Summary'" />
         <div class="mx-auto max-w-2xl lg:max-w-7xl">
             <h1 class="sr-only">Checkout</h1>

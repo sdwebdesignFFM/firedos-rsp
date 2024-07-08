@@ -1,12 +1,12 @@
 <script setup lang="ts">
-    import { Calendar, CalendarViewType } from '../../../types/calendar';
-    import { ref } from 'vue';
-    import { NPopselect, NButton, NButtonGroup } from 'naive-ui';
-    import { router } from '@inertiajs/vue3';
-    import EventSlideOver from './EventSlideOver.vue';
-    import { CalendarEvent } from '../../../types/calendar-event';
     import FullCalendarComponent from '@fullcalendar/vue3';
+    import { router, usePage } from '@inertiajs/vue3';
     import dayjs from 'dayjs';
+    import { NButton, NButtonGroup, NPopselect } from 'naive-ui';
+    import { computed, ref } from 'vue';
+    import { Calendar, CalendarViewType } from '../../../types/calendar';
+    import { CalendarEvent } from '../../../types/calendar-event';
+    import EventSlideOver from './EventSlideOver.vue';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -15,6 +15,7 @@
         headerTitle?: string;
     }>();
 
+    const page = usePage();
     const eventSlideOver = ref<InstanceType<typeof EventSlideOver>>();
     const currentView = ref<CalendarViewType>(props.currentView);
     const options = [
@@ -22,6 +23,13 @@
         { label: 'Week View', value: 'weekly' },
         { label: 'Month View', value: 'monthly' },
     ];
+
+    const canCreateOrEditEventsAsPartner = computed(() => {
+        return (
+            (page.props.auth.user.data.role === 'partner' && props.calendar.type !== 'fair') ||
+            page.props.auth.user.data.role !== 'partner'
+        );
+    });
 
     function setToToday() {
         props.calendarRef?.getApi().today();
@@ -99,8 +107,13 @@
                         <fa-icon class="ml-2" :icon="['far', 'angle-down']" />
                     </n-button>
                 </n-popselect>
-                <div class="ml-6 h-6 w-px bg-gray-300" />
-                <n-button type="primary" @click="createEvent()">Add Event</n-button>
+                <div class="ml-6 h-6 w-px bg-gray-300" v-if="$can('create events') && canCreateOrEditEventsAsPartner" />
+                <n-button
+                    type="primary"
+                    @click="createEvent()"
+                    v-if="$can('create events') && canCreateOrEditEventsAsPartner"
+                    >Add Event</n-button
+                >
             </div>
         </div>
     </header>

@@ -256,6 +256,9 @@ class RoleSeeder extends Seeder
             // Calendar & Events
             'view calendar',
             'view events',
+            'create events',
+            'edit events',
+            'delete events',
         ]);
     }
 }

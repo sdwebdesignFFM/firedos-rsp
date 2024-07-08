@@ -114,6 +114,62 @@ it('should update an event for a calendar', function () {
     ]);
 });
 
+it('should only allow admins and staff members to create or update an fair type event', function () {
+    $partner = createPartner();
+    $admin = createAdmin();
+    $staff = createStaff();
+
+    $calendar = Calendar::factory(['type' => CalendarType::FAIR])->create();
+
+    $data = [
+        'title' => 'Test Event',
+        'type' => CalendarEventType::WEBINAR->value,
+        'is_full_day' => false,
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
+    ];
+
+    $this->actingAs($partner)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
+
+    $this->actingAs($staff)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
+});
+
+it('should only allow partner users to create or update an "event" type event', function () {
+    $partner = createPartner();
+    $admin = createAdmin();
+    $staff = createStaff();
+
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])->create();
+
+    $data = [
+        'title' => 'Test Event',
+        'type' => CalendarEventType::WEBINAR->value,
+        'is_full_day' => false,
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
+    ];
+
+    $this->actingAs($partner)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
+
+    $this->actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
+
+    $this->actingAs($staff)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
+});
+
 it('should delete an event for a calendar', function () {
     $user = User::factory()->create();
     $admin = createAdmin();
