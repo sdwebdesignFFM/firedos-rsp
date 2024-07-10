@@ -68,20 +68,4 @@ class CalendarEventPolicy
 
         return Response::deny('You do not have permission to delete this event.');
     }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, CalendarEvent $calendarEvent): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, CalendarEvent $calendarEvent): bool
-    {
-        //
-    }
 }

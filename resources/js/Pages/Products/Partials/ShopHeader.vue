@@ -1,11 +1,11 @@
 <script setup lang="ts">
+    import { Link } from '@inertiajs/vue3';
+    import { NAlert, NButton, NPopover } from 'naive-ui';
     import { computed } from 'vue';
     import SectionHeading from '../../../Layouts/SectionHeading.vue';
     import { BackendResource } from '../../../types/backend-resource';
     import { Order } from '../../../types/order';
-    import { NPopover, NButton, NAlert } from 'naive-ui';
     import ProductList from './ProductList.vue';
-    import { Link } from '@inertiajs/vue3';
 
     const props = defineProps<{
         activeOrder?: BackendResource<Order>;
@@ -25,7 +25,7 @@
 
 <template>
     <SectionHeading
-        class="w-full shrink-0 border-b border-gray-200 pb-4"
+        class="w-full shrink-0 border-b border-gray-200 py-4 sticky top-16 bg-gray-100 z-10"
         :title="title ?? 'Shop'"
         :link="route('products.index')"
         :sub-title="subTitle">
