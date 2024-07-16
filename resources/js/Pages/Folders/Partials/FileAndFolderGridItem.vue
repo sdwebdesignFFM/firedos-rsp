@@ -1,14 +1,12 @@
 <script setup lang="ts">
-    import { h } from 'vue';
-    import useDateFormat from '../../../Composables/useDateFormat';
+    import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
+    import { Link, router } from '@inertiajs/vue3';
+    import { NDropdown, useDialog } from 'naive-ui';
+    import { h, onMounted } from 'vue';
+    import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
     import { File } from '../../../types/file';
     import { Folder } from '../../../types/folder';
-    import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
-    import { useDialog, NDropdown } from 'naive-ui';
-    import { Link, router } from '@inertiajs/vue3';
     import FileIcon from './FileIcon.vue';
-    import { onMounted } from 'vue';
-    import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
 
     const props = defineProps<{
         item: File | Folder;
@@ -118,7 +116,7 @@
         @click="$emit('select')">
         <div class="flex h-40 items-center justify-center px-8 py-4">
             <fa-icon icon="fas fa-folder" class="mr-2 text-8xl text-red-500" v-if="asFolder" />
-            <FileIcon :file="(item as File)" class="mr-2 shrink-0 text-8xl text-red-500" v-else />
+            <FileIcon :file="item as File" class="mr-2 shrink-0 text-8xl text-red-500" v-else />
         </div>
         <div class="mt-auto flex h-14 max-h-16 w-full items-center justify-between bg-white px-4">
             <div class="flex w-9/12 flex-col">
@@ -139,13 +137,23 @@
                 trigger="click"
                 size="small"
                 :options="options"
-                @select="handleSelect($event, item)">
+                @select="handleSelect($event, item)"
+                v-if="item.can_write_by_user">
                 <button
                     class="icon h-6 w-6 shrink-0 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white"
                     @click="$event.stopPropagation()">
                     <fa-icon :icon="['far', 'fa-ellipsis']" class="text-lg" />
                 </button>
             </n-dropdown>
+            <button
+                class="icon h-6 w-6 shrink-0 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white"
+                @click="
+                    $event.stopPropagation();
+                    emit('download', item.id, asFolder);
+                "
+                v-if="!item.can_write_by_user && !asFolder">
+                <fa-icon :icon="['far', 'fa-download']" />
+            </button>
         </div>
 
         <!-- <div class="px-3 py-4 text-sm text-gray-500">

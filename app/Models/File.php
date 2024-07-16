@@ -30,7 +30,7 @@ class File extends Model
 
     protected $with = ['tags'];
 
-    protected $appends = ['signed_url'];
+    protected $appends = ['signed_url', 'can_write_by_user', 'can_delete_by_user'];
 
     protected static function boot()
     {
@@ -55,6 +55,20 @@ class File extends Model
     public function products()
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function canWriteByUser(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => auth()->user()->canWriteFile($this)
+        );
+    }
+
+    public function canDeleteByUser(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => auth()->user()->canDeleteFile($this)
+        );
     }
 
     protected function signedUrl(): Attribute

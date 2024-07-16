@@ -1,17 +1,17 @@
 <script setup lang="ts">
-    import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
-    import FileAndFolderGrid from './Partials/FileAndFolderGrid.vue';
     import { Folder } from '@/types/folder';
     import { Head } from '@inertiajs/vue3';
-    import { File } from '../../types/file';
-    import { ref, onMounted } from 'vue';
-    import FolderModal from './Partials/FolderModal.vue';
-    import ShareModal from './Partials/ShareModal.vue';
-    import FileModal from './Partials/FileModal.vue';
-    import Breadcrumb from './Partials/Breadcrumb.vue';
-    import FileUpload from '../../Components/FileUpload.vue';
     import { NButton } from 'naive-ui';
+    import { onMounted, ref } from 'vue';
+    import FileUpload from '../../Components/FileUpload.vue';
+    import { File } from '../../types/file';
+    import Breadcrumb from './Partials/Breadcrumb.vue';
+    import FileAndFolderGrid from './Partials/FileAndFolderGrid.vue';
+    import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
+    import FileModal from './Partials/FileModal.vue';
+    import FolderModal from './Partials/FolderModal.vue';
     import MoveFileOrFolderModal from './Partials/MoveFileOrFolderModal.vue';
+    import ShareModal from './Partials/ShareModal.vue';
 
     const props = defineProps<{
         folders: Folder[];
@@ -129,18 +129,20 @@
                         <fa-icon :icon="['far', 'fa-th-list']" class="text-xl" />
                     </button>
                 </div>
-                <n-button @click="openFolderModal">
-                    <template #icon>
-                        <fa-icon icon="far fa-plus" class="text-sm" />
-                    </template>
-                    <span>Create Folder</span>
-                </n-button>
-                <n-button type="primary" @click="uploadFile">
-                    <template #icon>
-                        <fa-icon icon="far fa-upload" class="text-sm" />
-                    </template>
-                    <span>Upload</span>
-                </n-button>
+                <template v-if="folder.can_write_by_user">
+                    <n-button @click="openFolderModal">
+                        <template #icon>
+                            <fa-icon icon="far fa-plus" class="text-sm" />
+                        </template>
+                        <span>Create Folder</span>
+                    </n-button>
+                    <n-button type="primary" @click="uploadFile">
+                        <template #icon>
+                            <fa-icon icon="far fa-upload" class="text-sm" />
+                        </template>
+                        <span>Upload</span>
+                    </n-button>
+                </template>
             </div>
         </div>
         <FileUpload
@@ -148,7 +150,7 @@
             class="mt-6"
             :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
             :routeTo="route('folders.files.store', folder.id)"
-            v-show="files.length === 0 && folders.length === 0">
+            v-show="files.length === 0 && folders.length === 0 && folder.can_write_by_user">
             <div class="mt-4 flex flex-col items-center gap-y-4">
                 <span class="italic">or</span>
                 <n-button @click="openFolderModal()">
