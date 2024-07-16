@@ -56,9 +56,9 @@ Route::middleware(['auth', 'password.check'])->group(function () {
         return to_route('boards.show', ['board' => 1]);
     })->name('dashboard');
 
-    Route::get('tt', function () {
-        return (new OrderFinalizedNotification(Order::find(39)))->toMail(auth()->user());
-    });
+    // Route::get('tt', function () {
+    //     return (new OrderFinalizedNotification(Order::find(39)))->toMail(auth()->user());
+    // });
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');

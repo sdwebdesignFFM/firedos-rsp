@@ -29,6 +29,7 @@ class Organization extends Model
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'erp_id' => $this->erp_id,
         ];
     }
 

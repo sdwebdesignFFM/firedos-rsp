@@ -23,6 +23,8 @@ class UpdateProduct
                 'description',
                 'price',
                 'quantity',
+                'is_digital',
+                'file_id',
             ]));
 
             $this->removeImages($request, $product->getMedia('*'));
