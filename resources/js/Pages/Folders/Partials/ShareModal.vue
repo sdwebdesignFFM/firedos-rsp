@@ -1,19 +1,17 @@
 <script setup lang="ts">
-    import { ref, watch } from 'vue';
-    import { NModal, NPopselect, NButton, NInput, useMessage } from 'naive-ui';
-    import { useForm } from '@inertiajs/vue3';
-    import { Folder } from '@/types/folder';
-    import { File } from '@/types/file';
-    import { SharePermission } from '@/types/share';
-    import { ExternalUser } from '@/types/external-user';
-    import DynamicTags from '@/Components/DynamicTags.vue';
-    import { User } from '@/types/User';
-    import InputLabel from '@/Components/InputLabel.vue';
-    import InputError from '@/Components/InputError.vue';
     import Avatar from '@/Components/Avatar.vue';
-    import { Share } from '@/types/share';
+    import DynamicTags from '@/Components/DynamicTags.vue';
+    import InputError from '@/Components/InputError.vue';
+    import InputLabel from '@/Components/InputLabel.vue';
+    import { ExternalUser } from '@/types/external-user';
+    import { File } from '@/types/file';
+    import { Folder } from '@/types/folder';
     import { Group } from '@/types/group';
-    import { computed } from 'vue';
+    import { Share, SharePermission } from '@/types/share';
+    import { User } from '@/types/User';
+    import { useForm } from '@inertiajs/vue3';
+    import { NButton, NInput, NModal, NPopselect, useMessage } from 'naive-ui';
+    import { computed, ref, watch } from 'vue';
 
     const users = ref<User[]>([]);
     const groups = ref<Group[]>([]);
@@ -288,70 +286,74 @@
                         </div>
                         <span class="ml-auto text-gray-500">Owner</span>
                     </li>
-                    <li
-                        class="flex items-center px-6 py-2 hover:bg-gray-100"
-                        v-for="share in updatedShareForm.userShares">
-                        <Avatar :size="42" :user="share.shared_with_user" class="mr-2" />
-                        <div class="flex flex-col leading-4">
-                            <span class="font-semibold">
-                                {{ share.shared_with_user?.name ?? '[External User]' }}
-                            </span>
-                            <span>
-                                {{ share.shared_with_user?.email ?? share.external_user?.email }}
-                            </span>
-                        </div>
-
-                        <!-- Permission -->
-                        <n-popselect
-                            v-model:value="share.permission"
-                            @update-value="removeShare(share, $event)"
-                            :options="permissionOptions"
-                            size="medium"
-                            trigger="click">
-                            <n-button class="!ml-auto">
-                                <span>{{
-                                    permissionOptions.find((permission) => permission.value === share.permission)
-                                        ?.label || 'Permission'
-                                }}</span>
-                                <fa-icon :icon="['far', 'fa-angle-down']" class="ml-2" />
-                            </n-button>
-                        </n-popselect>
-                    </li>
-                </ul>
-
-                <!-- GroupShare -->
-                <div class="flex flex-col" v-if="updatedShareForm.groupShares.length">
-                    <h2 class="mb-2 mt-4 text-base font-semibold text-gray-800">Groups with access:</h2>
-                    <ul class="-mx-6">
+                    <template v-if="fileOrFolderRef?.can_write_by_user">
                         <li
                             class="flex items-center px-6 py-2 hover:bg-gray-100"
-                            v-for="groupShare in updatedShareForm.groupShares">
-                            <Avatar :size="42" class="mr-2" />
+                            v-for="share in updatedShareForm.userShares">
+                            <Avatar :size="42" :user="share.shared_with_user" class="mr-2" />
                             <div class="flex flex-col leading-4">
                                 <span class="font-semibold">
-                                    {{ groupShare.shared_with_group?.name }}
+                                    {{ share.shared_with_user?.name ?? '[External User]' }}
+                                </span>
+                                <span>
+                                    {{ share.shared_with_user?.email ?? share.external_user?.email }}
                                 </span>
                             </div>
 
                             <!-- Permission -->
                             <n-popselect
-                                v-model:value="groupShare.permission"
-                                @update-value="removeGroupShare(groupShare, $event)"
+                                v-model:value="share.permission"
+                                @update-value="removeShare(share, $event)"
                                 :options="permissionOptions"
                                 size="medium"
                                 trigger="click">
                                 <n-button class="!ml-auto">
                                     <span>{{
-                                        permissionOptions.find(
-                                            (permission) => permission.value === groupShare.permission
-                                        )?.label || 'Permission'
+                                        permissionOptions.find((permission) => permission.value === share.permission)
+                                            ?.label || 'Permission'
                                     }}</span>
                                     <fa-icon :icon="['far', 'fa-angle-down']" class="ml-2" />
                                 </n-button>
                             </n-popselect>
                         </li>
-                    </ul>
-                </div>
+                    </template>
+                </ul>
+
+                <!-- GroupShare -->
+                <template v-if="fileOrFolderRef?.can_write_by_user">
+                    <div class="flex flex-col" v-if="updatedShareForm.groupShares.length">
+                        <h2 class="mb-2 mt-4 text-base font-semibold text-gray-800">Groups with access:</h2>
+                        <ul class="-mx-6">
+                            <li
+                                class="flex items-center px-6 py-2 hover:bg-gray-100"
+                                v-for="groupShare in updatedShareForm.groupShares">
+                                <Avatar :size="42" class="mr-2" />
+                                <div class="flex flex-col leading-4">
+                                    <span class="font-semibold">
+                                        {{ groupShare.shared_with_group?.name }}
+                                    </span>
+                                </div>
+
+                                <!-- Permission -->
+                                <n-popselect
+                                    v-model:value="groupShare.permission"
+                                    @update-value="removeGroupShare(groupShare, $event)"
+                                    :options="permissionOptions"
+                                    size="medium"
+                                    trigger="click">
+                                    <n-button class="!ml-auto">
+                                        <span>{{
+                                            permissionOptions.find(
+                                                (permission) => permission.value === groupShare.permission
+                                            )?.label || 'Permission'
+                                        }}</span>
+                                        <fa-icon :icon="['far', 'fa-angle-down']" class="ml-2" />
+                                    </n-button>
+                                </n-popselect>
+                            </li>
+                        </ul>
+                    </div>
+                </template>
             </div>
             <!-- New Share -->
             <div class="flex flex-col" v-else>

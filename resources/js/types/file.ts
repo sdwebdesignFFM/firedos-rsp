@@ -9,6 +9,8 @@ export interface File {
     name: string;
     path: string;
     signed_url?: string;
+    can_write_by_user: boolean;
+    can_delete_by_user: boolean;
     mime_type: string;
     size: number;
     extension: string;

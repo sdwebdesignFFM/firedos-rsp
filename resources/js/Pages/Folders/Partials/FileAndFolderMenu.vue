@@ -1,10 +1,10 @@
 <script setup lang="ts">
-    import { h, onMounted } from 'vue';
-    import { NDropdown, useDialog } from 'naive-ui';
     import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
-    import { Folder } from '../../../types/folder';
-    import { File } from '../../../types/file';
     import { router } from '@inertiajs/vue3';
+    import { NDropdown, useDialog } from 'naive-ui';
+    import { h, onMounted } from 'vue';
+    import { File } from '../../../types/file';
+    import { Folder } from '../../../types/folder';
 
     const props = defineProps<{
         item: File | Folder;
@@ -115,7 +115,8 @@
         trigger="click"
         size="small"
         :options="options"
-        @select="handleSelect($event, item)">
+        @select="handleSelect($event, item)"
+        v-if="item.can_write_by_user">
         <button
             class="icon h-6 w-6 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white"
             :class="classes"
@@ -123,4 +124,14 @@
             <fa-icon :icon="['far', 'fa-ellipsis']" class="text-lg" />
         </button>
     </n-dropdown>
+    <button
+        class="icon h-6 w-6 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white"
+        :class="classes"
+        @click="
+            $event.stopPropagation();
+            emit('download', item.id, asFolder);
+        "
+        v-if="!item.can_write_by_user && !asFolder">
+        <fa-icon :icon="['far', 'fa-download']" />
+    </button>
 </template>

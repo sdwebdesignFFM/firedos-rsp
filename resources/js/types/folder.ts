@@ -13,6 +13,8 @@ export interface Folder {
     children: Folder[];
     files: File[];
     shares: Share[];
+    can_write_by_user: boolean;
+    can_delete_by_user: boolean;
     created_at: string;
     updated_at: string;
 }
