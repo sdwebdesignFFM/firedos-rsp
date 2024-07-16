@@ -1,9 +1,9 @@
 <script setup lang="ts">
     import { Link, router, usePage } from '@inertiajs/vue3';
+    import { NTooltip } from 'naive-ui';
+    import { onMounted, ref } from 'vue';
     import ApplicationLogo from '../Components/ApplicationLogo.vue';
     import NavLink from '../Components/NavLink.vue';
-    import { onMounted, ref } from 'vue';
-    import { NTooltip } from 'naive-ui';
 
     const props = defineProps<{
         hasSmallSidebar: boolean;
@@ -48,7 +48,7 @@
         <div
             class="flex grow flex-col gap-y-5 overflow-visible overflow-y-auto bg-gray-900 pb-4"
             :class="hasSmallSidebar ? '' : 'px-6'">
-            <div class="flex h-16 shrink-0 items-center" :class="hasSmallSidebar ? 'px-2' : 'pl-2'">
+            <div class="flex shrink-0 items-center" :class="hasSmallSidebar ? 'px-2 h-16' : 'pl-2 h-24'">
                 <n-tooltip trigger="hover" placement="right" :duration="0">
                     <template #trigger>
                         <button
@@ -67,7 +67,9 @@
                     <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
                 </Link> -->
                 <Link :href="route('boards.show', 1)">
-                    <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
+                    <ApplicationLogo
+                        class="block w-auto fill-current text-gray-600"
+                        :size="hasSmallSidebar ? 'sm' : 'lg'" />
                 </Link>
             </div>
             <nav :key="currentRoute" class="flex flex-1 flex-col">
