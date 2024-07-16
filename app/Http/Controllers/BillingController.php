@@ -15,6 +15,7 @@ class BillingController extends Controller
                     ->orders()
                     ->withoutDrafts()
                     ->with('orderItems.product')
+                    ->orderByDesc('created_at')
                     ->get()
             ),
         ]);

@@ -1,9 +1,9 @@
 <script setup lang="ts">
     import { debounce } from 'lodash';
+    import { NButton, NInput, NPagination } from 'naive-ui';
     import { onMounted, ref } from 'vue';
-    import { Organization } from '../../../types/organization';
     import useDateFormat from '../../../Composables/useDateFormat';
-    import { NPagination, NButton, NInput } from 'naive-ui';
+    import { Organization } from '../../../types/organization';
     import CustomerSlideOver from './CustomerSlideOver.vue';
 
     const organizations = ref<Organization[]>([]);
@@ -83,7 +83,10 @@
                 <!-- <Avatar :user="organization" /> -->
                 <div class="min-w-0">
                     <div class="flex items-start gap-x-3">
-                        <p class="text-sm font-semibold leading-6 text-gray-900">{{ organization.name }}</p>
+                        <p class="text-sm font-semibold leading-6 text-gray-900">
+                            {{ organization.name }}
+                            <small v-if="organization.erp_id">(#{{ organization.erp_id }})</small>
+                        </p>
                         <!-- <p class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
                             {{ organization.email }}
                         </p> -->
