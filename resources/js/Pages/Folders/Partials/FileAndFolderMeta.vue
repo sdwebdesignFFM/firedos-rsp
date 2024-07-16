@@ -1,10 +1,11 @@
 <script setup lang="ts">
-    import { File } from '@/types/file';
-    import { Folder } from '@/types/folder';
-    import { ref, watch, onMounted } from 'vue';
-    import FileIcon from './FileIcon.vue';
     import useDateFormat from '@/Composables/useDateFormat';
     import { useReadableFileSize } from '@/Composables/useReadableFileSize';
+    import { File } from '@/types/file';
+    import { Folder } from '@/types/folder';
+    import { NButton } from 'naive-ui';
+    import { onMounted, ref, watch } from 'vue';
+    import FileIcon from './FileIcon.vue';
 
     const props = defineProps<{
         isActiveInlayDrawer: boolean;
@@ -15,6 +16,7 @@
 
     const isMounted = ref(false);
     const isFolder = ref(false);
+    const downloadAnchor = ref<HTMLElement | null>(null);
 
     onMounted(() => {
         isMounted.value = true;
@@ -31,6 +33,11 @@
             }
         }
     );
+
+    function download() {
+        downloadAnchor.value?.setAttribute('href', route('files.download', props.item?.id));
+        downloadAnchor.value?.click();
+    }
 </script>
 
 <template>
@@ -52,7 +59,7 @@
                     <h2 class="w-10/12 break-words text-base font-semibold text-gray-900">{{ item?.name }}</h2>
                     <div class="flex justify-center">
                         <fa-icon :icon="['fas', 'fa-folders']" class="text-7xl text-red-500" v-if="isFolder" />
-                        <FileIcon :file="(item as File)" v-if="!isFolder" class="text-7xl" />
+                        <FileIcon :file="item as File" v-if="!isFolder" class="text-7xl" />
                     </div>
                     <span class="text-xs font-semibold uppercase text-gray-600">TAGS</span>
                     <div class="flex flex-col">
@@ -77,7 +84,12 @@
                             </li>
                         </ul>
                     </div>
+                    <n-button v-if="!isFolder" @click="download()">
+                        <fa-icon :icon="['far', 'fa-download']" class="mr-2" />
+                        <span>Download</span>
+                    </n-button>
                 </div>
+                <a ref="downloadAnchor" href="" class="hidden"></a>
             </div>
         </Transition>
     </Teleport>
