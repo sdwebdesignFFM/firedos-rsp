@@ -263,11 +263,11 @@
                                         :key="product.id"
                                         class="group relative flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white">
                                         <div
-                                            class="aspect-h-4 aspect-w-3 bg-gray-200 sm:aspect-none group-hover:opacity-75 sm:h-56">
+                                            class="aspect-h-4 aspect-w-3 bg-gray-200 sm:aspect-none group-hover:opacity-75 sm:h-96">
                                             <img
                                                 :src="product.featured_image?.original_url || '/img/FD_placeholder.png'"
                                                 alt=""
-                                                class="h-full w-full object-center sm:h-full sm:w-full"
+                                                class="h-full w-full object-center sm:h-full sm:w-full bg-white"
                                                 :class="product.featured_image ? 'object-contain' : 'object-cover'" />
                                         </div>
                                         <div class="flex flex-1 flex-col space-y-2 p-4">
