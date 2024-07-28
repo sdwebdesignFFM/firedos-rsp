@@ -1,12 +1,11 @@
 <script setup lang="ts">
     import { NAvatar } from 'naive-ui';
+    import { onMounted, ref, watch } from 'vue';
     import { User } from '../types/User';
-    import { onMounted } from 'vue';
-    import { ref } from 'vue';
-    import { watch } from 'vue';
     const props = defineProps<{
         user?: User;
         preview?: string | null | ArrayBuffer;
+        size?: number;
     }>();
 
     const backGroundColor = ref('');
@@ -65,7 +64,7 @@
     <n-avatar
         class="!text-base font-semibold"
         :bordered="true"
-        :size="48"
+        :size="size || 48"
         :src="preview ? (preview as string) : user?.avatar"
         :style="{ backgroundColor: backGroundColor }">
         <template v-if="!user?.avatar && !preview">
@@ -73,3 +72,4 @@
         </template>
     </n-avatar>
 </template>
+../types/user

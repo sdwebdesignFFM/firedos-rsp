@@ -1,0 +1,129 @@
+<script setup lang="ts">
+    import { Order } from '@/types/order';
+    import Avatar from '@components/Avatar.vue';
+    import OrderStatusTag from '@components/OrderStatusTag.vue';
+    import useDateFormat from '@composables/useDateFormat';
+    import { debounce } from 'lodash';
+    import { NInput, NPagination } from 'naive-ui';
+    import { onMounted, ref } from 'vue';
+    import SendOfferModal from './SendOfferModal.vue';
+
+    const orders = ref<Order[]>([]);
+    const page = ref(1);
+    const limit = ref(7);
+    const searchString = ref('');
+    const itemCount = ref(0);
+    const sendOfferModal = ref<InstanceType<typeof SendOfferModal> | null>(null);
+
+    onMounted(() => {
+        fetchOrders();
+    });
+
+    function fetchOrders() {
+        window.axios
+            .get(
+                route('processed-orders.index', {
+                    limit: limit.value,
+                    page: page.value,
+                    withUsedStorageVolume: true,
+                    q: searchString.value,
+                })
+            )
+            .then((response) => {
+                orders.value = response.data.data;
+                itemCount.value = response.data.meta.total;
+            });
+    }
+
+    function changePage(newPage: number) {
+        page.value = newPage;
+        fetchOrders();
+    }
+
+    const search = debounce(() => {
+        page.value = 1;
+        fetchOrders();
+    }, 500);
+
+    function changeLimit(newLimit: number) {
+        limit.value = newLimit;
+        page.value = 1;
+        fetchOrders();
+    }
+
+    const editOrder = (order: Order) => {
+        sendOfferModal.value?.open(order);
+    };
+</script>
+
+<template>
+    <SendOfferModal ref="sendOfferModal" @updated="fetchOrders()" />
+    <div class="mb-4 flex items-center justify-between">
+        <div class="w-96">
+            <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">
+                <template #prefix> <fa-icon :icon="['far', 'search']" /> </template>
+            </n-input>
+        </div>
+    </div>
+    <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">
+        <li class="grid items-center grid-cols-12 gap-x-6 px-4 py-2 bg-gray-50">
+            <div class="col-span-1 font-semibold uppercase text-xs">Order ID</div>
+            <div class="col-span-3 font-semibold uppercase text-xs">Customer</div>
+            <div class="col-span-2 font-semibold uppercase text-xs">Ordered At</div>
+            <div class="col-span-2 font-semibold uppercase text-xs">Status</div>
+            <div class="col-span-1 font-semibold uppercase text-xs">Total</div>
+            <div class="col-span-3 font-semibold uppercase text-xs text-right">Actions</div>
+        </li>
+        <li v-for="order in orders" :key="order.id" class="grid items-center grid-cols-12 gap-x-6 px-4 py-4">
+            <div class="flex items-center gap-x-4 col-span-1">
+                <div class="min-w-0">
+                    <div class="flex items-start gap-x-3">
+                        <p class="text-sm font-semibold leading-6 text-gray-900"><small>#</small>{{ order.id }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-x-2 col-span-3">
+                <Avatar :user="order.user" :size="42" />
+                <div class="min-w-0">
+                    <div class="flex items-start">
+                        <p class="text-sm font-semibold leading-4 text-gray-900">{{ order.user?.name }}</p>
+                    </div>
+                    <p class="whitespace-nowrap py-0.5 text-xs font-medium" v-if="order.user?.role === 'partner'">
+                        ({{ order.user.organization?.name }})
+                    </p>
+                </div>
+            </div>
+            <div class="col-span-2 font-semibold">
+                <time :datetime="order.orderedAt">{{ useDateFormat(order.orderedAt) }}</time>
+            </div>
+            <div class="col-span-2">
+                <OrderStatusTag :status="order.status" />
+            </div>
+
+            <div class="flex flex-none items-center gap-x-4 col-span-1">
+                <div class="flex items-center gap-x-3 font-semibold">€ {{ order.totalPrice }}</div>
+            </div>
+            <div class="flex items-center gap-x-3 col-span-3 justify-end">
+                <button
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    @click="editOrder(order)">
+                    <fa-icon :icon="['far', 'paper-plane']" />
+                </button>
+                <button
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block">
+                    <fa-icon :icon="['far', 'trash']" />
+                </button>
+            </div>
+        </li>
+    </ul>
+    <div class="mt-6 flex justify-center">
+        <n-pagination
+            v-model:page="page"
+            v-model:page-size="limit"
+            :item-count="itemCount"
+            :page-sizes="[7, 14, 21, 28]"
+            show-size-picker
+            @update:page="changePage"
+            @update:page-size="changeLimit" />
+    </div>
+</template>

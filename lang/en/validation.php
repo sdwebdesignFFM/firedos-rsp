@@ -156,6 +156,9 @@ return [
         'attribute-name' => [
             'rule-name' => 'custom-message',
         ],
+        'offerFiles' => [
+            'required' => 'You must upload at least one file.',
+        ]
     ],
 
     /*

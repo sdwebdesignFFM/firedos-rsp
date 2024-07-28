@@ -38,6 +38,8 @@ import {
     faLocationDot,
     faLockOpen,
     faLongArrowAltRight,
+    faPaperclip,
+    faPaperPlane,
     faPlus,
     faRepeat,
     faScreenUsers,
@@ -219,6 +221,8 @@ const icons = [
     faScreenUsers,
     falBallotCheck,
     faIdCard,
+    faPaperPlane,
+    faPaperclip,
 ];
 
 library.add(...icons);

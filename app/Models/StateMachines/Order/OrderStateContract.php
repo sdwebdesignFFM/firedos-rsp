@@ -7,7 +7,15 @@ interface OrderStateContract
 {
     public function finalize();
     public function discard();
-    public function confirm();
+    public function declineOffer(string $reason);
+
+    /**
+     * @param float $shippingCost
+     * @param array $offerFiles array<int, UplodedFile>
+     * @param string|null $message
+     */
+    public function confirm(float $shippingCost, array $offerFiles, ?string $message = null);
+
     public function process();
     public function ship();
     public function deliver();

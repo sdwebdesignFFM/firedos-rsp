@@ -7,6 +7,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\ConfirmOrderController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ExternalUserFileController;
 use App\Http\Controllers\ExternalUserFileDownloadController;
@@ -42,9 +43,6 @@ use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
-use App\Models\Order;
-use App\Notifications\OrderConfirmationNotification;
-use App\Notifications\OrderFinalizedNotification;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -55,10 +53,6 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::get('/dashboard', function () {
         return to_route('boards.show', ['board' => 1]);
     })->name('dashboard');
-
-    // Route::get('tt', function () {
-    //     return (new OrderFinalizedNotification(Order::find(39)))->toMail(auth()->user());
-    // });
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');
@@ -248,6 +242,13 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Order Creation
     Route::post('/orders', [OrderController::class, 'store'])
         ->name('orders.store');
+
+    // Order Confirmation
+    Route::post('/orders/{order}/confirm', [ConfirmOrderController::class, 'store'])
+        ->name('orders.confirm');
+
+    Route::delete('/orders/{order}/decline', [ConfirmOrderController::class, 'destroy'])
+        ->name('orders.decline');
 
     Route::get('/orders/{order}', [OrderController::class, 'show'])
         ->name('orders.show');

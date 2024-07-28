@@ -3,14 +3,26 @@
 namespace App\Models\StateMachines\Order;
 
 use App\Models\Enums\OrderStatus;
+use App\Notifications\NewOfferNotification;
+use Illuminate\Support\Facades\DB;
 
 class PendingOrderState extends BaseOrderState
 {
-    public function confirm()
+    public function confirm(float $shippingCost, array $offerFiles, ?string $message = null)
     {
-        $this->order->update([
-            'status' => OrderStatus::CONFIRMED,
-        ]);
+        DB::transaction(function () use ($shippingCost) {
+            $this->order->update([
+                'status' => OrderStatus::CONFIRMED,
+                'shipping_cost' => $shippingCost,
+            ]);
+
+            $this->order->addMultipleMediaFromRequest(['offerFiles'])
+                ->each(fn ($fileAdder) => $fileAdder->toMediaCollection('offerFiles'));
+        });
+
+        $this->order
+            ->user
+            ->notify(new NewOfferNotification($this->order, $message));
     }
 
     public function cancel()

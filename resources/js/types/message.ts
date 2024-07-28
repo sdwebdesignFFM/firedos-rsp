@@ -1,4 +1,4 @@
-import { User } from './User';
+import { User } from './user';
 
 export interface MessageRead {
     id?: number;

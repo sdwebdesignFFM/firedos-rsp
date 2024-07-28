@@ -17,12 +17,17 @@ class BaseOrderState implements OrderStateContract
         throw new \Exception('Cannot finalize an order in this state');
     }
 
+    public function declineOffer(string $reason)
+    {
+        throw new \Exception('Cannot decline an offer in this state');
+    }
+
     public function discard()
     {
         throw new \Exception('Cannot discard an order in this state');
     }
 
-    public function confirm()
+    public function confirm(float $shippingCost, array $offerFiles, ?string $message = null)
     {
         throw new \Exception('Cannot confirm an order in this state');
     }

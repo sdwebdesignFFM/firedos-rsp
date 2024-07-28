@@ -1,6 +1,6 @@
-import { User } from './User';
 import { ForumCategory } from './forum-category';
 import { ForumPost } from './forum-posts';
+import { User } from './user';
 
 export interface ForumThread {
     id: number;

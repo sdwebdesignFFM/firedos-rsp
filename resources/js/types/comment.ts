@@ -1,5 +1,5 @@
-import { User } from './User';
 import { Like } from './likes';
+import { User } from './user';
 
 export interface Comment {
     id: number;

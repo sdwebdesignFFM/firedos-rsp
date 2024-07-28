@@ -1,15 +1,16 @@
 <?php
 
 use App\Jobs\SendOrderToERPSystemJob;
+use App\Mail\OrderFinalizedMail;
 use App\Models\Address;
 use App\Models\Enums\AddressType;
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Organization;
 use App\Notifications\OrderConfirmationNotification;
-use App\Notifications\OrderFinalizedNotification;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
 
@@ -33,6 +34,7 @@ it('should finalize the activeOrder', function () {
 
     Bus::fake();
     Notification::fake();
+    Mail::fake();
     $this->actingAs($anotherUser)
         ->post(route('orders.store'), [
             'hasDifferentShippingAddress' => false
@@ -52,9 +54,12 @@ it('should finalize the activeOrder', function () {
         notification: OrderConfirmationNotification::class
     );
 
-    Notification::assertSentTo(
-        notifiable: $admin,
-        notification: OrderFinalizedNotification::class
+    Mail::assertQueued(
+        OrderFinalizedMail::class,
+        function ($mail) use ($activeOrder) {
+            return $mail->hasTo(config('mail.shop_email_address')) &&
+                $mail->order->is($activeOrder);
+        }
     );
 
     Bus::assertDispatched(SendOrderToERPSystemJob::class);

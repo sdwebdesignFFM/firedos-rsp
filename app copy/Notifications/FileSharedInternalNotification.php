@@ -2,21 +2,26 @@
 
 namespace App\Notifications;
 
-use App\Models\Order;
+use App\Models\File;
+use App\Models\Folder;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class OrderFinalizedNotification extends Notification implements ShouldQueue
+class FileSharedInternalNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
     /**
      * Create a new notification instance.
      */
-    public function __construct(public Order $order)
-    {
+    public function __construct(
+        public File | Folder $shareable,
+        public User $sharedBy,
+        public ?string $message
+    ) {
         //
     }
 
@@ -36,15 +41,15 @@ class OrderFinalizedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('[Order Finalized] Order #' . $this->order->id . ' has been finalized')
-            ->markdown('mail.order.finalized', [
-                'user' => $notifiable,
-                'order' => $this->order->load([
-                    'billingAddress',
-                    'shippingAddress',
-                    'user.organization'
-                ]),
-                'url' => route('orders.show', $this->order),
+            ->subject($this->sharedBy->name . ' shared a file with you')
+            ->markdown('mail.data-storage.file-shared-internal-mail', [
+                'shareable' => $this->shareable,
+                'sharedBy' => $this->sharedBy,
+                'message' => $this->message,
+                'fileOrFolder' => $this->shareable instanceof File ? 'File' : 'Folder',
+                'fileOrFolderUrl' => $this->shareable instanceof File
+                    ? route('folders.index')
+                    : route('folders.show', $this->shareable),
             ]);
     }
 

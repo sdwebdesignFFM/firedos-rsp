@@ -1,5 +1,5 @@
-import { User } from './User';
 import { Message } from './message';
+import { User } from './user';
 
 export interface Conversation {
     id: number;

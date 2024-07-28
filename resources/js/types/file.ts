@@ -1,5 +1,5 @@
-import { User } from './User';
 import { Share } from './share';
+import { User } from './user';
 
 export interface File {
     id: number;

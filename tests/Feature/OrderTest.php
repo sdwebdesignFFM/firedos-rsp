@@ -32,6 +32,15 @@ it('should store the total price in cents', function () {
     expect($order->total_price)->toBe(10.50);
 });
 
+it('should store the shipping cost in cents', function () {
+    $order = Order::factory()->create([
+        'shipping_cost' => 10.50,
+    ]);
+
+    expect(DB::table('orders')->first()->shipping_cost)->toBe(1050);
+    expect($order->shipping_cost)->toBe(10.50);
+});
+
 it('belongs to a user', function () {
     $order = Order::factory()->create();
 
@@ -81,7 +90,7 @@ it('can be confirmed', function () {
         'status' => OrderStatus::PENDING,
     ]);
 
-    $order->state()->confirm();
+    $order->state()->confirm(1000);
 
     expect($order->status)->toBe(OrderStatus::CONFIRMED);
 });

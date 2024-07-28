@@ -13,6 +13,13 @@ class ConfirmedOrderState extends BaseOrderState
         ]);
     }
 
+    public function declineOffer(string $reason)
+    {
+        $this->order->update([
+            'status' => OrderStatus::PENDING,
+        ]);
+    }
+
     public function cancel()
     {
         $this->order->update([

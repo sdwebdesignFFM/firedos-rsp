@@ -1,14 +1,14 @@
 <script setup lang="ts">
     import { Folder } from '@/types/folder';
     import { Head } from '@inertiajs/vue3';
+    import { File } from '@models/file';
     import { NButton } from 'naive-ui';
     import { onMounted, ref } from 'vue';
-    import FileUpload from '../../Components/FileUpload.vue';
-    import { File } from '../../types/file';
     import Breadcrumb from './Partials/Breadcrumb.vue';
     import FileAndFolderGrid from './Partials/FileAndFolderGrid.vue';
     import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
     import FileModal from './Partials/FileModal.vue';
+    import FolderFileUpload from './Partials/FolderFileUpload.vue';
     import FolderModal from './Partials/FolderModal.vue';
     import MoveFileOrFolderModal from './Partials/MoveFileOrFolderModal.vue';
     import ShareModal from './Partials/ShareModal.vue';
@@ -20,7 +20,7 @@
         isRootFolder?: boolean;
     }>();
 
-    const fileUpload = ref<InstanceType<typeof FileUpload> | null>(null);
+    const fileUpload = ref<InstanceType<typeof FolderFileUpload> | null>(null);
     const folderModal = ref<InstanceType<typeof FolderModal>>();
     const shareModal = ref<InstanceType<typeof ShareModal>>();
     const fileModal = ref<InstanceType<typeof FileModal>>();
@@ -145,7 +145,7 @@
                 </template>
             </div>
         </div>
-        <FileUpload
+        <FolderFileUpload
             ref="fileUpload"
             class="mt-6"
             :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
@@ -158,7 +158,7 @@
                     <span>Create New Folder</span>
                 </n-button>
             </div>
-        </FileUpload>
+        </FolderFileUpload>
 
         <!-- TableView -->
         <FileAndFolderTable

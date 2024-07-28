@@ -1,16 +1,18 @@
 <script setup lang="ts">
-    import CalendarList from './Partials/CalendarList.vue';
     import SectionHeading from '@/Layouts/SectionHeading.vue';
     import { Head } from '@inertiajs/vue3';
-    import { NTabs, NTabPane, TabsInst } from 'naive-ui';
-    import UserList from './Partials/UserList.vue';
-    import GroupList from './Partials/GroupList.vue';
-    import { onMounted, ref, nextTick } from 'vue';
-    import NewsList from './Partials/NewsList.vue';
-    import OrganizationList from './Partials/OrganizationList.vue';
+    import { NTabPane, NTabs, TabsInst } from 'naive-ui';
+    import { nextTick, onMounted, ref } from 'vue';
+    import CalendarList from './Partials/CalendarList.vue';
     import GlossaryList from './Partials/GlossaryList.vue';
+    import GroupList from './Partials/GroupList.vue';
+    import NewsList from './Partials/NewsList.vue';
+    import OrderList from './Partials/OrderList.vue';
+    import OrganizationList from './Partials/OrganizationList.vue';
+    import UserList from './Partials/UserList.vue';
 
     const navigation = [
+        { label: 'Orders', key: 'orders', component: OrderList },
         { label: 'Organizations', key: 'organizations', component: OrganizationList },
         { label: 'Users', key: 'users', component: UserList },
         { label: 'Groups', key: 'groups', component: GroupList },
@@ -20,7 +22,7 @@
     ];
 
     const tabsInstRef = ref<TabsInst | null>(null);
-    const currentTab = ref('organizations');
+    const currentTab = ref('orders');
 
     onMounted(() => {
         const fragment = window.location.hash.substr(1);
