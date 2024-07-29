@@ -7,8 +7,8 @@ export type OrderStatus =
     | 'draft'
     | 'pending'
     | 'confirmed'
-    | 'declined_offer'
-    | 'processing'
+    | 'declined'
+    | 'processed'
     | 'shipped'
     | 'delivered'
     | 'cancelled'
@@ -20,8 +20,8 @@ export const orderStatuses: { value: OrderStatus; label: string }[] = [
     { value: 'draft', label: 'Draft' },
     { value: 'pending', label: 'Pending' },
     { value: 'confirmed', label: 'Confirmed' },
-    { value: 'declined_offer', label: 'Declined Offer' },
-    { value: 'processing', label: 'Processing' },
+    { value: 'declined', label: 'Declined Offer' },
+    { value: 'processed', label: 'Processed' },
     { value: 'shipped', label: 'Shipped' },
     { value: 'delivered', label: 'Delivered' },
     { value: 'cancelled', label: 'Cancelled' },
@@ -41,6 +41,7 @@ export interface Order {
     billingAddress?: Address;
     shippingAddress?: Address;
     offerFiles?: Media[];
+    declineReason?: string;
     orderedAt: string;
     createdAt: string;
     updatedAt: string;

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-    import { Head, Link, router } from '@inertiajs/vue3';
-    import { BackendResource } from '../../types/backend-resource';
-    import { Order } from '../../types/order';
+    import OrderStatusTag from '@components/OrderStatusTag.vue';
+    import { Head, Link } from '@inertiajs/vue3';
+    import { NEmpty } from 'naive-ui';
     import { useCurrency } from '../../Composables/useCurrency';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
-    import { NEmpty } from 'naive-ui';
+    import { BackendResource } from '../../types/backend-resource';
+    import { Order } from '../../types/order';
 
     const props = defineProps<{
         orders: BackendResource<Order[]>;
@@ -21,15 +22,15 @@
             class="rounded bg-white px-4 shadow-sm sm:px-6 lg:px-8"
             :class="orders.data.length === 0 ? 'py-8' : 'pb-16 pt-8 lg:pb-24'">
             <h2 class="sr-only">Recent orders</h2>
-            <div class="space-y-20">
+            <div class="space-y-32">
                 <div v-for="order in orders.data" :key="order.id">
                     <h3 class="sr-only">
                         Order placed on <time :datetime="order.orderedAt">{{ order.orderedAt }}</time>
                     </h3>
                     <div
-                        class="rounded-lg bg-gray-50 px-4 py-6 sm:flex sm:items-center sm:justify-between sm:space-x-6 sm:px-6 lg:space-x-8">
+                        class="rounded bg-gray-100 px-4 py-6 sm:flex sm:items-center sm:justify-between sm:space-x-6 sm:px-6 lg:space-x-8">
                         <dl
-                            class="flex-auto space-y-6 divide-y divide-gray-200 text-sm text-gray-600 sm:grid sm:grid-cols-3 sm:gap-x-6 sm:space-y-0 sm:divide-y-0 lg:w-1/2 lg:flex-none lg:gap-x-8">
+                            class="flex-auto space-y-6 divide-y divide-gray-200 text-sm text-gray-600 sm:grid sm:grid-cols-4 sm:gap-x-6 sm:space-y-0 sm:divide-y-0 lg:w-1/2 lg:flex-none lg:gap-x-8">
                             <div class="flex justify-between sm:block">
                                 <dt class="font-semibold text-gray-900">Date placed</dt>
                                 <dd class="sm:mt-1">
@@ -41,6 +42,12 @@
                                 <dd class="sm:mt-1">#{{ order.id }}</dd>
                             </div>
                             <div class="flex justify-between pt-6 font-semibold text-gray-900 sm:block sm:pt-0">
+                                <dt>Status</dt>
+                                <dd class="sm:mt-1">
+                                    <OrderStatusTag :status="order.status" />
+                                </dd>
+                            </div>
+                            <div class="flex justify-between pt-6 font-semibold text-gray-900 sm:block sm:pt-0">
                                 <dt>Total amount</dt>
                                 <dd class="sm:mt-1">{{ formatCurrency(order.totalPrice) }}</dd>
                             </div>
@@ -48,7 +55,10 @@
                         <Link
                             :href="route('orders.show', order.id)"
                             class="mt-6 flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-700 focus:ring-offset-2 sm:mt-0 sm:w-auto">
-                            View Order Confirmation
+                            <span v-if="order.status === 'pending' || order.status === 'declined'"
+                                >View Order Confirmation</span
+                            >
+                            <span v-if="order.status === 'confirmed'">View Offer</span>
                             <span class="sr-only">for order {{ order.id }}</span>
                         </Link>
                     </div>

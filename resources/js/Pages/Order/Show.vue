@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { Order } from '@/types/order';
     import { useCurrency } from '@composables/useCurrency';
-    import { Head, Link } from '@inertiajs/vue3';
+    import { Head, Link, router } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { NButton } from 'naive-ui';
     import { ref } from 'vue';
@@ -17,6 +17,10 @@
 
     const declineOrder = () => {
         declineOrderModal.value?.open();
+    };
+
+    const acceptOffer = () => {
+        router.post(route('orders.process', props.order.data.id), {});
     };
 </script>
 
@@ -49,7 +53,14 @@
                         clicking the button below.
                     </p>
                 </div>
-                <section class="my-6">
+
+                <!-- Declined Offer -->
+                <div class="max-w-xl" v-if="order.data.status === 'declined'">
+                    <p class="mt-2 text-4xl font-bold tracking-tight">You have declined the offer.</p>
+                    <p class="mt-2 text-base text-gray-500">We will inform you about the next steps........</p>
+                </div>
+
+                <section class="my-6" v-if="order.data.status !== 'pending' && order.data.status !== 'declined'">
                     <div>
                         <h3 class="text-sm mb-2 font-semibold">Attached Documents</h3>
                         <ul class="flex items-center gap-x-3">
@@ -176,7 +187,7 @@
                                 </dt>
                                 <dd class="text-gray-700">-$18.00 (50%)</dd>
                             </div> -->
-                            <div class="flex justify-between" v-if="order.data.status !== 'pending'">
+                            <div class="flex justify-between" v-if="order.data.shippingCost">
                                 <dt class="font-semibold text-gray-900">Shipping</dt>
                                 <dd class="text-gray-700">{{ formatCurrency(order.data.shippingCost) }}</dd>
                             </div>
@@ -193,7 +204,7 @@
                 <section class="flex justify-end mt-10" v-if="order.data.status === 'confirmed'">
                     <div class="max-w-xl flex items-center gap-x-3 mt-4">
                         <n-button type="error" @click="declineOrder()">Decline Offer</n-button>
-                        <n-button type="success">Confirm Offer</n-button>
+                        <n-button type="success" @click="acceptOffer()">Accept Offer</n-button>
                     </div>
                 </section>
             </div>

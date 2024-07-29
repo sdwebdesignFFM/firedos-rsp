@@ -12,7 +12,7 @@ class ProcessedOrderController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request)
+    public function index(Request $request)
     {
         $this->authorize('viewAny', Order::class);
 
@@ -30,5 +30,10 @@ class ProcessedOrderController extends Controller
             ->paginate($validated['limit'] ?? 10);
 
         return OrderResource::collection($results);
+    }
+
+    public function store()
+    {
+        $this->authorize('process', Order::class);
     }
 }

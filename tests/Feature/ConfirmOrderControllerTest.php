@@ -1,9 +1,11 @@
 <?php
 
+use App\Mail\OfferDeclinedMail;
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Notifications\NewOfferNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 it('confirms the order', function () {
@@ -42,4 +44,41 @@ it('confirms the order', function () {
     expect($order->media->count())->toBe(2);
 
     Notification::assertSentTo($order->user, NewOfferNotification::class);
+});
+
+it('declines the order', function () {
+    $admin = createAdmin();
+    $partner = createPartner();
+
+    $order = Order::factory()->create([
+        'status' => OrderStatus::CONFIRMED,
+    ]);
+
+    $media = $order->addMedia(UploadedFile::fake()->image('offer.pdf'))
+        ->toMediaCollection('offerFiles');
+
+    expect($order)
+        ->status->toBe(OrderStatus::CONFIRMED)
+        ->media->count()->toBe(1);
+
+
+    $data = [
+        'reason' => 'I do not want that.',
+    ];
+
+    Mail::fake();
+    $this->actingAs($partner)
+        ->delete(route('orders.decline', $order->id), $data)
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->delete(route('orders.decline', $order->id), $data)
+        ->assertRedirect();
+
+    expect($order->refresh())
+        ->status->toBe(OrderStatus::DECLINED)
+        ->decline_reason->toBe('I do not want that.')
+        ->media->count()->toBe(0);
+
+    Mail::assertQueued(OfferDeclinedMail::class, config('mail.shop_email_address'));
 });

@@ -25,6 +25,7 @@ class OrderResource extends JsonResource
             'billingAddress' => $this->whenLoaded('billingAddress'),
             'shippingAddress' => $this->whenLoaded('shippingAddress'),
             'offerFiles' => MediaResource::collection($this->getMedia('offerFiles')),
+            'declineReason' => $this->decline_reason,
             'status' => $this->status,
             'orderedAt' => $this->ordered_at?->format('Y-m-d'),
             'createdAt' => $this->created_at,

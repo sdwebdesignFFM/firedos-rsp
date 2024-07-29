@@ -90,7 +90,7 @@ it('can be confirmed', function () {
         'status' => OrderStatus::PENDING,
     ]);
 
-    $order->state()->confirm(1000);
+    $order->state()->confirm(1000, []);
 
     expect($order->status)->toBe(OrderStatus::CONFIRMED);
 });
@@ -102,12 +102,12 @@ it('can be processed', function () {
 
     $order->state()->process();
 
-    expect($order->status)->toBe(OrderStatus::PROCESSING);
+    expect($order->status)->toBe(OrderStatus::PROCESSED);
 });
 
 it('can be shipped', function () {
     $order = Order::factory()->create([
-        'status' => OrderStatus::PROCESSING,
+        'status' => OrderStatus::PROCESSED,
     ]);
 
     $order->state()->ship();

@@ -56,7 +56,7 @@ class CheckERPOrderStatusJob implements ShouldQueue
         return  match ($newStatus) {
             OrderStatus::CONFIRMED => 'confirm',
             OrderStatus::CANCELLED => 'cancel',
-            OrderStatus::PROCESSING => 'process',
+            OrderStatus::PROCESSED => 'process',
             OrderStatus::SHIPPED => 'ship',
             OrderStatus::DELIVERED => 'deliver',
             OrderStatus::RETURNED => 'return',

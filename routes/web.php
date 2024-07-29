@@ -34,6 +34,7 @@ use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\PublishedForumThreadController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
@@ -246,6 +247,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Order Confirmation
     Route::post('/orders/{order}/confirm', [ConfirmOrderController::class, 'store'])
         ->name('orders.confirm');
+
+    // Order Processing
+    Route::post('/orders/{order}/process', [ProcessedOrderController::class, 'store'])
+        ->name('orders.process');
 
     Route::delete('/orders/{order}/decline', [ConfirmOrderController::class, 'destroy'])
         ->name('orders.decline');

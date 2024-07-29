@@ -40,7 +40,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::get('/locales', LocaleController::class)->name('locales.index');
 
     // Orders
-    Route::get('/orders', ProcessedOrderController::class)->name('processed-orders.index');
+    Route::get('/orders', [ProcessedOrderController::class, 'index'])
+        ->name('processed-orders.index');
     // Users
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     // Groups

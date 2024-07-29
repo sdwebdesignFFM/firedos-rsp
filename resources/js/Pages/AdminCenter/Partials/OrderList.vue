@@ -51,7 +51,7 @@
         fetchOrders();
     }
 
-    const editOrder = (order: Order) => {
+    const sendOffer = (order: Order) => {
         sendOfferModal.value?.open(order);
     };
 </script>
@@ -106,7 +106,8 @@
             <div class="flex items-center gap-x-3 col-span-3 justify-end">
                 <button
                     class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
-                    @click="editOrder(order)">
+                    @click="sendOffer(order)"
+                    v-if="order.status === 'pending' || order.status === 'declined'">
                     <fa-icon :icon="['far', 'paper-plane']" />
                 </button>
                 <button

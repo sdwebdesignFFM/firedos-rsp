@@ -6,6 +6,7 @@ use App\Models\Enums\OrderStatus;
 use App\Models\StateMachines\Order\{
     CancelledOrderState,
     ConfirmedOrderState,
+    DeclinedOrderState,
     DeliveredOrderState,
     DiscardedOrderState,
     DraftOrderState,
@@ -41,6 +42,7 @@ class Order extends Model implements HasMedia
         'ordered_at',
         'sent_to_erp_at',
         'shipping_cost',
+        'decline_reason',
     ];
 
     protected $casts = [
@@ -94,7 +96,8 @@ class Order extends Model implements HasMedia
             OrderStatus::DRAFT => new DraftOrderState($this),
             OrderStatus::PENDING => new PendingOrderState($this),
             OrderStatus::CONFIRMED => new ConfirmedOrderState($this),
-            OrderStatus::PROCESSING => new ProcessedOrderState($this),
+            OrderStatus::DECLINED => new DeclinedOrderState($this),
+            OrderStatus::PROCESSED => new ProcessedOrderState($this),
             OrderStatus::SHIPPED => new ShippedOrderState($this),
             OrderStatus::DELIVERED => new DeliveredOrderState($this),
             OrderStatus::CANCELLED => new CancelledOrderState($this),
