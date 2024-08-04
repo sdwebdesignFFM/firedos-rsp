@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\DB;
 
 class DeclinedOrderState extends BaseOrderState
 {
-    public function confirm(float $shippingCost, array $offerFiles, ?string $message = null)
+    public function createOffer(float $shippingCost, array $offerFiles, ?string $message = null)
     {
         DB::transaction(function () use ($shippingCost) {
             $this->order->update([
-                'status' => OrderStatus::CONFIRMED,
+                'status' => OrderStatus::PENDING,
                 'shipping_cost' => $shippingCost,
             ]);
 

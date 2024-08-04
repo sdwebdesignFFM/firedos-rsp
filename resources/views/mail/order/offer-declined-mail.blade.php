@@ -1,5 +1,10 @@
 <x-mail::message>
-# Offer Declined
+# Offer For Order #{{ $order->id }} Declined
+
+## Customer Details:
+- **Name:** {{ $order->user->name }}
+- **Email:** {{ $order->user->email }}
+- **Organization:** {{ $order->user->organization->name }}
 
 ## Reason for Decline:
 <x-mail::panel>

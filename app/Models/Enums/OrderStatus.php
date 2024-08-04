@@ -5,16 +5,14 @@ namespace App\Models\Enums;
 enum OrderStatus: string
 {
     case DRAFT = 'draft';
-    case PENDING = 'pending';
     case CONFIRMED = 'confirmed';
+    case PENDING = 'pending';
+    case ACCEPTED = 'accepted';
     case DECLINED = 'declined';
-    case PROCESSED = 'processed';
+    case PROCESSING = 'processing';
     case SHIPPED = 'shipped';
-    case DELIVERED = 'delivered';
-    case CANCELLED = 'cancelled';
-    case RETURNED = 'returned';
-    case REFUNDED = 'refunded';
     case DISCARDED = 'discarded';
+    case CANCELLED = 'cancelled';
 
     public static function values(): array
     {

@@ -7,7 +7,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
-use App\Http\Controllers\ConfirmOrderController;
+use App\Http\Controllers\OrderOfferController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ExternalUserFileController;
 use App\Http\Controllers\ExternalUserFileDownloadController;
@@ -36,6 +36,7 @@ use App\Http\Controllers\GroupController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\PublishedForumThreadController;
+use App\Http\Controllers\ShippedOrderController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -244,16 +245,19 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::post('/orders', [OrderController::class, 'store'])
         ->name('orders.store');
 
-    // Order Confirmation
-    Route::post('/orders/{order}/confirm', [ConfirmOrderController::class, 'store'])
-        ->name('orders.confirm');
+    // Order Offers
+    Route::post('/orders/{order}/create-offer', [OrderOfferController::class, 'store'])
+        ->name('orders.create-offer');
+    Route::patch('/orders/{order}/accept', [OrderOfferController::class, 'accept'])
+        ->name('orders.accept');
+    Route::delete('/orders/{order}/decline', [OrderOfferController::class, 'decline'])
+        ->name('orders.decline');
 
-    // Order Processing
     Route::post('/orders/{order}/process', [ProcessedOrderController::class, 'store'])
         ->name('orders.process');
 
-    Route::delete('/orders/{order}/decline', [ConfirmOrderController::class, 'destroy'])
-        ->name('orders.decline');
+    Route::post('/orders/{order}/ship', ShippedOrderController::class)
+        ->name('orders.ship');
 
     Route::get('/orders/{order}', [OrderController::class, 'show'])
         ->name('orders.show');

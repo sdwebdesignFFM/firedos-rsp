@@ -2,24 +2,35 @@
 
 namespace App\Models\StateMachines\Order;
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 
 interface OrderStateContract
 {
-    public function finalize();
+    public function confirmOrder();
+
     public function discard();
-    public function declineOffer(string $reason);
 
     /**
      * @param float $shippingCost
-     * @param array $offerFiles array<int, UplodedFile>
+     * @param array $offerFiles array<int, UploadedFile>
      * @param string|null $message
      */
-    public function confirm(float $shippingCost, array $offerFiles, ?string $message = null);
+    public function createOffer(float $shippingCost, array $offerFiles, ?string $message = null);
+    public function acceptOffer();
+    public function declineOffer(string $reason);
 
-    public function process();
-    public function ship();
+    /**
+     * @param array $documents array<int, UploadedFile>
+     */
+    public function processOrder(array $documents);
+
+    /**
+     * @param UploadedFile $invoice
+     * @param array $shippingDocuments array<int, UploadedFile>
+     * @param Carbon $shippingDate
+     */
+    public function ship(UploadedFile $invoice, array $shippingDocuments, Carbon $shippingDate);
     public function deliver();
     public function cancel();
-    public function return();
-    public function refund();
 }

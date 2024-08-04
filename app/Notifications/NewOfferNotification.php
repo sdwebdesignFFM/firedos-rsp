@@ -36,7 +36,7 @@ class NewOfferNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your order has been processed')
+            ->subject('Your order has a new offer')
             ->attachMany($this->order->getMedia('offerFiles'))
             ->markdown('mail.order.new-offer', [
                 'order' => $this->order,

@@ -5,29 +5,25 @@ import { OrderItem } from './order-items';
 
 export type OrderStatus =
     | 'draft'
-    | 'pending'
     | 'confirmed'
+    | 'pending'
+    | 'accepted'
     | 'declined'
-    | 'processed'
+    | 'processing'
     | 'shipped'
-    | 'delivered'
-    | 'cancelled'
-    | 'returned'
-    | 'refunded'
-    | 'discarded';
+    | 'discarded'
+    | 'cancelled';
 
 export const orderStatuses: { value: OrderStatus; label: string }[] = [
     { value: 'draft', label: 'Draft' },
+    { value: 'confirmed', label: 'Order Placed' },
     { value: 'pending', label: 'Pending' },
-    { value: 'confirmed', label: 'Confirmed' },
+    { value: 'accepted', label: 'Accepted Offer' },
     { value: 'declined', label: 'Declined Offer' },
-    { value: 'processed', label: 'Processed' },
+    { value: 'processing', label: 'Processing' },
     { value: 'shipped', label: 'Shipped' },
-    { value: 'delivered', label: 'Delivered' },
-    { value: 'cancelled', label: 'Cancelled' },
-    { value: 'returned', label: 'Returned' },
-    { value: 'refunded', label: 'Refunded' },
     { value: 'discarded', label: 'Discarded' },
+    { value: 'cancelled', label: 'Cancelled' },
 ];
 
 export interface Order {
@@ -41,6 +37,7 @@ export interface Order {
     billingAddress?: Address;
     shippingAddress?: Address;
     offerFiles?: Media[];
+    orderConfirmationFiles?: Media[];
     declineReason?: string;
     orderedAt: string;
     createdAt: string;

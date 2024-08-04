@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProcessOrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use Illuminate\Http\Request;
@@ -32,8 +33,14 @@ class ProcessedOrderController extends Controller
         return OrderResource::collection($results);
     }
 
-    public function store()
+    public function store(ProcessOrderRequest $request, Order $order)
     {
-        $this->authorize('process', Order::class);
+        $this->authorize('process', $order);
+
+        $order->state()->processOrder(
+            documents: $request->file('documents'),
+        );
+
+        return back();
     }
 }

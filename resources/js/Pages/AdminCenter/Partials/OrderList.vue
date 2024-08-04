@@ -7,6 +7,7 @@
     import { NInput, NPagination } from 'naive-ui';
     import { onMounted, ref } from 'vue';
     import SendOfferModal from './SendOfferModal.vue';
+    import SendOrderConfirmationModal from './SendOrderConfirmationModal.vue';
 
     const orders = ref<Order[]>([]);
     const page = ref(1);
@@ -14,6 +15,7 @@
     const searchString = ref('');
     const itemCount = ref(0);
     const sendOfferModal = ref<InstanceType<typeof SendOfferModal> | null>(null);
+    const sendOrderConfirmationModal = ref<InstanceType<typeof SendOrderConfirmationModal> | null>(null);
 
     onMounted(() => {
         fetchOrders();
@@ -54,10 +56,19 @@
     const sendOffer = (order: Order) => {
         sendOfferModal.value?.open(order);
     };
+
+    const sendOrderConfirmation = (order: Order) => {
+        sendOrderConfirmationModal.value?.open(order);
+    };
+
+    const ship = (order: Order) => {
+        sendOrderConfirmationModal.value?.open(order);
+    };
 </script>
 
 <template>
     <SendOfferModal ref="sendOfferModal" @updated="fetchOrders()" />
+    <SendOrderConfirmationModal ref="sendOrderConfirmationModal" @updated="fetchOrders()" />
     <div class="mb-4 flex items-center justify-between">
         <div class="w-96">
             <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">
@@ -107,7 +118,19 @@
                 <button
                     class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
                     @click="sendOffer(order)"
-                    v-if="order.status === 'pending' || order.status === 'declined'">
+                    v-if="order.status === 'confirmed' || order.status === 'declined'">
+                    <fa-icon :icon="['far', 'paper-plane']" />
+                </button>
+                <button
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    @click="sendOrderConfirmation(order)"
+                    v-if="order.status === 'accepted' || order.status === 'shipped'">
+                    <fa-icon :icon="['far', 'paper-plane']" />
+                </button>
+                <button
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    @click="ship(order)"
+                    v-if="order.status === 'processing'">
                     <fa-icon :icon="['far', 'paper-plane']" />
                 </button>
                 <button

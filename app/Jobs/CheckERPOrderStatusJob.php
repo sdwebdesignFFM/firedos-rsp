@@ -55,12 +55,10 @@ class CheckERPOrderStatusJob implements ShouldQueue
     {
         return  match ($newStatus) {
             OrderStatus::CONFIRMED => 'confirm',
+            OrderStatus::ACCEPTED => 'accept',
+            OrderStatus::DECLINED => 'decline',
             OrderStatus::CANCELLED => 'cancel',
-            OrderStatus::PROCESSED => 'process',
             OrderStatus::SHIPPED => 'ship',
-            OrderStatus::DELIVERED => 'deliver',
-            OrderStatus::RETURNED => 'return',
-            OrderStatus::REFUNDED => 'refund',
         };
     }
 }

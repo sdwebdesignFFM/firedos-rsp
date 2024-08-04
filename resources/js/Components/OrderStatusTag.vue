@@ -14,17 +14,23 @@
             borderColor: '#e30613',
             label: orderStatuses.find((status) => status.value === 'draft')?.label || '',
         },
+        confirmed: {
+            color: '#2d9c7f',
+            textColor: '#ffffff',
+            borderColor: '#2d9c7f',
+            label: orderStatuses.find((status) => status.value === 'confirmed')?.label || '',
+        },
         pending: {
             color: '#f2c94c',
             textColor: '#ffffff',
             borderColor: '#f2c94c',
             label: orderStatuses.find((status) => status.value === 'pending')?.label || '',
         },
-        confirmed: {
+        accepted: {
             color: '#2d9c7f',
             textColor: '#ffffff',
             borderColor: '#2d9c7f',
-            label: orderStatuses.find((status) => status.value === 'confirmed')?.label || '',
+            label: orderStatuses.find((status) => status.value === 'accepted')?.label || '',
         },
         declined: {
             color: '#e30613',
@@ -32,11 +38,11 @@
             borderColor: '#e30613',
             label: orderStatuses.find((status) => status.value === 'declined')?.label || '',
         },
-        processed: {
-            color: '#2d9c7f',
+        processing: {
+            color: '#f2c94c',
             textColor: '#ffffff',
-            borderColor: '#2d9c7f',
-            label: orderStatuses.find((status) => status.value === 'processed')?.label || '',
+            borderColor: '#f2c94c',
+            label: orderStatuses.find((status) => status.value === 'processing')?.label || '',
         },
         shipped: {
             color: '#2d9c7f',
@@ -44,29 +50,11 @@
             borderColor: '#2d9c7f',
             label: orderStatuses.find((status) => status.value === 'shipped')?.label || '',
         },
-        delivered: {
-            color: '#2d9c7f',
-            textColor: '#ffffff',
-            borderColor: '#2d9c7f',
-            label: orderStatuses.find((status) => status.value === 'delivered')?.label || '',
-        },
         cancelled: {
             color: '#e30613',
             textColor: '#ffffff',
             borderColor: '#e30613',
             label: orderStatuses.find((status) => status.value === 'cancelled')?.label || '',
-        },
-        returned: {
-            color: '#e30613',
-            textColor: '#ffffff',
-            borderColor: '#e30613',
-            label: orderStatuses.find((status) => status.value === 'returned')?.label || '',
-        },
-        refunded: {
-            color: '#e30613',
-            textColor: '#ffffff',
-            borderColor: '#e30613',
-            label: orderStatuses.find((status) => status.value === 'refunded')?.label || '',
         },
         discarded: {
             color: '#e30613',

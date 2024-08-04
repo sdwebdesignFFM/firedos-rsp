@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\Mail;
 
 class DraftOrderState extends BaseOrderState
 {
-    public function finalize()
+    public function confirmOrder()
     {
         $this->order->update([
-            'status' => OrderStatus::PENDING,
+            'status' => OrderStatus::CONFIRMED,
             'ordered_at' => now(),
         ]);
 

@@ -2,34 +2,31 @@
 
 namespace App\Models\StateMachines\Order;
 
-use App\Mail\OfferDeclinedMail;
 use App\Models\Enums\OrderStatus;
+use App\Notifications\NewOfferNotification;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 
 class ConfirmedOrderState extends BaseOrderState
 {
-    public function process()
+    public function createOffer(float $shippingCost, array $offerFiles, ?string $message = null)
     {
-        $this->order->update([
-            'status' => OrderStatus::PROCESSED,
-        ]);
-    }
+        try {
+            DB::transaction(function () use ($shippingCost) {
+                $this->order->update([
+                    'status' => OrderStatus::PENDING,
+                    'shipping_cost' => $shippingCost,
+                ]);
 
-    public function declineOffer(string $reason)
-    {
-        DB::transaction(function () use ($reason) {
-            $this->order->update([
-                'status' => OrderStatus::DECLINED,
-                'decline_reason' => $reason,
-                'shipping_cost' => 0,
-            ]);
+                $this->order->addMultipleMediaFromRequest(['offerFiles'])
+                    ->each(fn ($fileAdder) => $fileAdder->toMediaCollection('offerFiles'));
+            });
+        } catch (\Throwable $th) {
+            throw $th;
+        }
 
-            $this->order->clearMediaCollection('offerFiles');
-        });
-
-        Mail::to(config('mail.shop_email_address'))
-            ->send(new OfferDeclinedMail($this->order, $reason));
+        $this->order
+            ->user
+            ->notify(new NewOfferNotification($this->order, $message));
     }
 
     public function cancel()

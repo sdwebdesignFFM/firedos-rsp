@@ -30,11 +30,11 @@ it('confirms the order', function () {
 
     Notification::fake();
     $this->actingAs($partner)
-        ->post(route('orders.confirm', $order->id), $data)
+        ->post(route('orders.create-offer', $order->id), $data)
         ->assertForbidden();
 
     $this->actingAs($admin)
-        ->post(route('orders.confirm', $order->id), $data)
+        ->post(route('orders.create-offer', $order->id), $data)
         ->assertRedirect();
 
     expect($order->refresh())

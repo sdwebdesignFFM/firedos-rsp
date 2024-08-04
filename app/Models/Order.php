@@ -7,15 +7,12 @@ use App\Models\StateMachines\Order\{
     CancelledOrderState,
     ConfirmedOrderState,
     DeclinedOrderState,
-    DeliveredOrderState,
     DiscardedOrderState,
     DraftOrderState,
     OrderStateContract,
     PendingOrderState,
-    ProcessedOrderState,
-    RefundedOrderState,
-    ShippedOrderState,
-    ReturnedOrderState,
+    AcceptedOrderState,
+    ProcessingOrderState,
 };
 use App\Models\Traits\Addressable;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,6 +39,7 @@ class Order extends Model implements HasMedia
         'ordered_at',
         'sent_to_erp_at',
         'shipping_cost',
+        'shipped_at',
         'decline_reason',
     ];
 
@@ -49,6 +47,7 @@ class Order extends Model implements HasMedia
         'status' => OrderStatus::class,
         'ordered_at' => 'datetime',
         'sent_to_erp_at' => 'datetime',
+        'shipped_at' => 'datetime',
     ];
 
     protected $attributes = [
@@ -70,6 +69,10 @@ class Order extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('offerFiles')
+            ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png'])
+            ->useDisk('do');
+
+        $this->addMediaCollection('orderConfirmationFiles')
             ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png'])
             ->useDisk('do');
     }
@@ -94,15 +97,16 @@ class Order extends Model implements HasMedia
     {
         return match ($this->status) {
             OrderStatus::DRAFT => new DraftOrderState($this),
-            OrderStatus::PENDING => new PendingOrderState($this),
+
             OrderStatus::CONFIRMED => new ConfirmedOrderState($this),
+
+            OrderStatus::PENDING => new PendingOrderState($this),
             OrderStatus::DECLINED => new DeclinedOrderState($this),
-            OrderStatus::PROCESSED => new ProcessedOrderState($this),
-            OrderStatus::SHIPPED => new ShippedOrderState($this),
-            OrderStatus::DELIVERED => new DeliveredOrderState($this),
+            OrderStatus::ACCEPTED => new AcceptedOrderState($this),
+
+            OrderStatus::PROCESSING => new ProcessingOrderState($this),
+
             OrderStatus::CANCELLED => new CancelledOrderState($this),
-            OrderStatus::RETURNED => new ReturnedOrderState($this),
-            OrderStatus::REFUNDED => new RefundedOrderState($this),
             OrderStatus::DISCARDED => new DiscardedOrderState($this),
             default => throw new \Exception('Invalid order status'),
         };

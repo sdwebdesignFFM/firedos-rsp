@@ -1,5 +1,5 @@
 <x-mail::message>
-# Order Confirmation
+# Your order has a new offer
 
 Hello {{ $order->user->name }},
 

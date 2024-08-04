@@ -4,20 +4,19 @@
     import InputLabel from '@components/InputLabel.vue';
     import MultipleFileUpload from '@components/MultipleFileUpload.vue';
     import OrderStatusTag from '@components/OrderStatusTag.vue';
+    import { useCurrency } from '@composables/useCurrency';
     import useDateFormat from '@composables/useDateFormat';
     import { useForm } from '@inertiajs/vue3';
     import { Order } from '@models/order';
-    import { NButton, NInput, NInputNumber, NModal, useDialog, useMessage } from 'naive-ui';
-    import { onMounted, ref } from 'vue';
+    import { NButton, NInput, NInputNumber, NModal, useMessage } from 'naive-ui';
+    import { ref } from 'vue';
 
     const emit = defineEmits(['created', 'updated']);
     const isOpen = ref(false);
     const isEditMode = ref(false);
     const orderRef = ref<Order | null>(null);
-    const dialog = useDialog();
     const message = useMessage();
-
-    const organizationOptions = ref<{ label: string; value: number }[]>([]);
+    const { formatCurrency } = useCurrency();
 
     const form = useForm({
         shippingCost: 0,
@@ -28,7 +27,6 @@
     function open(order?: Order) {
         if (order) {
             orderRef.value = order;
-
             isEditMode.value = true;
         }
         isOpen.value = true;
@@ -40,21 +38,8 @@
 
     defineExpose({ isOpen, form, open, close });
 
-    onMounted(() => {
-        fetchOrganizations();
-    });
-
-    const fetchOrganizations = () => {
-        window.axios.get(route('organizations.index')).then((response) => {
-            organizationOptions.value = response.data.data.map((organization: any) => ({
-                label: organization.name,
-                value: organization.id,
-            }));
-        });
-    };
-
     const submit = () => {
-        form.post(route('orders.confirm', orderRef.value?.id), {
+        form.post(route('orders.create-offer', orderRef.value?.id), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();
@@ -93,7 +78,9 @@
                 </li>
                 <li class="grid items-center grid-cols-2">
                     <span class="col-span-1">Total:</span>
-                    <span class="col-span-1 font-semibold"> € {{ orderRef?.totalPrice }} </span>
+                    <span class="col-span-1 font-semibold">{{
+                        formatCurrency(orderRef.totalPrice + orderRef.shippingCost)
+                    }}</span>
                 </li>
                 <li class="grid items-center grid-cols-2">
                     <span class="col-span-1">Status:</span>

@@ -72,7 +72,7 @@ it('can be finalized', function () {
         ]), 'addresses')
         ->create();
 
-    $order->state()->finalize();
+    $order->state()->confirmOrder();
 
     expect($order->status)->toBe(OrderStatus::PENDING);
 });
@@ -90,7 +90,7 @@ it('can be confirmed', function () {
         'status' => OrderStatus::PENDING,
     ]);
 
-    $order->state()->confirm(1000, []);
+    $order->state()->processOrder(1000, []);
 
     expect($order->status)->toBe(OrderStatus::CONFIRMED);
 });

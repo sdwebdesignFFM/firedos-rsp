@@ -55,10 +55,17 @@
                         <Link
                             :href="route('orders.show', order.id)"
                             class="mt-6 flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-700 focus:ring-offset-2 sm:mt-0 sm:w-auto">
-                            <span v-if="order.status === 'pending' || order.status === 'declined'"
+                            <span
+                                v-if="
+                                    order.status === 'confirmed' ||
+                                    order.status === 'declined' ||
+                                    order.status === 'accepted' ||
+                                    order.status === 'processing'
+                                "
                                 >View Order Confirmation</span
                             >
-                            <span v-if="order.status === 'confirmed'">View Offer</span>
+                            <span v-if="order.status === 'pending'">View Offer</span>
+                            <span v-if="order.status === 'shipped'">View Order</span>
                             <span class="sr-only">for order {{ order.id }}</span>
                         </Link>
                     </div>

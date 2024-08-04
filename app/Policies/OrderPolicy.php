@@ -48,17 +48,26 @@ class OrderPolicy
      */
     public function update(User $user, Order $order): Response
     {
-        return $user->id === $order->user_id && $order->status === OrderStatus::DRAFT
+        return $user->id === $order->user_id &&
+            $order->status === OrderStatus::DRAFT
             ? Response::allow()
             : Response::deny('You do not have permission to update this order.');
     }
 
-    public function confirm(User $user, Order $order): Response
+    public function createOffer(User $user, Order $order): Response
     {
-        return $order->status === OrderStatus::PENDING &&
+        return $order->status === OrderStatus::CONFIRMED &&
             $user->hasRole([RoleType::ADMIN, RoleType::STAFF])
             ? Response::allow()
             : Response::deny('You do not have permission to confirm this order.');
+    }
+
+    public function acceptOffer(User $user, Order $order): Response
+    {
+        return $order->status === OrderStatus::PENDING &&
+            $order->user_id === $user->id
+            ? Response::allow()
+            : Response::deny('You do not have permission to accept this offer.');
     }
 
     public function declineOffer(User $user, Order $order): Response
@@ -67,6 +76,22 @@ class OrderPolicy
             $order->user_id === $user->id
             ? Response::allow()
             : Response::deny('You do not have permission to decline this offer.');
+    }
+
+    public function process(User $user, Order $order): Response
+    {
+        return $order->status === OrderStatus::ACCEPTED &&
+            $user->hasRole([RoleType::STAFF, RoleType::ADMIN])
+            ? Response::allow()
+            : Response::deny('You do not have permission to process this order.');
+    }
+
+    public function ship(User $user, Order $order): Response
+    {
+        return $order->status === OrderStatus::PROCESSING &&
+            $user->hasRole([RoleType::STAFF, RoleType::ADMIN])
+            ? Response::allow()
+            : Response::deny('You do not have permission to process this order.');
     }
 
     /**

@@ -3,6 +3,8 @@
 namespace App\Models\StateMachines\Order;
 
 use App\Models\Order;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 
 class BaseOrderState implements OrderStateContract
 {
@@ -12,9 +14,19 @@ class BaseOrderState implements OrderStateContract
         //
     }
 
-    public function finalize()
+    public function confirmOrder()
     {
         throw new \Exception('Cannot finalize an order in this state');
+    }
+
+    public function createOffer(float $shippingCost, array $offerFiles, ?string $message = null)
+    {
+        throw new \Exception('Cannot create an offer in this state');
+    }
+
+    public function acceptOffer()
+    {
+        throw new \Exception('Cannot accept an offer in this state');
     }
 
     public function declineOffer(string $reason)
@@ -27,17 +39,12 @@ class BaseOrderState implements OrderStateContract
         throw new \Exception('Cannot discard an order in this state');
     }
 
-    public function confirm(float $shippingCost, array $offerFiles, ?string $message = null)
+    public function processOrder(array $documents)
     {
         throw new \Exception('Cannot confirm an order in this state');
     }
 
-    public function process()
-    {
-        throw new \Exception('Cannot process an order in this state');
-    }
-
-    public function ship()
+    public function ship(UploadedFile $invoice, array $shippingDocuments, Carbon $shippingDate)
     {
         throw new \Exception('Cannot ship an order in this state');
     }
