@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import { usePage } from '@inertiajs/vue3';
+    import { User } from '@models/user';
     import { NButton, NSelect } from 'naive-ui';
     import { nextTick, onMounted, reactive, ref } from 'vue';
     import useDateFormat from '../../Composables/useDateFormat';
@@ -7,7 +8,6 @@
     import { Conversation } from '../../types/conversation';
     import { Message } from '../../types/message';
     import { SelectData } from '../../types/select-data';
-    import { User } from '../../types/User';
     import Avatar from '../Avatar.vue';
 
     const props = defineProps<{

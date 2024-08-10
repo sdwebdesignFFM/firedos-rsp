@@ -1,11 +1,10 @@
 <script setup lang="ts">
-    import { router, useForm } from '@inertiajs/vue3';
-    import { ref, onMounted } from 'vue';
-    import SlideOver from '@/Components/SlideOver.vue';
     import InputError from '@/Components/InputError.vue';
-    import { NSelect, NButton, useDialog, useMessage, NDynamicInput, NInput, NFormItem } from 'naive-ui';
-    import { watch } from 'vue';
+    import SlideOver from '@/Components/SlideOver.vue';
     import { Glossary } from '@/types/glossary';
+    import { useForm } from '@inertiajs/vue3';
+    import { NButton, NDynamicInput, NFormItem, NInput, NSelect, useDialog, useMessage } from 'naive-ui';
+    import { onMounted, ref, watch } from 'vue';
     import InputLabel from '../../../Components/InputLabel.vue';
 
     const glossaryId = ref<number | null>();
@@ -66,7 +65,7 @@
     };
 
     const update = () => {
-        form.put(route('glossaries.update', glossaryId.value), {
+        form.put(route('glossaries.update', glossaryId.value as number), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();
@@ -103,7 +102,7 @@
 
     const fetchGlossary = () => {
         window.axios
-            .get(route('glossaries.show', glossaryId.value))
+            .get(route('glossaries.show', glossaryId.value as number))
             .then((response) => {
                 form.entries = response.data.data.entries;
             })

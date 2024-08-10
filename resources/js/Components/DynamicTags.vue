@@ -1,7 +1,7 @@
 <script setup lang="ts">
-    import { User } from '@/types/User';
     import { Group } from '@/types/group';
     import { Share } from '@/types/share';
+    import { User } from '@models/user';
     import { debounce } from 'lodash';
     import { computed, ref } from 'vue';
 

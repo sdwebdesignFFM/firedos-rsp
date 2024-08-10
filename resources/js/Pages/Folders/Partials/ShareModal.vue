@@ -8,8 +8,8 @@
     import { Folder } from '@/types/folder';
     import { Group } from '@/types/group';
     import { Share, SharePermission } from '@/types/share';
-    import { User } from '@/types/User';
     import { useForm } from '@inertiajs/vue3';
+    import { User } from '@models/user';
     import { NButton, NInput, NModal, NPopselect, useMessage } from 'naive-ui';
     import { computed, ref, watch } from 'vue';
 

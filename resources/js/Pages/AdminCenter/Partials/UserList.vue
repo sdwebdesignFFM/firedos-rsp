@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import { router } from '@inertiajs/vue3';
+    import { User } from '@models/user';
     import { debounce } from 'lodash';
     import { NButton, NInput, NPagination, NProgress, NTag, useDialog, useMessage } from 'naive-ui';
     import { onMounted, ref } from 'vue';
@@ -7,7 +8,6 @@
     import RoleTag from '../../../Components/RoleTag.vue';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
-    import { User } from '../../../types/User';
     import UserSlideOver from './UserSlideOver.vue';
 
     const users = ref<User[]>([]);

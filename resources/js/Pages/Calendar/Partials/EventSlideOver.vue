@@ -1,6 +1,8 @@
 <script setup lang="ts">
     import FullCalendarComponent from '@fullcalendar/vue3';
     import { useForm } from '@inertiajs/vue3';
+    import { Invitee } from '@models/invitee';
+    import { User } from '@models/user';
     import dayjs from 'dayjs';
     import {
         NButton,
@@ -22,8 +24,6 @@
     import { Calendar } from '../../../types/calendar';
     import { CalendarEvent } from '../../../types/calendar-event';
     import { Group } from '../../../types/group';
-    import { Invitee } from '../../../types/invitee';
-    import { User } from '../../../types/User';
 
     const props = defineProps<{
         calendar: Calendar;

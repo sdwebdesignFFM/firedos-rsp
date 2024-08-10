@@ -1,7 +1,7 @@
 <script setup lang="ts">
-    import { Group } from '@/types/group';
-    import { User } from '@/types/User';
     import { useForm } from '@inertiajs/vue3';
+    import { Group } from '@models/group';
+    import { User } from '@models/user';
     import { unionBy } from 'lodash';
     import { NButton, NInput, NSelect, useDialog } from 'naive-ui';
     import { onMounted, ref } from 'vue';

@@ -2,10 +2,10 @@
     import DynamicTags from '@/Components/DynamicTags.vue';
     import InputError from '@/Components/InputError.vue';
     import InputLabel from '@/Components/InputLabel.vue';
-    import { User } from '@/types/User';
     import { Folder } from '@/types/folder';
     import { Group } from '@/types/group';
     import { Share, SharePermission } from '@/types/share';
+    import { User } from '@models/user';
     import { useForm } from 'laravel-precognition-vue-inertia';
     import { NButton, NInput, NModal, NPopselect, useMessage } from 'naive-ui';
     import { ref } from 'vue';

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+    import { User } from '@models/user';
     import { NAvatar } from 'naive-ui';
     import { onMounted, ref, watch } from 'vue';
-    import { User } from '../types/User';
     const props = defineProps<{
         user?: User;
         preview?: string | null | ArrayBuffer;

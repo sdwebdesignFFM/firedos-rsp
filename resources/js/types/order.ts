@@ -1,5 +1,5 @@
 import { Media } from '@models/media';
-import { User } from '@models/User';
+import { User } from '@models/user';
 import { Address } from './address';
 import { OrderItem } from './order-items';
 
