@@ -5,8 +5,8 @@ It has been shipped and will be delivered to you soon.
 ## Order Details:
 - **Order:** #{{ $order->id }}
 - **Status:** <div class="badge green">{{ $order->status }}</div>
-- **Order Date:** {{ $order->created_at->format('d/m/Y H:i') }}
-- **Shipping Date:** {{ $order->shipped_at->format('d/m/Y H:i') }}
+- **Order Date:** {{ $order->created_at->format('d/m/Y') }}
+- **Shipping Date:** {{ $order->shipped_at->format('d/m/Y') }}
 
 <br>
 

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
 
-it('should finalize the activeOrder', function () {
+it('should confirm the activeOrder', function () {
     $admin = createAdmin();
     $anotherUser = createPartner();
     $organization = Organization::factory()
@@ -47,7 +47,7 @@ it('should finalize the activeOrder', function () {
         ])
         ->assertRedirect();
 
-    expect($activeOrder->fresh()->status)->toBe(OrderStatus::PENDING);
+    expect($activeOrder->fresh()->status)->toBe(OrderStatus::CONFIRMED);
 
     Notification::assertSentTo(
         notifiable: $organization->users->first(),
@@ -155,7 +155,7 @@ it('should show the order', function () {
 
     $this->actingAs($organization->users->first())
         ->get(route('orders.show', $activeOrder))
-        ->assertInertia(fn (AssertableInertia $page) => $page
+        ->assertInertia(fn(AssertableInertia $page) => $page
             ->component('Order/Show')
             ->has('order'));
 });

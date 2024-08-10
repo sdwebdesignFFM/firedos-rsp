@@ -54,9 +54,9 @@ class CheckERPOrderStatusJob implements ShouldQueue
     public function determineStateMethod(OrderStatus $newStatus): string
     {
         return  match ($newStatus) {
-            OrderStatus::CONFIRMED => 'confirm',
-            OrderStatus::ACCEPTED => 'accept',
-            OrderStatus::DECLINED => 'decline',
+            OrderStatus::CONFIRMED => 'confirmOrder',
+            OrderStatus::ACCEPTED => 'acceptOrder',
+            OrderStatus::DECLINED => 'declineOrder',
             OrderStatus::CANCELLED => 'cancel',
             OrderStatus::SHIPPED => 'ship',
         };

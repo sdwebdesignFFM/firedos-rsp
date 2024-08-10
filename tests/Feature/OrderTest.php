@@ -5,8 +5,10 @@ use App\Models\Enums\AddressType;
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Organization;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 it('casts status to OrderStatus', function () {
@@ -70,11 +72,13 @@ it('can be finalized', function () {
         ->has(Address::factory([
             'type' => AddressType::SHIPPING
         ]), 'addresses')
-        ->create();
+        ->create([
+            'status' => OrderStatus::DRAFT,
+        ]);
 
     $order->state()->confirmOrder();
 
-    expect($order->status)->toBe(OrderStatus::PENDING);
+    expect($order->status)->toBe(OrderStatus::CONFIRMED);
 });
 
 it('can be discarded', function () {
@@ -86,44 +90,46 @@ it('can be discarded', function () {
 });
 
 it('can be confirmed', function () {
-    $order = Order::factory()->create([
-        'status' => OrderStatus::PENDING,
-    ]);
+    $organization = Organization::factory()
+        ->has(User::factory())
+        ->create();
 
-    $order->state()->processOrder(1000, []);
+    $order = Order::factory()
+        ->has(Address::factory([
+            'type' => AddressType::SHIPPING
+        ]), 'addresses')
+        ->for($organization->users->first())
+        ->create([
+            'status' => OrderStatus::DRAFT,
+        ]);
+
+    $order->state()->confirmOrder();
 
     expect($order->status)->toBe(OrderStatus::CONFIRMED);
 });
 
 it('can be processed', function () {
     $order = Order::factory()->create([
-        'status' => OrderStatus::CONFIRMED,
+        'status' => OrderStatus::ACCEPTED,
     ]);
 
-    $order->state()->process();
+    /** @var Order $order */
+    $order->state()->processOrder([]);
 
-    expect($order->status)->toBe(OrderStatus::PROCESSED);
+    expect($order->status)->toBe(OrderStatus::PROCESSING);
 });
 
 it('can be shipped', function () {
     $order = Order::factory()->create([
-        'status' => OrderStatus::PROCESSED,
+        'status' => OrderStatus::PROCESSING,
     ]);
 
-    $order->state()->ship();
+    /** @var Order $order */
+    $order->state()->ship([], [], now());
 
     expect($order->status)->toBe(OrderStatus::SHIPPED);
 });
 
-it('can be delivered', function () {
-    $order = Order::factory()->create([
-        'status' => OrderStatus::SHIPPED,
-    ]);
-
-    $order->state()->deliver();
-
-    expect($order->status)->toBe(OrderStatus::DELIVERED);
-});
 
 it('can be cancelled', function () {
     $order = Order::factory()->create([
@@ -133,26 +139,6 @@ it('can be cancelled', function () {
     $order->state()->cancel();
 
     expect($order->status)->toBe(OrderStatus::CANCELLED);
-});
-
-it('can be returned', function () {
-    $order = Order::factory()->create([
-        'status' => OrderStatus::DELIVERED,
-    ]);
-
-    $order->state()->return();
-
-    expect($order->status)->toBe(OrderStatus::RETURNED);
-});
-
-it('can be refunded', function () {
-    $order = Order::factory()->create([
-        'status' => OrderStatus::RETURNED,
-    ]);
-
-    $order->state()->refund();
-
-    expect($order->status)->toBe(OrderStatus::REFUNDED);
 });
 
 it('should update the total price', function () {

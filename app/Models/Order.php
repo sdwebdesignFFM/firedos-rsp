@@ -75,21 +75,29 @@ class Order extends Model implements HasMedia
         $this->addMediaCollection('orderConfirmationFiles')
             ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png'])
             ->useDisk('do');
+
+        $this->addMediaCollection('invoices')
+            ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png'])
+            ->useDisk('do');
+
+        $this->addMediaCollection('shippingDocuments')
+            ->acceptsMimeTypes(['application/pdf', 'image/jpeg', 'image/png'])
+            ->useDisk('do');
     }
 
     public function totalPrice(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => $value / 100,
-            set: fn ($value) => $value * 100,
+            get: fn($value) => $value / 100,
+            set: fn($value) => $value * 100,
         );
     }
 
     public function shippingCost(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => $value / 100,
-            set: fn ($value) => $value * 100,
+            get: fn($value) => $value / 100,
+            set: fn($value) => $value * 100,
         );
     }
 
@@ -138,7 +146,7 @@ class Order extends Model implements HasMedia
     {
         $this->update([
             'total_price' => $this->orderItems->sum(
-                fn (OrderItem $orderItem) => $orderItem->price_at_time_of_purchase * $orderItem->quantity
+                fn(OrderItem $orderItem) => $orderItem->price_at_time_of_purchase * $orderItem->quantity
             ),
         ]);
     }

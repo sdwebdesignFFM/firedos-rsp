@@ -13,11 +13,11 @@ it('confirms the order', function () {
     $partner = createPartner();
 
     $order = Order::factory()->create([
-        'status' => OrderStatus::PENDING,
+        'status' => OrderStatus::CONFIRMED,
     ]);
 
     expect($order)
-        ->status->toBe(OrderStatus::PENDING)
+        ->status->toBe(OrderStatus::CONFIRMED)
         ->shippingCost->toBe(0);
 
     $data = [
@@ -38,7 +38,7 @@ it('confirms the order', function () {
         ->assertRedirect();
 
     expect($order->refresh())
-        ->status->toBe(OrderStatus::CONFIRMED)
+        ->status->toBe(OrderStatus::PENDING)
         ->shipping_cost->toBe(100);
 
     expect($order->media->count())->toBe(2);
@@ -51,14 +51,14 @@ it('declines the order', function () {
     $partner = createPartner();
 
     $order = Order::factory()->create([
-        'status' => OrderStatus::CONFIRMED,
+        'status' => OrderStatus::PENDING,
     ]);
 
     $media = $order->addMedia(UploadedFile::fake()->image('offer.pdf'))
         ->toMediaCollection('offerFiles');
 
     expect($order)
-        ->status->toBe(OrderStatus::CONFIRMED)
+        ->status->toBe(OrderStatus::PENDING)
         ->media->count()->toBe(1);
 
 

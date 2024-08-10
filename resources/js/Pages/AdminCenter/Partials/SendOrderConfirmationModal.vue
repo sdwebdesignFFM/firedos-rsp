@@ -19,7 +19,8 @@
     const { formatCurrency } = useCurrency();
 
     const form = useForm({
-        documents: [],
+        shippingDocuments: [] as File[],
+        invoices: [] as File[],
         shippingDate: null,
     });
 
@@ -119,15 +120,26 @@
             </div>
         </div>
         <form class="flex flex-1 flex-col gap-y-6" @submit.prevent="submit()">
-            <div>
+            <div v-if="orderRef?.status === 'processing'">
                 <InputLabel for="email" value="Select Shipping Date" :required="true" />
                 <n-date-picker
-                    v-model:value="form.shippingDate"
+                    v-model:formatted-value="form.shippingDate"
                     @update-value="form.errors.shippingDate = ''"
-                    value-format="yyyy-MM-dd HH:mm:ss"
+                    type="date"
+                    format="yyyy/MM/dd"
+                    value-format="yyyy/MM/dd"
                     placeholder="Enter Shipping Date..."
                     required />
                 <InputError class="mt-1" :message="form.errors.shippingDate" />
+            </div>
+            <div v-if="orderRef?.status === 'processing'">
+                <InputLabel for="invoice" value="Invoice" />
+                <MultipleFileUpload
+                    v-model="form.invoices"
+                    :as-button="true"
+                    :max-files="1"
+                    @update:modelValue="form.errors.invoices = ''" />
+                <InputError class="mt-1" :message="form.errors.invoices" />
             </div>
             <div>
                 <InputLabel
@@ -135,11 +147,11 @@
                     value="Documents"
                     info-text="Max. 2 files and only PDF or Image files are allowed." />
                 <MultipleFileUpload
-                    v-model="form.documents"
+                    v-model="form.shippingDocuments"
                     :as-button="true"
                     :max-files="2"
-                    @update:modelValue="form.errors.documents = ''" />
-                <InputError class="mt-1" :message="form.errors.documents" />
+                    @update:modelValue="form.errors.shippingDocuments = ''" />
+                <InputError class="mt-1" :message="form.errors.shippingDocuments" />
             </div>
         </form>
 

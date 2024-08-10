@@ -4,26 +4,29 @@ namespace App\Models\StateMachines\Order;
 
 use App\Models\Enums\OrderStatus;
 use App\Notifications\OrderShippedNotification;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ProcessingOrderState extends BaseOrderState
 {
-    public function ship(UploadedFile $invoice, array $shippingDocuments, Carbon $shippingDate)
+    public function ship(array $invoices, array $shippingDocuments, Carbon $shippingDate)
     {
         try {
-            DB::transaction(function () use ($shippingDate) {
+            DB::transaction(function () use ($shippingDate, $invoices, $shippingDocuments) {
                 $this->order->update([
                     'status' => OrderStatus::SHIPPED,
                     'shipped_at' => $shippingDate,
                 ]);
 
-                $this->order->addMediaFromRequest('invoice')
-                    ->toMediaCollection('invoice');
+                if (count($invoices) > 0) {
+                    $this->order->addMultipleMediaFromRequest(['invoices'])
+                        ->each(fn($fileAdder) => $fileAdder->toMediaCollection('invoices'));
+                }
 
-                $this->order->addMultipleMediaFromRequest(['shippingDocuments'])
-                    ->each(fn ($fileAdder) => $fileAdder->toMediaCollection('shippingDocuments'));
+                if (count($shippingDocuments) > 0) {
+                    $this->order->addMultipleMediaFromRequest(['shippingDocuments'])
+                        ->each(fn($fileAdder) => $fileAdder->toMediaCollection('shippingDocuments'));
+                }
 
                 $this->order->user->notify(new OrderShippedNotification($this->order));
             });

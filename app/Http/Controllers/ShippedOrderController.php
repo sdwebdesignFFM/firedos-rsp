@@ -12,7 +12,7 @@ class ShippedOrderController extends Controller
         $this->authorize('ship', $order);
 
         $order->state()->ship(
-            invoice: $request->file('invoice'),
+            invoices: $request->file('invoices'),
             shippingDocuments: $request->file('shippingDocuments'),
             shippingDate: $request->date('shippingDate'),
         );

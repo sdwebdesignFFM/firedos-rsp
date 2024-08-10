@@ -26,11 +26,11 @@ interface OrderStateContract
     public function processOrder(array $documents);
 
     /**
-     * @param UploadedFile $invoice
+     * @param array $invoices array<int, UploadedFile>
      * @param array $shippingDocuments array<int, UploadedFile>
      * @param Carbon $shippingDate
      */
-    public function ship(UploadedFile $invoice, array $shippingDocuments, Carbon $shippingDate);
+    public function ship(array $invoices, array $shippingDocuments, Carbon $shippingDate);
     public function deliver();
     public function cancel();
 }

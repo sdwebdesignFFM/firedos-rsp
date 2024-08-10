@@ -14,10 +14,10 @@ it('can ship an order', function () {
     ]);
 
     $data = [
-        'invoice' => UploadedFile::fake()->create('invoice.pdf'),
+        'invoices' => [UploadedFile::fake()->image('invoice.jpg')],
         'shippingDocuments' => [
-            UploadedFile::fake()->create('shipping_document_1.pdf'),
-            UploadedFile::fake()->create('shipping_document_2.pdf'),
+            UploadedFile::fake()->image('shipping_document_1.jpg'),
+            UploadedFile::fake()->image('shipping_document_2.jpg'),
         ],
         'shippingDate' => now()->format('Y-m-d'),
     ];

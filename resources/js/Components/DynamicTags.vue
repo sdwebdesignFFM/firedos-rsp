@@ -3,7 +3,7 @@
     import { Group } from '@/types/group';
     import { Share } from '@/types/share';
     import { debounce } from 'lodash';
-    import { computed, defineModel, ref } from 'vue';
+    import { computed, ref } from 'vue';
 
     const props = defineProps<{
         users: User[];

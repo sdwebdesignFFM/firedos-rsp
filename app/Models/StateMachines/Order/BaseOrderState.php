@@ -3,7 +3,6 @@
 namespace App\Models\StateMachines\Order;
 
 use App\Models\Order;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 
 class BaseOrderState implements OrderStateContract
@@ -44,7 +43,7 @@ class BaseOrderState implements OrderStateContract
         throw new \Exception('Cannot confirm an order in this state');
     }
 
-    public function ship(UploadedFile $invoice, array $shippingDocuments, Carbon $shippingDate)
+    public function ship(array $invoices, array $shippingDocuments, Carbon $shippingDate)
     {
         throw new \Exception('Cannot ship an order in this state');
     }

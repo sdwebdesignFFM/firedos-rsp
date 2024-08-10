@@ -22,9 +22,10 @@ class ShippedOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'invoice' => ['required', 'file', 'mimes:pdf'],
+            'invoices' => ['required', 'array'],
+            'invoices.*' => ['file', 'mimes:pdf,jpg,jpeg,png'],
             'shippingDocuments' => ['required', 'array'],
-            'shippingDocuments.*' => ['file', 'mimes:pdf'],
+            'shippingDocuments.*' => ['file', 'mimes:pdf,jpg,jpeg,png'],
             'shippingDate' => ['required', 'date'],
         ];
     }

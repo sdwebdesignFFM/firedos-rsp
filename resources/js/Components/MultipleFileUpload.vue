@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { defineModel, ref } from 'vue';
+    import { ref } from 'vue';
 
     const props = defineProps({
         maxFiles: {
@@ -16,6 +16,7 @@
         },
     });
 
+    const _uid = Math.random().toString(36).substr(2, 9);
     const model = defineModel<File[]>({ default: [] });
     const emit = defineEmits(['update:modelValue']);
     const isDragging = ref(false);
@@ -72,11 +73,11 @@
                     : '',
                 isDragging ? 'border-gray-500 bg-gray-100' : 'border-gray-200',
             ]">
-            <label for="file-upload" :class="!asButton ? 'h-full w-full cursor-pointer px-6 py-6' : ''">
+            <label :for="`file-upload-${_uid}`" :class="!asButton ? 'h-full w-full cursor-pointer px-6 py-6' : ''">
                 <div class="mt-2">
                     <span
                         class="px-4 py-2 font-bold hover:border-red-600 transition-colors ease-in-out duration-300 rounded-sm hover:text-red-600 cursor-pointer border-gray-200 border"
-                        >Upload Files</span
+                        >Upload File<i v-if="maxFiles !== 1">s</i></span
                     >
                 </div>
                 <div class="space-y-1 text-center">
@@ -84,8 +85,8 @@
                     <div class="flex justify-center text-sm text-gray-600">
                         <input
                             ref="input"
-                            id="file-upload"
-                            name="file-upload"
+                            :id="`file-upload-${_uid}`"
+                            :name="`file-upload-${_uid}`"
                             type="file"
                             class="sr-only"
                             multiple
