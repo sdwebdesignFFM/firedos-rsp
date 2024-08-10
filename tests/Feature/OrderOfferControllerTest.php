@@ -4,9 +4,11 @@ use App\Mail\OfferDeclinedMail;
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Notifications\NewOfferNotification;
+use Illuminate\Contracts\Cache\Store;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 it('confirms the order', function () {
     $admin = createAdmin();
@@ -29,6 +31,7 @@ it('confirms the order', function () {
     ];
 
     Notification::fake();
+    Storage::fake('do');
     $this->actingAs($partner)
         ->post(route('orders.create-offer', $order->id), $data)
         ->assertForbidden();
@@ -54,6 +57,7 @@ it('declines the order', function () {
         'status' => OrderStatus::PENDING,
     ]);
 
+    Storage::fake('do');
     $media = $order->addMedia(UploadedFile::fake()->image('offer.pdf'))
         ->toMediaCollection('offerFiles');
 

@@ -3,8 +3,10 @@
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Notifications\OrderShippedNotification;
+use Illuminate\Contracts\Cache\Store;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 it('can ship an order', function () {
     $admin = createAdmin();
@@ -24,6 +26,7 @@ it('can ship an order', function () {
 
     Notification::fake();
 
+    Storage::fake('do');
     $this->actingAs($partner)
         ->post(route('orders.ship', $order), $data)
         ->assertForbidden();
