@@ -1,6 +1,6 @@
-import { User } from './User';
 import { ExternalUser } from './external-user';
 import { Group } from './group';
+import { User } from './user';
 
 export type SharePermission = 'read' | 'write' | 'delete';
 

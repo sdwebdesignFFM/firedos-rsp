@@ -1,9 +1,9 @@
 <script setup lang="ts">
-    import { ref, computed, defineModel } from 'vue';
-    import { User } from '@/types/User';
     import { Group } from '@/types/group';
     import { Share } from '@/types/share';
+    import { User } from '@models/user';
     import { debounce } from 'lodash';
+    import { computed, ref } from 'vue';
 
     const props = defineProps<{
         users: User[];
@@ -218,3 +218,4 @@
         </div>
     </div>
 </template>
+@models/user

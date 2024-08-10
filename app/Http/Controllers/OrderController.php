@@ -16,12 +16,14 @@ class OrderController extends Controller
      */
     public function store(StoreOrderRequest $request)
     {
+        /** @var Order $activeOrder  */
         $activeOrder = $request->user()->activeOrder;
+
         $this->authorize('update', $activeOrder);
 
         CreateOrderAddress::run($request, $activeOrder);
 
-        $activeOrder->state()->finalize();
+        $activeOrder->state()->confirmOrder();
 
         return to_route('orders.show', $activeOrder->id);
     }

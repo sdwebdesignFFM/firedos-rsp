@@ -12,7 +12,14 @@
         "noEmit": true,
         "skipLibCheck": true,
         "paths": {
-            "@/*": ["./resources/js/*"]
+            "@components/*": ["./resources/js/Components/*"],
+            "@composables/*": ["./resources/js/Composables/*"],
+            "@layouts/*": ["./resources/js/Layouts/*"],
+            "@utils": ["./resources/js/lib/utils"],
+            "@ui/*": ["./resources/js/Components/ui/*"],
+            "@models/*": ["./resources/js/types/*"],
+            "ziggy-js": ["./vendor/tightenco/ziggy"],
+            "@/*": ["./resources/js/*"],
         }
     },
     "include": ["resources/js/**/*.ts", "resources/js/**/*.d.ts", "resources/js/**/*.vue"]

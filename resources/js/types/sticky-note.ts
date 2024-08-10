@@ -1,8 +1,8 @@
-import { User } from './User';
 import { Comment } from './comment';
 import { Like } from './likes';
 import { LocaleType } from './locale-type';
 import { Translation } from './translation';
+import { User } from './user';
 
 export type StickyNoteType = 'news' | 'note';
 

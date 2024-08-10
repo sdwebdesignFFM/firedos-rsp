@@ -1,21 +1,46 @@
 <script setup lang="ts">
     import { Order } from '@/types/order';
-    import { Link } from '@inertiajs/vue3';
-    import { BackendResource } from '../../types/backend-resource';
-    import { useCurrency } from '../../Composables/useCurrency';
+    import { useCurrency } from '@composables/useCurrency';
+    import { Head, Link, router } from '@inertiajs/vue3';
+    import { BackendResource } from '@models/backend-resource';
+    import { NButton, useMessage } from 'naive-ui';
+    import { ref } from 'vue';
+    import DeclineOrderModal from './Partials/DeclineOrderModal.vue';
 
     const props = defineProps<{
         order: BackendResource<Order>;
     }>();
 
+    const message = useMessage();
+    const declineOrderModal = ref<InstanceType<typeof DeclineOrderModal> | null>(null);
+
     const { formatCurrency } = useCurrency();
+
+    const declineOrder = () => {
+        declineOrderModal.value?.open();
+    };
+
+    const acceptOffer = () => {
+        router.patch(
+            route('orders.accept', props.order.data.id),
+            {},
+            {
+                onSuccess: () => {
+                    message.success('Offer accepted successfully.');
+                },
+            }
+        );
+    };
 </script>
 
 <template>
+    <Head title="Order" />
+    <DeclineOrderModal ref="declineOrderModal" :order="order.data" />
     <div class="mx-auto max-w-5xl sm:px-6 lg:px-8 lg:pb-24">
         <div class="rounded bg-white px-4 pb-24 pt-8 shadow-sm sm:px-6 sm:pt-12 lg:px-8 lg:py-16">
             <div class="mx-auto max-w-3xl">
-                <div class="max-w-xl">
+                <!-- Confirmed -->
+                <div class="max-w-xl" v-if="order.data.status === 'confirmed'">
                     <h1 class="text-base font-semibold text-red-700">Thank you!</h1>
                     <p class="mt-2 text-4xl font-bold tracking-tight">Your order has been placed.</p>
                     <p class="mt-2 text-base text-gray-500">
@@ -23,6 +48,83 @@
                         your order.
                     </p>
                 </div>
+
+                <!-- Pending -->
+                <div class="max-w-xl" v-if="order.data.status === 'pending'">
+                    <p class="mt-2 text-4xl font-bold tracking-tight">New offer.</p>
+                    <p class="mt-2 text-base text-gray-500">
+                        Your order #{{ order.data.id }} has been confirmed!<br />
+                        We have <strong>added the shipping costs</strong> and attached the documents for the offer,
+                        which you can download.
+                    </p>
+                    <p class="mt-2 text-base text-gray-500">
+                        If you have any questions, please contact us. <br />Otherwise you can confirm the offer by
+                        clicking the button below.
+                    </p>
+                </div>
+
+                <!-- Declined Offer -->
+                <div class="max-w-xl" v-if="order.data.status === 'declined'">
+                    <p class="mt-2 text-4xl font-bold tracking-tight">You have declined the offer.</p>
+                    <p class="mt-2 text-base text-gray-500">We will inform you about the next steps........</p>
+                </div>
+
+                <!-- Accepted -->
+                <div class="max-w-xl" v-if="order.data.status === 'accepted'">
+                    <h1 class="text-base font-semibold text-red-700">Thank you!</h1>
+                    <p class="mt-2 text-4xl font-bold tracking-tight">Waiting for order confirmation.</p>
+                    <p class="mt-2 text-base text-gray-500">
+                        You will let you know when your order is ready for shipping.
+                    </p>
+                </div>
+
+                <!-- Processing -->
+                <div class="max-w-xl" v-if="order.data.status === 'processing'">
+                    <h1 class="text-base font-semibold text-red-700">Thank you!</h1>
+                    <p class="mt-2 text-4xl font-bold tracking-tight">Your order is being processed.</p>
+                    <p class="mt-2 text-base text-gray-500">
+                        We have sent you the order confirmation via email. You can also download it below. <br />You
+                        will let you know when your order is ready for shipping.
+                    </p>
+                </div>
+
+                <!-- Shipped -->
+                <div class="max-w-xl" v-if="order.data.status === 'shipped'">
+                    <h1 class="text-base font-semibold text-red-700">Thank you!</h1>
+                    <p class="mt-2 text-4xl font-bold tracking-tight">Your order has been shipped.</p>
+                    <p class="mt-2 text-base text-gray-500">
+                        Below you can download the shipping documents and the invoice. <br />
+                        Thank you for your order.
+                    </p>
+                </div>
+
+                <section class="my-6" v-if="order.data.status !== 'confirmed' && order.data.status !== 'declined'">
+                    <div>
+                        <h3 class="text-sm mb-2 font-semibold">Attached Documents</h3>
+                        <ul class="flex items-center flex-wrap gap-3">
+                            <li v-for="offerFile in order.data.offerFiles" :key="offerFile.id">
+                                <a
+                                    class="px-4 hover:bg-gray-100 py-2 block border-gray-200 rounded border"
+                                    :href="offerFile.original_url"
+                                    target="_blank">
+                                    <fa-icon :icon="['far', 'fa-file']" class="mr-2" />
+                                    {{ offerFile.name }}
+                                </a>
+                            </li>
+                            <li
+                                v-for="orderConfirmationFile in order.data.orderConfirmationFiles"
+                                :key="orderConfirmationFile.id">
+                                <a
+                                    class="px-4 hover:bg-gray-100 py-2 block border-gray-200 rounded border"
+                                    :href="orderConfirmationFile.original_url"
+                                    target="_blank">
+                                    <fa-icon :icon="['far', 'fa-file']" class="mr-2" />
+                                    {{ orderConfirmationFile.name }}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
 
                 <section aria-labelledby="order-heading" class="mt-10 border-t border-gray-200">
                     <h2 id="order-heading" class="sr-only">Your order</h2>
@@ -45,7 +147,7 @@
                                         >{{ orderItem.product?.name }}</Link
                                     >
                                 </h4>
-                                <p class="mt-2 text-sm text-gray-600">{{ orderItem.product?.description }}</p>
+                                <p class="mt-2 text-sm text-gray-600" v-html="orderItem.product?.description"></p>
                             </div>
                             <div class="mt-6 flex flex-1 items-end">
                                 <dl class="flex space-x-4 divide-x divide-gray-200 text-sm sm:space-x-6">
@@ -133,16 +235,25 @@
                                     >
                                 </dt>
                                 <dd class="text-gray-700">-$18.00 (50%)</dd>
-                            </div>
-                            <div class="flex justify-between">
-                                <dt class="font-semibold text-gray-900">Shipping</dt>
-                                <dd class="text-gray-700">$5.00</dd>
                             </div> -->
+                            <div class="flex justify-between" v-if="order.data.shippingCost">
+                                <dt class="font-semibold text-gray-900">Shipping</dt>
+                                <dd class="text-gray-700">{{ formatCurrency(order.data.shippingCost) }}</dd>
+                            </div>
+
                             <div class="flex justify-between">
                                 <dt class="font-semibold text-gray-900">Total</dt>
-                                <dd class="text-gray-900">{{ formatCurrency(order.data.totalPrice) }}</dd>
+                                <dd class="text-gray-900">
+                                    {{ formatCurrency(order.data.totalPrice + order.data.shippingCost) }}
+                                </dd>
                             </div>
                         </dl>
+                    </div>
+                </section>
+                <section class="flex justify-end mt-10" v-if="order.data.status === 'pending'">
+                    <div class="max-w-xl flex items-center gap-x-3 mt-4">
+                        <n-button type="error" @click="declineOrder()">Decline Offer</n-button>
+                        <n-button type="success" @click="acceptOffer()">Accept Offer</n-button>
                     </div>
                 </section>
             </div>

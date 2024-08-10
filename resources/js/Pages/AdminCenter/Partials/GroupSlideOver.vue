@@ -1,13 +1,13 @@
 <script setup lang="ts">
-    import { router, useForm } from '@inertiajs/vue3';
-    import SlideOver from '../../../Components/SlideOver.vue';
-    import { onMounted, ref } from 'vue';
-    import { NButton, NInput, useDialog, NSelect } from 'naive-ui';
-    import InputLabel from '../../../Components/InputLabel.vue';
-    import InputError from '../../../Components/InputError.vue';
-    import { Group } from '@/types/group';
+    import { useForm } from '@inertiajs/vue3';
+    import { Group } from '@models/group';
+    import { User } from '@models/user';
     import { unionBy } from 'lodash';
-    import { User } from '@/types/User';
+    import { NButton, NInput, NSelect, useDialog } from 'naive-ui';
+    import { onMounted, ref } from 'vue';
+    import InputError from '../../../Components/InputError.vue';
+    import InputLabel from '../../../Components/InputLabel.vue';
+    import SlideOver from '../../../Components/SlideOver.vue';
 
     const emit = defineEmits(['created', 'updated']);
     const isOpen = ref(false);
@@ -153,3 +153,4 @@
         </template>
     </SlideOver>
 </template>
+@models/user

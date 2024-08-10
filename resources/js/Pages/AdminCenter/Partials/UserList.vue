@@ -1,14 +1,14 @@
 <script setup lang="ts">
-    import { ref, onMounted } from 'vue';
     import { router } from '@inertiajs/vue3';
-    import { User } from '../../../types/User';
-    import { NPagination, NProgress, NButton, useDialog, useMessage, NInput, NTag } from 'naive-ui';
+    import { User } from '@models/user';
+    import { debounce } from 'lodash';
+    import { NButton, NInput, NPagination, NProgress, NTag, useDialog, useMessage } from 'naive-ui';
+    import { onMounted, ref } from 'vue';
+    import Avatar from '../../../Components/Avatar.vue';
+    import RoleTag from '../../../Components/RoleTag.vue';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
     import UserSlideOver from './UserSlideOver.vue';
-    import Avatar from '../../../Components/Avatar.vue';
-    import { debounce } from 'lodash';
-    import RoleTag from '../../../Components/RoleTag.vue';
 
     const users = ref<User[]>([]);
     const page = ref(1);
@@ -104,8 +104,14 @@
         <n-button type="primary" @click="openUserSlideOver">Create User</n-button>
     </div>
     <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">
-        <li v-for="user in users" :key="user.id" class="flex items-center justify-between gap-x-6 px-4 py-5">
-            <div class="flex items-center gap-x-4">
+        <li class="grid items-center grid-cols-12 gap-x-6 px-4 py-2 bg-gray-50">
+            <div class="col-span-8 font-semibold uppercase text-xs">Name</div>
+            <div class="col-span-1 font-semibold uppercase text-xs">Role</div>
+            <div class="col-span-2 font-semibold uppercase text-xs">Used Storage</div>
+            <div class="col-span-1 font-semibold uppercase text-xs text-right">Actions</div>
+        </li>
+        <li v-for="user in users" :key="user.id" class="grid items-center grid-cols-12 gap-x-6 px-4 py-4">
+            <div class="flex items-center gap-x-4 col-span-8">
                 <Avatar :user="user" />
                 <div class="min-w-0">
                     <div class="flex items-start gap-x-3">
@@ -126,22 +132,20 @@
                     </div>
                 </div>
             </div>
-            <div class="flex flex-none items-center gap-x-4">
-                <div class="flex items-center gap-x-2">
-                    <n-tag type="info" size="small" v-if="user.has_pending_invitation">Pending Invite</n-tag>
-                    <RoleTag :role="user.role" />
-                </div>
-                <p class="whitespace-nowrap">
-                    Used storage volume
-                    <n-progress
-                        type="line"
-                        :percentage="(100 / 100000000) * user.used_storage_volume"
-                        :show-indicator="false" />
-                    <time :datetime="user.created_at"
-                        >{{ useReadableFileSize(user.used_storage_volume) }} von 100MB</time
-                    >
-                </p>
-                <div class="ml-6 flex items-center gap-x-3">
+            <div class="flex items-center gap-x-2 col-span-1">
+                <n-tag type="info" size="small" v-if="user.has_pending_invitation">Pending Invite</n-tag>
+                <RoleTag :role="user.role" />
+            </div>
+            <div class="whitespace-nowrap col-span-2">
+                Used storage volume
+                <n-progress
+                    type="line"
+                    :percentage="(100 / 100000000) * user.used_storage_volume"
+                    :show-indicator="false" />
+                <time :datetime="user.created_at">{{ useReadableFileSize(user.used_storage_volume) }} von 100MB</time>
+            </div>
+            <div class="flex flex-none items-center gap-x-4 col-span-1 justify-end">
+                <div class="flex items-center gap-x-3">
                     <button
                         class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
                         @click="editUser(user)">
@@ -169,3 +173,4 @@
             @update:page-size="changeLimit" />
     </div>
 </template>
+../../../types/user

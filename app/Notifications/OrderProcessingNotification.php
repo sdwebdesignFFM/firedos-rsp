@@ -8,7 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class OrderFinalizedNotification extends Notification implements ShouldQueue
+class OrderProcessingNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -36,14 +36,10 @@ class OrderFinalizedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('[Order Finalized] Order #' . $this->order->id . ' has been finalized')
-            ->markdown('mail.order.finalized', [
-                'user' => $notifiable,
-                'order' => $this->order->load([
-                    'billingAddress',
-                    'shippingAddress',
-                    'user.organization'
-                ]),
+            ->subject('Your order has been processed')
+            ->attachMany($this->order->getMedia('orderConfirmationFiles'))
+            ->markdown('mail.order.processing', [
+                'order' => $this->order,
                 'url' => route('orders.show', $this->order),
             ]);
     }

@@ -1,17 +1,14 @@
 <script setup lang="ts">
-    import { ref } from 'vue';
-    import { NButton, NSelect } from 'naive-ui';
-    import { onMounted } from 'vue';
-    import { Conversation } from '../../types/conversation';
-    import { SelectData } from '../../types/select-data';
-    import { BackendResource } from '../../types/backend-resource';
-    import { reactive } from 'vue';
     import { usePage } from '@inertiajs/vue3';
-    import { Message } from '../../types/message';
-    import { User } from '../../types/User';
-    import Avatar from '../Avatar.vue';
+    import { User } from '@models/user';
+    import { NButton, NSelect } from 'naive-ui';
+    import { nextTick, onMounted, reactive, ref } from 'vue';
     import useDateFormat from '../../Composables/useDateFormat';
-    import { nextTick } from 'vue';
+    import { BackendResource } from '../../types/backend-resource';
+    import { Conversation } from '../../types/conversation';
+    import { Message } from '../../types/message';
+    import { SelectData } from '../../types/select-data';
+    import Avatar from '../Avatar.vue';
 
     const props = defineProps<{
         conversationId: string | number;
@@ -282,3 +279,4 @@
         </section>
     </div>
 </template>
+../../types/user

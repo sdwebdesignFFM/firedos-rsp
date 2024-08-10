@@ -1,29 +1,29 @@
 <script setup lang="ts">
+    import FullCalendarComponent from '@fullcalendar/vue3';
     import { useForm } from '@inertiajs/vue3';
-    import { Calendar } from '../../../types/calendar';
-    import SlideOver from '../../../Components/SlideOver.vue';
-    import { CalendarEvent } from '../../../types/calendar-event';
+    import { Invitee } from '@models/invitee';
+    import { User } from '@models/user';
+    import dayjs from 'dayjs';
     import {
         NButton,
-        NInput,
         NDatePicker,
-        NTimePicker,
+        NInput,
         NSelect,
-        SelectRenderTag,
-        NTag,
-        useMessage,
         NSwitch,
+        NTag,
+        NTimePicker,
+        SelectRenderTag,
+        useMessage,
     } from 'naive-ui';
-    import InputLabel from '../../../Components/InputLabel.vue';
+    import { computed, h, onMounted, ref, watch } from 'vue';
     import InputError from '../../../Components/InputError.vue';
+    import InputLabel from '../../../Components/InputLabel.vue';
     import RichText from '../../../Components/Richtext/RichText.vue';
-    import dayjs from 'dayjs';
-    import { h, computed, watch, onMounted, ref } from 'vue';
-    import { User } from '../../../types/User';
-    import FullCalendarComponent from '@fullcalendar/vue3';
+    import SlideOver from '../../../Components/SlideOver.vue';
     import { BackendResource } from '../../../types/backend-resource';
+    import { Calendar } from '../../../types/calendar';
+    import { CalendarEvent } from '../../../types/calendar-event';
     import { Group } from '../../../types/group';
-    import { Invitee } from '../../../types/invitee';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -433,3 +433,4 @@
         </template>
     </SlideOver>
 </template>
+../../../types/user

@@ -7,7 +7,7 @@ use App\Models\Order;
 
 it('should update the status of the order if the status of the order in the orders table is different from the status of the order in the ERPOrderHead table', function () {
     $order = Order::factory()->create([
-        'status' => OrderStatus::PENDING,
+        'status' => OrderStatus::DRAFT,
     ]);
     $erpOrderHead = ERPOrderHead::factory()->create([
         'ORDERNUM' => $order->id,

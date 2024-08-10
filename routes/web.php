@@ -7,6 +7,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\OrderOfferController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ExternalUserFileController;
 use App\Http\Controllers\ExternalUserFileDownloadController;
@@ -33,7 +34,9 @@ use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\PublishedForumThreadController;
+use App\Http\Controllers\ShippedOrderController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
@@ -42,9 +45,6 @@ use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
-use App\Models\Order;
-use App\Notifications\OrderConfirmationNotification;
-use App\Notifications\OrderFinalizedNotification;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -55,10 +55,6 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::get('/dashboard', function () {
         return to_route('boards.show', ['board' => 1]);
     })->name('dashboard');
-
-    // Route::get('tt', function () {
-    //     return (new OrderFinalizedNotification(Order::find(39)))->toMail(auth()->user());
-    // });
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');
@@ -248,6 +244,20 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Order Creation
     Route::post('/orders', [OrderController::class, 'store'])
         ->name('orders.store');
+
+    // Order Offers
+    Route::post('/orders/{order}/create-offer', [OrderOfferController::class, 'store'])
+        ->name('orders.create-offer');
+    Route::patch('/orders/{order}/accept', [OrderOfferController::class, 'accept'])
+        ->name('orders.accept');
+    Route::delete('/orders/{order}/decline', [OrderOfferController::class, 'decline'])
+        ->name('orders.decline');
+
+    Route::post('/orders/{order}/process', [ProcessedOrderController::class, 'store'])
+        ->name('orders.process');
+
+    Route::post('/orders/{order}/ship', ShippedOrderController::class)
+        ->name('orders.ship');
 
     Route::get('/orders/{order}', [OrderController::class, 'show'])
         ->name('orders.show');

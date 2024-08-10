@@ -11,6 +11,7 @@ use App\Http\Controllers\GroupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
 use App\Http\Controllers\UserController;
@@ -38,6 +39,9 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     // Locale
     Route::get('/locales', LocaleController::class)->name('locales.index');
 
+    // Orders
+    Route::get('/orders', [ProcessedOrderController::class, 'index'])
+        ->name('processed-orders.index');
     // Users
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     // Groups

@@ -3,23 +3,22 @@
 namespace App\Models\StateMachines\Order;
 
 use App\Jobs\SendOrderToERPSystemJob;
+use App\Mail\OrderFinalizedMail;
 use App\Models\Enums\OrderStatus;
-use App\Models\Enums\RoleType;
-use App\Models\User;
 use App\Notifications\OrderConfirmationNotification;
-use App\Notifications\OrderFinalizedNotification;
+use Illuminate\Support\Facades\Mail;
 
 class DraftOrderState extends BaseOrderState
 {
-    public function finalize()
+    public function confirmOrder()
     {
         $this->order->update([
-            'status' => OrderStatus::PENDING,
+            'status' => OrderStatus::CONFIRMED,
             'ordered_at' => now(),
         ]);
 
         $this->sendOrderConfirmation();
-        $this->notifyAdminsForOrderFinalization();
+        $this->sendOrderFinalizationToServiceMail();
         SendOrderToERPSystemJob::dispatch($this->order);
     }
 
@@ -37,12 +36,9 @@ class DraftOrderState extends BaseOrderState
             ->notify(new OrderConfirmationNotification($this->order));
     }
 
-    private function notifyAdminsForOrderFinalization()
+    private function sendOrderFinalizationToServiceMail()
     {
-        $admins = User::role(RoleType::ADMIN->value)->get();
-
-        foreach ($admins as $admin) {
-            $admin->notify(new OrderFinalizedNotification($this->order));
-        }
+        Mail::to(config('mail.shop_email_address'))
+            ->send(new OrderFinalizedMail($this->order));
     }
 }

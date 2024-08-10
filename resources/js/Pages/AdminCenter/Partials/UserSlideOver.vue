@@ -1,12 +1,12 @@
 <script setup lang="ts">
     import { router, useForm } from '@inertiajs/vue3';
-    import SlideOver from '../../../Components/SlideOver.vue';
+    import { User } from '@models/user';
+    import { NButton, NInput, NProgress, NSelect, useDialog, useMessage } from 'naive-ui';
     import { onMounted, ref } from 'vue';
-    import { NButton, NInput, NProgress, useDialog, NSelect, useMessage } from 'naive-ui';
-    import InputLabel from '../../../Components/InputLabel.vue';
-    import InputError from '../../../Components/InputError.vue';
-    import { User } from '../../../types/User';
     import Avatar from '../../../Components/Avatar.vue';
+    import InputError from '../../../Components/InputError.vue';
+    import InputLabel from '../../../Components/InputLabel.vue';
+    import SlideOver from '../../../Components/SlideOver.vue';
     import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
 
     const emit = defineEmits(['created', 'updated']);
@@ -222,3 +222,4 @@
         </template>
     </SlideOver>
 </template>
+../../../types/user

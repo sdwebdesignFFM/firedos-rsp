@@ -1,7 +1,7 @@
 <x-mail::message>
 # New Order Finalized
 
-Hello {{ $user->name }},
+Hello FireDos Team,
 
 a new order has been finalized.<br>
 

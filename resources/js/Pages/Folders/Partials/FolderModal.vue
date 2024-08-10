@@ -1,14 +1,14 @@
 <script setup lang="ts">
-    import { useForm } from 'laravel-precognition-vue-inertia';
-    import { ref } from 'vue';
-    import { Folder } from '@/types/folder';
-    import { Share, SharePermission } from '@/types/share';
-    import { NModal, NInput, NButton, NPopselect, useMessage } from 'naive-ui';
+    import DynamicTags from '@/Components/DynamicTags.vue';
     import InputError from '@/Components/InputError.vue';
     import InputLabel from '@/Components/InputLabel.vue';
-    import DynamicTags from '@/Components/DynamicTags.vue';
-    import { User } from '@/types/User';
+    import { Folder } from '@/types/folder';
     import { Group } from '@/types/group';
+    import { Share, SharePermission } from '@/types/share';
+    import { User } from '@models/user';
+    import { useForm } from 'laravel-precognition-vue-inertia';
+    import { NButton, NInput, NModal, NPopselect, useMessage } from 'naive-ui';
+    import { ref } from 'vue';
 
     const props = defineProps<{
         folder?: Folder;
@@ -303,3 +303,4 @@
         </template>
     </n-modal>
 </template>
+@models/user

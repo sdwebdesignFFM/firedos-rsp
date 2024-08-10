@@ -1,7 +1,7 @@
-import { User } from './User';
 import { Breadcrumb } from './breadcrumb';
 import { File } from './file';
 import { Share } from './share';
+import { User } from './user';
 
 export interface Folder {
     id: string;
