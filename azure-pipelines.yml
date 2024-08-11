@@ -88,6 +88,7 @@ stages:
                   php /home/forge/test-partnerinfo.firedos.de/current/artisan db:seed RoleSeeder --force
                   php /home/forge/test-partnerinfo.firedos.de/current/artisan storage:link
                   php /home/forge/test-partnerinfo.firedos.de/current/artisan horizon:terminate
+                  php /home/forge/test-partnerinfo.firedos.de/current/artisan view:cache
 
                   cd /home/forge/test-partnerinfo.firedos.de/releases
                   for folder in $(ls -1 | grep "^Release-" | sort -r | tail -n +4); do
@@ -130,6 +131,7 @@ stages:
                   php /home/forge/insight.firedos.com/current/artisan db:seed RoleSeeder --force
                   php /home/forge/insight.firedos.com/current/artisan storage:link
                   php /home/forge/insight.firedos.com/current/artisan horizon:terminate
+                  php /home/forge/insight.firedos.com/current/artisan view:cache
 
                   cd /home/forge/insight.firedos.com/releases
                   for folder in $(ls -1 | grep "^Release-" | sort -r | tail -n +4); do
