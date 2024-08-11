@@ -17,7 +17,7 @@ it('can list products', function () {
         ->get(route('products.index'))
         ->assertOk()
         ->assertInertia(
-            fn (AssertableInertia $page) => $page
+            fn(AssertableInertia $page) => $page
                 ->component('Products/Index')
                 ->has('products.data', 3)
                 ->has('productCategories')
@@ -55,7 +55,14 @@ it('can store a product', function () {
         'temporary_featured_image' => [
             'id' => $temporaryFeaturedImage->getFirstMedia('image')->id,
         ],
-        'temporary_gallery_images' => $temporaryGalleryImages->each->getFirstMedia('image')->toArray(),
+        'temporary_gallery_images' => [
+            [
+                'id' => $temporaryGalleryImages->get(0)->getFirstMedia('image')->id,
+            ],
+            [
+                'id' => $temporaryGalleryImages->get(1)->getFirstMedia('image')->id,
+            ],
+        ],
     ];
 
     $this->actingAs($partner)
@@ -98,7 +105,7 @@ it('can show a product', function () {
         ->get(route('products.show', $product))
         ->assertOk()
         ->assertInertia(
-            fn (AssertableInertia $page) => $page
+            fn(AssertableInertia $page) => $page
                 ->component('Products/Show')
                 ->has('product')
                 ->where('product.data.id', $product->id)

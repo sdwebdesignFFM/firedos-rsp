@@ -13,7 +13,7 @@ class ShippedOrderController extends Controller
 
         $order->state()->ship(
             invoices: $request->file('invoices'),
-            shippingDocuments: $request->file('shippingDocuments'),
+            documents: $request->file('documents'),
             shippingDate: $request->date('shippingDate'),
         );
 

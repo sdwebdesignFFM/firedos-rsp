@@ -37,7 +37,7 @@ stages:
           npm install && npm run build
         displayName: 'npm install and build'
 
-      - script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test --parallel
+      - script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test
         retryCountOnTaskFailure: 3
         displayName: 'Run testsuite'
 

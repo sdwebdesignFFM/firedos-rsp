@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\DB;
 
 class ProcessingOrderState extends BaseOrderState
 {
-    public function ship(array $invoices, array $shippingDocuments, Carbon $shippingDate)
+    public function ship(array $invoices, array $documents, Carbon $shippingDate)
     {
         try {
-            DB::transaction(function () use ($shippingDate, $invoices, $shippingDocuments) {
+            DB::transaction(function () use ($shippingDate, $invoices, $documents) {
                 $this->order->update([
                     'status' => OrderStatus::SHIPPED,
                     'shipped_at' => $shippingDate,
@@ -23,8 +23,8 @@ class ProcessingOrderState extends BaseOrderState
                         ->each(fn($fileAdder) => $fileAdder->toMediaCollection('invoices'));
                 }
 
-                if (count($shippingDocuments) > 0) {
-                    $this->order->addMultipleMediaFromRequest(['shippingDocuments'])
+                if (count($documents) > 0) {
+                    $this->order->addMultipleMediaFromRequest(['documents'])
                         ->each(fn($fileAdder) => $fileAdder->toMediaCollection('shippingDocuments'));
                 }
 

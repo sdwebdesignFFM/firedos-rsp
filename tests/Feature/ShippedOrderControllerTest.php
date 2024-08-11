@@ -17,7 +17,7 @@ it('can ship an order', function () {
 
     $data = [
         'invoices' => [UploadedFile::fake()->image('invoice.jpg')],
-        'shippingDocuments' => [
+        'documents' => [
             UploadedFile::fake()->image('shipping_document_1.jpg'),
             UploadedFile::fake()->image('shipping_document_2.jpg'),
         ],

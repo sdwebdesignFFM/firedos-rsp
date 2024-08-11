@@ -43,7 +43,7 @@ class BaseOrderState implements OrderStateContract
         throw new \Exception('Cannot confirm an order in this state');
     }
 
-    public function ship(array $invoices, array $shippingDocuments, Carbon $shippingDate)
+    public function ship(array $invoices, array $documents, Carbon $shippingDate)
     {
         throw new \Exception('Cannot ship an order in this state');
     }
