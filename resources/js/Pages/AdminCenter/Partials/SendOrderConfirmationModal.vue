@@ -19,7 +19,7 @@
     const { formatCurrency } = useCurrency();
 
     const form = useForm({
-        shippingDocuments: [] as File[],
+        documents: [] as File[],
         invoices: [] as File[],
         shippingDate: null,
     });
@@ -147,11 +147,11 @@
                     value="Documents"
                     info-text="Max. 2 files and only PDF or Image files are allowed." />
                 <MultipleFileUpload
-                    v-model="form.shippingDocuments"
+                    v-model="form.documents"
                     :as-button="true"
                     :max-files="2"
-                    @update:modelValue="form.errors.shippingDocuments = ''" />
-                <InputError class="mt-1" :message="form.errors.shippingDocuments" />
+                    @update:modelValue="form.errors.documents = ''" />
+                <InputError class="mt-1" :message="form.errors.documents" />
             </div>
         </form>
 

@@ -24,8 +24,8 @@ class ShippedOrderRequest extends FormRequest
         return [
             'invoices' => ['required', 'array'],
             'invoices.*' => ['file', 'mimes:pdf,jpg,jpeg,png'],
-            'shippingDocuments' => ['required', 'array'],
-            'shippingDocuments.*' => ['file', 'mimes:pdf,jpg,jpeg,png'],
+            'documents' => ['required', 'array'],
+            'documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png'],
             'shippingDate' => ['required', 'date'],
         ];
     }

@@ -2,7 +2,6 @@
 
 namespace App\Models\StateMachines\Order;
 
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 
 interface OrderStateContract
@@ -27,10 +26,10 @@ interface OrderStateContract
 
     /**
      * @param array $invoices array<int, UploadedFile>
-     * @param array $shippingDocuments array<int, UploadedFile>
+     * @param array $documents array<int, UploadedFile>
      * @param Carbon $shippingDate
      */
-    public function ship(array $invoices, array $shippingDocuments, Carbon $shippingDate);
+    public function ship(array $invoices, array $documents, Carbon $shippingDate);
     public function deliver();
     public function cancel();
 }
