@@ -148,6 +148,11 @@
             <span v-if="!isEditMode">Create User</span>
             <span v-else>Update User</span>
         </template>
+        <div class="text-xs text-gray-500 mb-2">
+            <span class="font-semibold mr-1">Last Login:</span>
+            <span v-if="userRef?.last_login_at">{{ userRef.last_login_at }}</span>
+            <span class="italic" v-else>No login yet</span>
+        </div>
         <div class="mb-4 flex items-center gap-x-4" v-if="isEditMode && userRef">
             <Avatar :user="userRef" />
             <p class="whitespace-nowrap">

@@ -31,9 +31,10 @@ class CheckERPOrderStatusJob implements ShouldQueue
                     continue;
                 }
 
-                if ($order->status !== $erpoOrderHead->STATUS) {
-                    $this->updateOrderStatus($order, $erpoOrderHead->STATUS);
-                }
+                // Was disabled because we do not automate the status change of the order via ERP at the moment
+                // if ($order->status !== $erpoOrderHead->STATUS) {
+                //     $this->updateOrderStatus($order, $erpoOrderHead->STATUS);
+                // }
             }
         });
     }
@@ -57,6 +58,7 @@ class CheckERPOrderStatusJob implements ShouldQueue
             OrderStatus::CONFIRMED => 'confirmOrder',
             OrderStatus::ACCEPTED => 'acceptOrder',
             OrderStatus::DECLINED => 'declineOrder',
+            OrderStatus::PENDING => 'pending',
             OrderStatus::CANCELLED => 'cancel',
             OrderStatus::SHIPPED => 'ship',
         };

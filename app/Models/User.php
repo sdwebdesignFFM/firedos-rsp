@@ -48,6 +48,7 @@ class User extends Authenticatable implements HasMedia
         'locale',
         'timezone',
         'password_changed_at',
+        'last_login_at',
     ];
 
     /**
@@ -73,6 +74,7 @@ class User extends Authenticatable implements HasMedia
         'email_verified_at' => 'datetime',
         'locale' => LocaleType::class,
         'password_changed_at' => 'datetime',
+        'last_login_at' => 'datetime',
     ];
 
     public function toSearchableArray(): array
@@ -87,7 +89,7 @@ class User extends Authenticatable implements HasMedia
     public function avatar(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->getFirstMediaUrl('avatar') ?: null,
+            get: fn() => $this->getFirstMediaUrl('avatar') ?: null,
         );
     }
 
@@ -197,7 +199,7 @@ class User extends Authenticatable implements HasMedia
     public function scopeSearch(Builder $query, string $search, bool $withTrashed = false)
     {
         $ids = self::search($search)
-            ->when($withTrashed, fn ($query) => $query->withTrashed())
+            ->when($withTrashed, fn($query) => $query->withTrashed())
             ->get()
             ->pluck('id')
             ->toArray();
@@ -231,13 +233,13 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->id === $file->owner_id
             || $this->directlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
                     $share->permission === SharePermissionType::WRITE
             )
             || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $file->id &&
                     $share->permission === SharePermissionType::WRITE
             );
@@ -247,13 +249,13 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->id === $file->owner_id
             || $this->directlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
                     $share->permission === SharePermissionType::DELETE
             )
             || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
                     $share->permission === SharePermissionType::DELETE

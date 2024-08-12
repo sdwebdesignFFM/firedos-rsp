@@ -124,7 +124,7 @@
                 <button
                     class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
                     @click="sendOrderConfirmation(order)"
-                    v-if="order.status === 'accepted' || order.status === 'shipped'">
+                    v-if="order.status === 'accepted'">
                     <fa-icon :icon="['far', 'paper-plane']" />
                 </button>
                 <button

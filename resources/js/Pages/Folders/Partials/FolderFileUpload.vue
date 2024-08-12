@@ -1,8 +1,7 @@
 <script setup lang="ts">
     import { useForm } from '@inertiajs/vue3';
     import { useDialog } from 'naive-ui';
-    import { h } from 'vue';
-    import { ref } from 'vue';
+    import { h, ref } from 'vue';
 
     const props = defineProps({
         label: {
@@ -87,7 +86,13 @@
     function onDrop(event: DragEvent) {
         event.preventDefault();
         isDragging.value = false;
-        setFile(event.dataTransfer?.files[0]);
+
+        const files = event.dataTransfer?.files;
+        if (files) {
+            for (let i = 0; i < files.length; i++) {
+                setFile(files[i]);
+            }
+        }
     }
 </script>
 

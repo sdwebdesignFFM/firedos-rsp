@@ -1,6 +1,5 @@
 import { Group } from './group';
 import { LocaleType } from './locale-type';
-import { Media } from './media';
 import { Organization } from './organization';
 import { Role } from './role';
 import { UserSetting } from './user-setting';
@@ -20,5 +19,6 @@ export interface User {
     settings?: UserSetting[];
     used_storage_volume: number;
     created_at: string;
+    last_login_at?: string;
     has_pending_invitation: boolean;
 }
