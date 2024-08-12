@@ -105,13 +105,13 @@
     </div>
     <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">
         <li class="grid items-center grid-cols-12 gap-x-6 px-4 py-2 bg-gray-50">
-            <div class="col-span-8 font-semibold uppercase text-xs">Name</div>
-            <div class="col-span-1 font-semibold uppercase text-xs">Role</div>
+            <div class="col-span-7 font-semibold uppercase text-xs">Name</div>
+            <div class="col-span-2 font-semibold uppercase text-xs">Role</div>
             <div class="col-span-2 font-semibold uppercase text-xs">Used Storage</div>
             <div class="col-span-1 font-semibold uppercase text-xs text-right">Actions</div>
         </li>
         <li v-for="user in users" :key="user.id" class="grid items-center grid-cols-12 gap-x-6 px-4 py-4">
-            <div class="flex items-center gap-x-4 col-span-8">
+            <div class="flex items-center gap-x-4 col-span-7">
                 <Avatar :user="user" />
                 <div class="min-w-0">
                     <div class="flex items-start gap-x-3">
@@ -138,7 +138,7 @@
                     </div>
                 </div>
             </div>
-            <div class="flex items-center gap-x-2 col-span-1">
+            <div class="flex items-center gap-x-2 col-span-2">
                 <n-tag type="info" size="small" v-if="user.has_pending_invitation">Pending Invite</n-tag>
                 <RoleTag :role="user.role" />
             </div>
