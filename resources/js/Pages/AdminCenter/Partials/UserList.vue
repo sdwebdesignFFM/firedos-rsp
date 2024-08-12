@@ -122,12 +122,18 @@
                             ({{ user.organization?.name }})
                         </p>
                     </div>
-                    <div class="mt-1 flex items-center gap-x-2 text-xs leading-5 text-gray-500">
+                    <div
+                        class="mt-1 flex items-center gap-x-2 text-xs leading-5 text-gray-500 divide-x divide-gray-300">
                         <p class="whitespace-nowrap">
                             Created on <time :datetime="user.created_at">{{ useDateFormat(user.created_at) }}</time>
                         </p>
-                        <p class="whitespace-nowrap">
+                        <p class="whitespace-nowrap pl-2">
                             {{ user.email }}
+                        </p>
+                        <p class="whitespace-nowrap pl-2">
+                            <span class="mr-1">Last login:</span>
+                            <span v-if="user.last_login_at">{{ user.last_login_at }}</span>
+                            <span class="italic" v-else>No login yet</span>
                         </p>
                     </div>
                 </div>

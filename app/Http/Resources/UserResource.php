@@ -26,9 +26,9 @@ class UserResource extends JsonResource
             'role' => $this->roles->first()?->name,
             'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,
+            'last_login_at' => $this->last_login_at?->diffForHumans(),
             'settings' => $this->whenLoaded('userSettings'),
             'used_storage_volume' => (int)$this->used_storage_volume,
-            'created_at' => $this->created_at,
             'has_pending_invitation' => $this->hasPendingInvitation(),
         ];
     }

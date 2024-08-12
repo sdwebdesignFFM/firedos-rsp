@@ -34,6 +34,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $user->update(['last_login_at' => now()]);
+
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 

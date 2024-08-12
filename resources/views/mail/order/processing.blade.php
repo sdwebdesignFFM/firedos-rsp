@@ -21,7 +21,7 @@ Attached you will find the order confirmation as a PDF file.<br>
 <table style="width: 100%; border-spacing: 0 1rem">
 @foreach ($order->orderItems as $item)
 <tr>
-<td style="width: 33%; padding-right:1rem"><img src="{{ isset($item->product->getMedia('featured')[0]) ? $item->product->getMedia('featured')[0]->getUrl() : '' }}" alt="" style="border: 1px solid #ddd; width: 100%; height:auto"></td>
+<td style="width: 33%; padding-right:1rem"><img src="{{ isset($item->product?->getMedia('featured')[0]) ? $item->product->getMedia('featured')[0]->getUrl() : '' }}" alt="" style="border: 1px solid #ddd; width: 100%; height:auto"></td>
 <td style="width: 33%; vertical-align: top; padding-right:1rem">
     <div>
         <div><small>Article No.: {{ $item->product->erp_id }}</small></div>
