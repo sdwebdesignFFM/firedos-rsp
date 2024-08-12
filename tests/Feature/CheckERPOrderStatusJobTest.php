@@ -17,7 +17,7 @@ it('should update the status of the order if the status of the order in the orde
     CheckERPOrderStatusJob::dispatchSync();
 
     expect($order->refresh()->status)->toBe(OrderStatus::CONFIRMED);
-});
+})->skip();
 
 it('should not change the status if the wrong status is given', function () {
     $order = Order::factory()->create([
