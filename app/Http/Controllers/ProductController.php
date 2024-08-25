@@ -11,6 +11,7 @@ use App\Http\Resources\ProductCategoryResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -19,14 +20,14 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $results = QueryBuilder::for(Product::class)
             ->defaultSort('-created_at')
             ->with(['media', 'productCategories', 'file'])
             ->allowedFilters([
                 AllowedFilter::exact('productCategories.slug')
-            ])->paginate();
+            ])->paginate($request->limit ?? 6);
 
         return inertia('Products/Index', [
             'products' => ProductResource::collection($results),
@@ -54,7 +55,9 @@ class ProductController extends Controller
     {
         return inertia('Products/Show', [
             'product' => ProductResource::make($product->load([
-                'media', 'productCategories', 'file',
+                'media',
+                'productCategories',
+                'file',
             ])),
             'productCategories' => ProductCategoryResource::collection(ProductCategory::all()),
             'activeOrder' => auth()->user()->activeOrder ? OrderResource::make(auth()->user()->activeOrder->load('orderItems.product')) : null,
