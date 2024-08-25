@@ -1,9 +1,9 @@
 <script setup lang="ts">
     import { DonutChart } from '@components/ui/chart-donut';
     import { Head } from '@inertiajs/vue3';
-    import { BackendResource } from '@models/BackendResource';
-    import { ERPReadyShipmentItem } from '@models/ERPReadyShipmentItem';
-    import { ERPScheduledOrder } from '@models/ERPScheduledOrder';
+    import { BackendResource } from '@models/backend-resource';
+    import { ERPReadyShipmentItem } from '@models/erp-ready-shipment-items';
+    import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
     import ERPReadyShipmentItemTable from './Partials/ERPReadyShipmentItemTable.vue';
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';

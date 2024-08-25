@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { BackendResource } from '@models/backend-resource';
-    import { ERPReadyShipmentItem } from '@models/ERPReadyShipmentItem';
+    import { ERPReadyShipmentItem } from '@models/erp-ready-shipment-items';
     import { NButton, NDataTable } from 'naive-ui';
     import { h, reactive } from 'vue';
 
@@ -36,14 +36,14 @@
         {
             title: 'Action',
             key: 'actions',
-            render(row) {
+            render(row: any) {
                 return h(
                     NButton,
                     {
                         strong: true,
                         tertiary: true,
                         size: 'small',
-                        onClick: () => view(row),
+                        // onClick: () => view(row),
                     },
                     { default: () => 'View' }
                 );

@@ -40,14 +40,14 @@
         {
             title: 'Action',
             key: 'actions',
-            render(row) {
+            render(row: any) {
                 return h(
                     NButton,
                     {
                         strong: true,
                         tertiary: true,
                         size: 'small',
-                        onClick: () => view(row),
+                        // onClick: () => view(row),
                     },
                     { default: () => 'View' }
                 );
