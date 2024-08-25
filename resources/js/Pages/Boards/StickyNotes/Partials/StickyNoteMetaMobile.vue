@@ -1,9 +1,9 @@
 <script setup lang="ts">
-    import { useDialog, NButton, NTooltip, useMessage } from 'naive-ui';
+    import { router, usePage } from '@inertiajs/vue3';
+    import { NButton, NTooltip, useDialog, useMessage } from 'naive-ui';
+    import { computed } from 'vue';
     import useDateFormat from '../../../../Composables/useDateFormat';
     import { StickyNote } from '../../../../types/sticky-note';
-    import { router, usePage } from '@inertiajs/vue3';
-    import { computed } from 'vue';
 
     const props = defineProps<{
         stickyNote: StickyNote;
@@ -82,11 +82,11 @@
             </div>
             <div class="flex items-center space-x-2">
                 <fa-icon :icon="['far', 'fa-comments']" class="w-5 text-gray-400" />
-                <span class="text-sm font-medium text-gray-900"
+                <a href="#comments" class="text-sm font-medium text-gray-900"
                     >{{ stickyNote.comments_count }} comment<em
                         v-if="stickyNote.comments_count && stickyNote.comments_count > 1"
                         >s</em
-                    ></span
+                    ></a
                 >
             </div>
             <div class="flex items-center space-x-2">
