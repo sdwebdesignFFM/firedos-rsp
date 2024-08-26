@@ -13,12 +13,12 @@ it('should list all forum threads', function () {
 
     $this->actingAs($user)
         ->get(route('threads.index'))
-        ->assertInertia(fn (AssertableInertia $page) => $page
+        ->assertInertia(fn(AssertableInertia $page) => $page
             ->component('Forum/Index')
             ->has(
                 'threads.data',
                 3,
-                fn (AssertableInertia $page) => $page
+                fn(AssertableInertia $page) => $page
                     ->where('id', $threads->first()->id)
                     ->where('title', $threads->first()->title)
                     ->where('body', $threads->first()->body)
@@ -26,8 +26,8 @@ it('should list all forum threads', function () {
             ));
 });
 
-it('should create a new forum thread', function () {
-    $user = User::factory()->create();
+it('should create a new unpublished forum thread', function () {
+    $user = createStaff();
     $category = ForumCategory::factory()->create();
 
     $this->actingAs($user)
@@ -42,7 +42,28 @@ it('should create a new forum thread', function () {
         ->title->toBe('My first thread')
         ->body->toBe('This is the body of my first thread')
         ->forum_category_id->toBe($category->id)
-        ->latest_posted_at->not->toBeNull();
+        ->latest_posted_at->not->toBeNull()
+        ->published_at->toBeNull();
+});
+
+it('should create a new published forum thread', function () {
+    $user = createAdmin();
+    $category = ForumCategory::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('threads.store'), [
+            'title' => 'My first thread',
+            'body' => 'This is the body of my first thread',
+            'categoryId' => $category->id,
+        ])
+        ->assertRedirect(route('threads.show', $thread = ForumThread::first()));
+
+    expect($thread)
+        ->title->toBe('My first thread')
+        ->body->toBe('This is the body of my first thread')
+        ->forum_category_id->toBe($category->id)
+        ->latest_posted_at->not->toBeNull()
+        ->published_at->not->toBeNull();
 });
 
 it('should follow a new forum thread', function () {
@@ -75,11 +96,11 @@ it('should show a forum thread', function () {
 
     $this->actingAs($user)
         ->get(route('threads.show', $thread))
-        ->assertInertia(fn (AssertableInertia $page) => $page
+        ->assertInertia(fn(AssertableInertia $page) => $page
             ->component('Forum/Show')
             ->has(
                 'thread',
-                fn (AssertableInertia $page) => $page
+                fn(AssertableInertia $page) => $page
                     ->where('data.id', $thread->id)
                     ->where('data.title', $thread->title)
                     ->where('data.body', $thread->body)
