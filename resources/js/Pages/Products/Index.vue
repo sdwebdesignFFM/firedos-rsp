@@ -12,7 +12,7 @@
         TransitionRoot,
     } from '@headlessui/vue';
     import { Head, Link, router } from '@inertiajs/vue3';
-    import { NButton, NCheckbox, NCheckboxGroup, NDropdown, useDialog, useMessage } from 'naive-ui';
+    import { NButton, NCheckbox, NCheckboxGroup, NDropdown, NPagination, useDialog, useMessage } from 'naive-ui';
     import { onMounted, ref, watch } from 'vue';
     import { useCurrency } from '../../Composables/useCurrency';
     import { BackendResource } from '../../types/backend-resource';
@@ -32,6 +32,8 @@
     const breadcrumbs = [{ id: 1, name: 'Shop', href: '#' }];
     const filters = ref<any[]>([]);
     const activeCategoryFilters = ref<string[]>([]);
+    const page = ref(1);
+    const limit = ref(6);
 
     const { formatCurrency } = useCurrency();
     const dialog = useDialog();
@@ -39,6 +41,7 @@
 
     onMounted(() => {
         setFilters();
+        setQueryParameters();
     });
 
     watch(
@@ -47,6 +50,26 @@
             setFilters();
         }
     );
+
+    const changePage = (newPage: number) => {
+        page.value = newPage;
+        fetchProducts();
+    };
+
+    const changeLimit = (newLimit: number) => {
+        limit.value = newLimit;
+        page.value = 1;
+        fetchProducts();
+    };
+
+    const setQueryParameters = () => {
+        if (route().params['filter']) {
+            const filter = route().params['filter'] as any;
+            activeCategoryFilters.value = (filter['productCategories.slug'] as string).split(',');
+            page.value = parseInt(route().params['page'] as string);
+            limit.value = parseInt(route().params['limit'] as string);
+        }
+    };
 
     function setFilters() {
         filters.value = [];
@@ -61,20 +84,6 @@
                 value: category.slug,
                 label: category.name,
             })),
-        });
-    }
-
-    function handleCategoryFilters() {
-        const filter = {
-            'productCategories.slug': activeCategoryFilters.value.join(',') ?? null,
-        };
-
-        router.reload({
-            only: ['products'],
-            data: {
-                filter,
-            },
-            queryStringArrayFormat: undefined,
         });
     }
 
@@ -103,7 +112,7 @@
         productSlideOverRef.value?.open(product);
     }
 
-    function deleteProduct(id?: number) {
+    const deleteProduct = (id?: number) => {
         dialog.warning({
             title: 'Delete Product',
             content: 'Are you sure you want to delete this product?',
@@ -121,7 +130,31 @@
                 });
             },
         });
-    }
+    };
+
+    const changeCategory = () => {
+        page.value = 1;
+        fetchProducts();
+    };
+
+    const fetchProducts = () => {
+        const filter = {
+            'productCategories.slug': activeCategoryFilters.value.join(',') ?? null,
+        };
+
+        router.get(
+            route('products.index'),
+            { page: page.value, limit: limit.value, filter },
+            {
+                only: ['products'],
+                preserveState: true,
+                preserveScroll: false,
+                onSuccess: () => {
+                    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                },
+            }
+        );
+    };
 </script>
 <template>
     <Head title="Shop" />
@@ -157,7 +190,7 @@
                                 <n-checkbox-group
                                     class="flex flex-col items-baseline gap-y-3 pt-6"
                                     v-model:value="activeCategoryFilters"
-                                    @update:value="handleCategoryFilters">
+                                    @update:value="changeCategory()">
                                     <n-checkbox
                                         :value="option.value"
                                         :label="option.label"
@@ -236,7 +269,7 @@
                                                         <n-checkbox-group
                                                             class="flex flex-col gap-y-6"
                                                             v-model:value="activeCategoryFilters"
-                                                            @update:value="handleCategoryFilters">
+                                                            @update:value="changeCategory()">
                                                             <n-checkbox
                                                                 :value="option.value"
                                                                 :label="option.label"
@@ -253,7 +286,7 @@
                         </Dialog>
                     </TransitionRoot>
                     <main class="px-4 lg:px-8">
-                        <div class="pb-24 pt-12 lg:grid lg:grid-cols-3 lg:gap-x-8 xl:grid-cols-4">
+                        <div class="pb-8 pt-12 lg:grid lg:grid-cols-3 lg:gap-x-8 xl:grid-cols-4">
                             <section aria-labelledby="product-heading" class="mt-6 lg:col-span-2 lg:mt-0 xl:col-span-4">
                                 <h2 id="product-heading" class="sr-only">Products</h2>
                                 <div
@@ -308,6 +341,21 @@
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                                <div class="mt-6 flex justify-center">
+                                    <n-pagination
+                                        v-model:page="page"
+                                        v-model:page-size="limit"
+                                        :item-count="products.meta.total"
+                                        :page-sizes="[6, 12, 18, 24]"
+                                        show-size-picker
+                                        show
+                                        @update:page="changePage"
+                                        @update:page-size="changeLimit">
+                                        <template #prefix="{ itemCount }">
+                                            {{ itemCount }} items total
+                                        </template></n-pagination
+                                    >
                                 </div>
                             </section>
                         </div>

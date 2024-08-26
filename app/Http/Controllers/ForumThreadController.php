@@ -53,11 +53,13 @@ class ForumThreadController extends Controller
      */
     public function store(StoreForumThreadRequest $request)
     {
-        $thread = $request->user()->threads()->create([
+        $user = $request->user();
+        $thread = $user->threads()->create([
             'title' => $request->safe()->title,
             'body' => $request->safe()->body,
             'forum_category_id' => $request->safe()->categoryId,
             'latest_posted_at' => now(),
+            'published_at' => $user->hasRole('admin') ? now() : null,
         ]);
 
         $thread->followers()->attach($request->user());
@@ -81,7 +83,14 @@ class ForumThreadController extends Controller
                     'followers',
                     'posts' => function ($query) {
                         $query->where('parent_id', null)->oldest('created_at');
-                    }, 'posts.user', 'posts.likes', 'posts.replies' => fn ($query) => $query->oldest('created_at'), 'posts.replies.user', 'posts.replies.likes', 'user', 'category',
+                    },
+                    'posts.user',
+                    'posts.likes',
+                    'posts.replies' => fn($query) => $query->oldest('created_at'),
+                    'posts.replies.user',
+                    'posts.replies.likes',
+                    'user',
+                    'category',
                 ])),
             'categories' => ForumCategory::all(),
         ]);

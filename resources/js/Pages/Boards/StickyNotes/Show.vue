@@ -1,12 +1,12 @@
 <script setup lang="ts">
-    import { StickyNote } from '../../../types/sticky-note';
     import { Head, Link } from '@inertiajs/vue3';
-    import StickyNoteSlideOver from './Partials/StickyNoteSlideOver.vue';
     import { ref } from 'vue';
-    import StickyNoteMetaMobile from './Partials/StickyNoteMetaMobile.vue';
-    import StickyNoteMetaDesktop from './Partials/StickyNoteMetaDesktop.vue';
     import Comments from '../../../Components/Comment/Comments.vue';
     import { BackendResource } from '../../../types/backend-resource';
+    import { StickyNote } from '../../../types/sticky-note';
+    import StickyNoteMetaDesktop from './Partials/StickyNoteMetaDesktop.vue';
+    import StickyNoteMetaMobile from './Partials/StickyNoteMetaMobile.vue';
+    import StickyNoteSlideOver from './Partials/StickyNoteSlideOver.vue';
 
     const props = defineProps<{
         stickyNote: BackendResource<StickyNote>;
@@ -72,8 +72,8 @@
                                     <h1 class="text-3xl font-bold text-gray-700">
                                         {{
                                             withTranslation
-                                                ? stickyNote.data.translations?.find((t) => t.field === 'title')
-                                                      ?.content ?? stickyNote.data.title
+                                                ? (stickyNote.data.translations?.find((t) => t.field === 'title')
+                                                      ?.content ?? stickyNote.data.title)
                                                 : stickyNote.data.title
                                         }}
                                     </h1>
@@ -101,8 +101,8 @@
                                     class="prose max-w-none prose-a:text-red-600"
                                     v-html="
                                         withTranslation
-                                            ? stickyNote.data.translations?.find((t) => t.field === 'body')?.content ??
-                                              stickyNote.data.body
+                                            ? (stickyNote.data.translations?.find((t) => t.field === 'body')?.content ??
+                                              stickyNote.data.body)
                                             : stickyNote.data.body
                                     "></div>
                             </div>
@@ -111,7 +111,7 @@
                     <section aria-labelledby="activity-title" class="mt-8 xl:mt-10">
                         <div>
                             <div class="divide-y divide-gray-200">
-                                <div class="pt-6">
+                                <div id="comments" class="pt-6 scroll-mt-8">
                                     <div class="mt-6">
                                         <Comments
                                             :comments="stickyNote.data.comments"

@@ -44,3 +44,20 @@
         @apply !bg-red-500 rounded w-6 h-6 font-semibold flex items-center justify-center text-white;
     }
 @tailwind utilities;
+
+@layer base {
+    :root {
+      /* ... */
+      --vis-tooltip-background-color: none !important;
+      --vis-tooltip-border-color: none !important;
+      --vis-tooltip-text-color: none !important;
+      --vis-tooltip-shadow-color: none !important;
+      --vis-tooltip-backdrop-filter: none !important;
+      --vis-tooltip-padding: none !important;
+
+      --vis-primary-color: var(--primary);
+      /* change to any hsl value you want */
+      --vis-secondary-color: 160 81% 40%;
+        --vis-text-color: var(--muted-foreground);
+    }
+}

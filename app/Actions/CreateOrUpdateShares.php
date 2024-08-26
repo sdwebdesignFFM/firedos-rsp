@@ -21,7 +21,8 @@ class CreateOrUpdateShares
         Folder | File $shareable,
         array $userShares,
         array $groupShares,
-        ?string $message
+        ?string $message,
+        bool $withNotifications = true
     ): Collection {
         $shares = collect();
 
@@ -30,7 +31,8 @@ class CreateOrUpdateShares
                 shareable: $shareable,
                 user: $user,
                 shares: $shares,
-                message: $message
+                message: $message,
+                withNotifications: $withNotifications
             );
         }
 
@@ -39,11 +41,34 @@ class CreateOrUpdateShares
                 shareable: $shareable,
                 group: $group,
                 shares: $shares,
-                message: $message
+                message: $message,
+                withNotifications: $withNotifications
             );
         }
 
+        // share all files within the folder
+        if ($shareable instanceof Folder) {
+            $shareable->files->each(function ($file) use ($userShares, $groupShares, $message, $withNotifications) {
+                $this->handle(
+                    shareable: $file,
+                    userShares: $userShares,
+                    groupShares: $groupShares,
+                    message: $message,
+                    withNotifications: $withNotifications
+                );
+            });
+        }
+
         $this->removeUnassignedShares($shareable, $shares);
+
+        if ($shareable instanceof Folder) {
+            $this->shareSubfolders(
+                folder: $shareable,
+                userShares: $userShares,
+                groupShares: $groupShares,
+                message: $message,
+            );
+        }
 
         return $shares;
     }
@@ -59,7 +84,8 @@ class CreateOrUpdateShares
         Folder | File $shareable,
         array $user,
         Collection $shares,
-        ?string $message
+        ?string $message,
+        bool $withNotifications
     ): void {
         $externalUser = $this->createExternalUser($user);
 
@@ -73,6 +99,10 @@ class CreateOrUpdateShares
                 'permission' => $user['permission'],
             ]
         ));
+
+        if (!$withNotifications) {
+            return;
+        }
 
         if (isset($user['internal_user_id']) && !is_null($user['internal_user_id']) && $share->wasRecentlyCreated) {
             User::find($user['internal_user_id'])
@@ -97,7 +127,8 @@ class CreateOrUpdateShares
         Folder | File $shareable,
         array $group,
         Collection $shares,
-        ?string $message
+        ?string $message,
+        bool $withNotifications
     ): void {
         $shares->push($share = $shareable->shares()->updateOrCreate(
             [
@@ -113,9 +144,13 @@ class CreateOrUpdateShares
             return;
         }
 
+        if (!$withNotifications) {
+            return;
+        }
+
         Group::find($group['group_id'])
             ->users()
-            ->each(fn ($user) => $user->notify(new FileSharedInternalNotification(
+            ->each(fn($user) => $user->notify(new FileSharedInternalNotification(
                 shareable: $shareable,
                 sharedBy: auth()->user(),
                 message: $message,
@@ -131,5 +166,23 @@ class CreateOrUpdateShares
         return ExternalUser::firstOrCreate(
             ['email' => $user['external_email']],
         );
+    }
+
+    private function shareSubfolders(
+        Folder $folder,
+        array $userShares,
+        array $groupShares,
+        ?string $message,
+    ): void {
+        $folder->children
+            ->each(function ($child) use ($userShares, $groupShares, $message) {
+                $this->handle(
+                    shareable: $child,
+                    userShares: $userShares,
+                    groupShares: $groupShares,
+                    message: $message,
+                    withNotifications: false
+                );
+            });
     }
 }

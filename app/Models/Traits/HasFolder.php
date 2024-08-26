@@ -29,18 +29,19 @@ trait HasFolder
 
     public function getRootFolder(): Folder | null
     {
-        return self::ownedFolders()->first();
+        return $this->ownedFolders()
+            ->firstWhere('parent_id', null);
     }
 
     public function canAccessFolder(Folder $folder): bool
     {
         return $this->id === $folder->owner_id
             || $this->directlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
             )
             || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
             );
     }
@@ -49,13 +50,13 @@ trait HasFolder
     {
         return $this->id === $folder->owner_id
             || $this->directlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     $share->permission === SharePermissionType::WRITE
             )
             || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     $share->permission === SharePermissionType::WRITE
@@ -66,13 +67,13 @@ trait HasFolder
     {
         return $this->id === $folder->owner_id
             || $this->directlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     $share->permission === SharePermissionType::DELETE
             )
             || $this->indirectlyAssignedShares->contains(
-                fn ($share) =>
+                fn($share) =>
                 $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     $share->permission === SharePermissionType::DELETE

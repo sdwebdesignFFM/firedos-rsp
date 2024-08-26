@@ -1,8 +1,8 @@
 <script setup lang="ts">
     import { usePage } from '@inertiajs/vue3';
     import { User } from '@models/user';
-    import { NButton, NSelect } from 'naive-ui';
-    import { nextTick, onMounted, reactive, ref } from 'vue';
+    import { NButton, NSelect, NTooltip } from 'naive-ui';
+    import { computed, nextTick, onMounted, reactive, ref } from 'vue';
     import useDateFormat from '../../Composables/useDateFormat';
     import { BackendResource } from '../../types/backend-resource';
     import { Conversation } from '../../types/conversation';
@@ -25,6 +25,16 @@
     const form = reactive({
         selectedParticipantIds: [],
         message: '',
+    });
+
+    const participants = computed(() => {
+        if (!conversation.value?.participants) return '';
+
+        const names = conversation.value.participants.map((p) => p.name);
+
+        if (names.length === 0) return 'you';
+        if (names.length === 1) return `${names[0]} and you`;
+        return `${names.slice(0, -1).join(', ')}, ${names.slice(-1)[0]} and you`;
     });
 
     onMounted(() => {
@@ -182,31 +192,34 @@
         class="pointer-events-auto z-30 flex h-[696px] max-h-[calc(100vh-100px)] w-[350px] cursor-pointer flex-col divide-y-2 divide-gray-200 rounded-t-md bg-white text-sm shadow"
         :class="showConversation ? 'translate-y-0' : 'translate-y-full'">
         <header class="flex h-12 items-center bg-red-600 px-2 text-white hover:bg-red-500">
-            <h3 class="flex items-center font-bold leading-4" v-if="conversation">
+            <h3 class="flex w-full items-center font-bold leading-4 overflow-hidden" v-if="conversation">
                 <template v-if="conversation.participants?.length === 1">
                     <Avatar class="mr-2" :size="32" :user="conversation.participants[0]" />
                     {{ conversation.participants[0].name }}
                 </template>
                 <template v-else>
-                    <div class="mr-2 flex w-10 flex-wrap items-center justify-center gap-1">
+                    <div class="mr-2 flex w-10 flex-wrap items-center justify-center gap-1 relative shrink-0">
                         <Avatar
                             class="shrink-0"
                             :size="12"
                             :user="participant"
-                            v-for="participant in conversation.participants"
+                            v-for="participant in conversation.participants.slice(0, 3)"
                             :key="participant.id" />
                         <Avatar class="shrink-0" :size="12" :user="$page.props.auth.user.data" />
                     </div>
-                    <div class="flex flex-col">
-                        <ul class="flex items-center gap-2">
-                            <li v-for="(participant, index) in conversation.participants" :key="participant.id">
-                                {{ participant.name
-                                }}<span v-if="conversation.participants.length - 1 !== index">,</span>
-                            </li>
-                            <li>and you</li>
-                        </ul>
-                        <small>{{ conversation.participants.length + 1 }} people in this conversation</small>
-                    </div>
+                    <n-tooltip>
+                        <template #trigger>
+                            <div class="flex flex-col flex-grow min-w-0">
+                                <p class="truncate">
+                                    <span>{{ participants }}</span>
+                                </p>
+                                <small class="truncate"
+                                    >{{ conversation.participants.length + 1 }} people in this conversation</small
+                                >
+                            </div>
+                        </template>
+                        {{ participants }}
+                    </n-tooltip>
                 </template>
             </h3>
             <h3 class="font-bold" v-else>New Conversation</h3>
@@ -279,4 +292,3 @@
         </section>
     </div>
 </template>
-../../types/user

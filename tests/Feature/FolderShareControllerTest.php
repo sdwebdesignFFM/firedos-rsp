@@ -1,9 +1,17 @@
 <?php
 
 use App\Models\Enums\SharePermissionType;
+use App\Models\File;
 use App\Models\Folder;
 use App\Models\Group;
 use App\Models\User;
+use App\Notifications\FileSharedInternalNotification;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseCount;
+use function Pest\Laravel\postJson;
 
 it('should create a share for a folder', function () {
     $user = User::factory()->create();
@@ -148,4 +156,45 @@ it('should delete a share for a folder', function () {
     ]);
 
     $this->assertDatabaseCount('shares', 2);
+});
+
+it('should share a folder recursively', function () {
+    $user = createPartner();
+    $anotherUser = createPartner();
+
+    actingAs($user);
+    $subFolder = Folder::factory()->create([
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+    $subSubFolder = Folder::factory()->create([
+        'parent_id' => $subFolder->id,
+    ]);
+
+    $fileOfSubSubFolder = File::factory()->create([
+        'folder_id' => $subSubFolder->id,
+    ]);
+
+    expect($user->ownedFolders())
+        ->count()->toBe(3);
+
+    Notification::fake();
+    Mail::fake();
+    postJson(route('folders.shares.upsert', $subFolder), [
+        'userShares' => [
+            [
+                'internal_user_id' => $anotherUser->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+    ]);
+
+    expect($subSubFolder->shares())
+        ->count()->toBe(1)
+        ->first()->shared_with_id->toBe($anotherUser->id);
+
+    Notification::assertSentToTimes($anotherUser, FileSharedInternalNotification::class, 1);
+    Mail::assertQueuedCount(0);
+    expect($fileOfSubSubFolder->shares())
+        ->count()->toBe(1)
+        ->first()->shared_with_id->toBe($anotherUser->id);
 });

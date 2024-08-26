@@ -7,6 +7,7 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderOfferController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ExternalUserFileController;
@@ -51,10 +52,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'password.check'])->group(function () {
     Route::redirect('/', '/dashboard');
     // Dashboard
-    // Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/dashboard', function () {
-        return to_route('boards.show', ['board' => 1]);
-    })->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    // Route::get('/dashboard', function () {
+    //     return to_route('boards.show', ['board' => 1]);
+    // })->name('dashboard');
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');

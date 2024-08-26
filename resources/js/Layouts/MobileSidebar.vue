@@ -56,12 +56,12 @@
                 </div>
                 <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6 pb-4 ring-1 ring-white/10">
                     <div class="flex h-24 shrink-0 items-center">
-                        <Link :href="route('boards.show', 1)">
-                            <ApplicationLogo class="block h-10 w-auto fill-current text-gray-600"></ApplicationLogo>
-                        </Link>
-                        <!-- <Link :href="route('dashboard')">
+                        <!-- <Link :href="route('boards.show', 1)">
                             <ApplicationLogo class="block h-10 w-auto fill-current text-gray-600"></ApplicationLogo>
                         </Link> -->
+                        <Link :href="route('dashboard')">
+                            <ApplicationLogo class="block h-10 w-auto fill-current text-gray-600"></ApplicationLogo>
+                        </Link>
                     </div>
                     <nav class="flex flex-1 flex-col">
                         <ul role="list" class="flex flex-1 flex-col gap-y-7">
