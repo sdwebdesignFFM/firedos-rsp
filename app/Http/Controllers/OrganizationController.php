@@ -14,6 +14,7 @@ class OrganizationController extends Controller
     public function index(Request $request)
     {
         $query = QueryBuilder::for(Organization::class)
+            ->with('users')
             ->defaultSort('name')
             ->when($request->q, function ($query, $value) {
                 $query->search($value);
@@ -35,5 +36,16 @@ class OrganizationController extends Controller
         CreateOrganization::run($request->safe()->customerId);
 
         return back();
+    }
+
+    public function destroy(Organization $organization)
+    {
+        $this->authorize('delete', $organization);
+
+        if ($organization->users->isEmpty()) {
+            $organization->delete();
+        }
+
+        return response()->noContent();
     }
 }

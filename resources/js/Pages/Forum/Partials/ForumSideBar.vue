@@ -1,8 +1,8 @@
 <script setup lang="ts">
-    import { NButton, useDialog, useMessage } from 'naive-ui';
-    import { ForumThread } from '../../../types/forum-thread';
-    import { inject, onMounted, ref } from 'vue';
     import { router } from '@inertiajs/vue3';
+    import { NButton, useDialog, useMessage } from 'naive-ui';
+    import { inject, onMounted, ref } from 'vue';
+    import { ForumThread } from '../../../types/forum-thread';
 
     const props = defineProps<{
         thread?: ForumThread;
@@ -57,6 +57,11 @@
     ];
 
     onMounted(() => {
+        if (route().current() !== 'threads.index') {
+            activeFilter.value = null;
+            return;
+        }
+
         const filter = route().params.filter;
 
         if (filter) {
@@ -162,7 +167,7 @@
             class="flex items-center"
             :class="[
                 filter.value ? 'cursor-pointer rounded px-3 py-2 hover:bg-gray-200' : '',
-                activeFilter === filter.value ? 'bg-gray-200' : 'hover:bg-gray-200',
+                activeFilter && activeFilter === filter.value ? 'bg-gray-200' : 'hover:bg-gray-200',
             ]"
             @click="filterBy(filter.value)"
             v-for="filter in filters">

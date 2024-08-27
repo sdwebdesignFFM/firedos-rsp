@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { Link } from '@inertiajs/vue3';
-    import { ForumThread } from '../../../types/forum-thread';
     import { ForumCategory } from '../../../types/forum-category';
+    import { ForumThread } from '../../../types/forum-thread';
 
     const props = defineProps<{
         thread?: ForumThread;
@@ -10,7 +10,8 @@
 </script>
 
 <template>
-    <div class="mb-8 flex w-full shrink-0 items-center border-b border-gray-200 px-2 pb-4">
+    <div
+        class="mb-8 flex w-full shrink-0 items-center border-b sticky top-16 py-4 bg-gray-100 z-10 border-gray-200 px-2 pb-4">
         <Link
             as="h2"
             :href="route('threads.index')"

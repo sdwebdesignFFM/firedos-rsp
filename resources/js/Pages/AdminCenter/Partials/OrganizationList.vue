@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { debounce } from 'lodash';
-    import { NButton, NInput, NPagination } from 'naive-ui';
+    import { NButton, NInput, NPagination, useDialog, useMessage } from 'naive-ui';
     import { onMounted, ref } from 'vue';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { Organization } from '../../../types/organization';
@@ -12,6 +12,9 @@
     const searchString = ref('');
     const itemCount = ref(0);
     const customerSlideOver = ref<InstanceType<typeof CustomerSlideOver> | null>(null);
+
+    const dialog = useDialog();
+    const message = useMessage();
 
     onMounted(() => {
         fetchOrganizations();
@@ -59,6 +62,22 @@
         }
         fetchOrganizations();
     }
+
+    const deleteOrganization = (organization: Organization) => {
+        dialog.error({
+            title: 'Delete Organization',
+            transformOrigin: 'center',
+            content: `Are you sure you want to delete ${organization.name}?`,
+            positiveText: 'Delete',
+            negativeText: 'Cancel',
+            onPositiveClick: () => {
+                window.axios.delete(route('organizations.destroy', organization.id)).then(() => {
+                    refetchOrganizations();
+                    message.success('Organization deleted successfully');
+                });
+            },
+        });
+    };
 </script>
 
 <template>
@@ -108,13 +127,14 @@
                         @click="editUser(organization)">
                         <fa-icon :icon="['far', 'edit']" />
                         <span class="sr-only">, {{ organization.name }}</span>
-                    </button>
+                    </button> -->
                     <button
                         class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
-                        @click="deleteUser(organization)">
+                        @click="deleteOrganization(organization)"
+                        v-if="organization.users?.length === 0">
                         <fa-icon :icon="['far', 'trash']" />
                         <span class="sr-only">, {{ organization.name }}</span>
-                    </button> -->
+                    </button>
                 </div>
             </div>
         </li>

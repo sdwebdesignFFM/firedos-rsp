@@ -1,6 +1,10 @@
 <?php
 
 use App\Models\ERP\ERPCustomer;
+use App\Models\Organization;
+
+use function Pest\Laravel\assertNotSoftDeleted;
+use function Pest\Laravel\assertSoftDeleted;
 
 it('should list organizations', function () {
     $user = createAdmin();
@@ -74,5 +78,33 @@ it('should store an organization with an address', function () {
         'city' => $customerFromERP->CITY,
         'phone' => $customerFromERP->TELNUM,
         'email' => $customerFromERP->TLXNUM,
+    ]);
+});
+
+it('should delete an organization', function () {
+    $admin = createAdmin();
+    $organization = Organization::factory()->create();
+
+    $this->actingAs($admin)
+        ->delete(route('organizations.destroy', $organization))
+        ->assertNoContent();
+
+    assertSoftDeleted('organizations', [
+        'id' => $organization->id,
+    ]);
+});
+
+it('should not delete an organization with users', function () {
+    $admin = createAdmin();
+    $organization = Organization::factory()
+        ->hasUsers(1)
+        ->create();
+
+    $this->actingAs($admin)
+        ->delete(route('organizations.destroy', $organization))
+        ->assertNoContent();
+
+    assertNotSoftDeleted('organizations', [
+        'id' => $organization->id,
     ]);
 });
