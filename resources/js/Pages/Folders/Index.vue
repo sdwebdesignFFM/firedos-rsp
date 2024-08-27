@@ -103,31 +103,29 @@
         const files = event.dataTransfer?.files;
         if (files) {
             for (let i = 0; i < files.length; i++) {
-                setFile(files[i]);
+                // setFile(files[i]);
             }
         }
     };
 
     const setFile = (file?: File) => {
-        if (!file) {
-            return;
-        }
-
-        if (form.files === null) {
-            form.files = [];
-        }
-
-        form.files?.push(file);
-        form.post(props.routeTo, {
-            preserveScroll: true,
-            onSuccess: () => {
-                form.reset();
-            },
-            onError: (err) => {
-                form.reset();
-                showErrorDialog(err);
-            },
-        });
+        // if (!file) {
+        //     return;
+        // }
+        // if (form.files === null) {
+        //     form.files = [];
+        // }
+        // form.files?.push(file);
+        // form.post(props.routeTo, {
+        //     preserveScroll: true,
+        //     onSuccess: () => {
+        //         form.reset();
+        //     },
+        //     onError: (err) => {
+        //         form.reset();
+        //         showErrorDialog(err);
+        //     },
+        // });
     };
 </script>
 
