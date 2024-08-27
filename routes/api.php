@@ -50,6 +50,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::get('/boards', [BoardController::class, 'index'])->name('boards.index');
     // Organizations
     Route::get('/organizations', [OrganizationController::class, 'index'])->name('organizations.index');
+    Route::delete('/organizations/{organization}', [OrganizationController::class, 'destroy'])
+        ->name('organizations.destroy');
 
     // ERP Data
     Route::group([

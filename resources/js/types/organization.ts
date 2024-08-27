@@ -1,3 +1,4 @@
+import { User } from '@models/user';
 import { Address } from './address';
 
 export interface Organization {
@@ -7,5 +8,6 @@ export interface Organization {
     additional_information?: string;
     billingAddress?: Address;
     shippingAddress?: Address;
+    users?: User[];
     created_at: string;
 }

@@ -16,12 +16,12 @@ class DashboardController extends Controller
     public function __invoke(Request $request)
     {
         return inertia('Dashboard/Index', [
-            'scheduledOrders' => ERPScheduledOrderResource::collection(
-                ERPScheduledOrder::query()->paginate(5)
-            ),
-            'readyShipmentItems' => ERPReadyShipmentItemResource::collection(
-                ERPReadyShipmentItem::query()->paginate(5)
-            ),
+            // 'scheduledOrders' => ERPScheduledOrderResource::collection(
+            //     ERPScheduledOrder::query()->paginate(5)
+            // ),
+            // 'readyShipmentItems' => ERPReadyShipmentItemResource::collection(
+            //     ERPReadyShipmentItem::query()->paginate(5)
+            // ),
         ]);
     }
 }

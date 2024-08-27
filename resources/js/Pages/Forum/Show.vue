@@ -1,17 +1,17 @@
 <script setup lang="ts">
-    import { ForumThread } from '../../types/forum-thread';
-    import Thread from './Partials/Thread.vue';
-    import ForumSideBar from './Partials/ForumSideBar.vue';
     import { Head } from '@inertiajs/vue3';
-    import ThreadMeta from './Partials/ThreadMeta.vue';
-    import { useDiffForHumans } from '../../Composables/useDiffForHumans';
-    import PostForm from './Partials/PostForm.vue';
-    import { provide, ref } from 'vue';
-    import { ForumPost } from '../../types/forum-posts';
-    import { ForumCategory } from '../../types/forum-category';
-    import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
-    import { BackendResource } from '../../types/backend-resource';
     import { NTag } from 'naive-ui';
+    import { provide, ref } from 'vue';
+    import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+    import { BackendResource } from '../../types/backend-resource';
+    import { ForumCategory } from '../../types/forum-category';
+    import { ForumPost } from '../../types/forum-posts';
+    import { ForumThread } from '../../types/forum-thread';
+    import ForumBreadcrumbs from './Partials/ForumBreadcrumbs.vue';
+    import ForumSideBar from './Partials/ForumSideBar.vue';
+    import PostForm from './Partials/PostForm.vue';
+    import Thread from './Partials/Thread.vue';
+    import ThreadMeta from './Partials/ThreadMeta.vue';
 
     const props = defineProps<{
         thread: BackendResource<ForumThread>;
@@ -31,7 +31,7 @@
     <div class="container mx-auto flex flex-col sm:px-6 lg:px-8">
         <ForumBreadcrumbs :thread="thread.data" />
         <div class="flex gap-x-10">
-            <aside class="sticky top-24 hidden w-56 shrink-0 md:block">
+            <aside class="sticky top-36 hidden w-56 shrink-0 md:block h-full">
                 <ForumSideBar :thread="thread.data" />
             </aside>
             <section class="flex-1 lg:max-w-4xl">

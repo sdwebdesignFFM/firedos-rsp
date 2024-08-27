@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { Folder } from '@/types/folder';
-    import { Head } from '@inertiajs/vue3';
+    import { Head, useForm } from '@inertiajs/vue3';
     import { File } from '@models/file';
     import { NButton } from 'naive-ui';
     import { onMounted, ref } from 'vue';
@@ -20,6 +20,10 @@
         isRootFolder?: boolean;
     }>();
 
+    const form = useForm({
+        files: [] as File[],
+    });
+
     const fileUpload = ref<InstanceType<typeof FolderFileUpload> | null>(null);
     const folderModal = ref<InstanceType<typeof FolderModal>>();
     const shareModal = ref<InstanceType<typeof ShareModal>>();
@@ -27,6 +31,7 @@
     const moveFileOrFolderModal = ref<InstanceType<typeof MoveFileOrFolderModal>>();
     const downloadAnchor = ref<HTMLElement | null>(null);
     const isGridView = ref<boolean>(false);
+    const isDragging = ref<boolean>(false);
 
     onMounted(() => {
         isGridView.value = localStorage.getItem('isGridView') === 'true';
@@ -80,6 +85,50 @@
     function moveFileOrFolder(item: Folder | File, type: 'folder' | 'file' = 'folder') {
         moveFileOrFolderModal.value?.open(props.folder, item, type);
     }
+
+    const onDragOver = (event: DragEvent) => {
+        event.preventDefault();
+        isDragging.value = true;
+    };
+
+    const onDragLeave = (event: DragEvent) => {
+        event.preventDefault();
+        isDragging.value = false;
+    };
+
+    const onDrop = (event: DragEvent) => {
+        event.preventDefault();
+        isDragging.value = false;
+
+        const files = event.dataTransfer?.files;
+        if (files) {
+            for (let i = 0; i < files.length; i++) {
+                setFile(files[i]);
+            }
+        }
+    };
+
+    const setFile = (file?: File) => {
+        if (!file) {
+            return;
+        }
+
+        if (form.files === null) {
+            form.files = [];
+        }
+
+        form.files?.push(file);
+        form.post(props.routeTo, {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+            },
+            onError: (err) => {
+                form.reset();
+                showErrorDialog(err);
+            },
+        });
+    };
 </script>
 
 <template>
@@ -88,7 +137,16 @@
     <FileModal ref="fileModal" />
     <ShareModal ref="shareModal" :folder="folder" />
     <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
-    <div class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8">
+    <div
+        class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8"
+        :class="
+            isDragging
+                ? 'before:border-2 before:border-dashed before:border-gray-300 before:absolute before:inset-0'
+                : ''
+        "
+        @dragover="onDragOver($event)"
+        @dragleave="onDragLeave($event)"
+        @drop="onDrop($event)">
         <Breadcrumb
             :breadcrumbs="folder?.breadcrumbs"
             :current-folder="folder"
