@@ -1,17 +1,15 @@
 <script setup lang="ts">
+    import { Head, Link, router } from '@inertiajs/vue3';
     import dayjs from 'dayjs';
+    import { NTooltip, useDialog, useMessage } from 'naive-ui';
+    import { onMounted, ref } from 'vue';
+    import { BackendResource } from '../../types/backend-resource';
     import { Calendar } from '../../types/calendar';
     import { CalendarEvent } from '../../types/calendar-event';
-    import { ref, onMounted } from 'vue';
-    import { Head, Link, router } from '@inertiajs/vue3';
-    import CalendarHeader from './Partials/CalendarHeader.vue';
     import { Day } from '../../types/day';
-    import { computed } from 'vue';
-    import useDateFormat from '../../Composables/useDateFormat';
-    import { NTooltip, NButton, NDropdown, useDialog, useMessage } from 'naive-ui';
+    import CalendarHeader from './Partials/CalendarHeader.vue';
     import EventSlideOver from './Partials/EventSlideOver.vue';
-    import { BackendResource } from '../../types/backend-resource';
-
+    import UpcomingEventItem from './Partials/UpcomingEventItem.vue';
     const props = defineProps<{
         calendar: Calendar;
         monthlyEvents: CalendarEvent[];
@@ -20,14 +18,11 @@
         selectedMonth: string | null;
     }>();
 
-    const dialog = useDialog();
-    const message = useMessage();
     const dateInstance = ref<any>(null);
     const days = ref<Day[]>([]);
-    const selectedDay = computed(() => {
-        return days.value.find((day) => day.isSelected);
-    });
     const eventSlideOver = ref<InstanceType<typeof EventSlideOver>>();
+    const dialog = useDialog();
+    const message = useMessage();
 
     onMounted(() => {
         if (props.date !== undefined) {
@@ -38,7 +33,7 @@
         }
     });
 
-    function prepareDaysForMonthView(year: number, month: number) {
+    const prepareDaysForMonthView = (year: number, month: number) => {
         const firstDayOfMonth = dayjs(`${year}-${month}-01`);
         let cursor = firstDayOfMonth.startOf('week');
 
@@ -69,35 +64,20 @@
 
             cursor = cursor.add(1, 'day');
         }
-    }
+    };
 
-    function nextMonth() {
+    const nextMonth = () => {
         const nextMonth = dateInstance.value.add(1, 'month');
         days.value = [];
         dateInstance.value = nextMonth;
         revisitRoute();
-    }
+    };
 
-    function previousMonth() {
+    const previousMonth = () => {
         const previousMonth = dateInstance.value.subtract(1, 'month');
         days.value = [];
         dateInstance.value = previousMonth;
         revisitRoute();
-    }
-
-    function revisitRoute() {
-        router.visit(route('calendars.show', props.calendar.id), {
-            only: ['monthlyEvents', 'selectedMonth'],
-            data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
-        });
-    }
-
-    const handleSelect = (key: string, event: CalendarEvent) => {
-        if (key === 'edit') {
-            eventSlideOver.value?.open(event);
-        } else if (key === 'delete') {
-            deleteEvent(event);
-        }
     };
 
     const deleteEvent = (event: CalendarEvent) => {
@@ -109,7 +89,7 @@
             positiveText: 'Delete',
             onPositiveClick: () => {
                 window.axios
-                    .delete(route('calendars.events.destroy', { calendar: props.calendar.id, event: event.id }))
+                    .delete(route('calendars.events.destroy', { calendar: event.calendar_id, event: event.id }))
                     .then(() => {
                         message.success('Event deleted successfully');
                         refreshPage();
@@ -119,9 +99,18 @@
         });
     };
 
-    const refreshPage = () => {
-        console.log('Refreshing page');
+    const onEditEvent = (event: CalendarEvent) => {
+        eventSlideOver.value?.open(event);
+    };
 
+    function revisitRoute() {
+        router.visit(route('calendars.show', props.calendar.id), {
+            only: ['monthlyEvents', 'selectedMonth'],
+            data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
+        });
+    }
+
+    const refreshPage = () => {
         router.visit(route('calendars.show', props.calendar.id), {
             data: { selectedMonth: dateInstance.value.format('YYYY-MM-DD') },
         });
@@ -229,74 +218,14 @@
                     </div>
                 </div>
                 <ol class="mt-4 divide-y divide-gray-100 text-sm leading-6 lg:col-span-7 xl:col-span-8">
-                    <li
+                    <UpcomingEventItem
                         v-for="event in upcomingEvents.data"
                         :key="event.id"
-                        class="group relative my-2 flex space-x-6 rounded bg-white px-6 py-5 shadow-sm"
-                        :class="event.invitees?.length === 0 ? 'items-center' : 'items-start'">
-                        <div
-                            class="flex h-[4.5rem] w-[4.5rem] shrink-0 flex-col items-center justify-center rounded bg-red-500 text-2xl font-bold text-white">
-                            {{ useDateFormat(event.starts_at, 'DD') }}
-                            <span class="text-xs">{{ useDateFormat(event.starts_at, 'MMMM') }}</span>
-                        </div>
-                        <div class="flex-auto pr-14">
-                            <h3 class="pr-10 text-base font-semibold text-gray-900 xl:pr-0">{{ event.title }}</h3>
-                            <dl class="mt-2 flex flex-col overflow-hidden text-gray-500 xl:flex-row">
-                                <div class="flex shrink-0 items-start">
-                                    <dt class="mt-0.5">
-                                        <span class="sr-only">Date</span>
-                                        <fa-icon :icon="['far', 'calendar']" class="h-5 w-5 text-gray-400" />
-                                    </dt>
-                                    <dd class="ml-2">
-                                        <time :datetime="event.starts_at"
-                                            >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} at
-                                            {{ useDateFormat(event.starts_at, 'HH:mm') }}</time
-                                        >
-                                    </dd>
-                                </div>
-
-                                <div
-                                    class="mt-2 flex shrink-0 items-start space-x-3 xl:ml-3.5 xl:mt-0 xl:border-l xl:border-gray-400 xl:border-opacity-50 xl:pl-3.5"
-                                    v-if="event.location">
-                                    <dt class="mt-0.5">
-                                        <span class="sr-only">Location</span>
-                                        <fa-icon :icon="['fas', 'map-marker-alt']" class="h-5 w-5 text-gray-400" />
-                                    </dt>
-                                    <dd class="line-clamp-2">{{ event.location }}</dd>
-                                </div>
-                                <div
-                                    class="mt-2 flex shrink-0 items-start space-x-3 xl:ml-3.5 xl:mt-0 xl:border-l xl:border-gray-400 xl:border-opacity-50 xl:pl-3.5"
-                                    v-if="event.link">
-                                    <dt class="mt-0.5">
-                                        <span class="sr-only">Link</span>
-                                        <fa-icon :icon="['far', 'link']" class="h-5 w-5 text-gray-400" />
-                                    </dt>
-                                    <dd>
-                                        <a
-                                            :href="event.link"
-                                            class="truncate text-red-700 hover:underline"
-                                            target="_blank"
-                                            >{{ event.link }}</a
-                                        >
-                                    </dd>
-                                </div>
-                            </dl>
-                        </div>
-                        <div class="absolute right-4 hidden text-sm focus-within:flex group-hover:flex">
-                            <n-dropdown
-                                trigger="click"
-                                :show-arrow="true"
-                                :options="[
-                                    { label: 'Edit', key: 'edit' },
-                                    { label: 'Delete', key: 'delete' },
-                                ]"
-                                @select="handleSelect($event, event)">
-                                <n-button class="invisible focus:visible group-hover:visible">
-                                    <fa-icon :icon="['far', 'ellipsis']" class="text-gray-400" />
-                                </n-button>
-                            </n-dropdown>
-                        </div>
-                    </li>
+                        :event
+                        :calendar
+                        @edit="onEditEvent"
+                        @delete="deleteEvent"
+                        @refreshPage="refreshPage" />
                     <li class="py-6 text-center italic" v-if="upcomingEvents.data.length === 0">No upcoming events.</li>
                 </ol>
             </div>

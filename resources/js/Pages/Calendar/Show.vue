@@ -1,22 +1,22 @@
 <script setup lang="ts">
-    import FullCalendar from '@fullcalendar/vue3';
-    import dayGridPlugin from '@fullcalendar/daygrid';
-    import timeGridPlugin from '@fullcalendar/timegrid';
-    import interactionPlugin from '@fullcalendar/interaction';
-    import { ref, computed } from 'vue';
     import { CalendarOptions, EventChangeArg, EventInput } from '@fullcalendar/core/index.js';
-    import { CalendarEvent } from '../../types/calendar-event';
-    import esLocale from '@fullcalendar/core/locales/es';
-    import frLocale from '@fullcalendar/core/locales/fr';
     import deLocale from '@fullcalendar/core/locales/de';
     import enLocale from '@fullcalendar/core/locales/en-gb';
+    import esLocale from '@fullcalendar/core/locales/es';
+    import frLocale from '@fullcalendar/core/locales/fr';
+    import dayGridPlugin from '@fullcalendar/daygrid';
+    import interactionPlugin from '@fullcalendar/interaction';
+    import timeGridPlugin from '@fullcalendar/timegrid';
+    import FullCalendar from '@fullcalendar/vue3';
     import { Head } from '@inertiajs/vue3';
-    import CalendarHeader from './Partials/CalendarHeader.vue';
-    import { Calendar, CalendarViewType } from '../../types/calendar';
-    import { BackendResource } from '../../types/backend-resource';
-    import EventPopover from './Partials/EventPopover.vue';
     import dayjs from 'dayjs';
     import { useMessage } from 'naive-ui';
+    import { computed, ref } from 'vue';
+    import { BackendResource } from '../../types/backend-resource';
+    import { Calendar, CalendarViewType } from '../../types/calendar';
+    import { CalendarEvent } from '../../types/calendar-event';
+    import CalendarHeader from './Partials/CalendarHeader.vue';
+    import EventPopover from './Partials/EventPopover.vue';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -150,6 +150,7 @@
         <FullCalendar ref="calendarRef" class="bg-white" :options="calendarOptions as any">
             <template v-slot:eventContent="arg">
                 <EventPopover
+                    as="div"
                     :calendar="calendar"
                     :event="arg.event.extendedProps"
                     @edit="onEditEvent"

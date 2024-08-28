@@ -53,7 +53,6 @@
         if (props.folder) {
             form.parentId = props.folder.id;
         }
-        console.log(form.userShares, form.groupShares);
 
         form.userShares = form.userShares.map((share: Share) => {
             return {
