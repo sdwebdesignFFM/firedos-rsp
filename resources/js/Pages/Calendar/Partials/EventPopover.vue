@@ -1,19 +1,28 @@
 <script setup lang="ts">
+    import { useRole } from '@composables/useRole';
+    import { usePage } from '@inertiajs/vue3';
     import { NPopover, useDialog, useMessage } from 'naive-ui';
-    import { CalendarEvent } from '../../../types/calendar-event';
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { Calendar } from '../../../types/calendar';
-    import { computed } from 'vue';
+    import { CalendarEvent } from '../../../types/calendar-event';
+
     const props = defineProps<{
         calendar: Calendar;
         event: CalendarEvent;
+        as?: string;
     }>();
     const emit = defineEmits(['edit', 'delete']);
 
     const dialog = useDialog();
     const message = useMessage();
     const showPopover = ref<number | null>(null);
+    const page = usePage();
+    const { isAdmin } = useRole();
+
+    const canModify = computed(() => {
+        return isAdmin.value || page.props.auth.user.data.id === props.event?.user_id;
+    });
 
     const acceptedInvitees = computed(() => {
         return props.event.invitees?.filter((invitee) => invitee.invitation_status === 'accepted');
@@ -62,16 +71,16 @@
         :show="showPopover === event.id"
         @clickoutside="showPopover = null">
         <template #trigger>
-            <div class="h-full w-full px-1" @click="openPopover(event.id)">
+            <component :is="as" class="w-full px-1" @click="openPopover(event.id)">
                 <slot />
-            </div>
+            </component>
         </template>
         <template #header>
             <div class="flex w-full items-center justify-end gap-x-2 rounded-t bg-gray-600 px-2 py-1.5 text-sm">
-                <button class="icon h-5 w-5 hover:bg-gray-500" @click="editEvent(event)">
+                <button class="icon h-5 w-5 hover:bg-gray-500" @click="editEvent(event)" v-if="canModify ?? false">
                     <fa-icon :icon="['far', 'edit']" class="text-gray-100" />
                 </button>
-                <button class="icon h-5 w-5 hover:bg-gray-500" @click="deleteEvent(event)">
+                <button class="icon h-5 w-5 hover:bg-gray-500" @click="deleteEvent(event)" v-if="canModify ?? false">
                     <fa-icon :icon="['far', 'trash']" class="text-gray-100" />
                 </button>
                 <button class="icon h-5 w-5 hover:bg-gray-500" @click="closePopover()">

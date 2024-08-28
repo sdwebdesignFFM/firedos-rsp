@@ -1,11 +1,9 @@
 <script setup lang="ts">
-    import { ref } from 'vue';
-    import Conversation from './Conversation.vue';
-    import { onMounted } from 'vue';
     import { usePage } from '@inertiajs/vue3';
-    import Avatar from '../Avatar.vue';
+    import { computed, onMounted, ref } from 'vue';
     import { Message } from '../../types/message';
-    import { computed } from 'vue';
+    import Avatar from '../Avatar.vue';
+    import Conversation from './Conversation.vue';
 
     const page = usePage();
     const maxConversations = 3;
@@ -63,7 +61,6 @@
 
     function readMessage(conversationId: number) {
         const conversation = page.props.conversations.data.find((c) => c.id === conversationId);
-        console.log(conversation, conversationId);
 
         if (!wasReadByUser(conversation?.latestMessage)) {
             conversation?.latestMessage?.messageReads.push({

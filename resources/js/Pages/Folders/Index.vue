@@ -51,8 +51,6 @@
     }
 
     function renameFolder(folder: Folder) {
-        console.log('rename folder', folder);
-
         folderModal.value?.showModal(folder);
     }
 
