@@ -2,6 +2,7 @@
 
 namespace App\Models\Traits;
 
+use App\Actions\ApplyInheritedShares;
 use App\Models\Enums\SharePermissionType;
 use App\Models\Share;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -11,6 +12,10 @@ trait Shareable
 {
     protected static function bootShareable()
     {
+        static::created(function ($model) {
+            ApplyInheritedShares::run($model);
+        });
+
         static::deleting(function ($model) {
             $model->shares()->delete();
         });

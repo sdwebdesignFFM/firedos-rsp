@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\Folder;
+use App\Models\User;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 class GenerateBreadcrumbs
@@ -13,21 +14,20 @@ class GenerateBreadcrumbs
 
     public function handle(Folder $folder): array | null
     {
+        $user = auth()->user();
+        if (!$user) return null;
+
         $this->addCurrentFolderToBreadcrumbs($folder);
-        $this->getAccessibleFolders($folder);
-        $this->removeRootFromBreadcrumbs();
+        $this->getAccessibleFolders($folder, $user);
+        $this->removeRootFromBreadcrumbs($user);
 
         $this->orderBreadcrumbs();
 
         return $this->breadcrumbs;
     }
 
-    private function getAccessibleFolders(Folder $folder)
+    private function getAccessibleFolders(Folder $folder, User $user)
     {
-        /** @var User $user */
-        $user = auth()->user();
-        if (!$user) return null;
-
         $ancestors = $folder->ancestors()->get();
 
         $ancestors->each(function ($ancestor) use ($user) {
@@ -52,9 +52,9 @@ class GenerateBreadcrumbs
         ];
     }
 
-    private function removeRootFromBreadcrumbs()
+    private function removeRootFromBreadcrumbs(User $user)
     {
-        $rootFolderId = auth()->user()->getRootFolder()->id;
+        $rootFolderId = $user->getRootFolder()->id;
 
         if (count($this->breadcrumbs) === 0) {
             return;

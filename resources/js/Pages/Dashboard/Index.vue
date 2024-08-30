@@ -1,16 +1,13 @@
 <script setup lang="ts">
-    import { DonutChart } from '@components/ui/chart-donut';
     import { Head } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { ERPReadyShipmentItem } from '@models/erp-ready-shipment-items';
     import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
-    import ERPReadyShipmentItemTable from './Partials/ERPReadyShipmentItemTable.vue';
-    import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
 
     const props = defineProps<{
-        scheduledOrders: BackendResource<ERPScheduledOrder[]>;
-        readyShipmentItems: BackendResource<ERPReadyShipmentItem[]>;
+        scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
+        readyShipmentItems?: BackendResource<ERPReadyShipmentItem[]>;
     }>();
 
     const data = [
@@ -54,13 +51,13 @@
         <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard" />
         <div class="flex flex-wrap gap-10">
             <div class="grid grid-cols-2 gap-4">
-                <ScheduledOrdersTable :scheduledOrders />
+                <!-- <ScheduledOrdersTable :scheduledOrders /> -->
                 <div class="col-span-1 bg-white rounded shadow-sm p-4 flex items-center justify-center">
-                    <DonutChart index="name" :category="'total'" :data="data" :type="'pie'" />
+                    <!-- <DonutChart index="name" :category="'total'" :data="data" :type="'pie'" /> -->
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-4">
-                <ERPReadyShipmentItemTable :readyShipmentItems />
+                <!-- <ERPReadyShipmentItemTable :readyShipmentItems /> -->
             </div>
         </div>
     </div>

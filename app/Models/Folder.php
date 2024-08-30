@@ -72,14 +72,14 @@ class Folder extends Model
     public function canWriteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn () => auth()->user()->canWriteFolder($this)
+            get: fn() => auth()->user()?->canWriteFolder($this) ?? false
         );
     }
 
     public function canDeleteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn () => auth()->user()->canDeleteFolder($this)
+            get: fn() => auth()->user()?->canDeleteFolder($this) ?? false
         );
     }
 }
