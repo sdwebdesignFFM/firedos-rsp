@@ -19,6 +19,7 @@ class FileShareController extends Controller
             shareable: $file,
             userShares: $request->safe()->userShares ?? [],
             groupShares: $request->safe()->groupShares ?? [],
+            sharedBy: $request->user(),
             message: $request->safe()?->message ?? null,
         );
 
