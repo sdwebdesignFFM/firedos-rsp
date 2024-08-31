@@ -7,6 +7,8 @@ use App\Models\Share;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 
+use function Pest\Laravel\actingAs;
+
 it('has a list of accessible folders', function () {
     $user = User::factory()->create();
     $subFolder = Folder::factory()->create([
@@ -33,7 +35,7 @@ it('has a list of accessible folders', function () {
         ->get(route('folders.index'))
         ->assertOk()
         ->assertInertia(
-            fn (AssertableInertia $page) => $page
+            fn(AssertableInertia $page) => $page
                 ->component('Folders/Index')
                 ->has('folders', 3)
                 ->where('folders.0.id', $subFolder->id)
@@ -188,11 +190,11 @@ it('has a list of accessible subfolders for a given folder', function () {
         ->get(route('folders.show', $assignedSubFolderFromUnrelatedRootFolder->id))
         ->assertOk()
         ->assertInertia(
-            fn (AssertableInertia $page) => $page
+            fn(AssertableInertia $page) => $page
                 ->component('Folders/Index')
                 ->has(
                     'folder',
-                    fn (AssertableInertia $page) => $page
+                    fn(AssertableInertia $page) => $page
                         ->where('id', $assignedSubFolderFromUnrelatedRootFolder->id)
                         ->where('name', $assignedSubFolderFromUnrelatedRootFolder->name)
                         ->where('slug', $assignedSubFolderFromUnrelatedRootFolder->slug)
@@ -271,4 +273,32 @@ it('can delete a folder', function () {
         ->assertRedirect();
 
     $this->assertModelMissing($folder);
+});
+
+it('should not delete inherited shares when a folder is created', function () {
+    $owner = createStaff();
+    $sharedWithUser = createStaff();
+
+    $folder = Folder::factory()->create([
+        'owner_id' => $owner->id,
+        'parent_id' => $owner->getRootFolder()->id,
+    ]);
+
+    $share = Share::factory()
+        ->for($folder, 'shareable')
+        ->create([
+            'shared_with_id' => $sharedWithUser->id,
+        ]);
+    expect($folder->shares)->toHaveCount(1);
+
+    actingAs($owner)
+        ->post(route('folders.store'), [
+            'name' => 'New Folder',
+            'parentId' => $folder->id,
+            'groupShares' => []
+        ])
+        ->assertRedirect();
+
+    expect($folder->fresh()->shares)->toHaveCount(1);
+    expect($folder->children()->first()->shares)->toHaveCount(1);
 });

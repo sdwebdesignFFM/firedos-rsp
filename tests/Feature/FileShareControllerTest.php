@@ -153,31 +153,28 @@ it('should update a share for a file', function () {
 });
 
 it('should delete a share for a file', function () {
-    $user = createAdmin();
+    $owner = createAdmin();
     $anotherUser = createPartner();
     $thirdUser = createPartner();
 
     $sharedFile = File::factory()
-        ->for($user, 'owner')
+        ->for($owner, 'owner')
         ->create([
-            'folder_id' => $user->getRootFolder()->id,
+            'folder_id' => $owner->getRootFolder()->id,
         ]);
 
     $existingShare = $sharedFile->shares()->create([
-        'owner_id' => $user->id,
+        'owner_id' => $owner->id,
         'shared_with_id' => $thirdUser->id,
         'permission' => SharePermissionType::READ,
     ]);
     $this->assertDatabaseCount('shares', 1);
 
     $data = [
+        // the third user is missing, so it will be removed from the file
         'userShares' => [
             [
                 'internal_user_id' => $anotherUser->id,
-                'permission' => SharePermissionType::READ->value,
-            ],
-            [
-                'internal_user_id' => $thirdUser->id,
                 'permission' => SharePermissionType::READ->value,
             ]
         ],
@@ -187,18 +184,18 @@ it('should delete a share for a file', function () {
         ->post(route('files.shares.upsert', $sharedFile), $data)
         ->assertForbidden();
 
-    $this->actingAs($user)
+    $this->actingAs($owner)
         ->post(route('files.shares.upsert', $sharedFile), $data)
         ->assertRedirect();
 
     $this->assertDatabaseHas('shares', [
         'shareable_id' => $sharedFile->id,
-        'shareable_type' => 'file',
+        'shareable_type' => $sharedFile->getMorphClass(),
         'shared_with_id' => $anotherUser->id,
         'permission' => SharePermissionType::READ,
     ]);
 
-    $this->assertDatabaseCount('shares', 2);
+    $this->assertDatabaseCount('shares', 1);
 });
 
 it('should create a share for a file for an external user', function () {
@@ -249,33 +246,34 @@ it('should create a share for a file for an external user', function () {
 });
 
 it('should create a share for additional external users', function () {
-    $admin = createAdmin();
+    $owner = createAdmin();
     $anotherUser = createStaff();
     $externalUserMail = fake()->safeEmail;
     $additionalExternalUserMail = fake()->safeEmail;
+
     $sharedFile = File::factory()
-        ->for($admin, 'owner')
+        ->for($owner, 'owner')
         ->create([
-            'folder_id' => $admin->getRootFolder()->id,
+            'folder_id' => $owner->getRootFolder()->id,
         ]);
     $shareForAnotherUser = $sharedFile->shares()->create([
-        'owner_id' => $admin->id,
+        'owner_id' => $owner->id,
         'shared_with_id' => $anotherUser->id,
         'permission' => SharePermissionType::READ,
     ]);
 
     $shareForExternalUser = $sharedFile->shares()->create([
-        'owner_id' => $admin->id,
+        'owner_id' => $owner->id,
         'external_user_id' => ExternalUser::factory()->create([
             'email' => $externalUserMail,
         ])->id,
         'permission' => SharePermissionType::READ,
     ]);
+    $this->assertDatabaseCount('shares', 2);
 
     $data = [
         'userShares' => [
             [
-                'internal_user_id' => null,
                 'external_email' => $externalUserMail,
                 'permission' => SharePermissionType::READ->value,
             ],
@@ -285,14 +283,13 @@ it('should create a share for additional external users', function () {
                 'permission' => SharePermissionType::READ->value,
             ],
             [
-                'internal_user_id' => null,
                 'external_email' => $additionalExternalUserMail,
                 'permission' => SharePermissionType::READ->value,
             ],
         ],
     ];
 
-    $this->actingAs($admin)
+    $this->actingAs($owner)
         ->post(route('files.shares.upsert', $sharedFile), $data)
         ->assertRedirect();
 

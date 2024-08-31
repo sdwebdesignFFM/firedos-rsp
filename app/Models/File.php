@@ -60,14 +60,14 @@ class File extends Model
     public function canWriteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()->canWriteFile($this)
+            get: fn() => auth()->user()?->canWriteFile($this) ?? false
         );
     }
 
     public function canDeleteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()->canDeleteFile($this)
+            get: fn() => auth()->user()?->canDeleteFile($this) ?? false
         );
     }
 

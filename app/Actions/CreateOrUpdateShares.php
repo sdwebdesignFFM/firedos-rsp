@@ -21,6 +21,7 @@ class CreateOrUpdateShares
         Folder | File $shareable,
         array $userShares,
         array $groupShares,
+        User $sharedBy,
         ?string $message,
         bool $withNotifications = true
     ): Collection {
@@ -31,6 +32,7 @@ class CreateOrUpdateShares
                 shareable: $shareable,
                 user: $user,
                 shares: $shares,
+                sharedBy: $sharedBy,
                 message: $message,
                 withNotifications: $withNotifications
             );
@@ -41,6 +43,7 @@ class CreateOrUpdateShares
                 shareable: $shareable,
                 group: $group,
                 shares: $shares,
+                sharedBy: $sharedBy,
                 message: $message,
                 withNotifications: $withNotifications
             );
@@ -48,11 +51,12 @@ class CreateOrUpdateShares
 
         // share all files within the folder
         if ($shareable instanceof Folder) {
-            $shareable->files->each(function ($file) use ($userShares, $groupShares, $message, $withNotifications) {
+            $shareable->files->each(function ($file) use ($userShares, $groupShares, $message, $withNotifications, $sharedBy) {
                 $this->handle(
                     shareable: $file,
                     userShares: $userShares,
                     groupShares: $groupShares,
+                    sharedBy: $sharedBy,
                     message: $message,
                     withNotifications: $withNotifications
                 );
@@ -66,6 +70,7 @@ class CreateOrUpdateShares
                 folder: $shareable,
                 userShares: $userShares,
                 groupShares: $groupShares,
+                sharedBy: $sharedBy,
                 message: $message,
             );
         }
@@ -75,8 +80,21 @@ class CreateOrUpdateShares
 
     private function removeUnassignedShares(Folder | File $shareable, Collection $shares): void
     {
+        // if the folder was created in this request life cycle, the inherited shares have to be merged to prevent them from being deleted
+        if ($shareable instanceof Folder && $shareable->wasRecentlyCreated) {
+            $shares = $shares->merge($shareable->shares()->get());
+        }
+
+        if ($shares->isEmpty()) {
+            $shareable->shares()->delete();
+
+            return;
+        }
         $shareable->shares()
-            ->whereNotIn('id', $shares->pluck('id'))
+            ->whereNotIn(
+                'id',
+                $shares->pluck('id')
+            )
             ->delete();
     }
 
@@ -84,6 +102,7 @@ class CreateOrUpdateShares
         Folder | File $shareable,
         array $user,
         Collection $shares,
+        User $sharedBy,
         ?string $message,
         bool $withNotifications
     ): void {
@@ -108,7 +127,7 @@ class CreateOrUpdateShares
             User::find($user['internal_user_id'])
                 ->notify(new FileSharedInternalNotification(
                     shareable: $shareable,
-                    sharedBy: auth()->user(),
+                    sharedBy: $sharedBy,
                     message: $message,
                 ));
         }
@@ -116,7 +135,7 @@ class CreateOrUpdateShares
         if (!is_null($externalUser) && $externalUser->wasRecentlyCreated) {
             Mail::to($externalUser->email)->send(new FileSharedExternalMail(
                 shareable: $shareable,
-                sharedBy: auth()->user(),
+                sharedBy: $sharedBy,
                 signedUrl: $externalUser->createSignedUrl(),
                 message: $message,
             ));
@@ -127,6 +146,7 @@ class CreateOrUpdateShares
         Folder | File $shareable,
         array $group,
         Collection $shares,
+        User $sharedBy,
         ?string $message,
         bool $withNotifications
     ): void {
@@ -152,7 +172,7 @@ class CreateOrUpdateShares
             ->users()
             ->each(fn($user) => $user->notify(new FileSharedInternalNotification(
                 shareable: $shareable,
-                sharedBy: auth()->user(),
+                sharedBy: $sharedBy,
                 message: $message,
             )));
     }
@@ -172,14 +192,16 @@ class CreateOrUpdateShares
         Folder $folder,
         array $userShares,
         array $groupShares,
+        User $sharedBy,
         ?string $message,
     ): void {
         $folder->children
-            ->each(function ($child) use ($userShares, $groupShares, $message) {
+            ->each(function ($child) use ($userShares, $groupShares, $message, $sharedBy) {
                 $this->handle(
                     shareable: $child,
                     userShares: $userShares,
                     groupShares: $groupShares,
+                    sharedBy: $sharedBy,
                     message: $message,
                     withNotifications: false
                 );

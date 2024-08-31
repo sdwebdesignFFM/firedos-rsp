@@ -8,16 +8,19 @@ use App\Actions\GetAccessibleFiles;
 use App\Actions\GetAccessibleFolders;
 use App\Http\Requests\FolderRequest;
 use App\Models\Folder;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class FolderController extends Controller
 {
     public function index()
     {
+        $user = request()->user();
+
         $data = [
-            'folder' => auth()->user()->getRootFolder(),
-            'folders' => $folders = GetAccessibleFolders::run(auth()->user()),
-            'files' => GetAccessibleFiles::run(auth()->user(), $folders),
+            'folder' => $user->getRootFolder(),
+            'folders' => $folders = GetAccessibleFolders::run($user),
+            'files' => GetAccessibleFiles::run($user, $folders),
             'isRootFolder' => true
         ];
 
@@ -34,20 +37,26 @@ class FolderController extends Controller
             $this->authorize('create', Folder::findOrFail($request->safe()->parentId));
         }
 
-        $folder = Folder::create([
-            'name' => $request->safe()->name,
-            'parent_id' => $request->safe()?->parentId ?? null,
-            'owner_id' => auth()->id(),
-        ]);
+        $owner = $request->user();
+        $folder = DB::transaction(function () use ($owner, $request) {
+            $folder = Folder::create([
+                'name' => $request->safe()->name,
+                'parent_id' => $request->safe()?->parentId ?? null,
+                'owner_id' => $owner->id,
+            ]);
 
-        if ($request->filled('userShares') || $request->filled('groupShares')) {
-            CreateOrUpdateShares::run(
-                shareable: $folder,
-                userShares: $request->safe()->userShares ?? [],
-                groupShares: $request->safe()->groupShares ?? [],
-                message: $request->safe()?->message ?? null,
-            );
-        }
+            if ($request->filled('userShares') || $request->filled('groupShares')) {
+                CreateOrUpdateShares::run(
+                    shareable: $folder,
+                    userShares: $request->safe()->userShares ?? [],
+                    groupShares: $request->safe()->groupShares ?? [],
+                    sharedBy: $owner,
+                    message: $request->safe()?->message ?? null,
+                );
+            }
+
+            return $folder;
+        });
 
         if (!$request->filled('parentId')) {
             return redirect()->route('folders.index');
@@ -60,10 +69,11 @@ class FolderController extends Controller
     {
         $this->authorize('view', $folder);
 
+        $user = request()->user();
         $data = [
             'folder' => $folder->load(['owner', 'shares']),
-            'folders' => $folders = GetAccessibleFolders::run(auth()->user(), $folder),
-            'files' => GetAccessibleFiles::run(auth()->user(), $folders, $folder)
+            'folders' => $folders = GetAccessibleFolders::run($user, $folder),
+            'files' => GetAccessibleFiles::run($user, $folders, $folder)
         ];
 
         if (request()->wantsJson()) {

@@ -16,6 +16,7 @@ class FolderShareController extends Controller
             shareable: $folder,
             userShares: $request->safe()->userShares ?? [],
             groupShares: $request->safe()->groupShares ?? [],
+            sharedBy: $request->user(),
             message: $request->safe()?->message ?? null,
         );
 
