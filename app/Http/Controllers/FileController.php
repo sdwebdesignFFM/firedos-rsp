@@ -16,7 +16,7 @@ class FileController extends Controller
         $this->authorize('create', File::class);
 
         collect($request->file('files'))
-            ->each(fn ($file) => StoreFile::run($file));
+            ->each(fn($file) => StoreFile::run($file));
 
         // $request->whenFilled('tags', fn ($tags) => AssignTagsToModel::run($tags, $file));
 
