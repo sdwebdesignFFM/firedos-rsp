@@ -20,6 +20,7 @@ class ApplyInheritedShares
         }
 
         $parentShares = $parent->shares;
+
         foreach ($parentShares as $parentShare) {
             $item->shares()->updateOrCreate(
                 [
