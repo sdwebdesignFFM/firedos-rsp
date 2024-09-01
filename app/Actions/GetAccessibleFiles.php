@@ -49,7 +49,7 @@ class GetAccessibleFiles
         return File::where('owner_id', $user->id)
             ->when(
                 $folder,
-                fn ($query) => $query->where('folder_id', $folder->id)
+                fn($query) => $query->where('folder_id', $folder->id)
             )
             ->pluck('id');
     }
@@ -58,11 +58,23 @@ class GetAccessibleFiles
     {
         return $user->{$relation}()
             ->whereHasMorph('shareable', File::class)
-            ->when($folder, fn ($query) => $query->whereHasMorph(
+            ->when($folder, fn($query) => $query->whereHasMorph(
                 'shareable',
                 File::class,
-                fn ($query) => $query->where('folder_id', $folder->id)
-            ))
+                fn($query) => $query->where('folder_id', $folder->id)
+            ), function ($query) use ($user) {
+                $query->whereHasMorph(
+                    'shareable',
+                    File::class,
+                    fn($query) => $query->whereNotExists(function ($subQuery) use ($user) {
+                        $subQuery->selectRaw(1)
+                            ->from('shares')
+                            ->whereColumn('shares.shareable_id', 'files.folder_id')
+                            ->where('shares.shared_with_id', $user->id)
+                            ->whereNotNull('shares.shareable_id');
+                    })
+                );
+            })
             ->get()
             ->pluck('shareable_id');
     }

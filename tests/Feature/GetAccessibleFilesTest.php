@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\GetAccessibleFiles;
+use App\Actions\GetAccessibleFolders;
 use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
@@ -252,4 +253,65 @@ it('should not return a file at from a subSubfolder in the root folder', functio
 
     $accessibleFilesInRootFolder = GetAccessibleFiles::run($user);
     expect($accessibleFilesInRootFolder->pluck('id'))->toEqual(collect([]));
+});
+
+it('returns independently shared files but not files in shared folders at root level', function () {
+    $owner = createStaff();
+    $userToShareWith = createStaff();
+
+    // Create a folder and a subfolder and share it with the user
+    $folder = Folder::factory()->create([
+        'parent_id' => $owner->getRootFolder()->id,
+        'owner_id' => $owner->id,
+    ]);
+
+    $sharedSubFolder = Folder::factory()->create([
+        'parent_id' => $folder->id,
+        'owner_id' => $owner->id,
+    ]);
+    $sharedSubFolder->shares()->create([
+        'shared_with_id' => $userToShareWith->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    // Create a file within the shared subfolder (which is automatically shared with the user)
+    $fileInSharedSubFolder = File::factory()->create([
+        'folder_id' => $sharedSubFolder->id,
+        'owner_id' => $owner->id,
+    ]);
+    expect($userToShareWith->directlyAssignedShares()->count())->toEqual(2);
+
+    // Create an independently shared file in another subfolder
+    $anotherFolder = Folder::factory()->create([
+        'parent_id' => $owner->getRootFolder()->id,
+        'owner_id' => $owner->id,
+    ]);
+    $anotherSubFolder = Folder::factory()->create([
+        'parent_id' => $anotherFolder->id,
+        'owner_id' => $owner->id,
+    ]);
+    $independentlySharedFile = File::factory()->create([
+        'folder_id' => $anotherSubFolder->id,
+        'owner_id' => $owner->id,
+    ]);
+    $independentlySharedFile->shares()->create([
+        'shared_with_id' => $userToShareWith->id,
+        'permission' => SharePermissionType::READ
+    ]);
+
+    expect($userToShareWith->directlyAssignedShares()->count())->toEqual(3);
+
+    $accessibleFolders = GetAccessibleFolders::run($userToShareWith);
+    // for Root Folder only the independently shared file should be returned
+    $accessibleFiles = GetAccessibleFiles::run($userToShareWith, $accessibleFolders);
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([
+        $independentlySharedFile->id,
+    ]));
+
+    // for the shared subfolder only the file in the subfolder should be returned
+    $accessibleFolders = GetAccessibleFolders::run($userToShareWith, $sharedSubFolder);
+    $accessibleFiles = GetAccessibleFiles::run($userToShareWith, $accessibleFolders, $sharedSubFolder);
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([
+        $fileInSharedSubFolder->id,
+    ]));
 });
