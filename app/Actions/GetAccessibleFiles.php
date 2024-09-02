@@ -70,7 +70,10 @@ class GetAccessibleFiles
                         $subQuery->selectRaw(1)
                             ->from('shares')
                             ->whereColumn('shares.shareable_id', 'files.folder_id')
-                            ->where('shares.shared_with_id', $user->id)
+                            ->where(function ($q) use ($user) {
+                                $q->where('shares.shared_with_id', $user->id)
+                                    ->orWhereIn('shares.group_id', $user->groups->pluck('id'));
+                            })
                             ->whereNotNull('shares.shareable_id');
                     })
                 );
