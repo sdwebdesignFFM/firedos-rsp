@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { ref } from 'vue';
-    import { ERPScheduledOrder } from '@models/ERPScheduledOrder';
+    import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import { NModal, NButton } from 'naive-ui';
 
     const showModal = ref(false);

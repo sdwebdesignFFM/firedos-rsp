@@ -7,7 +7,7 @@ export interface Folder {
     id: string;
     name: string;
     breadcrumbs: Breadcrumb[];
-    parent_id: number;
+    parent_id: string | null;
     owner_id: number;
     owner?: User;
     children: Folder[];

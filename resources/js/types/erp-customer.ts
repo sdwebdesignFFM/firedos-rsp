@@ -1,12 +1,10 @@
 export interface ErpCustomer {
-    CUSTOMER: string;
-    NAME1: string;
-    NAME2: string;
-    ZIPSTREET: string;
-    CITY: string;
-    COUNTRY: string;
-    ADDRESSLINE1: string;
-    TELNUM: string;
-    TLXNUM: string;
-    PRICELIST: string;
+    id: string;
+    company_name: string;
+    additional_information: string;
+    zip_code: string;
+    city: string;
+    country: string;
+    currency: string;
+    is_active: boolean;
 }

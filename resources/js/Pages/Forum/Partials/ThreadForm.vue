@@ -4,6 +4,7 @@
     import { ref } from 'vue';
     import { ForumCategory } from '../../../types/forum-category';
     import { SelectData } from '../../../types/select-data';
+    import { SelectMixedOption } from 'naive-ui/es/select/src/interface';
     import { useForm } from '@inertiajs/vue3';
     import InputError from '../../../Components/InputError.vue';
     import { watch } from 'vue';
@@ -18,7 +19,7 @@
     }>();
     const emit = defineEmits(['update:show', 'reply']);
 
-    const categoryTitles = ref<SelectData[]>([]);
+    const categoryTitles = ref<SelectMixedOption[]>([]);
     const inputRef = ref<InputInst | null>(null);
     const isEditMode = ref(false);
     const { draftId, generateDraftId, deleteDraftId } = useDraftIdGenerator();

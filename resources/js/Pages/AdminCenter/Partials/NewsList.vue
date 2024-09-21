@@ -153,7 +153,7 @@
             <div class="flex items-center gap-x-4">
                 <StickyNoteThumbnail :sticky-note="article" />
                 <div class="min-w-0">
-                    <Link :href="route('sticky-notes.show', article)" class="flex items-start gap-x-3">
+                    <Link :href="route('sticky-notes.show', article.id)" class="flex items-start gap-x-3">
                         <p class="text-sm font-semibold leading-6 text-gray-900 hover:underline">{{ article.title }}</p>
                         <p
                             class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium text-red-700"

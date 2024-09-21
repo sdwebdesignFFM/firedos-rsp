@@ -7,7 +7,6 @@ export default defineConfig({
         laravel({
             input: 'resources/js/app.ts',
             refresh: true,
-            valetTls: 'firedos.test',
         }),
         vue({
             template: {

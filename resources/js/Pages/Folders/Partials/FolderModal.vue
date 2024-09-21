@@ -30,7 +30,7 @@
 
     const form = useForm('post', route('folders.store'), {
         name: '',
-        parentId: null as number | null,
+        parentId: null as string | null,
         userShares: [] as Share[],
         groupShares: [] as Share[],
         permission: 'read' as SharePermission,
@@ -60,11 +60,11 @@
                 external_email: typeof share.shared_with_id === 'number' ? null : share.shared_with_id,
                 permission: form.permission,
             };
-        });
+        }) as unknown as Share[];
 
         form.groupShares = form.groupShares.map((share: Share) => {
             return { group_id: share.group_id, permission: form.permission };
-        });
+        }) as Share[];
 
         form.submit({
             preserveScroll: true,

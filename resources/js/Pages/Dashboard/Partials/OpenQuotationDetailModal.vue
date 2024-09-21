@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { ref } from 'vue';
-    import { OpenQuotation } from '@models/OpenQuotation';
+    import { OpenQuotation } from '@models/open-quotation';
     import { NModal, NButton } from 'naive-ui';
 
     const showModal = ref(false);
