@@ -8,6 +8,10 @@
         @apply transition-colors ease-in-out duration-150 flex items-center justify-center;
     }
 
+    .n-dialog.n-modal{
+        @apply !w-auto min-w-96;
+    }
+
     .n-message-container.n-message-container--top-right {
         @apply !top-20;
     }

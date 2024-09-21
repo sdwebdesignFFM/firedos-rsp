@@ -1,7 +1,7 @@
 export interface ErpCustomer {
-    id: number;
+    id: string;
     company_name: string;
-    additional_information?: string;
+    additional_information: string;
     zip_code: string;
     city: string;
     country: string;

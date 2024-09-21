@@ -179,4 +179,3 @@
             @update:page-size="changeLimit" />
     </div>
 </template>
-../../../types/user

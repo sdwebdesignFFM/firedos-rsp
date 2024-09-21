@@ -68,7 +68,7 @@
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Banners:</span>
                     <ul>
-                        <li v-for="banner in marketingMaterialForm.banners" :key="banner">
+                        <li v-for="banner in marketingMaterialForm.banners" :key="banner.type">
                             <span
                                 ><strong>x{{ banner.quantity }}</strong> {{ banner.type }}</span
                             >
@@ -78,7 +78,7 @@
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Roll-Ups:</span>
                     <ul>
-                        <li v-for="rollup in marketingMaterialForm.rollups" :key="rollup">
+                        <li v-for="rollup in marketingMaterialForm.rollups" :key="rollup.type">
                             <span
                                 ><strong>x{{ rollup.quantity }}</strong> {{ rollup.type }}</span
                             >
@@ -88,7 +88,7 @@
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Brochures:</span>
                     <ul>
-                        <li v-for="brochure in marketingMaterialForm.brochures" :key="brochure">
+                        <li v-for="brochure in marketingMaterialForm.brochures" :key="brochure.type">
                             <span
                                 ><strong>x{{ brochure.quantity }}</strong> {{ brochure.type }}</span
                             >
@@ -102,7 +102,7 @@
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Flyers:</span>
                     <ul>
-                        <li v-for="flyer in marketingMaterialForm.flyers" :key="flyer">
+                        <li v-for="flyer in marketingMaterialForm.flyers" :key="flyer.type">
                             <span
                                 ><strong>x{{ flyer.quantity }}</strong> {{ flyer.type }}</span
                             >
@@ -112,7 +112,7 @@
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Giveaways:</span>
                     <ul>
-                        <li v-for="giveaway in marketingMaterialForm.giveaways" :key="giveaway">
+                        <li v-for="giveaway in marketingMaterialForm.giveaways" :key="giveaway.type">
                             <span
                                 ><strong>x{{ giveaway.quantity }}</strong> {{ giveaway.type }}</span
                             >
@@ -124,7 +124,7 @@
                     <ul>
                         <li
                             v-for="documentation_stand in marketingMaterialForm.documentation_stands"
-                            :key="documentation_stand">
+                            :key="documentation_stand.type">
                             <span
                                 ><strong>x{{ documentation_stand.quantity }}</strong>
                                 {{ documentation_stand.type }}</span

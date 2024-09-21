@@ -12,6 +12,19 @@ class ERPCustomer extends ERPModel
 
     protected $primaryKey = 'CUSTOMER';
 
+    protected $fillable = [
+        'CUSTOMER',
+        'NAME1',
+        'NAME2',
+        'ZIPSTREET',
+        'CITY',
+        'COUNTRY',
+        'ADDRESSLINE1',
+        'TELNUM',
+        'TLXNUM',
+        'PRICELIST'
+    ];
+
     protected $casts = [
         'CUSTOMER' => 'string',
     ];

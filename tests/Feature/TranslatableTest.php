@@ -56,7 +56,8 @@ it('updates translations when a model is updated', function () {
     Translate::clearFake();
     Translate::allowToRun()->andReturn(new TextResult(
         text: '::new translated text::',
-        detectedSourceLang: 'en'
+        detectedSourceLang: 'en',
+        billedCharacters: 100
     ));
 
     $stickyNote->update(['title' => 'New Name']);

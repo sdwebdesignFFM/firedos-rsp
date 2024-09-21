@@ -36,7 +36,8 @@ abstract class TestCase extends BaseTestCase
         Config::set('services.deepl.key', '::fake-key::');
         Translate::allowToRun()->andReturn(new TextResult(
             text: '::translated text::',
-            detectedSourceLang: 'en'
+            detectedSourceLang: 'en',
+            billedCharacters: 100
         ));
     }
 }

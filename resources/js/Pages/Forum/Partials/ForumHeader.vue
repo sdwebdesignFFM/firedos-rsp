@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { NSelect, NInput, NInputGroup, NButton, NModal, NTag, useDialog } from 'naive-ui';
     import { ref } from 'vue';
-    import { SelectData } from '../../../types/select-data';
+    import { SelectMixedOption } from 'naive-ui/es/select/src/interface';
     import { ForumCategory } from '../../../types/forum-category';
     import { onMounted } from 'vue';
     import { useForm } from '@inertiajs/vue3';
@@ -23,7 +23,7 @@
         title: '',
     });
 
-    const categoryTitles = ref<SelectData[]>([]);
+    const categoryTitles = ref<SelectMixedOption[]>([]);
 
     onMounted(() => {
         prepareCategoryTitles();

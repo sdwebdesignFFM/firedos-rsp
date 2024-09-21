@@ -9,6 +9,7 @@
     import { Message } from '../../types/message';
     import { SelectData } from '../../types/select-data';
     import Avatar from '../Avatar.vue';
+    import { SelectMixedOption } from 'naive-ui/es/select/src/interface';
 
     const props = defineProps<{
         conversationId: string | number;
@@ -19,7 +20,7 @@
     const showConversation = ref(true);
     const showUserSelection = ref(true);
     const conversation = ref<Conversation | null>(null);
-    const users = ref<SelectData[]>([]);
+    const users = ref<SelectMixedOption[]>([]);
     const section = ref<HTMLElement | null>(null);
 
     const form = reactive({
