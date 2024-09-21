@@ -6,5 +6,5 @@ export interface BackendResource<T> {
         prev: string;
         next: string;
     };
-    meta: any;
+    meta?: any;
 }

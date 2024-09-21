@@ -87,10 +87,16 @@ class FolderController extends Controller
     {
         $this->authorize('update', $folder);
 
-        $folder->update([
-            'name' => $request->safe()->name,
-            'parent_id' => $request->safe()->parentId ?? $folder->parent_id,
-        ]);
+        DB::transaction(function () use ($folder, $request) {
+            if ($request->filled('parentId') && $folder->parent_id !== $request->safe()->parentId) {
+                // get the shares of the parent folder and merge them with the shares of the folder
+            }
+
+            $folder->update([
+                'name' => $request->safe()->name,
+                'parent_id' => $request->safe()->parentId ?? $folder->parent_id,
+            ]);
+        });
 
         return back();
     }

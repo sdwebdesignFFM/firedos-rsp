@@ -81,5 +81,12 @@
     },
     "Form": {
         "labelFontWeight": "600"
+    },
+    "Pagination": {
+        "itemTextColorActive": "#e30613",
+        "itemTextColorPressed": "#e30613",
+        "itemTextColorHover": "#e30613",
+        "itemTextColorActiveHover": "#e30613",
+        "itemBorderActive": "1px solid #e30613"
     }
 }

@@ -58,6 +58,7 @@ import {
     faUpload,
     faUser,
     faUserSecret,
+    faEye,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -223,6 +224,7 @@ const icons = [
     faIdCard,
     faPaperPlane,
     faPaperclip,
+    faEye,
 ];
 
 library.add(...icons);

@@ -518,12 +518,12 @@
             </form>
         </section>
 
-        <!-- Documentation Stand -->
+        <!-- Data sheet holder -->
         <section class="grid grid-cols-12 gap-x-4">
             <aside class="col-span-4 shrink-0">
-                <h3 class="text-base font-bold">Documentation Stand</h3>
+                <h3 class="text-base font-bold">Data Sheet Holder</h3>
                 <p class="mt-2 text-sm text-gray-500">
-                    Please provide the type and quantity of documentation stands needed.
+                    Please provide the type and quantity of Data Sheet Holders needed.
                 </p>
             </aside>
             <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
@@ -532,7 +532,7 @@
                     v-for="(documentationStand, index) in marketingMaterialForm.documentation_stands"
                     :key="index">
                     <div class="col-span-8 flex flex-col">
-                        <InputLabel value="Documentation Stand Type" />
+                        <InputLabel value="Data Sheet Holder Type" />
                         <n-select
                             :options="
                                 documentationStandTypeOptions.filter(
@@ -564,9 +564,9 @@
                         v-if="marketingMaterialForm.documentation_stands.length !== bannerTypeOptions.length">
                         <fa-icon class="mr-2" :icon="['far', 'plus']" />
                         <span v-if="marketingMaterialForm.documentation_stands.length === 0"
-                            >Add Documentation Stand</span
+                            >Add Data Sheet Holder</span
                         >
-                        <span v-else>Add Another Documentation Stand</span>
+                        <span v-else>Add Another Data Sheet Holder</span>
                     </n-button>
                 </div>
             </form>
