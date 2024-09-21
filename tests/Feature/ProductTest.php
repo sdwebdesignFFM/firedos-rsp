@@ -83,3 +83,13 @@ it('should be unpublished', function () {
 
     expect($product->published_at)->toBeNull();
 });
+
+it('should generate a digital product download link', function () {
+    $product = Product::factory()->create([
+        'file_id' => File::factory()->create()->id,
+    ]);
+
+    expect($product->digitalProductDownloadLink)
+        ->not->toBeNull()
+        ->toBeString();
+});

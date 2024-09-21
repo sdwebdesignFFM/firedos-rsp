@@ -29,6 +29,7 @@ class ProductResource extends JsonResource
             'file_id' => $this->file_id,
             'file' => ProductFileResource::make($this->whenLoaded('file')),
             'published_at' => $this->published_at,
+            'digitalProductDownloadLink' => $this->digitalProductDownloadLink,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
