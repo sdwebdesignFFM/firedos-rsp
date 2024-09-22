@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -43,22 +44,22 @@ class Product extends Model implements HasMedia
     public function price(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => $value / 100,
-            set: fn ($value) => $value * 100,
+            get: fn($value) => $value / 100,
+            set: fn($value) => $value * 100,
         );
     }
 
     public function featuredImage(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->getFirstMedia('featured')
+            get: fn() => $this->getFirstMedia('featured')
         );
     }
 
     public function gallery(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->getMedia('gallery')
+            get: fn() => $this->getMedia('gallery')
         );
     }
 
@@ -115,5 +116,16 @@ class Product extends Model implements HasMedia
     public function isDigital()
     {
         return !!$this->file_id;
+    }
+
+    public function digitalProductDownloadLink(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->isDigital() ?
+                Storage::disk('do_public')->temporaryUrl(
+                    path: $this->file->path,
+                    expiration: now()->addMinutes(15),
+                ) : null,
+        );
     }
 }

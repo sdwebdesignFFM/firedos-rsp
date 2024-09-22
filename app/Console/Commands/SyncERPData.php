@@ -32,9 +32,9 @@ class SyncERPData extends Command
     public function handle()
     {
         try {
-            // $this->syncERPScheduledOrders();
-            // $this->syncERPScheduledOrdersItems();
-            // $this->syncERPReadyShipmentItems();
+            $this->syncERPScheduledOrders();
+            $this->syncERPScheduledOrdersItems();
+            $this->syncERPReadyShipmentItems();
             $this->syncOpenQuotations();
         } catch (\Throwable $th) {
             $this->error($th->getMessage());

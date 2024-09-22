@@ -17,6 +17,7 @@ export interface Product {
     file_id?: number;
     file?: File;
     published_at?: string;
+    digitalProductDownloadLink?: string;
     created_at: string;
     updated_at: string;
 }
