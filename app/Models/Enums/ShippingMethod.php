@@ -6,7 +6,7 @@ enum ShippingMethod: string
 {
     case AIR = 'air';
     case SEA = 'sea';
-    case CAR = 'Fahrzeug (organisiert Vertrieb)';
+    case CAR = 'car';
 
     public static function getLabel(ShippingMethod $shippingMethod): string
     {
