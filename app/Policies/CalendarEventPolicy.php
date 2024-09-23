@@ -68,4 +68,10 @@ class CalendarEventPolicy
 
         return Response::deny('You do not have permission to delete this event.');
     }
+
+    public function approve(User $user, CalendarEvent $calendarEvent): Response
+    {
+        // Only admins can approve events
+        return Response::deny('You do not have permission to approve this event.');
+    }
 }

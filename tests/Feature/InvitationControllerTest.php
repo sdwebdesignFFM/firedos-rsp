@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CalendarEvent;
+use App\Models\Enums\CalendarEventApprovalStatus;
 use App\Models\Enums\InvitationStatus;
 use App\Models\Invitation;
 use App\Notifications\SendInvitationAcceptedNotification;
@@ -12,6 +13,7 @@ use Inertia\Testing\AssertableInertia;
 it('can show an invitation', function () {
     $invitation = Invitation::factory()
         ->for(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->addDays(3),
         ]), 'event')
         ->create([
@@ -26,13 +28,14 @@ it('can show an invitation', function () {
 
     Notification::fake();
     $this->get($signedUrl)
-        ->assertInertia(fn (AssertableInertia $page) => $page
+        ->assertInertia(fn(AssertableInertia $page) => $page
             ->component('Calendar/Invitation/Show'));
 });
 
 it('can accept an invitation', function () {
     $invitation = Invitation::factory()
         ->for(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->addDays(3),
         ]), 'event')
         ->create([
@@ -60,6 +63,7 @@ it('can accept an invitation', function () {
 it('can decline an invitation', function () {
     $invitation = Invitation::factory()
         ->for(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->addDays(3),
         ]), 'event')
         ->create([

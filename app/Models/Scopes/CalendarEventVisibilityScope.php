@@ -14,19 +14,30 @@ class CalendarEventVisibilityScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
+        if (app()->runningInConsole()) {
+            return;
+        }
+
+        $user = auth()->user();
+
         $builder->when(
-            auth()->user()?->hasRole(['admin', 'staff']),
+            $user?->hasRole(['admin', 'staff']),
             function ($query) {
                 // If the user is an admin or staff, no additional filtering is applied.
                 return $query;
             },
-            function ($query) {
-                // For other users, apply filtering based on the calendar type, invitations, or event ownership.
-                return $query->whereHas('calendar', function ($query) {
-                    $query->where('type', CalendarType::EVENT);
-                })->orWhereHas('invitees', function ($query) {
-                    $query->where('user_id', auth()->id());
-                })->orWhere('user_id', auth()->id());
+            function ($query) use ($user) {
+                // For other users, apply filtering based on the calendar type, invitations, approval status, or event ownership.
+                return $query->where(function ($subQuery) use ($user) {
+                    $subQuery->whereHas('calendar', function ($q) {
+                        $q->where('type', CalendarType::EVENT);
+                    })->orWhereHas('invitees', function ($q) use ($user) {
+                        $q->where('user_id', $user->id);
+                    })->orWhere('user_id', $user->id);
+                })->where(function ($subQuery) use ($user) {
+                    $subQuery->where('approval_status', '!=', 'pending')
+                        ->orWhere('user_id', $user->id);
+                });
             }
         );
     }

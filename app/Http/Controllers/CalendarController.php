@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\CalendarEventResource;
 use App\Models\Calendar;
-use App\Models\Enums\CalendarType;
 use Illuminate\Http\Request;
 
 class CalendarController extends Controller

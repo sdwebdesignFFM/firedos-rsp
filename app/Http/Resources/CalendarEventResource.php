@@ -18,7 +18,7 @@ class CalendarEventResource extends JsonResource
             'id' => $this->id,
             'calendar_id' => $this->calendar_id,
             'user_id' => $this->user_id,
-            'invitees' => $this->whenLoaded('invitees', fn () => InviteeResource::collection($this->invitees), []),
+            'invitees' => $this->whenLoaded('invitees', fn() => InviteeResource::collection($this->invitees), []),
             'title' => $this->title,
             'description' => $this->description,
             'type' => $this->type,
@@ -28,6 +28,7 @@ class CalendarEventResource extends JsonResource
             'location' => $this->location,
             'link' => $this->link,
             'reminder_time_in_minutes' => $this->reminder_time_in_minutes,
+            'approval_status' => $this->approval_status,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

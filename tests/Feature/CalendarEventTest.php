@@ -2,6 +2,7 @@
 
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
+use App\Models\Enums\CalendarEventApprovalStatus;
 use App\Models\Enums\CalendarType;
 use App\Models\Invitation;
 use App\Models\User;
@@ -39,11 +40,13 @@ it('has many invitations', function () {
 it('has a scope to get upcoming events', function () {
     $upcomingEvents = CalendarEvent::factory()
         ->create([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->addDays(3),
         ]);
 
     $pastEvents = CalendarEvent::factory()
         ->create([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->subDays(3),
         ]);
 
@@ -53,11 +56,13 @@ it('has a scope to get upcoming events', function () {
 it('has a scope to get past events', function () {
     $upcomingEvents = CalendarEvent::factory()
         ->create([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->addDays(3),
         ]);
 
     $pastEvents = CalendarEvent::factory()
         ->create([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->subDays(3),
         ]);
 
@@ -69,7 +74,9 @@ it('has a scope to get events for a user', function () {
 
     CalendarEvent::factory()
         ->for($user, 'creator')
-        ->create();
+        ->create([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
+        ]);
 
     expect(CalendarEvent::forUser($user)->get())->toHaveCount(1);
 });
@@ -77,6 +84,7 @@ it('has a scope to get events for a user', function () {
 it('has a scope to get events between two dates', function () {
     $event = CalendarEvent::factory()
         ->create([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now()->addDays(3),
         ]);
 
@@ -92,6 +100,7 @@ it('should convert a starts_at and ends_at to the users timezone', function () {
 
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])
         ->has(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
             'starts_at' => now(),
             'ends_at' => now()->addHour(),
         ]), 'events')
@@ -103,4 +112,20 @@ it('should convert a starts_at and ends_at to the users timezone', function () {
     $this->actingAs($user);
     expect($calendar->events->first()->fresh()->starts_at->timezoneName)->toBe('Europe/Berlin');
     expect($calendar->events->first()->fresh()->ends_at->timezoneName)->toBe('Europe/Berlin');
+});
+
+it('can be approved', function () {
+    $event = CalendarEvent::factory()->create();
+
+    $event->approve();
+
+    expect($event->approval_status)->toBe(CalendarEventApprovalStatus::APPROVED);
+});
+
+it('can be rejected', function () {
+    $event = CalendarEvent::factory()->create();
+
+    $event->reject();
+
+    expect($event->approval_status)->toBe(CalendarEventApprovalStatus::REJECTED);
 });

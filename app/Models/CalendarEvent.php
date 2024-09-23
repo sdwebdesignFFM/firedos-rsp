@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Mail\EventChangesMail;
 use App\Mail\EventInvitation;
+use App\Models\Enums\CalendarEventApprovalStatus;
 use App\Models\Enums\CalendarEventType;
 use App\Models\Enums\InviteeStatus;
 use App\Models\Scopes\CalendarEventVisibilityScope;
@@ -34,6 +35,7 @@ class CalendarEvent extends Model
         'location',
         'link',
         'reminder_time_in_minutes',
+        'approval_status',
         'is_full_day',
     ];
 
@@ -42,6 +44,7 @@ class CalendarEvent extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'is_full_day' => 'boolean',
+        'approval_status' => CalendarEventApprovalStatus::class,
     ];
 
     public function calendar()
@@ -70,7 +73,7 @@ class CalendarEvent extends Model
         $userTimezone = auth()->user()?->timezone ?? 'UTC';
 
         return Attribute::make(
-            get: fn ($value) => Carbon::parse($value)->timezone($userTimezone)
+            get: fn($value) => Carbon::parse($value)->timezone($userTimezone)
         );
     }
 
@@ -79,7 +82,7 @@ class CalendarEvent extends Model
         $userTimezone = auth()->user()?->timezone ?? 'UTC';
 
         return Attribute::make(
-            get: fn ($value) => Carbon::parse($value)->timezone($userTimezone)
+            get: fn($value) => Carbon::parse($value)->timezone($userTimezone)
         );
     }
 
@@ -123,9 +126,25 @@ class CalendarEvent extends Model
     public function informAboutChanges(string $email): void
     {
         $invitation = $this->invitations()
-            ->whereHas('invitee', fn ($query) => $query->where('email', $email))
+            ->whereHas('invitee', fn($query) => $query->where('email', $email))
             ->first();
 
         Mail::to($email)->queue(new EventChangesMail($this, $invitation));
+    }
+
+    /**
+     * Approve the event after it has been created.
+     */
+    public function approve(): void
+    {
+        $this->update(['approval_status' => CalendarEventApprovalStatus::APPROVED]);
+    }
+
+    /**
+     * Reject the event after it has been created.
+     */
+    public function reject(): void
+    {
+        $this->update(['approval_status' => CalendarEventApprovalStatus::REJECTED]);
     }
 }

@@ -94,6 +94,8 @@
                 end: event.ends_at,
                 interactive: true,
                 extendedProps: event,
+                // if not approved, the event should be striped
+                classNames: event.approval_status === 'approved' ? '' : 'bg-gradient-to-r from-gray-700 to-gray-900',
             };
         });
     };
@@ -118,6 +120,10 @@
                     end: response.data.data.ends_at,
                     interactive: true,
                     extendedProps: response.data.data,
+                    classNames:
+                        response.data.data.approval_status === 'approved'
+                            ? ''
+                            : 'bg-gradient-to-r from-gray-700 to-gray-900',
                 });
                 message.success('Event updated successfully');
             });
@@ -135,6 +141,19 @@
 
     const onDeleteEvent = (event: CalendarEvent) => {
         calendarRef.value?.getApi().getEventById(event.id.toString())?.remove();
+    };
+
+    const onApproveEvent = (event: CalendarEvent) => {
+        calendarRef.value?.getApi().getEventById(event.id.toString())?.remove();
+        calendarRef.value?.getApi().addEvent({
+            id: event.id.toString(),
+            title: event.title,
+            start: event.starts_at,
+            end: event.ends_at,
+            allDay: event.is_full_day,
+            interactive: true,
+            extendedProps: event,
+        });
     };
 </script>
 
@@ -154,7 +173,8 @@
                     :calendar="calendar"
                     :event="arg.event.extendedProps"
                     @edit="onEditEvent"
-                    @delete="onDeleteEvent">
+                    @delete="onDeleteEvent"
+                    @approve="onApproveEvent">
                     <button class="fc-event-main-frame group flex h-full w-full items-baseline rounded text-left">
                         <span class="fc-daygrid-event-dot border-red-400" v-if="viewType !== 'weekly'"></span>
                         <span class="fc-event-time">{{ arg.timeText }}</span>
