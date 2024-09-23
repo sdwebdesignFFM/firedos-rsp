@@ -10,24 +10,24 @@
 
     const bannerTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Stationary Proportioner (2 x)',
-            value: 'Stationary Proportioner (2 x)',
+            label: 'Stationary Proportioner',
+            value: 'Stationary Proportioner',
         },
         {
-            label: 'Monitor (2 x)',
-            value: 'Monitor (2 x)',
+            label: 'Monitor',
+            value: 'Monitor',
         },
         {
-            label: 'DZ1000 Wildfire (2 x)',
-            value: 'DZ1000 Wildfire (2 x)',
+            label: 'DZ1000 Wildfire',
+            value: 'DZ1000 Wildfire',
         },
         {
-            label: 'Trailer (2 x)',
-            value: 'Trailer (2 x)',
+            label: 'Trailer',
+            value: 'Trailer',
         },
         {
-            label: 'Firefighter (2 x)',
-            value: 'Firefighter (2 x)',
+            label: 'Firefighter',
+            value: 'Firefighter',
         },
     ];
 
@@ -347,7 +347,8 @@
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Count" />
                         <n-input-number
-                            :min="0"
+                            :min="1"
+                            :max="1"
                             :disabled="!marketingMaterialForm.rollups[index].type"
                             v-model:value="marketingMaterialForm.rollups[index].quantity" />
                         <InputError
