@@ -4,15 +4,20 @@ use App\Mail\EventDeletionMail;
 use App\Mail\EventInvitation;
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
+use App\Models\Enums\CalendarEventApprovalStatus;
 use App\Models\Enums\CalendarEventType;
 use App\Models\Enums\CalendarType;
 use App\Models\Group;
-use App\Models\Invitation;
 use App\Models\Invitee;
 use App\Models\User;
+use App\Notifications\CalendarEventApprovalRequestNotification;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
 
 it('should list events for a calendar', function () {
     $user = User::factory()->create();
@@ -21,7 +26,10 @@ it('should list events for a calendar', function () {
         ['starts_at' => now()->subDays(3), 'ends_at' => now()->subDays(2)],
         ['starts_at' => now()->subDays(2), 'ends_at' => now()->subDays(1)],
         ['starts_at' => now()->subDays(1), 'ends_at' => now()],
-    )->create(['calendar_id' => $calendar->id]);
+    )->create([
+        'calendar_id' => $calendar->id,
+        'approval_status' => CalendarEventApprovalStatus::APPROVED,
+    ]);
 
     $startsAt = now()->subDays(7)->toDateString();
     $endsAt = now()->toDateString();
@@ -66,6 +74,7 @@ it('should create an event for a calendar', function () {
         'title' => 'Test Event',
         'starts_at' => now(),
         'ends_at' => now()->addHour(),
+        'approval_status' => CalendarEventApprovalStatus::APPROVED,
     ]);
 
     Mail::assertQueuedCount(3);
@@ -78,13 +87,50 @@ it('should create an event for a calendar', function () {
     });
 });
 
+it('should create an event for a calendar as a partner', function () {
+    Carbon::setTestNow(now());
+
+    $partner = createPartner();
+    $admin = createAdmin();
+    $calendar = Calendar::factory()->create([
+        'type' => CalendarType::EVENT,
+    ]);
+
+    $data = [
+        'title' => 'Test Event',
+        'type' => CalendarEventType::WEBINAR->value,
+        'is_full_day' => false,
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
+    ];
+
+    Notification::fake(CalendarEventApprovalRequestNotification::class);
+    actingAs($partner)
+        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->assertCreated();
+
+    Notification::assertSentToTimes(
+        notifiable: $admin,
+        notification: CalendarEventApprovalRequestNotification::class,
+        times: 1
+    );
+
+    assertDatabaseHas('calendar_events', [
+        'title' => 'Test Event',
+        'starts_at' => now(),
+        'ends_at' => now()->addHour(),
+        // Partner users should have their created events as pending
+        'approval_status' => CalendarEventApprovalStatus::PENDING,
+    ]);
+});
+
 it('should update an event for a calendar', function () {
     Carbon::setTestNow();
 
-    $user = User::factory()->create();
+    $partner = createPartner();
     $admin = createAdmin();
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])
-        ->hasEvents(1)
+        ->has(CalendarEvent::factory(), 'events')
         ->create();
 
     $data = [
@@ -95,15 +141,17 @@ it('should update an event for a calendar', function () {
         'ends_at' => now()->addHour()->toDateTimeString(),
     ];
 
-    $this->actingAs($user)
+    $this->actingAs($partner)
         ->putJson(route('calendars.events.update', [
-            $calendar, $calendar->events->first()
+            $calendar,
+            $calendar->events->first()
         ]), $data)
         ->assertForbidden();
 
     $this->actingAs($admin)
         ->putJson(route('calendars.events.update', [
-            $calendar, $calendar->events->first()
+            $calendar,
+            $calendar->events->first()
         ]), $data)
         ->assertOk();
 
@@ -173,17 +221,23 @@ it('should only allow partner users to create or update an "event" type event', 
 it('should delete an event for a calendar', function () {
     $user = User::factory()->create();
     $admin = createAdmin();
-    $calendar = Calendar::factory(['type' => CalendarType::EVENT])->hasEvents(1)->create();
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])
+        ->has(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
+        ]), 'events')
+        ->create();
 
     $this->actingAs($user)
         ->deleteJson(route('calendars.events.destroy', [
-            $calendar, $calendar->events->first()
+            $calendar,
+            $calendar->events->first()
         ]))
         ->assertForbidden();
 
     $this->actingAs($admin)
         ->deleteJson(route('calendars.events.destroy', [
-            $calendar, $calendar->events->first()
+            $calendar,
+            $calendar->events->first()
         ]))
         ->assertNoContent();
 
@@ -202,7 +256,8 @@ it('should inform invitees if an event was deleted', function () {
     Mail::fake();
     $this->actingAs($admin)
         ->deleteJson(route('calendars.events.destroy', [
-            $calendar, $calendar->events->first()
+            $calendar,
+            $calendar->events->first()
         ]))
         ->assertNoContent();
 
@@ -274,7 +329,8 @@ it('should inform invitees on event updates except for updating participants', f
     Mail::fake();
     $this->actingAs($admin)
         ->putJson(route('calendars.events.update', [
-            $calendar, $calendar->events->first()
+            $calendar,
+            $calendar->events->first()
         ]), [
             'selectedParticipants' => [$calendar->events->first()->invitees->first()->email],
             ...$eventData,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CalendarEvent;
+use App\Models\Enums\CalendarEventApprovalStatus;
 use App\Models\Invitee;
 use App\Models\User;
 
@@ -12,7 +13,9 @@ it('belongs to a user', function () {
 
 it('belongs to many events', function () {
     $invitee = Invitee::factory()
-        ->hasAttached(CalendarEvent::factory(), [], 'events')
+        ->hasAttached(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
+        ]), [], 'events')
         ->create();
 
     expect($invitee->events)->toBeCollection()

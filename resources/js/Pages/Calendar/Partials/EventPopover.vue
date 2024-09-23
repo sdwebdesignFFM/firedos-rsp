@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { useRole } from '@composables/useRole';
     import { usePage } from '@inertiajs/vue3';
-    import { NPopover, useDialog, useMessage } from 'naive-ui';
+    import { NPopover, useDialog, useMessage, NButton } from 'naive-ui';
     import { computed, ref } from 'vue';
     import useDateFormat from '../../../Composables/useDateFormat';
     import { Calendar } from '../../../types/calendar';
@@ -12,7 +12,7 @@
         event: CalendarEvent;
         as?: string;
     }>();
-    const emit = defineEmits(['edit', 'delete']);
+    const emit = defineEmits(['edit', 'delete', 'approve']);
 
     const dialog = useDialog();
     const message = useMessage();
@@ -28,20 +28,20 @@
         return props.event.invitees?.filter((invitee) => invitee.invitation_status === 'accepted');
     });
 
-    function openPopover(eventId: number) {
+    const openPopover = (eventId: number) => {
         showPopover.value = eventId;
-    }
+    };
 
-    function closePopover() {
+    const closePopover = () => {
         showPopover.value = null;
-    }
+    };
 
-    function editEvent(event: CalendarEvent) {
+    const editEvent = (event: CalendarEvent) => {
         emit('edit', event);
         closePopover();
-    }
+    };
 
-    function deleteEvent(event: CalendarEvent) {
+    const deleteEvent = (event: CalendarEvent) => {
         dialog.warning({
             title: 'Delete Event',
             content: 'Are you sure you want to delete this event?',
@@ -59,7 +59,17 @@
             },
             negativeText: 'Cancel',
         });
-    }
+    };
+
+    const approveEvent = (event: CalendarEvent) => {
+        window.axios
+            .post(route('calendars.events.approve', { calendar: props.calendar.id, event: event.id }))
+            .then(() => {
+                closePopover();
+                message.success('Event approved successfully');
+                emit('approve', event);
+            });
+    };
 </script>
 
 <template>
@@ -89,6 +99,14 @@
             </div>
         </template>
         <div class="flex flex-col p-2">
+            <n-button
+                class="mb-2"
+                type="primary"
+                size="small"
+                @click="approveEvent(event)"
+                v-if="canModify && event.approval_status === 'pending'">
+                Approve Event
+            </n-button>
             <h2 class="text-lg font-bold text-gray-800">{{ event.title }}</h2>
             <div v-if="!event.is_full_day">
                 <span
@@ -130,7 +148,7 @@
                 <div class="flex flex-col items-start">
                     <h5 class="font-semibold">{{ acceptedInvitees?.length }} invitees accepted</h5>
                     <ul class="flex flex-wrap items-center gap-2">
-                        <li v-for="invitee of acceptedInvitees">
+                        <li v-for="invitee in acceptedInvitees" :key="invitee.id">
                             {{ invitee.name }} <span class="italic" v-if="invitee.email">({{ invitee.email }})</span>
                         </li>
                     </ul>

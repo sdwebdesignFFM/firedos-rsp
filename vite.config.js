@@ -25,6 +25,7 @@ export default defineConfig({
             '@models': '/resources/js/types',
             '@ui': '/resources/js/Components/ui',
             '@utils': '/resources/js/lib/utils',
+            '@layouts': '/resources/js/Layouts',
         },
     },
 });

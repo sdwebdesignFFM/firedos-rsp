@@ -5,6 +5,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\DashboardController;
@@ -213,6 +214,8 @@ Route::middleware(['auth', 'password.check'])->group(function () {
         ->name('calendars.show');
     Route::get('/calendar/{calendar}/{viewType}', CalendarViewController::class)
         ->name('calendars.view.index');
+    Route::get('/calendar/{calendar}/events/{event}', [CalendarEventController::class, 'show'])
+        ->name('calendars.events.show');
 
     // Admin Center
     Route::get('/admin-center', AdminCenterController::class)

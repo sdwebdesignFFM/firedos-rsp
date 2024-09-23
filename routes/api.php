@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApprovedCalendarEventController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ConversationController;
@@ -76,6 +77,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         ->name('calendars.events.update');
     Route::delete('/calendars/{calendar}/events/{event}', [CalendarEventController::class, 'destroy'])
         ->name('calendars.events.destroy');
+    Route::post('/calendars/{calendar}/events/{event}/approve', ApprovedCalendarEventController::class)
+        ->name('calendars.events.approve');
 
     // Glossaries
     Route::get('/glossaries', [GlossaryController::class, 'index'])->name('glossaries.index');
