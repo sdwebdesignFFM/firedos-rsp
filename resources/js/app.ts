@@ -6,7 +6,7 @@ import { createApp, h, DefineComponent } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import AuthenticatedLayout from './Layouts/AuthenticatedLayout.vue';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { ZiggyVue } from '../../vendor/tightenco/ziggy/dist/vue.m';
+import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import CountryFlag from 'vue-country-flag-next';
@@ -54,7 +54,7 @@ createInertiaApp({
         };
         app.component('country-flag', CountryFlag);
 
-        app.use(plugin).use(ZiggyVue, Ziggy).component('fa-icon', FontAwesomeIcon).mount(el);
+        app.use(plugin).use(ZiggyVue).component('fa-icon', FontAwesomeIcon).mount(el);
     },
     progress: {
         color: '#4B5563',
