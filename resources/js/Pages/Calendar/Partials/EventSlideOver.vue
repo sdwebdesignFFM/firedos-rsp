@@ -266,6 +266,8 @@
     }
 
     const renderParticipants: SelectRenderTag = ({ option, handleClose }) => {
+        console.log(option);
+
         return h(
             NTag,
             {
