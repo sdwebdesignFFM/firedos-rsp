@@ -104,7 +104,7 @@
                 type="primary"
                 size="small"
                 @click="approveEvent(event)"
-                v-if="canModify && event.approval_status === 'pending'">
+                v-if="isAdmin && event.approval_status === 'pending'">
                 Approve Event
             </n-button>
             <h2 class="text-lg font-bold text-gray-800">{{ event.title }}</h2>

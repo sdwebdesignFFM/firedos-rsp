@@ -28,9 +28,13 @@ class CalendarEventPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, CalendarEvent $calendarEvent): bool
+    public function view(User $user, CalendarEvent $calendarEvent): Response
     {
-        //
+        if ($calendarEvent->user_id === $user->id || $calendarEvent->invitees->contains('user_id', $user->id)) {
+            return Response::allow();
+        }
+
+        return Response::deny('You do not have permission to view this event.');
     }
 
     /**

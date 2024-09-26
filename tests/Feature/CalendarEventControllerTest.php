@@ -15,6 +15,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
@@ -85,6 +86,39 @@ it('should create an event for a calendar', function () {
     Mail::assertQueued(EventInvitation::class, function (Mailable $mail) use ($anotherUser) {
         return $mail->hasTo($anotherUser->email);
     });
+});
+
+it('can view an event', function () {
+    $partner = createPartner();
+    $anotherPartner = createPartner();
+    $invitee = createPartner();
+
+    $admin = createAdmin();
+    $calendar = Calendar::factory()->create();
+    $event = CalendarEvent::factory()
+        ->for($partner, 'creator')
+        ->has(Invitee::factory()->for($invitee), 'invitees')
+        ->create([
+            'calendar_id' => $calendar->id,
+        ]);
+
+    actingAs($partner)
+        ->getJson(route('calendars.events.show', [$calendar, $event]))
+        ->assertOk();
+
+    actingAs($anotherPartner)
+        ->getJson(route('calendars.events.show', [$calendar, $event]))
+        ->assertForbidden();
+
+    actingAs($invitee)
+        ->getJson(route('calendars.events.show', [$calendar, $event]))
+        ->assertOk();
+
+    actingAs($admin)
+        ->getJson(route('calendars.events.show', [$calendar, $event]))
+        ->assertOk()
+        ->assertInertia(fn(AssertableInertia $page) => $page
+            ->component('Calendar/Event/Show'));
 });
 
 it('should create an event for a calendar as a partner', function () {
