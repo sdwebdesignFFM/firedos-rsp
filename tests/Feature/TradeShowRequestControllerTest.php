@@ -15,7 +15,7 @@ it('should show the create page', function () {
     $this->actingAs($admin)
         ->get(route('trade-show-request.create'))
         ->assertInertia(
-            fn (AssertableInertia $page) => $page
+            fn(AssertableInertia $page) => $page
                 ->component('TradeShowRequest/Create')
         );
 });
@@ -32,7 +32,6 @@ it('should create a trade show request', function () {
         'ends_at' => now()->addDays(10)->format('Y-m-d'),
         'exhibits_details' => ['Test Exhibits Details'],
         'shipping_method' => 'air',
-        'table_cloth_quantity' => 'Test Table Cloth Quantity',
         'exhibitor_pass_names' => ['Test Exhibitor Pass Name'],
         'first_name' => 'Test First Name',
         'last_name' => 'Test Last Name',
