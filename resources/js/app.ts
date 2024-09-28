@@ -35,7 +35,12 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./Pages/**/*.vue')
         );
 
-        if (!name.includes('Auth/') && !name.includes('ExternalUserFile/') && !name.includes('Invitation/')) {
+        if (
+            !name.includes('Auth/') &&
+            !name.includes('ExternalUserFile/') &&
+            !name.includes('Invitation/') &&
+            !name.includes('Gdpr/')
+        ) {
             page.default.layout = page.default.layout || AuthenticatedLayout;
         }
 

@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'locale' => $this->faker->randomElement(LocaleType::values()),
             'remember_token' => Str::random(10),
             'password_changed_at' => now(),
+            'gdpr_accepted_at' => now(),
         ];
     }
 
@@ -38,8 +39,15 @@ class UserFactory extends Factory
      */
     public function unverified()
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function gdprNotAccepted()
+    {
+        return $this->state(fn(array $attributes) => [
+            'gdpr_accepted_at' => null,
         ]);
     }
 }
