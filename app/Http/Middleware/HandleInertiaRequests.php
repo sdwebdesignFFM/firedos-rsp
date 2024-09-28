@@ -7,7 +7,7 @@ use App\Http\Resources\UserResource;
 use App\Models\Calendar;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
-use Tightenco\Ziggy\Ziggy;
+use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -53,13 +53,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'permissions' => $request->user()?->getAllPermissions()->pluck('name') ?? [],
             'flash' => [
-                'message' => fn () => $request->session()->get('message'),
+                'message' => fn() => $request->session()->get('message'),
             ],
-            'ziggy' => function () use ($request) {
-                return array_merge((new Ziggy)->toArray(), [
-                    'location' => $request->url(),
-                ]);
-            },
             ...$data,
         ]);
     }
