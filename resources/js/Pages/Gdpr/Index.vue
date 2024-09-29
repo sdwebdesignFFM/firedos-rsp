@@ -61,7 +61,7 @@
                     laudantium, sunt adipisci saepe laborum quasi hic temporibus culpa ab? Ratione aliquam tempora
                     sapiente hic ut soluta suscipit modi possimus.
                 </p>
-                <n-checkbox v-model:checked="form.gdpr_accepted_at">I accept the GDPR</n-checkbox>
+                <n-checkbox v-model:checked="form.gdpr_accepted_at">I have read and accept the GDPR</n-checkbox>
                 <NButton
                     type="primary"
                     :loading="form.processing"
