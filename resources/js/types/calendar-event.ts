@@ -1,3 +1,4 @@
+import { User } from '@models/user';
 import { Invitee } from './invitee';
 
 export type CalendarEventType = 'default' | 'webinar' | 'training' | 'vacation';
@@ -6,6 +7,7 @@ export interface CalendarEvent {
     id: number;
     calendar_id: number;
     user_id: number;
+    creator?: User;
     title: string;
     description: string | null;
     type: CalendarEventType;

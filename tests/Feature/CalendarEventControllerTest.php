@@ -35,14 +35,35 @@ it('should list events for a calendar', function () {
     $startsAt = now()->subDays(7)->toDateString();
     $endsAt = now()->toDateString();
 
-    $this->actingAs($user)
+    actingAs($user)
         ->getJson(route('calendars.events.index', [
             $calendar,
             'startsAt' => $startsAt,
             'endsAt' => $endsAt,
         ]))
         ->assertOk()
-        ->assertJsonCount(3, 'data');
+        ->assertJsonCount(3, 'data')
+        ->assertJsonStructure([
+            'data' => [
+                '*' => [
+                    'id',
+                    'calendar_id',
+                    'user_id',
+                    'creator',
+                    'invitees',
+                    'title',
+                    'description',
+                    'type',
+                    'starts_at',
+                    'ends_at',
+                    'is_full_day',
+                    'location',
+                    'link',
+                    'reminder_time_in_minutes',
+                    'approval_status',
+                ],
+            ],
+        ]);
 });
 
 it('should create an event for a calendar', function () {
@@ -88,7 +109,7 @@ it('should create an event for a calendar', function () {
     });
 });
 
-it('can view an event', function () {
+it('should show an event', function () {
     $partner = createPartner();
     $anotherPartner = createPartner();
     $invitee = createPartner();
@@ -193,6 +214,51 @@ it('should update an event for a calendar', function () {
         'title' => 'Test Event',
         'starts_at' => now(),
         'ends_at' => now()->addHour(),
+    ]);
+});
+
+it('should update an event for a calendar as a partner', function () {
+    Carbon::setTestNow();
+
+    $partner = createPartner();
+    $admin = createAdmin();
+    $calendar = Calendar::factory(['type' => CalendarType::EVENT])
+        ->create();
+
+    $event = CalendarEvent::factory()->for($partner, 'creator')
+        ->for($calendar)
+        ->create();
+
+    $adminEvent = CalendarEvent::factory()->for($admin, 'creator')
+        ->for($calendar)
+        ->create();
+
+    $data = [
+        'title' => '::new title::',
+        'type' => CalendarEventType::WEBINAR->value,
+        'is_full_day' => false,
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
+    ];
+
+    // Allow partner to update their own event
+    actingAs($partner)
+        ->putJson(route('calendars.events.update', [
+            $calendar,
+            $event
+        ]), $data)
+        ->assertOk();
+
+    // Prevent partner from updating other events
+    actingAs($partner)
+        ->putJson(route('calendars.events.update', [
+            $calendar,
+            $adminEvent
+        ]), $data)
+        ->assertForbidden();
+
+    assertDatabaseHas('calendar_events', [
+        'title' => $data['title'],
     ]);
 });
 

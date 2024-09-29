@@ -153,6 +153,7 @@
             allDay: event.is_full_day,
             interactive: true,
             extendedProps: event,
+            classNames: event.approval_status === 'approved' ? '' : 'bg-gradient-to-r from-gray-700 to-gray-900',
         });
     };
 </script>
@@ -170,6 +171,7 @@
             <template v-slot:eventContent="arg">
                 <EventPopover
                     as="div"
+                    :is-full-height="true"
                     :calendar="calendar"
                     :event="arg.event.extendedProps"
                     @edit="onEditEvent"
@@ -177,9 +179,17 @@
                     @approve="onApproveEvent">
                     <button class="fc-event-main-frame group flex h-full w-full items-baseline rounded text-left">
                         <span class="fc-daygrid-event-dot border-red-400" v-if="viewType !== 'weekly'"></span>
-                        <span class="fc-event-time">{{ arg.timeText }}</span>
+                        <span
+                            class="fc-event-time"
+                            :class="{ 'text-white': arg.event.extendedProps.approval_status !== 'approved' }">
+                            {{ arg.timeText }}
+                        </span>
                         <div class="fc-event-title-container overflow-hidden">
-                            <div class="fc-event-title fc-sticky">{{ arg.event.title }}</div>
+                            <div
+                                class="fc-event-title fc-sticky"
+                                :class="{ 'text-white': arg.event.extendedProps.approval_status !== 'approved' }">
+                                {{ arg.event.title }}
+                            </div>
                         </div>
                     </button>
                 </EventPopover>

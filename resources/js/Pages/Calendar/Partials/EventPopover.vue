@@ -4,13 +4,15 @@
     import { NPopover, useDialog, useMessage, NButton } from 'naive-ui';
     import { computed, ref } from 'vue';
     import useDateFormat from '../../../Composables/useDateFormat';
-    import { Calendar } from '../../../types/calendar';
-    import { CalendarEvent } from '../../../types/calendar-event';
+    import { Calendar } from '@models/calendar';
+    import { CalendarEvent } from '@models/calendar-event';
+    import Avatar from '@components/Avatar.vue';
 
     const props = defineProps<{
         calendar: Calendar;
         event: CalendarEvent;
         as?: string;
+        isFullHeight?: boolean;
     }>();
     const emit = defineEmits(['edit', 'delete', 'approve']);
 
@@ -81,7 +83,7 @@
         :show="showPopover === event.id"
         @clickoutside="showPopover = null">
         <template #trigger>
-            <component :is="as" class="w-full px-1" @click="openPopover(event.id)">
+            <component :is="as" class="w-full px-1" :class="{ 'h-full': isFullHeight }" @click="openPopover(event.id)">
                 <slot />
             </component>
         </template>
@@ -99,37 +101,67 @@
             </div>
         </template>
         <div class="flex flex-col p-2">
-            <n-button
-                class="mb-2"
-                type="primary"
-                size="small"
-                @click="approveEvent(event)"
-                v-if="isAdmin && event.approval_status === 'pending'">
-                Approve Event
-            </n-button>
-            <h2 class="text-lg font-bold text-gray-800">{{ event.title }}</h2>
-            <div v-if="!event.is_full_day">
-                <span
-                    class="font-semibold text-gray-600"
-                    v-if="useDateFormat(event.starts_at, 'YYYY-MM-DD') === useDateFormat(event.ends_at, 'YYYY-MM-DD')"
-                    >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} -
-                    {{ useDateFormat(event.starts_at, 'HH:mm') }} to {{ useDateFormat(event.ends_at, 'HH:mm') }}</span
-                >
-                <span class="font-semibold text-gray-600" v-else
-                    >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD, HH:mm') }} to
-                    {{ useDateFormat(event.ends_at, 'dddd, MMMM DD, HH:mm') }}</span
-                >
+            <div class="mb-4" v-if="isAdmin && event.approval_status === 'pending'">
+                <n-button type="primary" size="small" @click="approveEvent(event)"> Approve Event </n-button>
             </div>
-            <div v-else>
-                <span
-                    class="font-semibold text-gray-600"
-                    v-if="useDateFormat(event.starts_at, 'YYYY-MM-DD') === useDateFormat(event.ends_at, 'YYYY-MM-DD')"
-                    >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} - All Day</span
-                >
-                <span class="font-semibold text-gray-600" v-else
-                    >{{ useDateFormat(event.starts_at, 'MMMM DD') }} -
-                    {{ useDateFormat(event.ends_at, 'MMMM DD') }}</span
-                >
+            <div class="flex items-center mb-2">
+                <div class="flex w-6 mr-2 justify-center">
+                    <span class="size-5 bg-red-500"></span>
+                </div>
+                <h2 class="text-lg font-bold text-gray-800">
+                    {{ event.title }}
+                    <small class="text-gray-500 font-medium" v-if="event.approval_status !== 'approved'">
+                        - (Waiting for approval)</small
+                    >
+                </h2>
+            </div>
+            <div class="flex items-center">
+                <fa-icon :icon="['far', 'clock']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
+                <div v-if="!event.is_full_day">
+                    <span
+                        class="font-semibold text-gray-600"
+                        v-if="
+                            useDateFormat(event.starts_at, 'YYYY-MM-DD') === useDateFormat(event.ends_at, 'YYYY-MM-DD')
+                        "
+                        >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} -
+                        {{ useDateFormat(event.starts_at, 'HH:mm') }} to
+                        {{ useDateFormat(event.ends_at, 'HH:mm') }}</span
+                    >
+                    <span class="font-semibold text-gray-600" v-else
+                        >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD, HH:mm') }} to
+                        <br v-if="useDateFormat(event.starts_at, 'HH:mm') !== useDateFormat(event.ends_at, 'HH:mm')" />
+                        {{ useDateFormat(event.ends_at, 'dddd, MMMM DD, HH:mm') }}</span
+                    >
+                </div>
+                <div v-else>
+                    <span
+                        class="font-semibold text-gray-600"
+                        v-if="
+                            useDateFormat(event.starts_at, 'YYYY-MM-DD') === useDateFormat(event.ends_at, 'YYYY-MM-DD')
+                        "
+                        >{{ useDateFormat(event.starts_at, 'dddd, MMMM DD') }} - All Day</span
+                    >
+                    <span class="font-semibold text-gray-600" v-else
+                        >{{ useDateFormat(event.starts_at, 'MMMM DD') }} -
+                        <br
+                            v-if="
+                                useDateFormat(event.starts_at, 'YYYY-MM-DD') !==
+                                useDateFormat(event.ends_at, 'YYYY-MM-DD')
+                            " />
+                        {{ useDateFormat(event.ends_at, 'MMMM DD') }}</span
+                    >
+                </div>
+            </div>
+            <div class="mt-4 flex items-center border-t border-gray-300 pt-3" v-if="event.creator">
+                <Avatar :user="event.creator" :size="28" />
+                <p class="text-sm text-gray-600 ml-2 font-semibold">
+                    {{
+                        event.creator.name === $page.props.auth.user.data.name
+                            ? 'You have'
+                            : event.creator.name + ' has'
+                    }}
+                    created this event.
+                </p>
             </div>
             <div class="mt-4 flex items-start border-t border-gray-300 pt-3" v-if="event.description">
                 <fa-icon :icon="['far', 'subtitles']" class="mr-2 mt-1 w-6 shrink-0 text-gray-600" />
