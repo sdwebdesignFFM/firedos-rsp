@@ -34,7 +34,7 @@ class CalendarController extends Controller
 
         $upcomingEvents = CalendarEventResource::collection(
             $calendar->events()
-                ->with('invitees')
+                ->with(['invitees', 'creator'])
                 ->whereDate('starts_at', '>', now())
                 ->orderBy('starts_at')
                 ->take(5)

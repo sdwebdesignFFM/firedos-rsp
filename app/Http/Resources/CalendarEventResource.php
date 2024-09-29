@@ -18,6 +18,7 @@ class CalendarEventResource extends JsonResource
             'id' => $this->id,
             'calendar_id' => $this->calendar_id,
             'user_id' => $this->user_id,
+            'creator' => $this->whenLoaded('creator', fn() => new EventCreatorResource($this->creator)),
             'invitees' => $this->whenLoaded('invitees', fn() => InviteeResource::collection($this->invitees), []),
             'title' => $this->title,
             'description' => $this->description,

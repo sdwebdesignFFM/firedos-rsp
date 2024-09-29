@@ -54,7 +54,7 @@ class CalendarEventPolicy
      */
     public function update(User $user, CalendarEvent $calendarEvent): Response
     {
-        if ($calendarEvent->user_id === $user->id && $user->hasPermissionTo('update events')) {
+        if ($calendarEvent->user_id === $user->id && $user->hasPermissionTo('edit events')) {
             return Response::allow();
         }
 

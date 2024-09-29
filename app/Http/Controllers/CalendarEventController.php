@@ -26,11 +26,12 @@ class CalendarEventController extends Controller
         ]);
 
         $events = $calendar->events()
+            ->with(['invitees', 'creator'])
             ->whereDate('starts_at', '>=', $request->startsAt)
             ->whereDate('ends_at', '<=', $request->endsAt)
             ->get();
 
-        return CalendarEventResource::collection($events->load('invitees'));
+        return CalendarEventResource::collection($events);
     }
 
     public function store(EventRequest $request, Calendar $calendar)
@@ -85,7 +86,7 @@ class CalendarEventController extends Controller
             return $event;
         });
 
-        return CalendarEventResource::make($event->load('invitees'));
+        return CalendarEventResource::make($event->load(['invitees', 'creator']));
     }
 
     public function show(Calendar $calendar, CalendarEvent $event)
@@ -94,7 +95,7 @@ class CalendarEventController extends Controller
 
         return inertia('Calendar/Event/Show', [
             'calendar' => $calendar,
-            'event' => $event,
+            'event' => $event->load(['invitees', 'creator']),
         ]);
     }
 
@@ -123,7 +124,7 @@ class CalendarEventController extends Controller
 
         HandleEventParticipants::run($event, $request);
 
-        return CalendarEventResource::make($event->load('invitees'));
+        return CalendarEventResource::make($event->load(['invitees', 'creator']));
     }
 
     public function destroy(Calendar $calendar, CalendarEvent $event)
