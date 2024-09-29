@@ -235,6 +235,6 @@
         ref="eventSlideOver"
         :calendar="calendar"
         :currentDate="new Date().toDateString()"
-        @createdd="refreshPage"
+        @created="refreshPage"
         @updated="refreshPage" />
 </template>
