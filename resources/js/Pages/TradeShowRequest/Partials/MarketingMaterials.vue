@@ -297,9 +297,10 @@
                         <InputError :message="(marketingMaterialForm.errors as any)['banners.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Count" />
+                        <InputLabel value="Count (max. 2)" />
                         <n-input-number
                             :min="0"
+                            :max="2"
                             :disabled="!marketingMaterialForm.banners[index].type"
                             v-model:value="marketingMaterialForm.banners[index].quantity" />
                         <InputError
@@ -345,7 +346,7 @@
                         <InputError :message="(marketingMaterialForm.errors as any)['rollups.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Count" />
+                        <InputLabel value="Count (max. 1)" />
                         <n-input-number
                             :min="1"
                             :max="1"
@@ -581,23 +582,6 @@
                     </n-button>
                 </div>
             </form>
-        </section>
-
-        <!-- Table Clothes -->
-        <section class="grid grid-cols-12 gap-x-4 gap-y-8">
-            <aside class="col-span-4 shrink-0">
-                <h3 class="text-base font-bold">Table Clothes</h3>
-                <p class="mt-2 text-sm text-gray-500"></p>
-            </aside>
-            <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
-                <div class="flex flex-col">
-                    <InputLabel value="Do you need Table Clothes?" />
-                    <n-select
-                        :options="tableClothesOptions"
-                        v-model:value="marketingMaterialForm.table_cloth_quantity" />
-                    <InputError :message="marketingMaterialForm.errors.table_cloth_quantity" />
-                </div>
-            </div>
         </section>
 
         <!-- Further equipment -->

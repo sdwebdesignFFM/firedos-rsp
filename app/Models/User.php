@@ -49,6 +49,7 @@ class User extends Authenticatable implements HasMedia
         'timezone',
         'password_changed_at',
         'last_login_at',
+        'gdpr_accepted_at',
     ];
 
     /**

@@ -83,14 +83,6 @@ A new trade show request has been created. <br>Here are the details:<br>
 @endforelse
 <br>
 
-**Table Clothes Quantity:**
-@if($tradeShowRequest->table_cloth_quantity > 0)
-- **Table Clothes Needed:** {{ $tradeShowRequest->table_cloth_quantity  }}<br>
-@else
-- No Table Clothes Needed
-@endif
-<br>
-
 **Additional Equipment:**
 @if($tradeShowRequest->additional_equipment)
 - {{ $tradeShowRequest->additional_equipment }}<br>

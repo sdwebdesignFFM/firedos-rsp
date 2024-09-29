@@ -33,6 +33,7 @@ use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ForumThreadSolutionController;
+use App\Http\Controllers\GdprController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\OrderController;
@@ -57,6 +58,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     // Route::get('/dashboard', function () {
     //     return to_route('boards.show', ['board' => 1]);
     // })->name('dashboard');
+
+    // GDPR Acceptance
+    Route::get('/gdpr', [GdprController::class, 'index'])->name('gdpr.index');
+    Route::post('/gdpr', [GdprController::class, 'store'])->name('gdpr.store');
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');

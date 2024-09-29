@@ -70,7 +70,7 @@
                     <ul>
                         <li v-for="banner in marketingMaterialForm.banners" :key="banner.type">
                             <span
-                                ><strong>x{{ banner.quantity }}</strong> {{ banner.type }}</span
+                                ><strong>{{ banner.quantity }}x</strong> {{ banner.type }}</span
                             >
                         </li>
                     </ul>
@@ -80,7 +80,7 @@
                     <ul>
                         <li v-for="rollup in marketingMaterialForm.rollups" :key="rollup.type">
                             <span
-                                ><strong>x{{ rollup.quantity }}</strong> {{ rollup.type }}</span
+                                ><strong>{{ rollup.quantity }}x</strong> {{ rollup.type }}</span
                             >
                         </li>
                     </ul>
@@ -90,7 +90,7 @@
                     <ul>
                         <li v-for="brochure in marketingMaterialForm.brochures" :key="brochure.type">
                             <span
-                                ><strong>x{{ brochure.quantity }}</strong> {{ brochure.type }}</span
+                                ><strong>{{ brochure.quantity }}x</strong> {{ brochure.type }}</span
                             >
                         </li>
                     </ul>
@@ -104,7 +104,7 @@
                     <ul>
                         <li v-for="flyer in marketingMaterialForm.flyers" :key="flyer.type">
                             <span
-                                ><strong>x{{ flyer.quantity }}</strong> {{ flyer.type }}</span
+                                ><strong>{{ flyer.quantity }}x</strong> {{ flyer.type }}</span
                             >
                         </li>
                     </ul>
@@ -114,7 +114,7 @@
                     <ul>
                         <li v-for="giveaway in marketingMaterialForm.giveaways" :key="giveaway.type">
                             <span
-                                ><strong>x{{ giveaway.quantity }}</strong> {{ giveaway.type }}</span
+                                ><strong>{{ giveaway.quantity }}x</strong> {{ giveaway.type }}</span
                             >
                         </li>
                     </ul>
@@ -126,15 +126,11 @@
                             v-for="documentation_stand in marketingMaterialForm.documentation_stands"
                             :key="documentation_stand.type">
                             <span
-                                ><strong>x{{ documentation_stand.quantity }}</strong>
+                                ><strong>{{ documentation_stand.quantity }}x</strong>
                                 {{ documentation_stand.type }}</span
                             >
                         </li>
                     </ul>
-                </li>
-                <li class="grid grid-cols-2">
-                    <span class="font-semibold col-span-1">Table Cloth Quantity:</span>
-                    <span>{{ marketingMaterialForm.table_cloth_quantity }}</span>
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Additional Equipment:</span>

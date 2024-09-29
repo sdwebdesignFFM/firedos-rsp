@@ -29,10 +29,8 @@ class TradeShowRequest extends Model
         'giveaways',
         'documentation_stands',
         'brochure_stand_needed',
-        'table_cloth_quantity',
         'additional_equipment',
         'exhibitor_pass_names',
-        'table_cloth_quantity',
         'parking_tickets_quantity'
     ];
 

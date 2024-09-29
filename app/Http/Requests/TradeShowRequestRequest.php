@@ -54,7 +54,6 @@ class TradeShowRequestRequest extends FormRequest
             'documentation_stands.*.type' => 'nullable|string',
             'documentation_stands.*.quantity' => 'integer|min:1',
             'brochure_stand_needed' => 'nullable|boolean',
-            'table_cloth_quantity' => 'required|string',
             'additional_equipment' => 'nullable|string',
             'exhibitor_pass_names' => 'nullable|array',
             'exhibitor_pass_names.*' => 'required|string',

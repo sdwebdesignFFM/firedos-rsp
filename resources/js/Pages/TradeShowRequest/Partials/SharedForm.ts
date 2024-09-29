@@ -37,7 +37,6 @@ const marketingMaterialForm = useForm<
         | 'exhibitor_pass_names'
         | 'parking_tickets_quantity'
         | 'additional_equipment'
-        | 'table_cloth_quantity'
         | 'brochure_stand_needed'
     >
 >('post', route('trade-show-request.store'), {
@@ -49,7 +48,6 @@ const marketingMaterialForm = useForm<
     documentation_stands: [],
     // Other
     brochure_stand_needed: false,
-    table_cloth_quantity: 'No',
     additional_equipment: '',
     exhibitor_pass_names: [],
     parking_tickets_quantity: 0,
