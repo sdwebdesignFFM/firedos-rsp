@@ -2,30 +2,31 @@
 
 namespace App\Models\ERP;
 
+use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class ERPCustomer extends ERPModel
+class ERPCustomer extends Model
 {
     use HasFactory;
 
-    protected $table = 'paulyitcust011';
-
-    protected $primaryKey = 'CUSTOMER';
+    protected $table = 'erp_customers';
 
     protected $fillable = [
-        'CUSTOMER',
-        'NAME1',
-        'NAME2',
-        'ZIPSTREET',
-        'CITY',
-        'COUNTRY',
-        'ADDRESSLINE1',
-        'TELNUM',
-        'TLXNUM',
-        'PRICELIST'
+        'customer_id',
+        'name',
+        'additional_info',
+        'zip_code',
+        'city',
+        'street',
+        'phone',
+        'email',
+        'price_list_type',
     ];
 
-    protected $casts = [
-        'CUSTOMER' => 'string',
-    ];
+    public function organization(): HasOne
+    {
+        return $this->hasOne(Organization::class, 'erp_id', 'customer_id');
+    }
 }

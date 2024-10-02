@@ -21,7 +21,7 @@ class ERPScheduledOrderResource extends JsonResource
             'document_type' => $this->document_type,
             'valid_from' => $this->valid_from->format('Y-m-d'),
             'customer_id' => $this->customer_id,
-            'erpCustomer' => $this->whenLoaded('erpCustomer'),
+            'customer' => $this->whenLoaded('customer', fn() => new ERPCustomerResource($this->customer)),
             'items' => $this->whenLoaded('items', fn() => ERPScheduledOrderItemResource::collection($this->items), []),
             'total_amount' => Number::currency($this->total_amount, 'EUR'),
             'country' => $this->country,

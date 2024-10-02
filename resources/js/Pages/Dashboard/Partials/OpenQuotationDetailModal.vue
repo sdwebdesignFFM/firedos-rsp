@@ -88,11 +88,11 @@
                         </div>
                     </div>
                 </dl>
-                <div class="mt-6 border-t border-gray-900/5 py-6">
+                <!-- <div class="mt-6 border-t border-gray-900/5 py-6">
                     <a href="#" class="text-sm font-semibold leading-6 text-gray-900"
                         >Download receipt <span aria-hidden="true">&rarr;</span></a
                     >
-                </div>
+                </div> -->
             </div>
         </div>
         <template #action>

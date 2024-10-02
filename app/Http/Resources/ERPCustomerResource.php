@@ -15,14 +15,17 @@ class ERPCustomerResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->CUSTOMER,
-            'company_name' => $this->NAME1,
-            'additional_information' => $this->NAME2,
-            'zip_code' => $this->ZIPTSTREET,
-            'city' => $this->CITY,
-            'country' => $this->COUNTRY,
-            'currency' => $this->CURRENCY,
-            'is_active' => $this->is_active,
+            'id' => $this->id,
+            'customer_id' => $this->customer_id,
+            'organization' => $this->whenLoaded('organization', fn() => $this->organization),
+            'name' => $this->name,
+            'additional_info' => $this->additional_info,
+            'zip_code' => $this->zip_code,
+            'city' => $this->city,
+            'street' => $this->street,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'price_list_type' => $this->price_list_type,
         ];
     }
 }

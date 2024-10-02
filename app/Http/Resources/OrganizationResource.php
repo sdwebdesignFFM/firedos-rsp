@@ -17,6 +17,7 @@ class OrganizationResource extends JsonResource
         return [
             'id' => $this->id,
             'erp_id' => $this->erp_id,
+            'customer' => $this->whenLoaded('erpCustomer', fn() => ERPCustomerResource::make($this->erpCustomer)),
             'name' => $this->name,
             'additional_information' => $this->additional_information,
             'logo' => $this->logo,

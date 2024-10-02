@@ -50,6 +50,11 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
+use League\OAuth2\Client\Provider\GenericProvider;
+use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
+use Microsoft\Graph\GraphServiceClient;
+use Microsoft\Kiota\Abstractions\ApiException;
+use Microsoft\Kiota\Authentication\Oauth\ClientCredentialContext;
 
 Route::middleware(['auth', 'password.check'])->group(function () {
     Route::redirect('/', '/dashboard');
@@ -291,6 +296,27 @@ Route::middleware(['auth', 'password.check'])->group(function () {
         ->middleware(HandlePrecognitiveRequests::class)
         ->name('trade-show-request.store');
 });
+
+// Route::get('/azure', function () {
+//     try {
+//         $tokenRequestContext = new ClientCredentialContext(
+//             config('azure.tenant_id'),
+//             config('azure.client_id'),
+//             config('azure.client_secret')
+//         );
+
+//         $graphServiceClient = new GraphServiceClient($tokenRequestContext);
+//         $user = $graphServiceClient->users()
+//             ->byUserId('2bc9056b-8329-4a86-9c9a-3761542e597c')
+//             ->get()
+//             ->wait();
+
+//         echo "Hello, I am {$user->getGivenName()}";
+//     } catch (ApiException $e) {
+//         dd($e);
+//         throw $e;
+//     }
+// });
 
 // Signed Routes
 Route::middleware(['signed'])->group(function () {

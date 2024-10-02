@@ -15,7 +15,7 @@
     const customerOptions = ref<Array<SelectOption | SelectGroupOption>>([]);
 
     const form = useForm({
-        customerId: '',
+        id: '',
     });
 
     onMounted(() => {
@@ -75,9 +75,9 @@
     function transformCustomerOptions(customers: ErpCustomer[]) {
         const customerOptions = customers.map((customer: ErpCustomer) => {
             return {
-                label: customer.company_name,
+                label: customer.name,
                 value: customer.id,
-                disabled: customer.is_active,
+                disabled: !!customer.organization,
             };
         });
 
@@ -108,9 +108,9 @@
                 <n-select
                     filterable
                     :options="customerOptions"
-                    v-model:value="form.customerId"
+                    v-model:value="form.id"
                     placeholder="Select a customer from the ERP system" />
-                <InputError class="mt-1" :message="form.errors.customerId" />
+                <InputError class="mt-1" :message="form.errors.id" />
             </div>
         </form>
 

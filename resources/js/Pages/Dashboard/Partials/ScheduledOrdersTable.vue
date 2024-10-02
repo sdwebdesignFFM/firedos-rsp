@@ -56,7 +56,7 @@
                                 ({{ order.document_type }})
                             </p>
                         </div>
-                        <div class="flex items-center gap-x-2">{{ 'Lorem' }}</div>
+                        <div class="flex items-center gap-x-2">{{ order.customer?.name }}</div>
                     </div>
                 </div>
                 <div class="whitespace-nowrap col-span-2">

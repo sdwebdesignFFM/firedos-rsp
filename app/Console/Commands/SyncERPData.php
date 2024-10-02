@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\ERP\ERPCustomer;
 use App\Models\ERP\ERPReadyShipmentItem;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPScheduledOrderItem;
@@ -32,6 +33,7 @@ class SyncERPData extends Command
     public function handle()
     {
         try {
+            $this->syncERPCustomers();
             $this->syncERPScheduledOrders();
             $this->syncERPScheduledOrdersItems();
             $this->syncERPReadyShipmentItems();
@@ -41,6 +43,30 @@ class SyncERPData extends Command
         }
 
         $this->info('Syncing complete!');
+    }
+
+    private function syncERPCustomers(): void
+    {
+        $this->info('Syncing ERPCustomers...');
+
+        DB::connection('erp')->table('paulyitcust011')
+            ->orderBy('CUSTOMER', 'desc')
+            ->chunk(200, function ($chunk) {
+                foreach ($chunk as $item) {
+                    ERPCustomer::updateOrCreate([
+                        'customer_id' => $item->CUSTOMER,
+                    ], [
+                        'name' => $item->NAME1,
+                        'additional_info' => $item->NAME2,
+                        'zip_code' => $item->ZIPSTREET,
+                        'city' => $item->CITY,
+                        'street' => $item->ADDRESSLINE1,
+                        'phone' => $item->TELNUM,
+                        'email' => $item->TLXNUM,
+                        'price_list_type' => $item->PRICELIST,
+                    ]);
+                }
+            });
     }
 
     private function syncERPScheduledOrders(): void
@@ -67,7 +93,7 @@ class SyncERPData extends Command
                         'sales_department' => $item->SALDEPT,
                         'department_name' => $item->DEPTNAME,
                         'contact_number' => $item->CONTACTNUM,
-                        'email' => $item->email,
+                        'email' => $item->EMAIL,
                     ]);
                 }
             });

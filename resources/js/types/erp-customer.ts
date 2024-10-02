@@ -1,6 +1,10 @@
+import { Organization } from '@models/organization';
+
 export interface ErpCustomer {
     id: string;
-    company_name: string;
+    customer_id: string;
+    organization?: Organization;
+    name: string;
     additional_information: string;
     zip_code: string;
     city: string;
