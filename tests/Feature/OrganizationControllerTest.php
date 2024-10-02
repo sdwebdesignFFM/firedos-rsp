@@ -25,14 +25,14 @@ it('should list organizations', function () {
 });
 
 it('should store an organization', function () {
-    $customerFromERP = ERPCustomer::factory()->create();
+    $erpCustomer = ERPCustomer::factory()->create();
 
     $admin = createAdmin();
     $staff = createStaff();
     $partner = createPartner();
 
     $data = [
-        'customerId' => $customerFromERP->CUSTOMER,
+        'id' => $erpCustomer->id,
     ];
 
     $this->actingAs($partner)
@@ -48,18 +48,18 @@ it('should store an organization', function () {
         ->assertRedirect();
 
     $this->assertDatabaseHas('organizations', [
-        'name' => $customerFromERP->NAME1,
-        'erp_id' => $customerFromERP->CUSTOMER,
+        'name' => $erpCustomer->name,
+        'erp_id' => $erpCustomer->customer_id,
     ]);
 });
 
 it('should store an organization with an address', function () {
-    $customerFromERP = ERPCustomer::factory()->create();
+    $erpCustomer = ERPCustomer::factory()->create();
 
     $admin = createAdmin();
 
     $data = [
-        'customerId' => $customerFromERP->CUSTOMER,
+        'id' => $erpCustomer->id,
     ];
 
     $this->actingAs($admin)
@@ -67,17 +67,17 @@ it('should store an organization with an address', function () {
         ->assertRedirect();
 
     $this->assertDatabaseHas('organizations', [
-        'name' => $customerFromERP->NAME1,
-        'erp_id' => $customerFromERP->CUSTOMER,
+        'name' => $erpCustomer->name,
+        'erp_id' => $erpCustomer->customer_id,
     ]);
 
     $this->assertDatabaseCount('addresses', 1);
     $this->assertDatabaseHas('addresses', [
-        'street' => $customerFromERP->ADDRESSLINE1,
-        'zip_code' => $customerFromERP->ZIPSTREET,
-        'city' => $customerFromERP->CITY,
-        'phone' => $customerFromERP->TELNUM,
-        'email' => $customerFromERP->TLXNUM,
+        'street' => $erpCustomer->street,
+        'zip_code' => $erpCustomer->zip_code,
+        'city' => $erpCustomer->city,
+        'phone' => $erpCustomer->phone,
+        'email' => $erpCustomer->email,
     ]);
 });
 

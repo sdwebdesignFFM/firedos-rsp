@@ -33,7 +33,7 @@ class OrganizationController extends Controller
     {
         $this->authorize('create', Organization::class);
 
-        CreateOrganization::run($request->safe()->customerId);
+        CreateOrganization::run($request->safe()->id);
 
         return back();
     }

@@ -12,11 +12,9 @@ class CreateOrganization
 {
     use AsAction;
 
-    public function handle(string $erpId): Organization
+    public function handle(string $erpCustomerId): Organization
     {
-        $customerFromERP = ERPCustomer::query()
-            ->where('CUSTOMER', $erpId)
-            ->firstOrFail();
+        $customerFromERP = ERPCustomer::findOrFail($erpCustomerId);
 
         if (!$this->hasAddress($customerFromERP)) {
             throw new \InvalidArgumentException('A request to create an organization must include an address.');
@@ -24,17 +22,17 @@ class CreateOrganization
 
         $organization = DB::transaction(function () use ($customerFromERP) {
             $organization = Organization::create([
-                'erp_id' => $customerFromERP->CUSTOMER,
-                'name' => $customerFromERP->NAME1,
-                'additional_information' => $customerFromERP->NAME2,
+                'erp_id' => $customerFromERP->customer_id,
+                'name' => $customerFromERP->name,
+                'additional_information' => $customerFromERP->additional_info,
             ]);
 
             $organization->addresses()->create([
-                'street' => $customerFromERP->ADDRESSLINE1,
-                'zip_code' => $customerFromERP->ZIPSTREET,
-                'city' => $customerFromERP->CITY,
-                'phone' => $customerFromERP->TELNUM,
-                'email' => $customerFromERP->TLXNUM,
+                'street' => $customerFromERP->street,
+                'zip_code' => $customerFromERP->zip_code,
+                'city' => $customerFromERP->city,
+                'phone' => $customerFromERP->phone,
+                'email' => $customerFromERP->email,
                 'type' => AddressType::BILLING,
             ]);
 
@@ -47,6 +45,6 @@ class CreateOrganization
 
     private function hasAddress(ERPCustomer $customerFromERP): bool
     {
-        return $customerFromERP->ADDRESSLINE1 !== null && $customerFromERP->ZIPSTREET !== null && $customerFromERP->CITY !== null;
+        return $customerFromERP->street !== null && $customerFromERP->zip_code !== null && $customerFromERP->city !== null;
     }
 }

@@ -36,7 +36,7 @@ class DashboardController extends Controller
                     ->when($erpId, function ($query) use ($erpId) {
                         return $query->where('customer_id', $erpId);
                     })
-                    ->with(['items'])
+                    ->with(['items', 'erpCustomer'])
                     ->latest('document_number')
                     ->paginate(
                         perPage: 5,

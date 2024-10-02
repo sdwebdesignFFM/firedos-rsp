@@ -17,14 +17,15 @@ class ERPCustomerFactory extends Factory
     public function definition()
     {
         return [
-            'CUSTOMER' => fake()->unique()->numberBetween(100000, 999999),
-            'NAME1' => fake()->company(),
-            'NAME2' => fake()->companySuffix(),
-            'ADDRESSLINE1' => fake()->streetAddress(),
-            'ZIPSTREET' => fake()->postcode(),
-            'CITY' => fake()->city(),
-            'TELNUM' => fake()->phoneNumber(),
-            'TLXNUM' => fake()->email(),
+            'customer_id' => strval(fake()->unique()->numberBetween(100000, 999999)),
+            'name' => fake()->company(),
+            'additional_info' => fake()->companySuffix(),
+            'zip_code' => fake()->postcode(),
+            'city' => fake()->city(),
+            'street' => fake()->streetAddress(),
+            'phone' => fake()->phoneNumber(),
+            'email' => fake()->email(),
+            'price_list_type' => fake()->randomElement(['A', 'B', 'C']),
         ];
     }
 }

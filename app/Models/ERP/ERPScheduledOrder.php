@@ -4,6 +4,7 @@ namespace App\Models\ERP;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ERPScheduledOrder extends Model
 {
@@ -35,10 +36,9 @@ class ERPScheduledOrder extends Model
         return $this->hasMany(ERPReadyShipmentItem::class, 'document_number', 'document_number');
     }
 
-    public function erpCustomer()
+    public function erpCustomer(): BelongsTo
     {
-        return $this->setConnection('erp')
-            ->belongsTo(ERPCustomer::class, 'customer_id', 'customer_id');
+        return $this->belongsTo(ERPCustomer::class, 'customer_id', 'customer_id');
     }
 
     public function items()

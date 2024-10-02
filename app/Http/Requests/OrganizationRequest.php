@@ -22,7 +22,7 @@ class OrganizationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customerId' => 'required|integer|exists:erp.paulyitcust011,CUSTOMER',
+            'id' => 'required|integer|exists:erp_customers,id',
         ];
     }
 }

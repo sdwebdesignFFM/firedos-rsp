@@ -4,6 +4,7 @@ import { ERPScheduledOrderItem } from '@models/erp-scheduled-order-item';
 export interface ERPScheduledOrder {
     id: number;
     customer_id: string;
+    customer?: ErpCustomer;
     document_number: string;
     document_type: string;
     valid_from: string;
