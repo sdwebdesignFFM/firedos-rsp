@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import { ref } from 'vue';
     import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
     import { router } from '@inertiajs/vue3';
     import { NDropdown, useDialog } from 'naive-ui';
@@ -23,7 +24,7 @@
         };
     };
 
-    const options = [
+    const options = ref([
         {
             label: 'Download',
             key: 'download',
@@ -57,11 +58,21 @@
             key: 'delete',
             icon: renderIcon(['far', 'fa-trash-alt']),
         },
-    ];
+    ]);
 
     onMounted(() => {
         if (props.asFolder) {
-            options.splice(0, 2);
+            options.value = options.value.filter((option) => option.key !== 'download');
+        }
+
+        if (props.item.onedrive_id) {
+            options.value = options.value.filter(
+                (option) =>
+                    option.key !== 'move' &&
+                    option.key !== 'rename' &&
+                    option.key !== 'delete' &&
+                    option.type !== 'divider'
+            );
         }
     });
 

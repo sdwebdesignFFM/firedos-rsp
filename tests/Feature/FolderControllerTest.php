@@ -302,3 +302,37 @@ it('should not delete inherited shares when a folder is created', function () {
     expect($folder->fresh()->shares)->toHaveCount(1);
     expect($folder->children()->first()->shares)->toHaveCount(1);
 });
+
+it('cannot be updated if it is a onedrive folder', function () {
+    $user = User::factory()->create();
+    $folder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+        'onedrive_id' => '123',
+    ]);
+
+    $data = [
+        'name' => 'New Folder Name',
+    ];
+
+    $this->actingAs($user)
+        ->put(route('folders.update', $folder->id), $data)
+        ->assertForbidden();
+
+    expect($folder->fresh()->name)->not()->toBe($data['name']);
+});
+
+it('cannot be deleted if it is a onedrive folder', function () {
+    $user = User::factory()->create();
+    $folder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+        'onedrive_id' => '123',
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('folders.destroy', $folder->id))
+        ->assertForbidden();
+
+    $this->assertModelExists($folder);
+});

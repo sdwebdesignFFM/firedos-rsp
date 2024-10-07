@@ -20,6 +20,7 @@ class File extends Model
 
     protected $fillable = [
         'folder_id',
+        'onedrive_id',
         'owner_id',
         'name',
         'path',
@@ -81,6 +82,11 @@ class File extends Model
                 $expirationDuration
             )
         );
+    }
+
+    public function isOneDriveFile(): bool
+    {
+        return !is_null($this->onedrive_id);
     }
 
     public function getUrl()

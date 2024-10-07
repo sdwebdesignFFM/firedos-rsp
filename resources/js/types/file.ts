@@ -5,6 +5,7 @@ export interface File {
     id: number;
     folder_id: number;
     owner_id: number;
+    onedrive_id?: string;
     owner?: User;
     name: string;
     path: string;

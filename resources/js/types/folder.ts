@@ -6,6 +6,7 @@ import { User } from './user';
 export interface Folder {
     id: string;
     name: string;
+    onedrive_id?: string;
     breadcrumbs: Breadcrumb[];
     parent_id: string | null;
     owner_id: number;

@@ -2,8 +2,11 @@
 
 use App\Models\Group;
 use App\Models\User;
+use Database\Seeders\FolderSeeder;
 use Database\Seeders\OrganizationSeeder;
 use Illuminate\Support\Facades\Mail;
+
+use function Pest\Laravel\seed;
 
 it('should list users', function () {
     $user = User::factory()->create();
@@ -27,7 +30,7 @@ it('should list users', function () {
 });
 
 it('can create a user', function () {
-    $this->seed(OrganizationSeeder::class);
+    seed([OrganizationSeeder::class, FolderSeeder::class]);
 
     Mail::fake();
     $admin = createAdmin();

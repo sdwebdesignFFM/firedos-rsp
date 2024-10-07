@@ -115,6 +115,7 @@ import {
     faUserSecret as fasFaUserSecret,
     faLink as fasLink,
     faUnlink as fasUnlink,
+    faCloud as fasFaCloud,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -225,6 +226,7 @@ const icons = [
     faPaperPlane,
     faPaperclip,
     faEye,
+    fasFaCloud,
 ];
 
 library.add(...icons);

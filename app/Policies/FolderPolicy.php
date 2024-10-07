@@ -41,7 +41,7 @@ class FolderPolicy
      */
     public function update(User $user, Folder $folder): Response
     {
-        return $user->canWriteFolder($folder)
+        return $user->canWriteFolder($folder) && !$folder->isOneDriveFolder()
             ? Response::allow()
             : Response::deny('You do not have permission to edit this folder or create a subfolder.');
     }
@@ -51,7 +51,7 @@ class FolderPolicy
      */
     public function delete(User $user, Folder $folder): Response
     {
-        return $user->canDeleteFolder($folder)
+        return $user->canDeleteFolder($folder) && !$folder->isOneDriveFolder()
             ? Response::allow()
             : Response::deny('You do not have permission to delete this folder.');
     }

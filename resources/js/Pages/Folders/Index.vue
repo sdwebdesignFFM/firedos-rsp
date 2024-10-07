@@ -183,7 +183,7 @@
                         <fa-icon :icon="['far', 'fa-th-list']" class="text-xl" />
                     </button>
                 </div>
-                <template v-if="folder.can_write_by_user">
+                <template v-if="folder.can_write_by_user && folder.onedrive_id === null">
                     <n-button @click="openFolderModal">
                         <template #icon>
                             <fa-icon icon="far fa-plus" class="text-sm" />
@@ -204,7 +204,9 @@
             class="mt-6"
             :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
             :routeTo="route('folders.files.store', folder.id)"
-            v-show="files.length === 0 && folders.length === 0 && folder.can_write_by_user">
+            v-show="
+                files.length === 0 && folders.length === 0 && folder.can_write_by_user && folder.onedrive_id === null
+            ">
             <div class="mt-4 flex flex-col items-center gap-y-4">
                 <span class="italic">or</span>
                 <n-button @click="openFolderModal()">

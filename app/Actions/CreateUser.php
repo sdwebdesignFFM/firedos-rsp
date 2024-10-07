@@ -3,6 +3,8 @@
 namespace App\Actions;
 
 use App\Mail\NewUserWelcomeMail;
+use App\Models\Enums\SharePermissionType;
+use App\Models\Folder;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
@@ -29,6 +31,7 @@ class CreateUser
 
         if ($user->hasRole(['admin', 'staff'])) {
             $this->assignOrganizationToAdminsAndStaff($user);
+            $this->assignOneDriveFolderToAdminsAndStaff($user);
         }
 
         Mail::to($user)->send(new NewUserWelcomeMail($user, $temporaryPassword));
@@ -45,5 +48,16 @@ class CreateUser
         $user->update([
             'organization_id' => $organization->id,
         ]);
+    }
+
+    private function assignOneDriveFolderToAdminsAndStaff(User $user): void
+    {
+        $oneDriveFolder = Folder::getSyncedOneDriveFolder();
+
+        $oneDriveFolder->share(
+            users: [$user],
+            groups: [],
+            permission: SharePermissionType::READ->value,
+        );
     }
 }
