@@ -18,7 +18,8 @@ class OneDriveSyncFactory extends Factory
     public function definition(): array
     {
         return [
-            'folder_id' => Folder::factory()
+            'folder_id' => Folder::factory(),
+            'path' => fake()->filePath(),
         ];
     }
 }

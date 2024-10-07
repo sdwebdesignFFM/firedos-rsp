@@ -73,6 +73,12 @@
                     option.key !== 'delete' &&
                     option.type !== 'divider'
             );
+
+            options.value.push({
+                label: 'Sync',
+                key: 'sync',
+                icon: renderIcon(['far', 'fa-rotate']),
+            });
         }
     });
 
