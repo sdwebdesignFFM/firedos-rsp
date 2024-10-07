@@ -17,8 +17,15 @@
 <template>
     <tr class="group focus-within:bg-gray-200 hover:bg-gray-200" @click="$emit('select')">
         <td class="relative px-3 py-4 text-sm font-medium text-gray-900">
-            <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" v-if="asFolder" />
-            <FileIcon :file="item as File" class="mr-2 w-6 shrink-0 text-xl text-red-500" v-else />
+            <fa-icon
+                icon="fas fa-folders"
+                class="mr-2 w-6 text-xl text-red-500"
+                v-if="asFolder && item.onedrive_id === null && item.name !== 'Synced OneDrive'" />
+            <fa-icon
+                icon="fas fa-cloud"
+                class="mr-2 w-6 text-xl text-red-500"
+                v-if="asFolder && (item.onedrive_id !== null || item.name === 'Synced OneDrive')" />
+            <FileIcon :file="item as File" class="mr-2 w-6 shrink-0 text-xl text-red-500" v-if="!asFolder" />
             <Link
                 @click="$event.stopPropagation()"
                 class="font-semibold text-gray-900 hover:underline"
@@ -39,7 +46,9 @@
             <span v-else>Shared</span>
         </td>
         <td class="relative py-3 pl-3 text-sm font-medium">
-            <span class="group-focus-within:hidden group-hover:hidden">{{ useDateFormat(item.updated_at) }}</span>
+            <span class="group-focus-within:hidden group-hover:hidden">
+                {{ useDateFormat(item.updated_at) }}
+            </span>
             <div class="hidden focus-within:flex group-hover:flex">
                 <FileAndFolderMenu
                     :item="item"

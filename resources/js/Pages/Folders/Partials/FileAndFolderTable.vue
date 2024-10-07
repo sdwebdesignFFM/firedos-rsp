@@ -168,7 +168,8 @@
                         Who can access
                     </th>
                     <th scope="col" class="w-2/12 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                        Modified
+                        <span v-if="folder?.onedrive_id === null">Modified</span>
+                        <span v-else>Synced On</span>
                     </th>
                 </tr>
             </thead>

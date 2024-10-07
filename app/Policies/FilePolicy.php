@@ -37,7 +37,7 @@ class FilePolicy
      */
     public function update(User $user, File $file): Response
     {
-        return $user->canWriteFile($file)
+        return $user->canWriteFile($file) && !$file->isOneDriveFile()
             ? Response::allow()
             : Response::deny('You do not have permission to update this file.');
     }
@@ -47,7 +47,7 @@ class FilePolicy
      */
     public function delete(User $user, File $file): Response
     {
-        return $user->canDeleteFile($file)
+        return $user->canDeleteFile($file) && !$file->isOneDriveFile()
             ? Response::allow()
             : Response::deny('You do not have permission to delete this file.');
     }

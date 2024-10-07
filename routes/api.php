@@ -11,6 +11,8 @@ use App\Http\Controllers\GlossaryEntryController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\OneDriveSearchController;
+use App\Http\Controllers\OneDriveSyncController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\TemporaryMediaController;
@@ -53,6 +55,15 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::get('/organizations', [OrganizationController::class, 'index'])->name('organizations.index');
     Route::delete('/organizations/{organization}', [OrganizationController::class, 'destroy'])
         ->name('organizations.destroy');
+
+    // OneDrive Syncs
+    Route::get('/onedrive-syncs', [OneDriveSyncController::class, 'index'])
+        ->name('onedrive-syncs.index');
+    Route::post('/onedrive-syncs', [OneDriveSyncController::class, 'store'])
+        ->name('onedrive-syncs.store');
+
+    Route::get('/onedrive-search', OneDriveSearchController::class)
+        ->name('onedrive.search');
 
     // ERP Data
     Route::group([

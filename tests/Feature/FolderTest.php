@@ -3,6 +3,7 @@
 use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
+use App\Models\OneDriveSync;
 use App\Models\Share;
 use App\Models\User;
 
@@ -23,6 +24,12 @@ it('belongs to an owner', function () {
     $folder = Folder::factory()->create();
 
     expect($folder->owner)->toBeInstanceOf(User::class);
+});
+
+it('has one oneDriveSync', function () {
+    $folder = Folder::factory()->hasOneDriveSync()->create();
+
+    expect($folder->oneDriveSync)->toBeInstanceOf(OneDriveSync::class);
 });
 
 it('has many files', function () {

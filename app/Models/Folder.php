@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
 use Illuminate\Support\Str;
 
@@ -20,6 +21,7 @@ class Folder extends Model
 
     protected $fillable = [
         'name',
+        'onedrive_id',
         'slug',
         'parent_id',
         'owner_id',
@@ -60,6 +62,11 @@ class Folder extends Model
         return $this->hasMany(File::class);
     }
 
+    public function oneDriveSync(): HasOne
+    {
+        return $this->hasOne(OneDriveSync::class);
+    }
+
     protected function breadcrumbs(): Attribute
     {
         return Attribute::make(
@@ -81,5 +88,18 @@ class Folder extends Model
         return Attribute::make(
             get: fn() => auth()->user()?->canDeleteFolder($this) ?? false
         );
+    }
+
+    public static function getSyncedOneDriveFolder(): Folder
+    {
+        return Folder::query()->where([
+            'name' => 'Synced OneDrive',
+            'parent_id' => null,
+        ])->firstOrFail();
+    }
+
+    public function isOneDriveFolder(): bool
+    {
+        return !is_null($this->onedrive_id);
     }
 }

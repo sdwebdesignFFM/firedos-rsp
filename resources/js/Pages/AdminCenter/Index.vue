@@ -10,7 +10,7 @@
     import OrderList from './Partials/OrderList.vue';
     import OrganizationList from './Partials/OrganizationList.vue';
     import UserList from './Partials/UserList.vue';
-
+    import OneDriveSyncList from './Partials/OneDriveSyncList.vue';
     const navigation = [
         { label: 'Orders', key: 'orders', component: OrderList },
         { label: 'Organizations', key: 'organizations', component: OrganizationList },
@@ -19,6 +19,7 @@
         { label: 'News & Post-its', key: 'news', component: NewsList },
         { label: 'Calendars', key: 'calendars', component: CalendarList },
         { label: 'Glossaries', key: 'glossaries', component: GlossaryList },
+        { label: 'OneDrive Syncs', key: 'onedrive-syncs', component: OneDriveSyncList },
     ];
 
     const tabsInstRef = ref<TabsInst | null>(null);
