@@ -19,6 +19,7 @@ class OneDriveSyncFactory extends Factory
     {
         return [
             'folder_id' => Folder::factory(),
+            'folder_name' => fake()->name(),
             'path' => fake()->filePath(),
         ];
     }
