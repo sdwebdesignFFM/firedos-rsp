@@ -3,9 +3,6 @@
     import { debounce } from 'lodash';
     import { NButton, NInput, NPagination, NProgress, NTag, useDialog, useMessage } from 'naive-ui';
     import { onMounted, ref } from 'vue';
-    import RoleTag from '../../../Components/RoleTag.vue';
-    import useDateFormat from '../../../Composables/useDateFormat';
-    import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
     import { OneDriveSync } from '@models/one-drive-sync';
     import OneDriveSyncModal from './OneDriveSyncModal.vue';
 
@@ -37,27 +34,27 @@
             });
     };
 
-    function changePage(newPage: number) {
+    const changePage = (newPage: number) => {
         page.value = newPage;
         fetchOneDriveSyncs();
-    }
+    };
 
-    const search = debounce(() => {
+    const search = debounce((value: string) => {
         page.value = 1;
         fetchOneDriveSyncs();
     }, 500);
 
-    function changeLimit(newLimit: number) {
+    const changeLimit = (newLimit: number) => {
         limit.value = newLimit;
         page.value = 1;
         fetchOneDriveSyncs();
-    }
+    };
 
-    function openOneDriveSyncSlideOver() {
+    const openOneDriveSyncSlideOver = () => {
         oneDriveSyncModal.value?.open();
-    }
+    };
 
-    function deleteOneDriveSync(oneDriveSync: OneDriveSync) {
+    const deleteOneDriveSync = (oneDriveSync: OneDriveSync) => {
         dialog.warning({
             title: 'Delete OneDrive Sync',
             transformOrigin: 'center',
@@ -67,28 +64,25 @@
             negativeText: 'Cancel',
             negativeButtonProps: { type: 'tertiary', size: 'medium' },
             onPositiveClick: () => {
-                router.delete(route('onedrive-syncs.destroy', oneDriveSync.id), {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        refetchOneDriveSyncs();
-                        message.success('OneDrive Sync deleted successfully.');
-                    },
+                window.axios.delete(route('onedrive-syncs.destroy', oneDriveSync.id)).then(() => {
+                    refetchOneDriveSyncs();
+                    message.success('OneDrive Sync deleted successfully.');
                 });
             },
         });
-    }
+    };
 
-    function refetchOneDriveSyncs(shouldResetPage = false) {
+    const refetchOneDriveSyncs = (shouldResetPage = false) => {
         if (shouldResetPage) {
             page.value = 1;
         }
 
         fetchOneDriveSyncs();
-    }
+    };
 </script>
 
 <template>
-    <OneDriveSyncModal ref="oneDriveSyncModal" />
+    <OneDriveSyncModal ref="oneDriveSyncModal" @created="refetchOneDriveSyncs" />
     <div class="mb-4 flex items-center justify-between">
         <div class="w-96">
             <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">
@@ -99,33 +93,32 @@
     </div>
     <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">
         <li class="grid items-center grid-cols-12 gap-x-6 px-4 py-2 bg-gray-50">
-            <div class="col-span-7 font-semibold uppercase text-xs">Folder name</div>
-            <div class="col-span-2 font-semibold uppercase text-xs">Role</div>
-            <div class="col-span-2 font-semibold uppercase text-xs">Used Storage</div>
+            <div class="col-span-9 font-semibold uppercase text-xs">Folder name</div>
+            <div class="col-span-2 font-semibold uppercase text-xs">Synced</div>
             <div class="col-span-1 font-semibold uppercase text-xs text-right">Actions</div>
         </li>
         <li
             v-for="oneDriveSync in oneDriveSyncs"
             :key="oneDriveSync.id"
             class="grid items-center grid-cols-12 gap-x-6 px-4 py-4">
-            <div class="flex items-center gap-x-4 col-span-7">
+            <div class="flex items-center gap-x-4 col-span-9">
                 <div class="min-w-0">
                     <div class="flex items-start gap-x-3">
-                        <p class="text-sm font-semibold leading-6 text-gray-900">{{ oneDriveSync.folder?.name }}</p>
-                        <p class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
+                        <p class="text-sm font-semibold leading-6 text-gray-900">{{ oneDriveSync.folderName }}</p>
+                        <!-- <p class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
                             ({{ oneDriveSync.path }})
-                        </p>
+                        </p> -->
                     </div>
                     <div
                         class="mt-1 flex items-center gap-x-2 text-xs leading-5 text-gray-500 divide-x divide-gray-300">
-                        <p class="whitespace-nowrap">
-                            Synched on
-                            <time :datetime="oneDriveSync.lastSyncedAt">{{
-                                useDateFormat(oneDriveSync.lastSyncedAt)
-                            }}</time>
+                        <p class="whitespace-break-spaces line-clamp-2">
+                            {{ oneDriveSync.path }}
                         </p>
                     </div>
                 </div>
+            </div>
+            <div class="col-span-2 text-sm">
+                {{ oneDriveSync.lastSyncedAt }}
             </div>
             <div class="flex flex-none items-center gap-x-4 col-span-1 justify-end">
                 <div class="flex items-center gap-x-3">

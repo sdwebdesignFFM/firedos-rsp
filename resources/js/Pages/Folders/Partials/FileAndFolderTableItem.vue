@@ -11,7 +11,7 @@
         asFolder: boolean;
     }>();
 
-    const emit = defineEmits(['download', 'rename', 'select', 'share', 'move']);
+    const emit = defineEmits(['download', 'rename', 'select', 'share', 'move', 'sync']);
 </script>
 
 <template>
@@ -56,7 +56,8 @@
                     @download="$emit('download')"
                     @rename="$emit('rename')"
                     @share="$emit('share')"
-                    @move="$emit('move')" />
+                    @move="$emit('move')"
+                    @sync="$emit('sync')" />
             </div>
         </td>
     </tr>

@@ -106,6 +106,10 @@
         }
     };
 
+    function syncFileOrFolder(item: Folder | File) {
+        console.log(item);
+    }
+
     const setFile = (file?: File) => {
         // if (!file) {
         //     return;
@@ -228,6 +232,7 @@
             @shareFile="shareFile"
             @shareFolder="shareFolder"
             @move="moveFileOrFolder"
+            @sync="syncFileOrFolder"
             v-if="!isGridView" />
 
         <!-- GridView -->

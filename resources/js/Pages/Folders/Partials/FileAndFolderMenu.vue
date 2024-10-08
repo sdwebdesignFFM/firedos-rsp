@@ -12,7 +12,7 @@
         asFolder: boolean;
         classes?: string;
     }>();
-    const emit = defineEmits(['download', 'rename', 'share', 'move']);
+    const emit = defineEmits(['download', 'rename', 'share', 'move', 'sync']);
 
     const dialog = useDialog();
 
@@ -82,7 +82,7 @@
         }
     });
 
-    function handleSelect(type: 'download' | 'delete' | 'rename' | 'share' | 'move', item: Folder | File) {
+    function handleSelect(type: 'download' | 'delete' | 'rename' | 'share' | 'move' | 'sync', item: Folder | File) {
         switch (type) {
             case 'download':
                 emit('download', item.id, props.asFolder);
@@ -119,6 +119,9 @@
                 break;
             case 'move':
                 emit('move', item);
+                break;
+            case 'sync':
+                emit('sync', item);
                 break;
             default:
                 break;
