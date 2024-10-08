@@ -18,6 +18,7 @@ class OneDriveSync extends Model
 
     protected $fillable = [
         'folder_id',
+        'folder_name',
         'path',
         'last_synced_at',
         'sync_status',
@@ -33,16 +34,11 @@ class OneDriveSync extends Model
         return $this->belongsTo(Folder::class);
     }
 
-    public function makeSearchableUsing(Collection $models): Collection
-    {
-        return $models->load('folder');
-    }
-
     public function toSearchableArray(): array
     {
         return [
             'id' => $this->id,
-            'folder_name' => $this->folder?->name,
+            'folder_name' => $this->folder_name,
             'path' => $this->path,
             'sync_status' => $this->sync_status,
             'last_synced_at' => $this->last_synced_at,

@@ -14,6 +14,12 @@ class OneDriveSyncResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'folderName' => $this->folder_name,
+            'path' => urldecode($this->path),
+            'syncStatus' => $this->sync_status,
+            'lastSyncedAt' => $this->last_synced_at->format('F j, Y H:i'),
+        ];
     }
 }

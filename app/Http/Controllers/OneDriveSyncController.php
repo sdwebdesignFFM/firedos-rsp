@@ -27,7 +27,7 @@ class OneDriveSyncController extends Controller
             ->when($request->q, function ($query, $value) {
                 $query->search($value);
             })
-            ->defaultSort('folder.name')
+            ->defaultSort('folder_name')
             ->paginate($validated['limit'] ?? 10);
 
         return OneDriveSyncResource::collection($results);
@@ -75,6 +75,7 @@ class OneDriveSyncController extends Controller
 
         $oneDriveSync = OneDriveSync::query()->create([
             'folder_id' => $oneDriveFolder->id,
+            'folder_name' => $parentReference->getName(),
             'path' => $parentReference->getWebUrl(),
             'sync_status' => OneDriveSyncStatus::COMPLETED,
             'last_synced_at' => now(),
