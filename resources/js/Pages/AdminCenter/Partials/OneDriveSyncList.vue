@@ -34,27 +34,27 @@
             });
     };
 
-    function changePage(newPage: number) {
+    const changePage = (newPage: number) => {
         page.value = newPage;
         fetchOneDriveSyncs();
-    }
+    };
 
-    const search = debounce(() => {
+    const search = debounce((value: string) => {
         page.value = 1;
         fetchOneDriveSyncs();
     }, 500);
 
-    function changeLimit(newLimit: number) {
+    const changeLimit = (newLimit: number) => {
         limit.value = newLimit;
         page.value = 1;
         fetchOneDriveSyncs();
-    }
+    };
 
-    function openOneDriveSyncSlideOver() {
+    const openOneDriveSyncSlideOver = () => {
         oneDriveSyncModal.value?.open();
-    }
+    };
 
-    function deleteOneDriveSync(oneDriveSync: OneDriveSync) {
+    const deleteOneDriveSync = (oneDriveSync: OneDriveSync) => {
         dialog.warning({
             title: 'Delete OneDrive Sync',
             transformOrigin: 'center',
@@ -64,28 +64,25 @@
             negativeText: 'Cancel',
             negativeButtonProps: { type: 'tertiary', size: 'medium' },
             onPositiveClick: () => {
-                router.delete(route('onedrive-syncs.destroy', oneDriveSync.id), {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        refetchOneDriveSyncs();
-                        message.success('OneDrive Sync deleted successfully.');
-                    },
+                window.axios.delete(route('onedrive-syncs.destroy', oneDriveSync.id)).then(() => {
+                    refetchOneDriveSyncs();
+                    message.success('OneDrive Sync deleted successfully.');
                 });
             },
         });
-    }
+    };
 
-    function refetchOneDriveSyncs(shouldResetPage = false) {
+    const refetchOneDriveSyncs = (shouldResetPage = false) => {
         if (shouldResetPage) {
             page.value = 1;
         }
 
         fetchOneDriveSyncs();
-    }
+    };
 </script>
 
 <template>
-    <OneDriveSyncModal ref="oneDriveSyncModal" />
+    <OneDriveSyncModal ref="oneDriveSyncModal" @created="refetchOneDriveSyncs" />
     <div class="mb-4 flex items-center justify-between">
         <div class="w-96">
             <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">

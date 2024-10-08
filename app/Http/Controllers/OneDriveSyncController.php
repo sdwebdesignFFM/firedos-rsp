@@ -83,4 +83,13 @@ class OneDriveSyncController extends Controller
 
         return OneDriveSyncResource::make($oneDriveSync);
     }
+
+    public function destroy(OneDriveSync $oneDriveSync)
+    {
+        $oneDriveSync->folder->files()->delete();
+        $oneDriveSync->folder->delete();
+        $oneDriveSync->delete();
+
+        return response()->noContent();
+    }
 }

@@ -61,6 +61,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         ->name('onedrive-syncs.index');
     Route::post('/onedrive-syncs', [OneDriveSyncController::class, 'store'])
         ->name('onedrive-syncs.store');
+    Route::delete('/onedrive-syncs/{oneDriveSync}', [OneDriveSyncController::class, 'destroy'])
+        ->name('onedrive-syncs.destroy');
 
     Route::get('/onedrive-search', OneDriveSearchController::class)
         ->name('onedrive.search');

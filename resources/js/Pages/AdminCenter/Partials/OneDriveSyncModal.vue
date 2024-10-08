@@ -8,11 +8,14 @@
     const message = useMessage();
     const search = ref('');
     const isLoading = ref(false);
+    const isProcessing = ref('');
     const searchResults = ref<{ id: string; name: string; url: string; hasSynced: boolean }[]>([]);
 
     const form = useForm({
         driveItemId: '',
     });
+
+    const emit = defineEmits(['created']);
 
     defineExpose({
         open: () => {
@@ -22,10 +25,17 @@
 
     const createOneDriveSync = (driveId: string) => {
         form.driveItemId = driveId;
-        window.axios.post(route('onedrive-syncs.store'), form).then(() => {
-            message.success('OneDriveSync created successfully.');
-            showModal.value = false;
-        });
+        isProcessing.value = driveId;
+        window.axios
+            .post(route('onedrive-syncs.store'), form)
+            .then(() => {
+                emit('created');
+                message.success('OneDriveSync created successfully.');
+                showModal.value = false;
+            })
+            .finally(() => {
+                isProcessing.value = '';
+            });
     };
 
     const searchOneDrive = debounce((value: string) => {
@@ -87,9 +97,13 @@
                         </div>
                     </div>
                     <div class="flex flex-none items-center gap-x-4">
-                        <n-button type="tertiary" :disabled="result.hasSynced" @click="createOneDriveSync(result.id)"
-                            >Select</n-button
-                        >
+                        <n-button
+                            type="tertiary"
+                            :disabled="result.hasSynced || !!isProcessing"
+                            @click="createOneDriveSync(result.id)">
+                            <n-spin size="small" v-if="isProcessing === result.id" />
+                            <span v-else>Select</span>
+                        </n-button>
                     </div>
                 </li>
             </ul>
