@@ -36,7 +36,10 @@ export interface TradeShowRequest {
     }[];
     brochure_stand_needed: boolean;
     additional_equipment: string;
-    exhibitor_pass_names: string[];
+    exhibitor_pass_names: {
+        name: string;
+        email: string;
+    }[];
     parking_tickets_quantity: number;
     created_at?: string;
 }

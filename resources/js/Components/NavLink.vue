@@ -26,7 +26,7 @@
 <template>
     <n-tooltip :trigger="onlyIcon ? 'hover' : 'manual'" :placement="onlyIcon ? 'right' : 'bottom'" :duration="0">
         <template #trigger>
-            <Link :href="href" :class="classes">
+            <Link :href="href" :class="classes" prefetch>
                 <span class="flex h-6 w-6 shrink-0 items-center justify-center text-xl">
                     <fa-icon :icon="['fal', icon]" />
                 </span>
@@ -40,6 +40,7 @@
                     :href="secondaryLink.href"
                     class="relative cursor-pointer px-3 py-1.5 before:absolute before:-left-3 before:bottom-4 before:h-5 before:w-3 before:border-b before:border-l before:border-gray-600 hover:bg-gray-800"
                     v-for="secondaryLink in secondaryLinks"
+                    prefetch
                     >{{ secondaryLink.label }}</Link
                 >
             </ul>

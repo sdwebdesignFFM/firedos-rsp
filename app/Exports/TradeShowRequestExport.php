@@ -64,7 +64,9 @@ class TradeShowRequestExport implements FromCollection, WithMapping, WithHeading
                 return "{$documentationStand['type']} ({$documentationStand['quantity']})";
             })->implode(', '),
             $tradeShowRequest->additional_equipment,
-            collect($tradeShowRequest->exhibitor_pass_names)->implode(', '),
+            collect($tradeShowRequest->exhibitor_pass_names)->map(function ($exhibitorPassName) {
+                return "{$exhibitorPassName['name']} ({$exhibitorPassName['email']})";
+            })->implode(', '),
             $tradeShowRequest->parking_tickets_quantity,
         ];
     }

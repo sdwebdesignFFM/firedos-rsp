@@ -20,7 +20,8 @@
                         as="h2"
                         :href="link"
                         class="cursor-pointer text-xl font-bold leading-7 tracking-tight text-gray-700 hover:underline sm:truncate sm:text-xl"
-                        v-if="link">
+                        v-if="link"
+                        prefetch>
                         {{ title }}
                     </Link>
                     <h2

@@ -200,7 +200,8 @@
                     :href="route('sticky-notes.show', stickyNote.id)"
                     class="h-1/2 w-full shrink-0 cursor-pointer rounded-t border-b border-gray-100 object-cover"
                     :src="stickyNote.image_url ?? '/img/FD_placeholder.png'"
-                    alt="Post-it Image" />
+                    alt="Post-it Image"
+                    prefetch />
                 <div class="relative flex flex-1 flex-col px-4 py-5">
                     <time :datetime="stickyNote.created_at_for_humans" class="text-xs text-gray-500">{{
                         stickyNote.created_at_for_humans
@@ -209,7 +210,8 @@
                         <Link
                             as="h2"
                             :href="route('sticky-notes.show', stickyNote.id)"
-                            class="mb-2 line-clamp-2 cursor-pointer text-lg font-bold text-gray-700 hover:underline">
+                            class="mb-2 line-clamp-2 cursor-pointer text-lg font-bold text-gray-700 hover:underline"
+                            prefetch>
                             {{ stickyNote.translations?.find((t) => t.field === 'title')?.content ?? stickyNote.title }}
                         </Link>
                         <div class="absolute right-2 top-2 flex items-center rounded-tr px-2 py-1">
@@ -273,7 +275,8 @@
                         "></p>
                     <Link
                         :href="route('sticky-notes.show', stickyNote.id)"
-                        class="mt-auto cursor-pointer text-red-500 hover:underline">
+                        class="mt-auto cursor-pointer text-red-500 hover:underline"
+                        prefetch>
                         <span>Continue reading</span>
                         <fa-icon :icon="['far', 'fa-arrow-right']" class="ml-2" />
                     </Link>

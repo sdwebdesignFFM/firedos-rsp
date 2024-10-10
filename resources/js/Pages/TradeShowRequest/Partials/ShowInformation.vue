@@ -1,7 +1,8 @@
 <script setup lang="ts">
-    import { NInput, NDatePicker, NSelect, NButton } from 'naive-ui';
+    import { NInput, NDatePicker, NSelect, NButton, NAvatar, NText } from 'naive-ui';
+    import type { SelectRenderLabel } from 'naive-ui';
     import { useTradeShowForm } from './SharedForm';
-    import { ref } from 'vue';
+    import { ref, h } from 'vue';
     import InputError from '../../../Components/InputError.vue';
     import InputLabel from '../../../Components/InputLabel.vue';
     import { computed } from 'vue';
@@ -21,64 +22,130 @@
 
     const dateRange = ref<[number, number]>();
 
-    const exhibitsDetailOptions: { label: string; value: string }[] = [
+    const exhibitsDetailOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
         {
-            label: 'FD500/1-S Demo stand (FD0500-A07SD2L-000-01, Dimensions: 210cmx120cmx130cm, Weight: 450 kg)',
+            label: 'FD500/1-S Demo stand',
             value: 'FD500/1-S Demo stand (FD0500-A07SD2L-000-01, Dimensions: 210cmx120cmx130cm, Weight: 450 kg)',
+            materialNumber: 'FD0500-A07SD2L-000-01, Dimensions: 210cmx120cmx130cm, Weight: 450 kg',
+            imageUrl: '/img/trade_show/FD500 Demo.png',
         },
         {
-            label: 'FD500/1-S Cut away model (FD0500-A07SD1L-001-01, Dimensions: 60cmx47cmx28cm, Weight: 17 kg)',
+            label: 'FD500/1-S Cut away model',
             value: 'FD500/1-S Cut away model (FD0500-A07SD1L-001-01, Dimensions: 60cmx47cmx28cm, Weight: 17 kg)',
+            materialNumber: 'FD0500-A07SD1L-001-01, Dimensions: 60cmx47cmx28cm, Weight: 17 kg',
+            imageUrl: '/img/trade_show/FD500 Cut.png',
         },
         {
-            label: 'FD1000/0,3-3(0,1-1)-F HLF/G6 "FZ1000" (FD1000-A68FD2L-000-00)',
+            label: 'FD1000/0,3-3(0,1-1)-F HLF/G6 "FZ1000"',
             value: 'FD1000/0,3-3(0,1-1)-F HLF/G6 "FZ1000" (FD1000-A68FD2L-000-00)',
+            materialNumber: 'FD1000-A68FD2L-000-00',
+            imageUrl: '/img/trade_show/FD1000.png',
         },
         {
-            label: 'FD2000/3-S (FD2000-A09S1DL-007-01, Dimensions: 112cmx74cmx120cm, Weight: 170 kg)',
+            label: 'FD2000/3-S',
             value: 'FD2000/3-S (FD2000-A09S1DL-007-01, Dimensions: 112cmx74cmx120cm, Weight: 170 kg)',
+            materialNumber: 'FD2000-A09S1DL-007-01, Dimensions: 112cmx74cmx120cm, Weight: 170 kg',
+            imageUrl: '/img/trade_show/FD2000.png',
         },
         {
-            label: 'FD2000/0,3(0,1)-3-F (FD2000-A15FD3L-001-01)',
+            label: 'FD2000/0,3(0,1)-3-F',
             value: 'FD2000/0,3(0,1)-3-F (FD2000-A15FD3L-001-01)',
+            materialNumber: 'FD2000-A15FD3L-001-01',
+            imageUrl: '/img/trade_show/FD2000.png',
         },
         {
-            label: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Dimensions: 225x90x178cm, Weight: 585 kg)',
+            label: 'FD4000/3(1)-S',
             value: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Dimensions: 225x90x178cm, Weight: 585 kg)',
+            materialNumber: 'FD4000-B09SD1L-002-01, Dimensions: 225x90x178cm, Weight: 585 kg',
         },
         {
-            label: 'FD6000/1-S (FD6000-A07SD2L-000-01)',
+            label: 'FD6000/1-S',
             value: 'FD6000/1-S (FD6000-A07SD2L-000-01)',
+            materialNumber: 'FD6000-A07SD2L-000-01',
+            imageUrl: '/img/trade_show/FD6000.png',
         },
         {
-            label: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Dimensions: 135cmx95cmx145cm, Weight: 540 kg)',
+            label: 'FD6000/3-S Seawater',
             value: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Dimensions: 135cmx95cmx145cm, Weight: 540 kg)',
+            materialNumber: 'FD6000-B09SD1L-001-01, Dimensions: 135cmx95cmx145cm, Weight: 540 kg',
+            imageUrl: '/img/trade_show/FD6000.png',
         },
         {
-            label: 'FD20000/3-S (FD20000-A09SD1L-003-01)',
+            label: 'FD20000/3-S',
             value: 'FD20000/3-S (FD20000-A09SD1L-003-01)',
+            materialNumber: 'FD20000-A09SD1L-003-01',
         },
         {
-            label: 'M2-DC/MPN2-DC/SU2-DC (MO2-00017-01)',
+            label: 'M2-DC/MPN2-DC/SU2-DC',
             value: 'M2-DC/MPN2-DC/SU2-DC (MO2-00017-01)',
+            materialNumber: 'MO2-00017-01',
+            imageUrl: '/img/trade_show/m2.png',
         },
         {
-            label: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Dimensions: 120cmx80cmx160cm, Weight: 110-260 kg)',
+            label: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD',
             value: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Dimensions: 120cmx80cmx160cm, Weight: 110-260 kg)',
+            materialNumber: 'MO2-00054-01, Dimensions: 120cmx80cmx160cm, Weight: 110-260 kg',
+            imageUrl: '/img/trade_show/m2.png',
         },
         {
-            label: 'M3-MO/AMPN4 (MO3-00036-02, Dimensions: 112cmx72cmx115cm, Weight: 130 kg)',
+            label: 'M3-MO/AMPN4',
             value: 'M3-MO/AMPN4 (MO3-00036-02, Dimensions: 112cmx72cmx115cm, Weight: 130 kg)',
+            materialNumber: 'MO3-00036-02, Dimensions: 112cmx72cmx115cm, Weight: 130 kg',
+            imageUrl: '/img/trade_show/m3.png',
         },
         {
-            label: 'M5-MO/MPN12 (MO5-00010-01, Dimensions: 125cmx105cmx145cm, Weight: 250 kg)',
+            label: 'M5-MO/MPN12',
             value: 'M5-MO/MPN12 (MO5-00010-01, Dimensions: 125cmx105cmx145cm, Weight: 250 kg)',
+            materialNumber: 'MO5-00010-01, Dimensions: 125cmx105cmx145cm, Weight: 250 kg',
+            imageUrl: '/img/trade_show/m5.png',
         },
         {
             label: 'Pick-Up',
             value: 'Pick-Up',
+            materialNumber: 'N/A',
         },
     ];
+
+    const renderExhibitsDetailLabel: SelectRenderLabel = (option) => {
+        return h(
+            'div',
+            {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                },
+            },
+            [
+                h(NAvatar, {
+                    src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                    round: false,
+                    size: 'medium',
+                    style: {
+                        flexShrink: 0,
+                    },
+                }),
+                h(
+                    'div',
+                    {
+                        style: {
+                            marginLeft: '12px',
+                            padding: '4px 0',
+                        },
+                    },
+                    [
+                        h('div', null, [String(option.label)]),
+                        h(
+                            NText,
+                            { depth: 3, tag: 'div' },
+                            {
+                                default: () => option.materialNumber,
+                            }
+                        ),
+                    ]
+                ),
+            ]
+        );
+    };
 
     const shippingMethodOptions: { label: string; value: string }[] = [
         {
@@ -170,15 +237,25 @@
                         v-model:value="showInformationForm.exhibits_details"
                         @update:value="showInformationForm.validate('exhibits_details')"
                         placeholder="Select an option..."
+                        :render-label="renderExhibitsDetailLabel"
                         required />
                     <InputError :message="showInformationForm.errors.exhibits_details" />
                 </div>
                 <div>
                     <InputLabel value="Which tools are needed for the build-up?" />
-                    <n-input
+                    <n-select
+                        class="mt-1"
+                        :options="[
+                            { label: 'Tool case', value: 'Tool case' },
+                            {
+                                label: 'Consumables (punch, tacker, cleaner, wipes …)',
+                                value: 'Consumables (punch, tacker, cleaner, wipes …)',
+                            },
+                        ]"
+                        placeholder="Select an option..."
                         v-model:value="showInformationForm.tools_needed"
                         @update:value="showInformationForm.validate('tools_needed')"
-                        placeholder="E.g. Screwdriver, Hammer etc." />
+                        required />
                     <InputError :message="showInformationForm.errors.tools_needed" />
                 </div>
             </form>

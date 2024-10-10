@@ -29,7 +29,8 @@
                     <Link
                         as="div"
                         :href="route('sticky-notes.show', newsItem.id)"
-                        class="relative w-full cursor-pointer">
+                        class="relative w-full cursor-pointer"
+                        prefetch>
                         <img
                             :src="newsItem.image_url || '/img/FD_placeholder.png'"
                             alt=""
@@ -61,7 +62,8 @@
                             <Link
                                 as="h3"
                                 :href="route('sticky-notes.show', newsItem.id)"
-                                class="line-clamp-2 cursor-pointer text-2xl font-bold leading-8 text-gray-700 hover:underline group-hover:text-gray-600">
+                                class="line-clamp-2 cursor-pointer text-2xl font-bold leading-8 text-gray-700 hover:underline group-hover:text-gray-600"
+                                prefetch>
                                 <a class="">
                                     {{
                                         newsItem.translations?.find((t) => t.field === 'title')?.content ??
@@ -81,7 +83,8 @@
                                 <Link
                                     as="a"
                                     :href="route('sticky-notes.show', newsItem.id)"
-                                    class="cursor-pointer text-red-500 hover:underline">
+                                    class="cursor-pointer text-red-500 hover:underline"
+                                    prefetch>
                                     <span>Continue reading</span>
                                     <fa-icon :icon="['far', 'fa-arrow-right']" class="ml-2" />
                                 </Link>
@@ -111,7 +114,8 @@
                             <Link
                                 as="h3"
                                 :href="route('sticky-notes.show', newsItem.id)"
-                                class="mt-1 cursor-pointer text-xl font-bold leading-6 text-gray-900 hover:underline group-hover:text-gray-600">
+                                class="mt-1 cursor-pointer text-xl font-bold leading-6 text-gray-900 hover:underline group-hover:text-gray-600"
+                                prefetch>
                                 <a class="">
                                     {{
                                         newsItem.translations?.find((t) => t.field === 'title')?.content ??
@@ -131,7 +135,8 @@
                                 <Link
                                     as="a"
                                     :href="route('sticky-notes.show', newsItem.id)"
-                                    class="cursor-pointer text-red-500 hover:underline">
+                                    class="cursor-pointer text-red-500 hover:underline"
+                                    prefetch>
                                     <span>Continue reading</span>
                                     <fa-icon :icon="['far', 'fa-arrow-right']" class="ml-2" />
                                 </Link>

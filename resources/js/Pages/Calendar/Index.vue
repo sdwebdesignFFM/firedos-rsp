@@ -18,7 +18,8 @@
                 as="button"
                 class="flex h-56 w-56 flex-col items-center justify-center gap-y-3 bg-white shadow hover:bg-gray-50"
                 :href="route('calendars.show', calendar.id)"
-                v-for="calendar in calendars">
+                v-for="calendar in calendars"
+                prefetch>
                 <fa-icon :icon="['fas', 'fa-calendar-alt']" class="text-5xl text-red-500" />
                 <h1 class="text-lg font-semibold">{{ calendar.title }}</h1>
             </Link>

@@ -305,7 +305,7 @@
                                         </div>
                                         <div class="flex flex-1 flex-col space-y-2 p-4">
                                             <h3 class="text-sm font-semibold text-gray-900">
-                                                <Link :href="route('products.show', product.id)">
+                                                <Link :href="route('products.show', product.id)" prefetch>
                                                     <span aria-hidden="true" class="absolute inset-0 z-10" />
                                                     {{ product.name }}
                                                 </Link>

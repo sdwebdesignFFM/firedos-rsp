@@ -116,5 +116,6 @@ return [
     ],
 
     'marketing_email_address' => env('MAIL_MARKETING_EMAIL_ADDRESS', 'hello@example.com'),
+    'service_email_address' => env('MAIL_SERVICE_EMAIL_ADDRESS', 'service@firedos.de'),
     'shop_email_address' => env('MAIL_SHOP_EMAIL_ADDRESS', 'hello@example.com'),
 ];
