@@ -1,98 +1,200 @@
 <script setup lang="ts">
-    import { NInput, NButton, NSelect, NInputNumber, NCheckbox } from 'naive-ui';
+    import { NInput, NButton, NSelect, NInputNumber, NCheckbox, SelectRenderLabel, NAvatar, NText } from 'naive-ui';
     import { useTradeShowForm } from './SharedForm';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
+    import { h } from 'vue';
     import { Step } from '@tiptap/pm/transform';
     const emit = defineEmits(['next', 'prev']);
 
     const { marketingMaterialForm } = useTradeShowForm();
 
-    const bannerTypeOptions: { label: string; value: string }[] = [
+    const bannerTypeOptions: { label: string; value: string; materialNumber?: string }[] = [
         {
             label: 'Stationary Proportioners',
             value: 'Stationary Proportioners',
-        },
-        {
-            label: 'Monitor',
-            value: 'Monitor',
-        },
-        {
-            label: 'DZ1000 Wildfire',
-            value: 'DZ1000 Wildfire',
-        },
-        {
-            label: 'Trailer',
-            value: 'Trailer',
+            materialNumber: 'MART-001',
         },
         {
             label: 'Firefighter',
             value: 'Firefighter',
-        },
-    ];
-
-    const rollupTypeOptions: { label: string; value: string }[] = [
-        {
-            label: 'DZ1000',
-            value: 'DZ1000',
+            materialNumber: 'MART-002',
         },
         {
             label: 'Monitor',
             value: 'Monitor',
+            materialNumber: 'MART-003',
+        },
+        {
+            label: 'Trailer',
+            value: 'Trailer',
+            materialNumber: 'MART-004',
+        },
+        {
+            label: 'DZ1000 Wildfire',
+            value: 'DZ1000 Wildfire',
+            materialNumber: 'MART-006',
+        },
+    ];
+
+    const renderBannerTypeLabel: SelectRenderLabel = (option) => {
+        return h(
+            'div',
+            {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                },
+            },
+            [
+                h(NAvatar, {
+                    src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                    round: false,
+                    size: 'medium',
+                    style: {
+                        flexShrink: 0,
+                    },
+                }),
+                h(
+                    'div',
+                    {
+                        style: {
+                            marginLeft: '12px',
+                            padding: '4px 0',
+                        },
+                    },
+                    [
+                        h('div', null, [String(option.label)]),
+                        h(
+                            NText,
+                            { depth: 3, tag: 'div' },
+                            {
+                                default: () => option.materialNumber,
+                            }
+                        ),
+                    ]
+                ),
+            ]
+        );
+    };
+
+    const rollupTypeOptions: { label: string; value: string; materialNumber?: string }[] = [
+        {
+            label: 'DZ1000',
+            value: 'DZ1000',
+            materialNumber: 'MART-007',
+        },
+        {
+            label: 'Monitor',
+            value: 'Monitor',
+            materialNumber: 'MART-008',
+        },
+        {
+            label: 'Proportioner',
+            value: 'Proportioner',
+            materialNumber: 'MART-009',
+        },
+        {
+            label: 'Trailer',
+            value: 'Trailer',
+            materialNumber: 'MART-010',
+        },
+        {
+            label: 'Firefighter',
+            value: 'Firefighter',
+            materialNumber: 'MART-011',
+        },
+        {
+            label: 'Bypass English',
+            value: 'Bypass English',
+            materialNumber: 'MART-012',
+        },
+        {
+            label: 'Working principle Stationary Proportioner German',
+            value: 'Working principle Stationary Proportioner German',
+            materialNumber: 'MART-013',
+        },
+        {
+            label: 'Working principle Stationary Proportioner English',
+            value: 'Working principle Stationary Proportioner English',
+            materialNumber: 'MART-014',
+        },
+        {
+            label: 'Benefits Stationary Proportioner German',
+            value: 'Benefits Stationary Proportioner German',
+            materialNumber: 'MART-015',
+        },
+        {
+            label: 'Benefits Stationary Proportioner English',
+            value: 'Benefits Stationary Proportioner English',
+            materialNumber: 'MART-016',
+        },
+        {
+            label: 'Working principle Proportioner for Firefighters German',
+            value: 'Working principle Proportioner for Firefighters German',
+            materialNumber: 'MART-017',
+        },
+        {
+            label: 'Working principle Proportioner for Firefighters English',
+            value: 'Working principle Proportioner for Firefighters English',
+            materialNumber: 'MART-018',
+        },
+        {
+            label: 'Benefits Proportioner for Firefighters German',
+            value: 'Benefits Proportioner for Firefighters German',
+            materialNumber: 'MART-019',
+        },
+        {
+            label: 'Benefits Proportioner for Firefighters English',
+            value: 'Benefits Proportioner for Firefighters English',
+            materialNumber: 'MART-020',
         },
         {
             label: 'Indoor',
             value: 'Indoor',
         },
-        {
-            label: 'Proportioner',
-            value: 'Proportioner',
-        },
-        {
-            label: 'Trailer',
-            value: 'Trailer',
-        },
-        {
-            label: 'Firefighter',
-            value: 'Firefighter',
-        },
-        {
-            label: 'Bypass English',
-            value: 'Bypass English',
-        },
-        {
-            label: 'Working principle Stationary Proportioner German',
-            value: 'Working principle Stationary Proportioner German',
-        },
-        {
-            label: 'Working principle Stationary Proportioner English',
-            value: 'Working principle Stationary Proportioner English',
-        },
-        {
-            label: 'Benefits Stationary Proportioner German',
-            value: 'Benefits Stationary Proportioner German',
-        },
-        {
-            label: 'Benefits Stationary Proportioner English',
-            value: 'Benefits Stationary Proportioner English',
-        },
-        {
-            label: 'Working principle Proportioner for Firefighters German',
-            value: 'Working principle Proportioner for Firefighters German',
-        },
-        {
-            label: 'Working principle Proportioner for Firefighters English',
-            value: 'Working principle Proportioner for Firefighters English',
-        },
-        {
-            label: 'Benefits Proportioner for Firefighters German',
-            value: 'Benefits Proportioner for Firefighters German',
-        },
-        {
-            label: 'Benefits Proportioner for Firefighters English',
-            value: 'Benefits Proportioner for Firefighters English',
-        },
     ];
+
+    const renderRollupTypeLabel: SelectRenderLabel = (option) => {
+        return h(
+            'div',
+            {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                },
+            },
+            [
+                h(NAvatar, {
+                    src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                    round: false,
+                    size: 'medium',
+                    style: {
+                        flexShrink: 0,
+                    },
+                }),
+                h(
+                    'div',
+                    {
+                        style: {
+                            marginLeft: '12px',
+                            padding: '4px 0',
+                        },
+                    },
+                    [
+                        h('div', null, [String(option.label)]),
+                        h(
+                            NText,
+                            { depth: 3, tag: 'div' },
+                            {
+                                default: () => option.materialNumber,
+                            }
+                        ),
+                    ]
+                ),
+            ]
+        );
+    };
 
     const brochureTypeOptions: { label: string; value: string }[] = [
         {
@@ -293,7 +395,8 @@
                                     (option) => !marketingMaterialForm.banners.some((b: any) => b.type === option.value)
                                 )
                             "
-                            v-model:value="marketingMaterialForm.banners[index].type" />
+                            v-model:value="marketingMaterialForm.banners[index].type"
+                            :render-label="renderBannerTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['banners.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
@@ -342,7 +445,8 @@
                                     (option) => !marketingMaterialForm.rollups.some((r: any) => r.type === option.value)
                                 )
                             "
-                            v-model:value="marketingMaterialForm.rollups[index].type" />
+                            v-model:value="marketingMaterialForm.rollups[index].type"
+                            :render-label="renderRollupTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['rollups.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
