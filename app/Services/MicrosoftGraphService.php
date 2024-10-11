@@ -96,6 +96,10 @@ class MicrosoftGraphService
 
         $flattenedResult = [];
         foreach ($result as $item) {
+            if ($item->getFolder() === null) {
+                continue;
+            }
+
             $flattenedResult[] = [
                 'id' => $item->getId(),
                 'name' => $item->getName(),

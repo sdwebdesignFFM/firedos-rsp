@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { NInput, NDatePicker, NSelect, NButton, NAvatar, NText } from 'naive-ui';
+    import { NInput, NDatePicker, NSelect, NButton, NAvatar, NText, NPopover, NImage } from 'naive-ui';
     import type { SelectRenderLabel } from 'naive-ui';
     import { useTradeShowForm } from './SharedForm';
     import { ref, h } from 'vue';
@@ -108,42 +108,59 @@
 
     const renderExhibitsDetailLabel: SelectRenderLabel = (option) => {
         return h(
-            'div',
+            NPopover,
             {
-                style: {
-                    display: 'flex',
-                    alignItems: 'center',
-                },
+                trigger: 'hover',
+                placement: 'left',
             },
-            [
-                h(NAvatar, {
-                    src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
-                    round: false,
-                    size: 'medium',
-                    style: {
-                        flexShrink: 0,
-                    },
-                }),
-                h(
-                    'div',
-                    {
-                        style: {
-                            marginLeft: '12px',
-                            padding: '4px 0',
+            {
+                trigger: () =>
+                    h(
+                        'div',
+                        {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                cursor: 'pointer',
+                            },
                         },
-                    },
-                    [
-                        h('div', null, [String(option.label)]),
-                        h(
-                            NText,
-                            { depth: 3, tag: 'div' },
-                            {
-                                default: () => option.materialNumber,
-                            }
-                        ),
-                    ]
-                ),
-            ]
+                        [
+                            h(NAvatar, {
+                                src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                                round: false,
+                                size: 'medium',
+                                style: {
+                                    flexShrink: 0,
+                                },
+                            }),
+                            h(
+                                'div',
+                                {
+                                    style: {
+                                        marginLeft: '12px',
+                                        padding: '4px 0',
+                                    },
+                                },
+                                [
+                                    h('div', null, [String(option.label)]),
+                                    h(
+                                        NText,
+                                        { depth: 3, tag: 'div' },
+                                        {
+                                            default: () => option.materialNumber,
+                                        }
+                                    ),
+                                ]
+                            ),
+                        ]
+                    ),
+                default: () =>
+                    h(NImage, {
+                        src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                        width: 300,
+                        previewDisabled: true,
+                    }),
+            }
         );
     };
 
