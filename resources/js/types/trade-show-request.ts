@@ -8,7 +8,7 @@ export interface TradeShowRequest {
     starts_at: string;
     ends_at: string;
     exhibits_details: string;
-    tools_needed: string;
+    tools: string[];
     shipping_method: string;
     banners: {
         type: string;

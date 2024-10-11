@@ -52,7 +52,9 @@
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Tools Needed:</span>
-                    {{ showInformationForm.tools_needed }}
+                    <ul class="flex flex-col gap-y-2 list-disc">
+                        <li v-for="tool in showInformationForm.tools">{{ tool }}</li>
+                    </ul>
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Shipping Method:</span>

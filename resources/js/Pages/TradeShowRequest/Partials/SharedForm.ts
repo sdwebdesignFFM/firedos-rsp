@@ -4,13 +4,7 @@ import { TradeShowRequest } from '../../../types/trade-show-request';
 const showInformationForm = useForm<
     Pick<
         TradeShowRequest,
-        | 'trade_show_name'
-        | 'location'
-        | 'starts_at'
-        | 'ends_at'
-        | 'exhibits_details'
-        | 'tools_needed'
-        | 'shipping_method'
+        'trade_show_name' | 'location' | 'starts_at' | 'ends_at' | 'exhibits_details' | 'tools' | 'shipping_method'
     >
 >('post', route('trade-show-request.store'), {
     // Details
@@ -20,7 +14,7 @@ const showInformationForm = useForm<
     ends_at: '',
     // type of exhibit
     exhibits_details: '',
-    tools_needed: '',
+    tools: [],
     // Shipping Information
     shipping_method: '',
 });

@@ -14,17 +14,23 @@ A new trade show request has been created. <br>Here are the details:<br>
 
 ## Trade Show Information
 ---
-- **Trade Show Name:** <br>{{ $tradeShowRequest->trade_show_name }}<br><br>
-- **Trade Show Start Date:**<br> {{ $tradeShowRequest->starts_at->format('Y-m-d') }}<br><br>
-- **Trade Show End Date:**<br> {{ $tradeShowRequest->ends_at->format('Y-m-d') }}<br><br>
-- **Trade Show Location:**<br> {{ $tradeShowRequest->location }}<br><br>
+**Trade Show Name:** <br>{{ $tradeShowRequest->trade_show_name }}<br><br>
+**Trade Show Start Date:**<br> {{ $tradeShowRequest->starts_at->format('Y-m-d') }}<br><br>
+**Trade Show End Date:**<br> {{ $tradeShowRequest->ends_at->format('Y-m-d') }}<br><br>
+**Trade Show Location:**<br> {{ $tradeShowRequest->location }}<br><br>
 **Present Exhibits:**
 @foreach ($tradeShowRequest->exhibits_details as $item)
 - {{ $item }}<br>
 @endforeach
 <br><br>
-- **Tools Needed:**<br> {{ $tradeShowRequest->tools_needed }}<br><br>
-- **Shipping Method:**<br> {{ $tradeShowRequest->shipping_method }}<br><br>
+**Tools Needed:**
+@forelse($tradeShowRequest->tools as $tool)
+- {{ $tool }}<br>
+@empty
+- No Tools Needed
+@endforelse
+<br>
+**Shipping Method:**<br> {{ $tradeShowRequest->shipping_method }}<br><br>
 
 ## Marketing Materials
 ---

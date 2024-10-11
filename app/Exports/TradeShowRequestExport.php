@@ -37,7 +37,7 @@ class TradeShowRequestExport implements FromCollection, WithMapping, WithHeading
             $tradeShowRequest->ends_at->format('Y-m-d'),
             collect($tradeShowRequest->exhibits_details)->implode(', '),
             ShippingMethod::getLabel($tradeShowRequest->shipping_method),
-            $tradeShowRequest->tools_needed,
+            collect($tradeShowRequest->tools)->implode(', '),
             // banners with type and quantity
             collect($tradeShowRequest->banners)->map(function ($banner) {
                 return "{$banner['type']} ({$banner['quantity']})";
