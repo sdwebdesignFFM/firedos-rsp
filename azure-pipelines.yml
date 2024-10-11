@@ -34,7 +34,7 @@ stages:
         displayName: 'Create .npmrc file'
 
       - script: |
-          npm install && npm run build
+          npm install --force && npm run build
         displayName: 'npm install and build'
 
       - script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test
