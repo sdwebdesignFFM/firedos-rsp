@@ -269,11 +269,12 @@
                                 value: 'Consumables (punch, tacker, cleaner, wipes …)',
                             },
                         ]"
+                        :multiple="true"
                         placeholder="Select an option..."
-                        v-model:value="showInformationForm.tools_needed"
-                        @update:value="showInformationForm.validate('tools_needed')"
+                        v-model:value="showInformationForm.tools"
+                        @update:value="showInformationForm.validate('tools')"
                         required />
-                    <InputError :message="showInformationForm.errors.tools_needed" />
+                    <InputError :message="showInformationForm.errors.tools" />
                 </div>
             </form>
         </section>

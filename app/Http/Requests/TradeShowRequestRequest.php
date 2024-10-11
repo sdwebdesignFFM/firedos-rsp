@@ -31,7 +31,8 @@ class TradeShowRequestRequest extends FormRequest
             'ends_at' => 'required|date|after:starts_at|after:today',
             'exhibits_details' => ['required', 'array', 'min:1'],
             'exhibits_details.*' => 'required|string',
-            'tools_needed' => 'nullable|string',
+            'tools' => 'nullable|array',
+            'tools.*' => 'required|string',
             'shipping_method' => ['required', new Enum(ShippingMethod::class)],
 
             // Marketing Materials
