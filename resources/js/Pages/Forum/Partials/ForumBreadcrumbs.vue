@@ -16,6 +16,7 @@
             as="h2"
             :href="route('threads.index')"
             class="cursor-pointer text-xl font-bold leading-7 tracking-tight text-gray-700 hover:underline sm:truncate sm:text-xl"
+            prefetch
             >Forum</Link
         >
         <span class="ml-1.5 mr-2 font-medium" v-if="thread || category">/</span>
@@ -23,7 +24,8 @@
             as="h2"
             :href="route('forum-categories.show', { forumCategory: thread?.category?.slug ?? category?.slug })"
             class="cursor-pointer text-lg font-medium leading-7 tracking-tight text-gray-700 hover:underline sm:truncate"
-            v-if="thread || category">
+            v-if="thread || category"
+            prefetch>
             <span>{{ thread?.category?.title ?? category?.title }}</span>
         </Link>
         <span class="ml-1.5 mr-2 font-medium" v-if="thread">/</span>

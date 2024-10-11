@@ -32,7 +32,7 @@ it('should create a trade show request', function () {
         'ends_at' => now()->addDays(10)->format('Y-m-d'),
         'exhibits_details' => ['Test Exhibits Details'],
         'shipping_method' => 'air',
-        'exhibitor_pass_names' => ['Test Exhibitor Pass Name'],
+        'exhibitor_pass_names' => [['name' => 'Test Exhibitor Pass Name', 'email' => 'test@example.com']],
         'first_name' => 'Test First Name',
         'last_name' => 'Test Last Name',
         'email' => 'example@example.com',
@@ -45,6 +45,7 @@ it('should create a trade show request', function () {
     ];
 
     config()->set('mail.marketing_email_address', 'hello@example.com');
+    config()->set('mail.service_email_address', 'service@firedos.de');
     Mail::fake();
 
     $this->actingAs($partner)
@@ -60,4 +61,7 @@ it('should create a trade show request', function () {
     });
 
     Mail::assertQueuedCount(1);
+    Mail::assertQueued(TradeShowRequestCreatedMail::class, function ($mail) {
+        return $mail->hasTo(config('mail.marketing_email_address')) && $mail->hasTo(config('mail.service_email_address'));
+    });
 });

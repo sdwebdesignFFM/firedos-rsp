@@ -22,7 +22,10 @@ class TradeShowRequestController extends Controller
 
         $tradeShowRequest = TradeShowRequest::create($request->validated());
 
-        Mail::to(config('mail.marketing_email_address'))->send(new TradeShowRequestCreatedMail($tradeShowRequest));
+        Mail::to([
+            config('mail.marketing_email_address'),
+            config('mail.service_email_address'),
+        ])->send(new TradeShowRequestCreatedMail($tradeShowRequest));
 
         return back();
     }

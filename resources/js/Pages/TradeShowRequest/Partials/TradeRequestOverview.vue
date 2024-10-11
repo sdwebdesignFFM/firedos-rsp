@@ -140,9 +140,9 @@
                     <span class="font-semibold col-span-1">Exhibitor Pass Names:</span>
                     <ul>
                         <li
-                            v-for="exhibitor_pass_name in marketingMaterialForm.exhibitor_pass_names"
-                            :key="exhibitor_pass_name">
-                            <span>{{ exhibitor_pass_name }}</span>
+                            v-for="(exhibitor_pass_name, index) in marketingMaterialForm.exhibitor_pass_names"
+                            :key="index">
+                            <span>{{ exhibitor_pass_name.name }} ({{ exhibitor_pass_name.email }})</span>
                         </li>
                     </ul>
                 </li>

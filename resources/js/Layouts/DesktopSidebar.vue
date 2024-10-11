@@ -63,7 +63,7 @@
                         <span v-else>Collapse</span>
                     </div>
                 </n-tooltip>
-                <Link :href="route('dashboard')">
+                <Link :href="route('dashboard')" prefetch>
                     <ApplicationLogo class="block w-auto fill-current text-gray-600" size="sm"></ApplicationLogo>
                 </Link>
                 <!-- <Link :href="route('boards.show', 1)">
@@ -158,7 +158,8 @@
                                     as="a"
                                     :href="route('admin-center.index')"
                                     class="group flex gap-x-3 rounded-md text-sm font-semibold leading-6 text-gray-400 hover:bg-gray-800 hover:text-white"
-                                    :class="hasSmallSidebar ? 'justify-center py-3.5' : '-mx-2 p-2'">
+                                    :class="hasSmallSidebar ? 'justify-center py-3.5' : '-mx-2 p-2'"
+                                    prefetch>
                                     <svg
                                         class="h-6 w-6 shrink-0"
                                         fill="none"

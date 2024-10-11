@@ -93,7 +93,10 @@ A new trade show request has been created. <br>Here are the details:<br>
 
 **Exhibitor Pass Names:**
 @forelse($tradeShowRequest->exhibitor_pass_names as $exhibitor_pass_name)
-- **Name:** {{ $exhibitor_pass_name }}<br>
+- **Name:** {{ $exhibitor_pass_name['name'] }}<br>
+@isset($exhibitor_pass_name['email'])
+- **Email:** {{ $exhibitor_pass_name['email'] }}<br><br>
+@endisset
 @empty
 - No Exhibitor Pass Names
 @endforelse

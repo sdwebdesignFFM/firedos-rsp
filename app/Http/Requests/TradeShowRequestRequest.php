@@ -56,7 +56,8 @@ class TradeShowRequestRequest extends FormRequest
             'brochure_stand_needed' => 'nullable|boolean',
             'additional_equipment' => 'nullable|string',
             'exhibitor_pass_names' => 'nullable|array',
-            'exhibitor_pass_names.*' => 'required|string',
+            'exhibitor_pass_names.*.name' => 'required|string',
+            'exhibitor_pass_names.*.email' => 'nullable|email',
             'parking_tickets_quantity' => 'nullable|integer',
 
             // Contact Information

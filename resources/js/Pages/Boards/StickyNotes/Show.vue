@@ -51,7 +51,8 @@
                                     <Link
                                         as="div"
                                         :href="route('boards.show', stickyNote.data.board_id)"
-                                        class="absolute -left-3 -top-8 cursor-pointer rounded px-3 py-1 text-red-500 hover:bg-gray-200">
+                                        class="absolute -left-3 -top-8 cursor-pointer rounded px-3 py-1 text-red-500 hover:bg-gray-200"
+                                        prefetch>
                                         <fa-icon :icon="['far', 'fa-arrow-left']" />
                                         Back to board
                                     </Link>

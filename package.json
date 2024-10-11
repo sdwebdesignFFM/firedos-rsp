@@ -6,7 +6,7 @@
         "build": "vue-tsc && vite build"
     },
     "devDependencies": {
-        "@inertiajs/vue3": "^1.0.0",
+        "@inertiajs/vue3": "^2.0.0-beta.1",
         "@shufo/prettier-plugin-blade": "^1.8.11",
         "@tailwindcss/aspect-ratio": "^0.4.2",
         "@tailwindcss/forms": "^0.5.3",

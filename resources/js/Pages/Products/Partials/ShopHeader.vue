@@ -47,7 +47,12 @@
                     v-if="activeOrder?.data.orderItems.length === 0">
                     Please add some products to your cart before proceeding.
                 </n-alert>
-                <Link as="div" :href="route('order-summary.index')" class="flex w-full flex-col" v-if="activeOrder">
+                <Link
+                    as="div"
+                    :href="route('order-summary.index')"
+                    class="flex w-full flex-col"
+                    v-if="activeOrder"
+                    prefetch>
                     <n-button type="primary" :disabled="activeOrder.data.orderItems.length === 0">Checkout</n-button>
                 </Link>
                 <div class="flex items-center justify-center font-semibold italic" v-else>No items in cart</div>

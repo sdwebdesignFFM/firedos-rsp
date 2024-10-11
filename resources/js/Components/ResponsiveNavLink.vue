@@ -16,7 +16,7 @@
 </script>
 
 <template>
-    <Link :href="href" :class="classes">
+    <Link :href="href" :class="classes" prefetch="click">
         <span class="flex h-6 w-6 shrink-0 items-center justify-center text-xl">
             <fa-icon :icon="['fal', icon]" />
         </span>

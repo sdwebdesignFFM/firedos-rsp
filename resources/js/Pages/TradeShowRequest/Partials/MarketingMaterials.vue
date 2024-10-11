@@ -10,8 +10,8 @@
 
     const bannerTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Stationary Proportioner',
-            value: 'Stationary Proportioner',
+            label: 'Stationary Proportioners',
+            value: 'Stationary Proportioners',
         },
         {
             label: 'Monitor',
@@ -241,11 +241,11 @@
         },
     ];
 
-    const addExhibitorName = () => {
-        marketingMaterialForm.exhibitor_pass_names.push('');
+    const addExhibitorPass = () => {
+        marketingMaterialForm.exhibitor_pass_names.push({ name: '', email: '' });
     };
 
-    const removeExhibitorName = (index: number) => {
+    const removeExhibitorPass = (index: number) => {
         marketingMaterialForm.exhibitor_pass_names.splice(index, 1);
     };
 
@@ -602,28 +602,38 @@
         <!-- Exhibitor Pass Names -->
         <section class="grid grid-cols-12 gap-x-4 gap-y-8">
             <aside class="col-span-4 shrink-0">
-                <h3 class="text-base font-bold">Exhibitor Pass Names</h3>
+                <h3 class="text-base font-bold">Exhibitor Passes</h3>
                 <p class="mt-2 text-sm text-gray-500">Who needs an exhibitor passport?</p>
             </aside>
             <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
                 <div
                     class="col-span-6 flex flex-col"
-                    v-for="(exhibitor_pass_name, index) in marketingMaterialForm.exhibitor_pass_names"
+                    v-for="(exhibitor_pass, index) in marketingMaterialForm.exhibitor_pass_names"
                     :key="index">
-                    <InputLabel value="Name" />
                     <div class="flex items-center gap-x-3">
-                        <n-input v-model:value="marketingMaterialForm.exhibitor_pass_names[index]" />
-                        <n-button @click="removeExhibitorName(index)">
-                            <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
-                            Remove
-                        </n-button>
+                        <div class="flex-1">
+                            <n-input
+                                placeholder="Name"
+                                v-model:value="marketingMaterialForm.exhibitor_pass_names[index].name" />
+                        </div>
+                        <div class="flex-1">
+                            <n-input
+                                placeholder="Email"
+                                v-model:value="marketingMaterialForm.exhibitor_pass_names[index].email" />
+                        </div>
+                        <div class="shrink-0">
+                            <n-button @click="removeExhibitorPass(index)">
+                                <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
+                                Remove
+                            </n-button>
+                        </div>
                     </div>
                     <InputError :message="marketingMaterialForm.errors.exhibitor_pass_names?.[index]" />
                 </div>
                 <div class="col-span-12 flex justify-center">
-                    <n-button @click="addExhibitorName()">
+                    <n-button @click="addExhibitorPass()">
                         <fa-icon class="mr-2" :icon="['far', 'plus']" />
-                        Add Exhibitor Pass Name
+                        Add Exhibitor Pass
                     </n-button>
                 </div>
             </div>

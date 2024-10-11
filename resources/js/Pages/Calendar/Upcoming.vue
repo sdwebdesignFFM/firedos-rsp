@@ -179,7 +179,8 @@
                                 dayIdx === 6 && 'rounded-tr-lg',
                                 dayIdx === days.length - 7 && 'rounded-bl-lg',
                                 dayIdx === days.length - 1 && 'rounded-br-lg',
-                            ]">
+                            ]"
+                            prefetch="click">
                             <n-tooltip trigger="hover" :disabled="day.events.length === 0">
                                 <template #trigger>
                                     <div class="py-1.5">

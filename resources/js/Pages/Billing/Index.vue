@@ -54,7 +54,8 @@
                         </dl>
                         <Link
                             :href="route('orders.show', order.id)"
-                            class="mt-6 flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-700 focus:ring-offset-2 sm:mt-0 sm:w-auto">
+                            class="mt-6 flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-700 focus:ring-offset-2 sm:mt-0 sm:w-auto"
+                            prefetch>
                             <span
                                 v-if="
                                     order.status === 'confirmed' ||
@@ -111,7 +112,8 @@
                                     <Link
                                         :href="route('products.show', orderItem.product?.id)"
                                         class="text-red-700 hover:underline"
-                                        >View<span class="hidden lg:inline"> Product</span
+                                        prefetch>
+                                        View<span class="hidden lg:inline"> Product</span
                                         ><span class="sr-only">, {{ orderItem.product?.name }}</span></Link
                                     >
                                 </td>
