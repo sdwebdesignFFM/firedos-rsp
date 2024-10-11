@@ -25,7 +25,9 @@ class Kernel extends ConsoleKernel
         $schedule->job(new CheckERPOrderStatusJob())
             ->everyThirtyMinutes();
 
-        $schedule->command('erp:sync')->hourly();
+        $schedule->command('erp:sync')
+            ->hourly()
+            ->emailOutputOnFailure('mnickl@pauly-it.com');
 
         // Backups
         $schedule->command('backup:clean')->daily()->at('01:00');
