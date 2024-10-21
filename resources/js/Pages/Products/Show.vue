@@ -173,7 +173,7 @@
                         </div>
                         <form class="mt-6">
                             <div class="mt-10 flex">
-                                <Counter :min="1" v-model="quantity" v-if="!product.data.is_digital" />
+                                <Counter :min="1" v-model="quantity" />
                             </div>
                             <div class="mt-4 grid grid-cols-12 gap-x-4">
                                 <div class="col-span-8 flex flex-col gap-y-3">

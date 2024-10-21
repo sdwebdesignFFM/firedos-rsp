@@ -29,4 +29,11 @@ class ShippedOrderRequest extends FormRequest
             'shippingDate' => ['required', 'date'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'documents.*.mimes' => 'The document must be a file of type: pdf, jpg, jpeg, png.',
+        ];
+    }
 }
