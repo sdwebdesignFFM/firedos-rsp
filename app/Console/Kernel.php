@@ -30,8 +30,10 @@ class Kernel extends ConsoleKernel
             ->emailOutputOnFailure('mnickl@pauly-it.com');
 
         // Backups
-        $schedule->command('backup:clean')->daily()->at('01:00');
-        $schedule->command('backup:run')->daily()->at('01:30');
+        if (app()->isProduction()) {
+            $schedule->command('backup:clean')->daily()->at('01:00');
+            $schedule->command('backup:run')->daily()->at('01:30');
+        }
     }
 
     /**

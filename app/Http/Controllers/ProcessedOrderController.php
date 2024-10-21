@@ -28,6 +28,7 @@ class ProcessedOrderController extends Controller
                 $query->search($value);
             })
             ->withoutDrafts()
+            ->orderBy('created_at', 'desc')
             ->paginate($validated['limit'] ?? 10);
 
         return OrderResource::collection($results);

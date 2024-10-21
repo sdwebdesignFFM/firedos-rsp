@@ -26,7 +26,7 @@ class OrderOfferController extends Controller
 
     public function accept(Order $order)
     {
-        $this->authorize('acceptOffer', Order::class);
+        $this->authorize('acceptOffer', $order);
 
         $order->state()->acceptOffer();
 

@@ -9,7 +9,7 @@
     import { useForm } from '@inertiajs/vue3';
     import { Order } from '@models/order';
     import { NButton, NDatePicker, NModal, useMessage } from 'naive-ui';
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
 
     const emit = defineEmits(['created', 'updated']);
     const isOpen = ref(false);
@@ -22,6 +22,13 @@
         documents: [] as File[],
         invoices: [] as File[],
         shippingDate: null,
+    });
+
+    const documentErrors = computed(() => {
+        return Object.keys(form.errors)
+            .filter((key) => key.startsWith('documents.'))
+            .map((key) => form.errors[key as keyof typeof form.errors])
+            .join(', ');
     });
 
     function open(order?: Order) {
@@ -151,7 +158,7 @@
                     :as-button="true"
                     :max-files="2"
                     @update:modelValue="form.errors.documents = ''" />
-                <InputError class="mt-1" :message="form.errors.documents" />
+                <InputError class="mt-1" :message="documentErrors" />
             </div>
         </form>
 

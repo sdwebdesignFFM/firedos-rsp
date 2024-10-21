@@ -67,12 +67,12 @@
                     </div>
                 </div>
 
-                <div class="flex flex-1 items-end justify-between pt-2" v-if="size === 'large'">
+                <div class="flex flex-1 items-end justify-between pt-2">
                     <p class="mt-1 text-sm font-semibold text-gray-900">
                         {{ formatCurrency(orderItem.product?.price ?? 0) }}
                     </p>
 
-                    <div class="ml-4" v-if="!orderItem.product?.is_digital">
+                    <div class="ml-4">
                         <label for="quantity" class="sr-only">Quantity</label>
                         <n-popselect
                             trigger="click"
