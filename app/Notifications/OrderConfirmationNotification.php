@@ -36,7 +36,7 @@ class OrderConfirmationNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('[Order Confirmation] Your order has been confirmed')
+            ->subject('[Enquiry Confirmation] Your enquiry has been confirmed')
             ->markdown('mail.order.confirmation', [
                 'order' => $this->order->load([
                     'orderItems',

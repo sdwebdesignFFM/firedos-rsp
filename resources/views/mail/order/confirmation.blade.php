@@ -1,15 +1,16 @@
 <x-mail::message>
-# Order Confirmation
+# Enquiry Confirmation
 
-Hello {{ $order->user->name }},
+Dear {{ $order->user->name }},
 
-your order has been confirmed.<br>
+Thank you for your interest in our products and your enquiry "FireDos Insight #{{ $order->id }}".<br>
+Enclosed you will find our offer and our General Terms and Conditions.<br>
 
-## Order Details:<hr>
+## Enquiry Details:<hr>
 
 <table>
 <tr>
-<td><small>Order: #<a href="{{ $url }}">{{ $order->id }}</a></small></td>
+<td><small>Enquiry: #<a href="{{ $url }}">{{ $order->id }}</a></small></td>
 </tr>
 <tr><td><small>Status:</small> <div class="badge yellow">{{ $order->status }}</div></td></tr>
 <tr><td><small>Ordered on: {{ $order->created_at->format('d/m/Y H:i') }}</small></td></tr>
@@ -47,7 +48,7 @@ your order has been confirmed.<br>
 </small>
 <br>
 
-We will notify you when your order is validated and ready for shipping.<br>
+Please do not hesitate to contact us if you have any questions.<br>
 
 <x-mail::button :url="$url">
     View Order
