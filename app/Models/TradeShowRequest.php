@@ -27,7 +27,7 @@ class TradeShowRequest extends Model
         'brochures',
         'flyers',
         'giveaways',
-        'documentation_stands',
+        'data_sheet_stands_quantity',
         'brochure_stand_needed',
         'additional_equipment',
         'exhibitor_pass_names',
@@ -47,6 +47,5 @@ class TradeShowRequest extends Model
         'brochure_stand_needed' => 'boolean',
         'flyers' => AsArrayObject::class,
         'giveaways' => AsArrayObject::class,
-        'documentation_stands' => AsArrayObject::class,
     ];
 }
