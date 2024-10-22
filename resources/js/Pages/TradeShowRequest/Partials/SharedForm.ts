@@ -27,7 +27,7 @@ const marketingMaterialForm = useForm<
         | 'brochures'
         | 'flyers'
         | 'giveaways'
-        | 'documentation_stands'
+        | 'data_sheet_stands_quantity'
         | 'exhibitor_pass_names'
         | 'parking_tickets_quantity'
         | 'additional_equipment'
@@ -39,7 +39,7 @@ const marketingMaterialForm = useForm<
     brochures: [],
     flyers: [],
     giveaways: [],
-    documentation_stands: [],
+    data_sheet_stands_quantity: 0,
     // Other
     brochure_stand_needed: false,
     additional_equipment: '',

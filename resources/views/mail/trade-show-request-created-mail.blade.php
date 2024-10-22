@@ -80,13 +80,12 @@ A new trade show request has been created. <br>Here are the details:<br>
 @endforelse
 <br>
 
-**Documentation Stands:**
-@forelse($tradeShowRequest->documentation_stands as $documentation_stand)
-- **Type:** {{ $documentation_stand['type']}}<br>
-- **Quantity:** {{ $documentation_stand['quantity'] }}<br>
-@empty
-- No Documentation Stands Needed
-@endforelse
+**Data Sheet Stands:**
+@if($tradeShowRequest->data_sheet_stands_quantity && $tradeShowRequest->data_sheet_stands_quantity > 0)
+- **Quantity:** {{ $tradeShowRequest->data_sheet_stands_quantity }}<br>
+@else
+- No Data Sheet Stands Needed
+@endif
 <br>
 
 **Additional Equipment:**

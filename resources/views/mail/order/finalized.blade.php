@@ -1,14 +1,14 @@
 <x-mail::message>
-# New Order Finalized
+# New Enquiry available
 
 Hello FireDos Team,
 
-a new order has been finalized.<br>
+a new enquiry has been finalized.<br>
 
-## Order Details:<hr>
+## Enquiry Details:<hr>
 <table>
 <tr>
-<td><small>Order: #{{ $order->id }}</small></td>
+<td><small>Enquiry: #{{ $order->id }}</small></td>
 </tr>
 <tr>
 <td><small>Customer: (#{{ $order->user->organization->erp_id }}) {{ $order->user->organization->name }}</small></td>

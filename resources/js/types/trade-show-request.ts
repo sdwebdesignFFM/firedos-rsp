@@ -30,10 +30,7 @@ export interface TradeShowRequest {
         type: string;
         quantity: number;
     }[];
-    documentation_stands: {
-        type: string;
-        quantity: number;
-    }[];
+    data_sheet_stands_quantity: number;
     brochure_stand_needed: boolean;
     additional_equipment: string;
     exhibitor_pass_names: {

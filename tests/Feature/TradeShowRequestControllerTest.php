@@ -41,7 +41,7 @@ it('should create a trade show request', function () {
         'brochures' => [],
         'flyers' => [],
         'giveaways' => [],
-        'documentation_stands' => [],
+        'data_sheet_stands_quantity' => 1,
     ];
 
     config()->set('mail.marketing_email_address', 'hello@example.com');

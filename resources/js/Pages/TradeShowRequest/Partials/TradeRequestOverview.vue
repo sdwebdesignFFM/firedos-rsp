@@ -122,14 +122,12 @@
                     </ul>
                 </li>
                 <li class="grid grid-cols-2">
-                    <span class="font-semibold col-span-1">Documentation Stands:</span>
+                    <span class="font-semibold col-span-1">Data Sheet Stands:</span>
                     <ul>
-                        <li
-                            v-for="documentation_stand in marketingMaterialForm.documentation_stands"
-                            :key="documentation_stand.type">
+                        <li>
                             <span
-                                ><strong>{{ documentation_stand.quantity }}x</strong>
-                                {{ documentation_stand.type }}</span
+                                ><strong>{{ marketingMaterialForm.data_sheet_stands_quantity }}x</strong> Data Sheet
+                                Stands</span
                             >
                         </li>
                     </ul>

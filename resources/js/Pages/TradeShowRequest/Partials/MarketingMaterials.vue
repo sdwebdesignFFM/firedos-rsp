@@ -629,63 +629,18 @@
         </section>
 
         <!-- Data sheet holder -->
-        <section class="grid grid-cols-12 gap-x-4">
+        <section class="grid grid-cols-12 gap-x-4 gap-y-8">
             <aside class="col-span-4 shrink-0">
-                <h3 class="text-base font-bold">Data Sheet Holder</h3>
-                <p class="mt-2 text-sm text-gray-500">
-                    Please provide the type and quantity of Data Sheet Holders needed.
-                </p>
+                <h3 class="text-base font-bold">Data Sheet Stands</h3>
+                <p class="mt-2 text-sm text-gray-500">How many data sheet stands are needed?</p>
             </aside>
-            <form class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
-                <div
-                    class="grid grid-cols-12 items-end gap-x-4"
-                    v-for="(documentationStand, index) in marketingMaterialForm.documentation_stands"
-                    :key="index">
-                    <div class="col-span-8 flex flex-col">
-                        <InputLabel value="Data Sheet Holder Type" />
-                        <n-select
-                            :options="
-                                documentationStandTypeOptions.filter(
-                                    (option) =>
-                                        !marketingMaterialForm.documentation_stands.some(
-                                            (b: any) => b.type === option.value
-                                        )
-                                )
-                            "
-                            v-model:value="marketingMaterialForm.documentation_stands[index].type" />
-                        <InputError
-                            :message="
-                                (marketingMaterialForm.errors as any)['documentation_stands.' + index + '.type']
-                            " />
-                    </div>
-                    <div class="col-span-2 flex flex-col">
-                        <InputLabel value="Count" />
-                        <n-input-number
-                            :min="0"
-                            :disabled="!marketingMaterialForm.documentation_stands[index].type"
-                            v-model:value="marketingMaterialForm.documentation_stands[index].quantity" />
-                        <InputError
-                            :message="
-                                (marketingMaterialForm.errors as any)['documentation_stands.' + index + '.quantity']
-                            " />
-                    </div>
-                    <n-button class="col-span-2" @click="marketingMaterialForm.documentation_stands.splice(index, 1)">
-                        <fa-icon class="mr-2" :icon="['far', 'trash-alt']" />
-                        Remove
-                    </n-button>
+            <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
+                <div class="col-span-12 flex flex-col">
+                    <InputLabel value="Data Sheet Stands Quantity" />
+                    <n-input-number :min="0" v-model:value="marketingMaterialForm.data_sheet_stands_quantity" />
+                    <InputError :message="marketingMaterialForm.errors.data_sheet_stands_quantity" />
                 </div>
-                <div class="col-span-12 flex justify-center">
-                    <n-button
-                        @click="marketingMaterialForm.documentation_stands.push({ type: '', quantity: 1 })"
-                        v-if="marketingMaterialForm.documentation_stands.length !== bannerTypeOptions.length">
-                        <fa-icon class="mr-2" :icon="['far', 'plus']" />
-                        <span v-if="marketingMaterialForm.documentation_stands.length === 0"
-                            >Add Data Sheet Holder</span
-                        >
-                        <span v-else>Add Another Data Sheet Holder</span>
-                    </n-button>
-                </div>
-            </form>
+            </div>
         </section>
 
         <!-- Further equipment -->
