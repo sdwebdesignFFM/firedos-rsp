@@ -264,49 +264,59 @@
         {
             label: 'Stationary Proportioners German',
             value: 'Stationary Proportioners German',
+            materialNumber: 'PRPE-001-DE',
             imageUrl: '/img/trade_show/brochures/stationary_prop.png',
         },
         {
             label: 'Stationary Proportioners English',
             value: 'Stationary Proportioners English',
+            materialNumber: 'PRPE-001-EN',
             imageUrl: '/img/trade_show/brochures/stationary_prop_en.png',
         },
         {
             label: 'Monitors German',
             value: 'Monitors German',
+            materialNumber: 'PRPE-037-EN',
             imageUrl: '/img/trade_show/brochures/monitors.png',
         },
         {
             label: 'Monitors English',
             value: 'Monitors English',
+            materialNumber: 'PRPE-037-EN',
             imageUrl: '/img/trade_show/brochures/monitors_en.png',
         },
         {
             label: 'Early Fire Detection German',
             value: 'Early Fire Detection German',
+            materialNumber: 'PRPE-044-EN ',
         },
         {
             label: 'Early Fire Detection English',
             value: 'Early Fire Detection English',
+            materialNumber: 'PRPE-044-EN',
         },
         {
             label: 'Image brochure German',
             value: 'Image brochure German',
+            materialNumber: 'PRPE-038-DE',
             imageUrl: '/img/trade_show/brochures/image_brochures.png',
         },
         {
             label: 'Image brochure English',
             value: 'Image brochure English',
+            materialNumber: 'PRPE-038-EN',
             imageUrl: '/img/trade_show/brochures/image_brochures_en.png',
         },
         {
             label: 'Brochure Firefighters German',
             value: 'Brochure Firefighters German',
+            materialNumber: 'PRPE-002-DE',
             imageUrl: '/img/trade_show/brochures/firefighter.png',
         },
         {
             label: 'Brochure Firefighters English',
             value: 'Brochure Firefighters English',
+            materialNumber: 'PRPE-002-EN',
             imageUrl: '/img/trade_show/brochures/firefighter_en.png',
         },
     ];
@@ -373,42 +383,38 @@
         {
             label: 'DZ German',
             value: 'DZ German',
+            materialNumber: 'PRPE-040-DE',
             imageUrl: '/img/trade_show/flyers/dz.png',
         },
         {
             label: 'DZ English',
             value: 'DZ English',
+            materialNumber: 'PRPE-040-EN',
             imageUrl: '/img/trade_show/flyers/dz_en.png',
         },
         {
             label: 'ECO German',
             value: 'ECO German',
+            materialNumber: 'PRPE-043-DE',
             imageUrl: '/img/trade_show/flyers/eco.png',
         },
         {
             label: 'ECO English',
             value: 'ECO English',
+            materialNumber: 'PRPE-043-EN',
             imageUrl: '/img/trade_show/flyers/eco_en.png',
         },
         {
             label: 'Smart Proportioners German',
             value: 'Smart Proportioners German',
+            materialNumber: 'PRPE-041-DE',
             imageUrl: '/img/trade_show/flyers/smart.png',
         },
         {
             label: 'Smart Proportioners English',
             value: 'Smart Proportioners English',
+            materialNumber: 'PRPE-041-EN',
             imageUrl: '/img/trade_show/flyers/smart_en.png',
-        },
-        {
-            label: 'GEN III German',
-            value: 'GEN III German',
-            imageUrl: '/img/trade_show/flyers/gen_iii.png',
-        },
-        {
-            label: 'GEN III English',
-            value: 'GEN III English',
-            imageUrl: '/img/trade_show/flyers/gen_iii_en.png',
         },
     ];
 
