@@ -198,12 +198,12 @@
 
     const brochureTypeOptions: { label: string; value: string }[] = [
         {
-            label: 'Stationary Proportioenrs German',
-            value: 'Stationary Proportioenrs German',
+            label: 'Stationary Proportioners German',
+            value: 'Stationary Proportioners German',
         },
         {
-            label: 'Stationary Proportioenrs English',
-            value: 'Stationary Proportioenrs English',
+            label: 'Stationary Proportioners English',
+            value: 'Stationary Proportioners English',
         },
         {
             label: 'Monitors German',
@@ -274,40 +274,89 @@
         },
     ];
 
-    const giveawayTypeOptions: { label: string; value: string }[] = [
+    const giveawayTypeOptions: { label: string; value: string; materialNumber?: string }[] = [
         {
-            label: 'Pens',
-            value: 'Pens',
-        },
-        {
-            label: 'Cups',
-            value: 'Cups',
-        },
-        {
-            label: 'Bags',
-            value: 'Bags',
-        },
-        {
-            label: 'Caps',
-            value: 'Caps',
-        },
-        {
-            label: 'Thermo mug',
-            value: 'Thermo mug',
-        },
-        {
-            label: 'Charging cable',
-            value: 'Charging cable',
+            label: 'Glass cube',
+            value: 'Glass cube',
+            materialNumber: 'MART-022',
         },
         {
             label: 'First aid kit',
             value: 'First aid kit',
+            materialNumber: 'MART-023',
         },
         {
-            label: 'Glass cube',
-            value: 'Glass cube',
+            label: 'Bags',
+            value: 'Bags',
+            materialNumber: 'MART-024',
+        },
+        {
+            label: 'Pens',
+            value: 'Pens',
+            materialNumber: 'MART-025',
+        },
+        {
+            label: 'Thermo mug',
+            value: 'Thermo mug',
+            materialNumber: 'MART-026',
+        },
+        {
+            label: 'Cups',
+            value: 'Cups',
+            materialNumber: 'MART-027',
+        },
+        {
+            label: 'Charging cable',
+            value: 'Charging cable',
+            materialNumber: 'MART-034',
+        },
+        {
+            label: 'Caps',
+            value: 'Caps',
+            materialNumber: 'MART-036',
         },
     ];
+
+    const renderGiveawayTypeLabel: SelectRenderLabel = (option) => {
+        return h(
+            'div',
+            {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                },
+            },
+            [
+                h(NAvatar, {
+                    src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                    round: false,
+                    size: 'medium',
+                    style: {
+                        flexShrink: 0,
+                    },
+                }),
+                h(
+                    'div',
+                    {
+                        style: {
+                            marginLeft: '12px',
+                            padding: '4px 0',
+                        },
+                    },
+                    [
+                        h('div', null, [String(option.label)]),
+                        h(
+                            NText,
+                            { depth: 3, tag: 'div' },
+                            {
+                                default: () => option.materialNumber,
+                            }
+                        ),
+                    ]
+                ),
+            ]
+        );
+    };
 
     const documentationStandTypeOptions: { label: string; value: string }[] = [
         {
@@ -597,7 +646,8 @@
                                         !marketingMaterialForm.giveaways.some((b: any) => b.type === option.value)
                                 )
                             "
-                            v-model:value="marketingMaterialForm.giveaways[index].type" />
+                            v-model:value="marketingMaterialForm.giveaways[index].type"
+                            :render-label="renderGiveawayTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['giveaways.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">

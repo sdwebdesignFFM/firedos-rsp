@@ -18,6 +18,7 @@ class TradeShowRequestController extends Controller
 
     public function store(TradeShowRequestRequest $request)
     {
+        dd($request->validated());
         $this->authorize('create', TradeShowRequest::class);
 
         $tradeShowRequest = TradeShowRequest::create($request->validated());
