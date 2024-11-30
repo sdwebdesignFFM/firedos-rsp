@@ -11,35 +11,24 @@ class ERPScheduledOrderItem extends Model
 {
     use HasFactory;
 
-    protected $table = 'erp_scheduled_order_items';
+    protected $connection = 'erp';
+    protected $table = 'tpaulysalt012';
+    protected $primaryKey = 'DOCCON';
     public $timestamps = false;
 
-    protected $fillable = [
-        'erp_scheduled_order_id',
-        'item_number',
-        'item_type',
-        'material_code',
-        'material_description',
-        'quantity',
-        'quantity_unit',
-        'gross_amount',
-        'desired_delivery_date'
-    ];
-
     protected $casts = [
-        'desired_delivery_date' => 'date',
+        'QUANTITY' => 'float',
+        'AVAILQTY' => 'float',
+        'DESDLVDATE' => 'date',
     ];
-
-    public function grossAmount(): Attribute
-    {
-        return new Attribute(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
-        );
-    }
 
     public function erpScheduledOrder(): BelongsTo
     {
-        return $this->belongsTo(ERPScheduledOrder::class);
+        return $this->belongsTo(ERPScheduledOrder::class, 'DOCNUM', 'DOCNUM');
+    }
+
+    public function scopeOnlyOpenItems($query)
+    {
+        return $query->where('AVAILQTY', '>', 0);
     }
 }

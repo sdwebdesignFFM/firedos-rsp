@@ -16,16 +16,18 @@ class ERPScheduledOrderItemResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'document_type' => $this->document_type,
-            'item_number' => $this->item_number,
-            'item_type' => $this->item_type,
-            'material_code' => $this->material_code,
-            'material_description' => $this->material_description,
-            'quantity' => $this->quantity,
-            'quantity_unit' => $this->quantity_unit,
-            'gross_amount' => Number::currency($this->gross_amount, 'EUR'),
-            'desired_delivery_date' => $this->desired_delivery_date,
+            'id' => $this->DOCCON,
+            'document_number' => $this->DOCNUM,
+            'document_type' => $this->DOCTYPE,
+            'item_number' => $this->ITEMNUM,
+            'item_type' => $this->ITEMTYPE,
+            'material_code' => $this->MATERIAL,
+            'material_description' => $this->MTEXT,
+            'quantity' => $this->QUANTITY,
+            'open_quantity' => $this->AVAILQTY,
+            'quantity_unit' => $this->QUNIT,
+            'gross_amount' => Number::currency($this->GROSS, 'EUR'),
+            'desired_delivery_date' => $this->DESDLVDATE->format('Y-m-d'),
         ];
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Resources\ERPOpenQuotationResource;
 use App\Models\ERP\ERPReadyShipmentItem;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
+use App\Models\ERP\ERPScheduledOrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Number;
 
@@ -33,11 +34,14 @@ class DashboardController extends Controller
         return inertia('Dashboard/Index', [
             'scheduledOrders' => ERPScheduledOrderResource::collection(
                 ERPScheduledOrder::query()
+                    ->openOrders()
                     ->when($erpId, function ($query) use ($erpId) {
                         return $query->where('customer_id', $erpId);
                     })
-                    ->with(['items', 'erpCustomer'])
-                    ->latest('document_number')
+                    ->with(['items' => function ($query) {
+                        $query->onlyOpenItems();
+                    }, 'erpCustomer'])
+                    ->latest('DOCNUM')
                     ->paginate(
                         perPage: 5,
                         pageName: 'scheduledOrdersPage',
@@ -66,13 +70,13 @@ class DashboardController extends Controller
                         pageName: 'openQuotationsPage',
                     )
             ),
-            'salesYtd' => Number::currency(ERPScheduledOrder::query()
-                ->when($erpId, function ($query) use ($erpId) {
-                    return $query->where('customer_id', $erpId);
-                })
-                ->whereYear('valid_from', now()->year)
-                ->sum('total_amount'), 'EUR'),
-            'outstandingTurnover'
+            // 'salesYtd' => Number::currency(ERPScheduledOrder::query()
+            //     ->when($erpId, function ($query) use ($erpId) {
+            //         return $query->where('customer_id', $erpId);
+            //     })
+            //     ->whereYear('valid_from', now()->year)
+            //     ->sum('total_amount'), 'EUR'),
+            // 'outstandingTurnover'
         ]);
     }
 }

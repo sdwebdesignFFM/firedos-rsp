@@ -206,7 +206,6 @@
         <FolderFileUpload
             ref="fileUpload"
             class="mt-6"
-            :class="folders.length === 0 && files?.length === 0 ? 'order-last' : ''"
             :routeTo="route('folders.files.store', folder.id)"
             v-show="
                 files.length === 0 && folders.length === 0 && folder.can_write_by_user && folder.onedrive_id === null
@@ -220,34 +219,35 @@
             </div>
         </FolderFileUpload>
 
-        <!-- TableView -->
-        <FileAndFolderTable
-            :folders="folders"
-            :folder="folder"
-            :files="files"
-            :isRootFolder="true"
-            @download="download"
-            @renameFile="renameFile"
-            @renameFolder="renameFolder"
-            @shareFile="shareFile"
-            @shareFolder="shareFolder"
-            @move="moveFileOrFolder"
-            @sync="syncFileOrFolder"
-            v-if="!isGridView" />
-
-        <!-- GridView -->
-        <FileAndFolderGrid
-            :folders="folders"
-            :folder="folder"
-            :files="files"
-            :isRootFolder="true"
-            @download="download"
-            @renameFile="renameFile"
-            @renameFolder="renameFolder"
-            @shareFile="shareFile"
-            @shareFolder="shareFolder"
-            @move="moveFileOrFolder"
-            v-if="isGridView" />
+        <template v-if="folders.length > 0 || files.length > 0">
+            <!-- TableView -->
+            <FileAndFolderTable
+                :folders="folders"
+                :folder="folder"
+                :files="files"
+                :isRootFolder="true"
+                @download="download"
+                @renameFile="renameFile"
+                @renameFolder="renameFolder"
+                @shareFile="shareFile"
+                @shareFolder="shareFolder"
+                @move="moveFileOrFolder"
+                @sync="syncFileOrFolder"
+                v-if="!isGridView" />
+            <!-- GridView -->
+            <FileAndFolderGrid
+                :folders="folders"
+                :folder="folder"
+                :files="files"
+                :isRootFolder="true"
+                @download="download"
+                @renameFile="renameFile"
+                @renameFolder="renameFolder"
+                @shareFile="shareFile"
+                @shareFolder="shareFolder"
+                @move="moveFileOrFolder"
+                v-if="isGridView" />
+        </template>
     </div>
     <a ref="downloadAnchor" href="" class="hidden"></a>
 </template>
