@@ -28,7 +28,8 @@ class ERPScheduledOrder extends Model
 
     public function erpCustomer(): BelongsTo
     {
-        return $this->belongsTo(ERPCustomer::class, 'customer_id', 'customer_id');
+        return $this->setConnection('mysql')
+            ->belongsTo(ERPCustomer::class, 'CUSTOMER', 'customer_id');
     }
 
     public function items()

@@ -8,9 +8,7 @@ use App\Http\Resources\ERPOpenQuotationResource;
 use App\Models\ERP\ERPReadyShipmentItem;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
-use App\Models\ERP\ERPScheduledOrderItem;
 use Illuminate\Http\Request;
-use Illuminate\Support\Number;
 
 class DashboardController extends Controller
 {
@@ -36,7 +34,7 @@ class DashboardController extends Controller
                 ERPScheduledOrder::query()
                     ->openOrders()
                     ->when($erpId, function ($query) use ($erpId) {
-                        return $query->where('customer_id', $erpId);
+                        return $query->where('CUSTOMER', $erpId);
                     })
                     ->with(['items' => function ($query) {
                         $query->onlyOpenItems();
