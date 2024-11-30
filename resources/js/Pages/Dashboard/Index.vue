@@ -13,6 +13,7 @@
         readyShipmentItems: BackendResource<ERPReadyShipmentItem[]>;
         openQuotations: BackendResource<OpenQuotation[]>;
         salesYtd: number;
+        pendingTurnover: number;
     }>();
 
     const data = [
@@ -59,7 +60,13 @@
                 <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
                     <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
                         <dt class="truncate text-sm font-medium text-gray-500">Sales YTD</dt>
-                        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900">{{ salesYtd }}</dd>
+                        <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900">
+                            {{ salesYtd }}
+                        </dd>
+                        <dt class="uppercase text-sm font-medium text-gray-500 mt-2 text-yellow-500">Pending</dt>
+                        <dd class="text-xl font-semibold tracking-tight text-gray-500 italic">
+                            {{ pendingTurnover }}
+                        </dd>
                     </div>
                 </dl>
             </div>

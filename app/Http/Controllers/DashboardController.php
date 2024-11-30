@@ -9,6 +9,7 @@ use App\Models\ERP\ERPReadyShipmentItem;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Number;
 
 class DashboardController extends Controller
 {
@@ -68,13 +69,18 @@ class DashboardController extends Controller
                         pageName: 'openQuotationsPage',
                     )
             ),
-            // 'salesYtd' => Number::currency(ERPScheduledOrder::query()
-            //     ->when($erpId, function ($query) use ($erpId) {
-            //         return $query->where('customer_id', $erpId);
-            //     })
-            //     ->whereYear('valid_from', now()->year)
-            //     ->sum('total_amount'), 'EUR'),
-            // 'outstandingTurnover'
+            'salesYtd' => Number::currency(ERPScheduledOrder::query()
+                ->when($erpId, function ($query) use ($erpId) {
+                    return $query->where('CUSTOMER', $erpId);
+                })
+                ->whereYear('VALIDFROM', now()->year)
+                ->sum('GRANDTOTAL'), 'EUR'),
+            'pendingTurnover' => Number::currency(ERPScheduledOrder::query()
+                ->when($erpId, function ($query) use ($erpId) {
+                    return $query->where('CUSTOMER', $erpId);
+                })
+                ->where('ORDSTAT', '<=', 1)
+                ->sum('GRANDTOTAL'), 'EUR'),
         ]);
     }
 }
