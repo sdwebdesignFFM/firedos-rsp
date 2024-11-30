@@ -39,6 +39,6 @@ class ERPScheduledOrder extends Model
 
     public function scopeOpenOrders(Builder $query): Builder
     {
-        return $query->where('ORDSTAT', 0);
+        return $query->where('ORDSTAT', '<=', 1);
     }
 }

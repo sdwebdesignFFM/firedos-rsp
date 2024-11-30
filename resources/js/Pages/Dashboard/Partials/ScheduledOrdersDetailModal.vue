@@ -47,10 +47,10 @@
                     </div>
                     <div class="flex-none self-end pt-4">
                         <dt class="sr-only">Status</dt>
-                        <dd
+                        <!-- <dd
                             class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
                             Paid
-                        </dd>
+                        </dd> -->
                     </div>
                     <div class="mt-6 flex w-full flex-none gap-x-4 border-t border-gray-900/5 pt-6">
                         <dt class="flex-none w-24">
@@ -71,7 +71,7 @@
                 </dl>
                 <h2 class="text-base font-semibold gap-x-4 text-gray-900 mt-6 flex items-center">
                     <span class="shrink-0"
-                        >Items <small class="text-gray-500">(x{{ itemCount }})</small></span
+                        >Pending Items <small class="text-gray-500">(x{{ itemCount }})</small></span
                     >
                     <span class="h-px w-full flex-1 bg-gray-200"></span>
                 </h2>
