@@ -68,7 +68,7 @@
                     <span class="shrink-0">Items</span>
                     <span class="h-px w-full flex-1 bg-gray-200"></span>
                 </h2>
-                <dl class="flex flex-wrap gap-y-4 mt-6">
+                <dl class="h-[500px] flex flex-wrap gap-y-4 mt-6 overflow-y-auto pr-4 content-baseline">
                     <div class="flex w-full flex-none gap-x-4" v-for="item in quotationRef?.items">
                         <div class="flex flex-col w-7 shrink-0">
                             <span> {{ item.quantity }}x </span>

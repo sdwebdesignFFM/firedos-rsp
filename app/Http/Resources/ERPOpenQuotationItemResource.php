@@ -16,16 +16,16 @@ class ERPOpenQuotationItemResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'erp_open_quotation_id' => $this->erp_open_quotation_id,
-            'item_number' => $this->item_number,
-            'item_type' => $this->item_type,
-            'material_code' => $this->material_code,
-            'material_description' => $this->material_description,
-            'quantity' => $this->quantity,
-            'quantity_unit' => $this->quantity_unit,
-            'gross_amount' => Number::currency($this->gross_amount, 'EUR'),
-            'desired_delivery_date' => $this->desired_delivery_date->format('Y-m-d'),
+            'id' => $this->DOCCON,
+            'erp_open_quotation_id' => $this->DOCNUM,
+            'item_number' => $this->ITEMNUM,
+            'item_type' => $this->ITEMTYPE,
+            'material_code' => $this->MATERIAL,
+            'material_description' => $this->MTEXT,
+            'quantity' => $this->QUANTITY,
+            'quantity_unit' => $this->QUNIT,
+            'gross_amount' => Number::currency($this->GROSS, 'EUR'),
+            'desired_delivery_date' => $this->DESDLVDATE->format('Y-m-d'),
         ];
     }
 }

@@ -16,18 +16,18 @@ class ERPOpenQuotationResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'document_number' => $this->document_number,
-            'customer_id' => $this->customer_id,
-            'customer_name' => $this->customer_name,
-            'gross_amount' => Number::currency($this->gross_amount, 'EUR'),
-            'total_discount_amount' => Number::currency($this->total_discount_amount, 'EUR'),
-            'grand_total' => Number::currency($this->grand_total, 'EUR'),
-            'sales_department' => $this->sales_department,
+            'id' => $this->DOCCON,
+            'document_number' => $this->DOCNUM,
+            'customer_id' => $this->customer,
+            'customer_name' => $this->name1,
+            'gross_amount' => Number::currency($this->gross, 'EUR'),
+            'total_discount_amount' => Number::currency($this->totdiscamnt, 'EUR'),
+            'grand_total' => Number::currency($this->grandtotal, 'EUR'),
+            'sales_department' => $this->salesdept,
             'currency' => $this->currency,
-            'valid_from' => $this->valid_from->format('Y-m-d'),
-            'valid_until' => $this->valid_until->format('Y-m-d'),
-            'valid_until_for_humans' => $this->valid_until->diffForHumans(),
+            'valid_from' => $this->validfrom->format('Y-m-d'),
+            'valid_until' => $this->validuntil->format('Y-m-d'),
+            'valid_until_for_humans' => $this->validuntil->diffForHumans(),
             'items' => ERPOpenQuotationItemResource::collection($this->items),
         ];
     }

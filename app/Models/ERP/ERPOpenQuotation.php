@@ -2,7 +2,7 @@
 
 namespace App\Models\ERP;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,52 +13,26 @@ class ERPOpenQuotation extends Model
 
     public $timestamps = false;
 
-    protected $table = 'erp_open_quotations';
-
-    protected $fillable = [
-        'document_number',
-        'customer_id',
-        'customer_name',
-        'gross_amount',
-        'total_discount_amount',
-        'grand_total',
-        'sales_department',
-        'currency',
-        'valid_from',
-        'valid_until',
-    ];
+    protected $connection = 'erp';
+    protected $table = 'tpaulysalt01offerhead';
+    protected $primaryKey = 'DOCCON';
 
     protected $casts = [
-        'valid_from' => 'date',
-        'valid_until' => 'date',
+        'validfrom' => 'date',
+        'validuntil' => 'date',
+        'GROSS' => 'float',
+        'TOTDISCAMNT' => 'float',
+        'GRANDTOTAL' => 'float',
     ];
 
     public function items(): HasMany
     {
-        return $this->hasMany(ERPOpenQuotationItem::class, 'erp_open_quotation_id');
+        return $this->hasMany(ERPOpenQuotationItem::class, 'DOCNUM', 'docnum');
     }
 
-    public function grossAmount(): Attribute
+    public function scopeValid(Builder $query): Builder
     {
-        return Attribute::make(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
-        );
-    }
-
-    public function totalDiscountAmount(): Attribute
-    {
-        return Attribute::make(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
-        );
-    }
-
-    public function grandTotal(): Attribute
-    {
-        return Attribute::make(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
-        );
+        return $query->where('validfrom', '<=', now())
+            ->where('validuntil', '>=', now());
     }
 }

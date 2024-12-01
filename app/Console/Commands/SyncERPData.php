@@ -34,8 +34,6 @@ class SyncERPData extends Command
     {
         try {
             $this->syncERPCustomers();
-            $this->syncERPScheduledOrders();
-            $this->syncERPScheduledOrdersItems();
             $this->syncERPReadyShipmentItems();
             $this->syncOpenQuotations();
         } catch (\Throwable $th) {
