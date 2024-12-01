@@ -53,7 +53,7 @@ A new trade show request has been created. <br>Here are the details:<br>
 <br>
 
 **Brochures:**
-- **Brochures Needed:** {{ $tradeShowRequest->brochure_stand_needed ? 'Yes' : 'No' }}<br><br>
+- **Brochure Stand Needed:** {{ $tradeShowRequest->brochure_stand_needed ? 'Yes' : 'No' }}<br><br>
 @forelse($tradeShowRequest->brochures as $brochure)
 - **Type:** {{ $brochure['type']}}<br>
 - **Quantity:** {{ $brochure['quantity'] }}<br>

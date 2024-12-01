@@ -1,10 +1,17 @@
 <script setup lang="ts">
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
     import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import { NModal, NButton } from 'naive-ui';
 
     const showModal = ref(false);
     const orderRef = ref<ERPScheduledOrder | null>(null);
+    const itemCount = computed(() => {
+        let count = 0;
+        orderRef.value?.items.forEach((item) => {
+            count += item.quantity;
+        });
+        return count;
+    });
     defineExpose({
         openModal: (order: ERPScheduledOrder) => {
             orderRef.value = order;
@@ -40,10 +47,10 @@
                     </div>
                     <div class="flex-none self-end pt-4">
                         <dt class="sr-only">Status</dt>
-                        <dd
+                        <!-- <dd
                             class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
                             Paid
-                        </dd>
+                        </dd> -->
                     </div>
                     <div class="mt-6 flex w-full flex-none gap-x-4 border-t border-gray-900/5 pt-6">
                         <dt class="flex-none w-24">
@@ -63,10 +70,12 @@
                     </div>
                 </dl>
                 <h2 class="text-base font-semibold gap-x-4 text-gray-900 mt-6 flex items-center">
-                    <span class="shrink-0">Items</span>
+                    <span class="shrink-0"
+                        >Pending Items <small class="text-gray-500">(x{{ itemCount }})</small></span
+                    >
                     <span class="h-px w-full flex-1 bg-gray-200"></span>
                 </h2>
-                <dl class="flex flex-wrap gap-y-4 mt-6">
+                <dl class="flex flex-wrap gap-y-4 mt-6 h-[500px] overflow-y-auto pr-4 content-baseline">
                     <div class="flex w-full flex-none gap-x-4" v-for="item in orderRef?.items">
                         <div class="flex flex-col w-7 shrink-0">
                             <span> {{ item.quantity }}x </span>

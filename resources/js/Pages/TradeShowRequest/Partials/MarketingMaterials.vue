@@ -1,5 +1,16 @@
 <script setup lang="ts">
-    import { NInput, NButton, NSelect, NInputNumber, NCheckbox, SelectRenderLabel, NAvatar, NText } from 'naive-ui';
+    import {
+        NInput,
+        NButton,
+        NSelect,
+        NInputNumber,
+        NCheckbox,
+        SelectRenderLabel,
+        NAvatar,
+        NText,
+        NImage,
+        NPopover,
+    } from 'naive-ui';
     import { useTradeShowForm } from './SharedForm';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
@@ -9,145 +20,181 @@
 
     const { marketingMaterialForm } = useTradeShowForm();
 
-    const bannerTypeOptions: { label: string; value: string; materialNumber?: string }[] = [
+    const bannerTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
         {
             label: 'Stationary Proportioners',
             value: 'Stationary Proportioners',
             materialNumber: 'MART-001',
+            imageUrl: '/img/trade_show/banners/stationary_proportioners.png',
         },
         {
             label: 'Firefighter',
             value: 'Firefighter',
             materialNumber: 'MART-002',
+            imageUrl: '/img/trade_show/banners/firefighter.png',
         },
         {
             label: 'Monitor',
             value: 'Monitor',
             materialNumber: 'MART-003',
+            imageUrl: '/img/trade_show/banners/monitor.png',
         },
         {
             label: 'Trailer',
             value: 'Trailer',
             materialNumber: 'MART-004',
+            imageUrl: '/img/trade_show/banners/trailer.png',
         },
         {
             label: 'DZ1000 Wildfire',
             value: 'DZ1000 Wildfire',
             materialNumber: 'MART-006',
+            imageUrl: '/img/trade_show/banners/wildfire.png',
         },
     ];
 
     const renderBannerTypeLabel: SelectRenderLabel = (option) => {
         return h(
-            'div',
+            NPopover,
             {
-                style: {
-                    display: 'flex',
-                    alignItems: 'center',
-                },
+                trigger: 'hover',
+                placement: 'left',
             },
-            [
-                h(NAvatar, {
-                    src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
-                    round: false,
-                    size: 'medium',
-                    style: {
-                        flexShrink: 0,
-                    },
-                }),
-                h(
-                    'div',
-                    {
-                        style: {
-                            marginLeft: '12px',
-                            padding: '4px 0',
+            {
+                trigger: () =>
+                    h(
+                        'div',
+                        {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                cursor: 'pointer',
+                            },
                         },
-                    },
-                    [
-                        h('div', null, [String(option.label)]),
-                        h(
-                            NText,
-                            { depth: 3, tag: 'div' },
-                            {
-                                default: () => option.materialNumber,
-                            }
-                        ),
-                    ]
-                ),
-            ]
+                        [
+                            h(NAvatar, {
+                                src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                                round: false,
+                                size: 'medium',
+                                style: {
+                                    flexShrink: 0,
+                                },
+                            }),
+                            h(
+                                'div',
+                                {
+                                    style: {
+                                        marginLeft: '12px',
+                                        padding: '4px 0',
+                                    },
+                                },
+                                [
+                                    h('div', null, [String(option.label)]),
+                                    h(
+                                        NText,
+                                        { depth: 3, tag: 'div' },
+                                        {
+                                            default: () => option.materialNumber,
+                                        }
+                                    ),
+                                ]
+                            ),
+                        ]
+                    ),
+                default: () =>
+                    h(NImage, {
+                        src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                        width: 300,
+                        previewDisabled: true,
+                    }),
+            }
         );
     };
 
-    const rollupTypeOptions: { label: string; value: string; materialNumber?: string }[] = [
+    const rollupTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
         {
             label: 'DZ1000',
             value: 'DZ1000',
             materialNumber: 'MART-007',
+            imageUrl: '/img/trade_show/rollups/dz1000.png',
         },
         {
             label: 'Monitor',
             value: 'Monitor',
             materialNumber: 'MART-008',
+            imageUrl: '/img/trade_show/rollups/monitor.png',
         },
         {
             label: 'Proportioner',
             value: 'Proportioner',
             materialNumber: 'MART-009',
+            imageUrl: '/img/trade_show/rollups/proportioner.png',
         },
         {
             label: 'Trailer',
             value: 'Trailer',
             materialNumber: 'MART-010',
+            imageUrl: '/img/trade_show/rollups/trailer.png',
         },
         {
             label: 'Firefighter',
             value: 'Firefighter',
             materialNumber: 'MART-011',
+            imageUrl: '/img/trade_show/rollups/firefighter.png',
         },
         {
             label: 'Bypass English',
             value: 'Bypass English',
             materialNumber: 'MART-012',
+            imageUrl: '/img/trade_show/rollups/bypass.png',
         },
         {
             label: 'Working principle Stationary Proportioner German',
             value: 'Working principle Stationary Proportioner German',
             materialNumber: 'MART-013',
+            imageUrl: '/img/trade_show/rollups/working_principle.png',
         },
         {
             label: 'Working principle Stationary Proportioner English',
             value: 'Working principle Stationary Proportioner English',
             materialNumber: 'MART-014',
+            imageUrl: '/img/trade_show/rollups/working_principle_en.png',
         },
         {
             label: 'Benefits Stationary Proportioner German',
             value: 'Benefits Stationary Proportioner German',
             materialNumber: 'MART-015',
+            imageUrl: '/img/trade_show/rollups/benefits.png',
         },
         {
             label: 'Benefits Stationary Proportioner English',
             value: 'Benefits Stationary Proportioner English',
             materialNumber: 'MART-016',
+            imageUrl: '/img/trade_show/rollups/benefits_en.png',
         },
         {
             label: 'Working principle Proportioner for Firefighters German',
             value: 'Working principle Proportioner for Firefighters German',
             materialNumber: 'MART-017',
+            imageUrl: '/img/trade_show/rollups/principle_firefighter.png',
         },
         {
             label: 'Working principle Proportioner for Firefighters English',
             value: 'Working principle Proportioner for Firefighters English',
             materialNumber: 'MART-018',
+            imageUrl: '/img/trade_show/rollups/principle_firefighter_en.png',
         },
         {
             label: 'Benefits Proportioner for Firefighters German',
             value: 'Benefits Proportioner for Firefighters German',
             materialNumber: 'MART-019',
+            imageUrl: '/img/trade_show/rollups/benefits_firefighter.png',
         },
         {
             label: 'Benefits Proportioner for Firefighters English',
             value: 'Benefits Proportioner for Firefighters English',
             materialNumber: 'MART-020',
+            imageUrl: '/img/trade_show/rollups/benefits_firefighter_en.png',
         },
         {
             label: 'Indoor',
@@ -157,157 +204,386 @@
 
     const renderRollupTypeLabel: SelectRenderLabel = (option) => {
         return h(
-            'div',
+            NPopover,
             {
-                style: {
-                    display: 'flex',
-                    alignItems: 'center',
-                },
+                trigger: 'hover',
+                placement: 'left',
             },
-            [
-                h(NAvatar, {
-                    src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
-                    round: false,
-                    size: 'medium',
-                    style: {
-                        flexShrink: 0,
-                    },
-                }),
-                h(
-                    'div',
-                    {
-                        style: {
-                            marginLeft: '12px',
-                            padding: '4px 0',
+            {
+                trigger: () =>
+                    h(
+                        'div',
+                        {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                cursor: 'pointer',
+                            },
                         },
-                    },
-                    [
-                        h('div', null, [String(option.label)]),
-                        h(
-                            NText,
-                            { depth: 3, tag: 'div' },
-                            {
-                                default: () => option.materialNumber,
-                            }
-                        ),
-                    ]
-                ),
-            ]
+                        [
+                            h(NAvatar, {
+                                src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                                round: false,
+                                size: 'medium',
+                                style: {
+                                    flexShrink: 0,
+                                },
+                            }),
+                            h(
+                                'div',
+                                {
+                                    style: {
+                                        marginLeft: '12px',
+                                        padding: '4px 0',
+                                    },
+                                },
+                                [
+                                    h('div', null, [String(option.label)]),
+                                    h(
+                                        NText,
+                                        { depth: 3, tag: 'div' },
+                                        {
+                                            default: () => option.materialNumber,
+                                        }
+                                    ),
+                                ]
+                            ),
+                        ]
+                    ),
+                default: () =>
+                    h(NImage, {
+                        src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                        width: 300,
+                        previewDisabled: true,
+                    }),
+            }
         );
     };
 
-    const brochureTypeOptions: { label: string; value: string }[] = [
+    const brochureTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
         {
-            label: 'Stationary Proportioenrs German',
-            value: 'Stationary Proportioenrs German',
+            label: 'Stationary Proportioners German',
+            value: 'Stationary Proportioners German',
+            materialNumber: 'PRPE-001-DE',
+            imageUrl: '/img/trade_show/brochures/stationary_prop.png',
         },
         {
-            label: 'Stationary Proportioenrs English',
-            value: 'Stationary Proportioenrs English',
+            label: 'Stationary Proportioners English',
+            value: 'Stationary Proportioners English',
+            materialNumber: 'PRPE-001-EN',
+            imageUrl: '/img/trade_show/brochures/stationary_prop_en.png',
         },
         {
             label: 'Monitors German',
             value: 'Monitors German',
+            materialNumber: 'PRPE-037-EN',
+            imageUrl: '/img/trade_show/brochures/monitors.png',
         },
         {
             label: 'Monitors English',
             value: 'Monitors English',
+            materialNumber: 'PRPE-037-EN',
+            imageUrl: '/img/trade_show/brochures/monitors_en.png',
         },
         {
             label: 'Early Fire Detection German',
             value: 'Early Fire Detection German',
+            materialNumber: 'PRPE-044-EN ',
         },
         {
             label: 'Early Fire Detection English',
             value: 'Early Fire Detection English',
+            materialNumber: 'PRPE-044-EN',
         },
         {
             label: 'Image brochure German',
             value: 'Image brochure German',
+            materialNumber: 'PRPE-038-DE',
+            imageUrl: '/img/trade_show/brochures/image_brochures.png',
         },
         {
             label: 'Image brochure English',
             value: 'Image brochure English',
+            materialNumber: 'PRPE-038-EN',
+            imageUrl: '/img/trade_show/brochures/image_brochures_en.png',
         },
         {
             label: 'Brochure Firefighters German',
             value: 'Brochure Firefighters German',
+            materialNumber: 'PRPE-002-DE',
+            imageUrl: '/img/trade_show/brochures/firefighter.png',
         },
         {
             label: 'Brochure Firefighters English',
             value: 'Brochure Firefighters English',
+            materialNumber: 'PRPE-002-EN',
+            imageUrl: '/img/trade_show/brochures/firefighter_en.png',
         },
     ];
 
-    const flyerTypeOptions: { label: string; value: string }[] = [
+    const renderBrochureTypeLabel: SelectRenderLabel = (option) => {
+        return h(
+            NPopover,
+            {
+                trigger: 'hover',
+                placement: 'left',
+            },
+            {
+                trigger: () =>
+                    h(
+                        'div',
+                        {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                cursor: 'pointer',
+                            },
+                        },
+                        [
+                            h(NAvatar, {
+                                src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                                round: false,
+                                size: 'medium',
+                                style: {
+                                    flexShrink: 0,
+                                },
+                            }),
+                            h(
+                                'div',
+                                {
+                                    style: {
+                                        marginLeft: '12px',
+                                        padding: '4px 0',
+                                    },
+                                },
+                                [
+                                    h('div', null, [String(option.label)]),
+                                    h(
+                                        NText,
+                                        { depth: 3, tag: 'div' },
+                                        {
+                                            default: () => option.materialNumber,
+                                        }
+                                    ),
+                                ]
+                            ),
+                        ]
+                    ),
+                default: () =>
+                    h(NImage, {
+                        src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                        width: 300,
+                        previewDisabled: true,
+                    }),
+            }
+        );
+    };
+
+    const flyerTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
         {
             label: 'DZ German',
             value: 'DZ German',
+            materialNumber: 'PRPE-040-DE',
+            imageUrl: '/img/trade_show/flyers/dz.png',
         },
         {
             label: 'DZ English',
             value: 'DZ English',
+            materialNumber: 'PRPE-040-EN',
+            imageUrl: '/img/trade_show/flyers/dz_en.png',
         },
         {
             label: 'ECO German',
             value: 'ECO German',
+            materialNumber: 'PRPE-043-DE',
+            imageUrl: '/img/trade_show/flyers/eco.png',
         },
         {
             label: 'ECO English',
             value: 'ECO English',
+            materialNumber: 'PRPE-043-EN',
+            imageUrl: '/img/trade_show/flyers/eco_en.png',
         },
         {
             label: 'Smart Proportioners German',
             value: 'Smart Proportioners German',
+            materialNumber: 'PRPE-041-DE',
+            imageUrl: '/img/trade_show/flyers/smart.png',
         },
         {
             label: 'Smart Proportioners English',
             value: 'Smart Proportioners English',
-        },
-        {
-            label: 'GEN III German',
-            value: 'GEN III German',
-        },
-        {
-            label: 'GEN III English',
-            value: 'GEN III English',
+            materialNumber: 'PRPE-041-EN',
+            imageUrl: '/img/trade_show/flyers/smart_en.png',
         },
     ];
 
-    const giveawayTypeOptions: { label: string; value: string }[] = [
+    const renderFlyerTypeLabel: SelectRenderLabel = (option) => {
+        return h(
+            NPopover,
+            {
+                trigger: 'hover',
+                placement: 'left',
+            },
+            {
+                trigger: () =>
+                    h(
+                        'div',
+                        {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                cursor: 'pointer',
+                            },
+                        },
+                        [
+                            h(NAvatar, {
+                                src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                                round: false,
+                                size: 'medium',
+                                style: {
+                                    flexShrink: 0,
+                                },
+                            }),
+                            h(
+                                'div',
+                                {
+                                    style: {
+                                        marginLeft: '12px',
+                                        padding: '4px 0',
+                                    },
+                                },
+                                [
+                                    h('div', null, [String(option.label)]),
+                                    h(
+                                        NText,
+                                        { depth: 3, tag: 'div' },
+                                        {
+                                            default: () => option.materialNumber,
+                                        }
+                                    ),
+                                ]
+                            ),
+                        ]
+                    ),
+                default: () =>
+                    h(NImage, {
+                        src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                        width: 300,
+                        previewDisabled: true,
+                    }),
+            }
+        );
+    };
+
+    const giveawayTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
         {
-            label: 'Pens',
-            value: 'Pens',
-        },
-        {
-            label: 'Cups',
-            value: 'Cups',
-        },
-        {
-            label: 'Bags',
-            value: 'Bags',
-        },
-        {
-            label: 'Caps',
-            value: 'Caps',
-        },
-        {
-            label: 'Thermo mug',
-            value: 'Thermo mug',
-        },
-        {
-            label: 'Charging cable',
-            value: 'Charging cable',
+            label: 'Glass cube',
+            value: 'Glass cube',
+            materialNumber: 'MART-022',
+            imageUrl: '/img/trade_show/giveaways/cube.jpg',
         },
         {
             label: 'First aid kit',
             value: 'First aid kit',
+            materialNumber: 'MART-023',
+            imageUrl: '/img/trade_show/giveaways/aid_kit.png',
         },
         {
-            label: 'Glass cube',
-            value: 'Glass cube',
+            label: 'Bags',
+            value: 'Bags',
+            materialNumber: 'MART-024',
+            imageUrl: '/img/trade_show/giveaways/bag.png',
+        },
+        {
+            label: 'Pens',
+            value: 'Pens',
+            materialNumber: 'MART-025',
+            imageUrl: '/img/trade_show/giveaways/pen.png',
+        },
+        {
+            label: 'Thermo mug',
+            value: 'Thermo mug',
+            materialNumber: 'MART-026',
+            imageUrl: '/img/trade_show/giveaways/thermo.png',
+        },
+        {
+            label: 'Cups',
+            value: 'Cups',
+            materialNumber: 'MART-027',
+            imageUrl: '/img/trade_show/giveaways/cup.png',
+        },
+        {
+            label: 'Charging cable',
+            value: 'Charging cable',
+            materialNumber: 'MART-034',
+            imageUrl: '/img/trade_show/giveaways/cable.png',
+        },
+        {
+            label: 'Caps',
+            value: 'Caps',
+            materialNumber: 'MART-036',
+            imageUrl: '/img/trade_show/giveaways/cap.png',
         },
     ];
+
+    const renderGiveawayTypeLabel: SelectRenderLabel = (option) => {
+        return h(
+            NPopover,
+            {
+                trigger: 'hover',
+                placement: 'left',
+            },
+            {
+                trigger: () =>
+                    h(
+                        'div',
+                        {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                cursor: 'pointer',
+                            },
+                        },
+                        [
+                            h(NAvatar, {
+                                src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                                round: false,
+                                size: 'medium',
+                                style: {
+                                    flexShrink: 0,
+                                },
+                            }),
+                            h(
+                                'div',
+                                {
+                                    style: {
+                                        marginLeft: '12px',
+                                        padding: '4px 0',
+                                    },
+                                },
+                                [
+                                    h('div', null, [String(option.label)]),
+                                    h(
+                                        NText,
+                                        { depth: 3, tag: 'div' },
+                                        {
+                                            default: () => option.materialNumber,
+                                        }
+                                    ),
+                                ]
+                            ),
+                        ]
+                    ),
+                default: () =>
+                    h(NImage, {
+                        src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                        width: 300,
+                        previewDisabled: true,
+                    }),
+            }
+        );
+    };
 
     const documentationStandTypeOptions: { label: string; value: string }[] = [
         {
@@ -395,6 +671,7 @@
                                     (option) => !marketingMaterialForm.banners.some((b: any) => b.type === option.value)
                                 )
                             "
+                            placeholder="Select a banner type..."
                             v-model:value="marketingMaterialForm.banners[index].type"
                             :render-label="renderBannerTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['banners.' + index + '.type']" />
@@ -446,6 +723,7 @@
                                 )
                             "
                             v-model:value="marketingMaterialForm.rollups[index].type"
+                            placeholder="Select a roll-up type..."
                             :render-label="renderRollupTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['rollups.' + index + '.type']" />
                     </div>
@@ -501,7 +779,9 @@
                                         !marketingMaterialForm.brochures.some((b: any) => b.type === option.value)
                                 )
                             "
-                            v-model:value="marketingMaterialForm.brochures[index].type" />
+                            placeholder="Select a brochure type..."
+                            v-model:value="marketingMaterialForm.brochures[index].type"
+                            :render-label="renderBrochureTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['brochures.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
@@ -549,7 +829,9 @@
                                     (option) => !marketingMaterialForm.flyers.some((b: any) => b.type === option.value)
                                 )
                             "
-                            v-model:value="marketingMaterialForm.flyers[index].type" />
+                            placeholder="Select a flyer type..."
+                            v-model:value="marketingMaterialForm.flyers[index].type"
+                            :render-label="renderFlyerTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['flyers.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
@@ -597,7 +879,8 @@
                                         !marketingMaterialForm.giveaways.some((b: any) => b.type === option.value)
                                 )
                             "
-                            v-model:value="marketingMaterialForm.giveaways[index].type" />
+                            v-model:value="marketingMaterialForm.giveaways[index].type"
+                            :render-label="renderGiveawayTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['giveaways.' + index + '.type']" />
                     </div>
                     <div class="col-span-2 flex flex-col">

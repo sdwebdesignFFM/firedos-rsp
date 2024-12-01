@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\ERPReadyShipmentItemResource;
 use App\Http\Resources\ERPScheduledOrderResource;
 use App\Http\Resources\ERPOpenQuotationResource;
-use App\Models\ERP\ERPReadyShipmentItem;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
 use Illuminate\Http\Request;
@@ -33,34 +31,26 @@ class DashboardController extends Controller
         return inertia('Dashboard/Index', [
             'scheduledOrders' => ERPScheduledOrderResource::collection(
                 ERPScheduledOrder::query()
+                    ->openOrders()
                     ->when($erpId, function ($query) use ($erpId) {
-                        return $query->where('customer_id', $erpId);
+                        return $query->where('CUSTOMER', $erpId);
                     })
-                    ->with(['items', 'erpCustomer'])
-                    ->latest('document_number')
+                    ->with(['items' => function ($query) {
+                        $query->onlyOpenItems();
+                    }, 'erpCustomer'])
+                    ->latest('DOCNUM')
                     ->paginate(
                         perPage: 5,
                         pageName: 'scheduledOrdersPage',
                     )
             ),
-            'readyShipmentItems' => ERPReadyShipmentItemResource::collection(
-                ERPReadyShipmentItem::query()
-                    ->when($erpId, function ($query) use ($erpId) {
-                        return $query->where('customer_id', $erpId);
-                    })
-                    // ->latest('document_number')
-                    ->paginate(
-                        perPage: 5,
-                        pageName: 'readyShipmentItemsPage',
-                    )
-            ),
             'openQuotations' => ERPOpenQuotationResource::collection(
                 ERPOpenQuotation::query()
                     ->when($erpId, function ($query) use ($erpId) {
-                        return $query->where('customer_id', $erpId);
+                        return $query->where('CUSTOMER', $erpId);
                     })
                     ->with(['items'])
-                    ->latest('document_number')
+                    ->latest('DOCNUM')
                     ->paginate(
                         perPage: 5,
                         pageName: 'openQuotationsPage',
@@ -68,11 +58,28 @@ class DashboardController extends Controller
             ),
             'salesYtd' => Number::currency(ERPScheduledOrder::query()
                 ->when($erpId, function ($query) use ($erpId) {
-                    return $query->where('customer_id', $erpId);
+                    return $query->where('CUSTOMER', $erpId);
                 })
-                ->whereYear('valid_from', now()->year)
-                ->sum('total_amount'), 'EUR'),
-            'outstandingTurnover'
+                ->whereYear('VALIDFROM', now()->year)
+                ->sum('GRANDTOTAL'), 'EUR'),
+            'pendingTurnover' => Number::currency(ERPScheduledOrder::query()
+                ->when($erpId, function ($query) use ($erpId) {
+                    return $query->where('CUSTOMER', $erpId);
+                })
+                ->where('ORDSTAT', '<=', 1)
+                ->sum('GRANDTOTAL'), 'EUR'),
+            'validQuotationCount' => ERPOpenQuotation::query()
+                ->when($erpId, function ($query) use ($erpId) {
+                    return $query->where('CUSTOMER', $erpId);
+                })
+                ->valid()
+                ->count(),
+            'validQuotationPossibleTurnover' => Number::currency(ERPOpenQuotation::query()
+                ->when($erpId, function ($query) use ($erpId) {
+                    return $query->where('CUSTOMER', $erpId);
+                })
+                ->valid()
+                ->sum('GRANDTOTAL'), 'EUR'),
         ]);
     }
 }
