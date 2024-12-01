@@ -2,6 +2,7 @@
 
 namespace App\Models\ERP;
 
+use App\Models\Traits\OverridesConnectionWhenTesting;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ERPOpenQuotation extends Model
 {
     use HasFactory;
+    use OverridesConnectionWhenTesting;
 
     public $timestamps = false;
 

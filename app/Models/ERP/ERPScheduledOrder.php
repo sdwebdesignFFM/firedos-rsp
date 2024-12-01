@@ -2,6 +2,8 @@
 
 namespace App\Models\ERP;
 
+use App\Models\Enums\ERPScheduledOrderStatus;
+use App\Models\Traits\OverridesConnectionWhenTesting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ERPScheduledOrder extends Model
 {
     use HasFactory;
+    use OverridesConnectionWhenTesting;
 
     public $timestamps = false;
     protected $connection = 'erp';
@@ -19,6 +22,7 @@ class ERPScheduledOrder extends Model
     protected $casts = [
         'VALIDFROM' => 'date',
         'GRANDTOTAL' => 'decimal:2',
+        'ORDSTAT' => ERPScheduledOrderStatus::class,
     ];
 
     public function erpReadyShipmentItems()

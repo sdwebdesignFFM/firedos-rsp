@@ -2,6 +2,7 @@
 
 namespace App\Models\ERP;
 
+use App\Models\Traits\OverridesConnectionWhenTesting;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ERPScheduledOrderItem extends Model
 {
     use HasFactory;
+    use OverridesConnectionWhenTesting;
 
     protected $connection = 'erp';
     protected $table = 'tpaulysalt012';
