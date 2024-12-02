@@ -6,6 +6,7 @@
     import { BackendResource } from '../../../types/backend-resource';
     import { Order } from '../../../types/order';
     import ProductList from './ProductList.vue';
+    import { useCurrency } from '@composables/useCurrency';
 
     const props = defineProps<{
         activeOrder?: BackendResource<Order>;
@@ -13,6 +14,8 @@
         subTitle?: string;
     }>();
     // const emit = defineEmits<{}>();
+
+    const { formatCurrency } = useCurrency();
 
     const itemCount = computed(() => {
         if (!props.activeOrder?.data.orderItems?.length) {
@@ -31,12 +34,23 @@
         :sub-title="subTitle">
         <n-popover trigger="click" placement="bottom-end">
             <template #trigger>
-                <button
-                    class="icon -m-2 flex items-center rounded p-2 hover:bg-gray-200 focus:bg-gray-200 focus:ring-1 focus:ring-gray-500 focus:ring-offset-2">
-                    <span class="mr-2"> Cart: </span>
-                    <fa-icon :icon="['far', 'shopping-bag']" class="h-5 w-5 text-gray-500" />
-                    <span class="ml-2" :class="itemCount === 0 ? '' : 'text-base font-bold'">{{ itemCount }}</span>
-                </button>
+                <div class="flex items-center gap-x-4">
+                    <div class="text-sm font-semibold">
+                        Credit:
+                        {{
+                            formatCurrency(
+                                $page.props.auth.user?.data.organization?.organizationBudgetForCurrentYear
+                                    ?.budget_amount ?? 0
+                            )
+                        }}
+                    </div>
+                    <button
+                        class="icon -m-2 flex items-center rounded p-2 hover:bg-gray-200 focus:bg-gray-200 focus:ring-1 focus:ring-gray-500 focus:ring-offset-2">
+                        <span class="mr-2"> Cart: </span>
+                        <fa-icon :icon="['far', 'shopping-bag']" class="h-5 w-5 text-gray-500" />
+                        <span class="ml-2" :class="itemCount === 0 ? '' : 'text-base font-bold'">{{ itemCount }}</span>
+                    </button>
+                </div>
             </template>
             <div class="flex flex-col px-2 sm:w-80" :class="activeOrder ? 'pb-6' : ''">
                 <ProductList :order-items="activeOrder?.data.orderItems" size="small" />
