@@ -50,12 +50,16 @@ Attached you will find the offer as a PDF file.<br>
 <td style="text-align: right; width: 20%"> <strong>{{ number_format($order->total_price, 2) }}€</strong><br></td>
 </tr>
 <tr>
+<td style="text-align: right">Discount:</td>
+<td style="text-align: right; width: 20%"> <strong>{{ number_format($order->discount, 2) }}€</strong><br></td>
+</tr>
+<tr>
 <td style="text-align: right">Shipping:</td>
 <td style="text-align: right; width: 20%"> <strong>{{ number_format($order->shipping_cost, 2) }}€</strong><br></td>
 </tr>
 <tr>
 <td style="text-align: right">Order Total:</td>
-<td style="text-align: right; width: 20%"> <strong>{{ number_format($order->total_price + $order->shipping_cost, 2) }}€</strong><br></td>
+<td style="text-align: right; width: 20%"> <strong>{{ number_format($order->total_price + $order->shipping_cost - $order->discount, 2) }}€</strong><br></td>
 </tr>
 </table>
 </small>

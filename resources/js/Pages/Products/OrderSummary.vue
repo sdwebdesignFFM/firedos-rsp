@@ -10,14 +10,28 @@
     import countries from '../../Utilities/countries.json';
     import ProductList from './Partials/ProductList.vue';
     import ShopHeader from './Partials/ShopHeader.vue';
+    import { computed } from 'vue';
 
-    defineProps<{
+    const props = defineProps<{
         activeOrder: BackendResource<Order>;
     }>();
 
     const page = usePage();
 
     const { formatCurrency } = useCurrency();
+    const creditBalance = computed(() => {
+        return props.activeOrder.data.user?.organization?.organizationBudgetForCurrentYear?.budget_amount ?? 0;
+    });
+
+    const totalPrice = computed(() => {
+        return Math.max(props.activeOrder.data.totalPrice - creditBalance.value, 0);
+    });
+
+    const chargedCreditBalance = computed(() => {
+        // show the amount that will be used from the credit balance. e.g. if the credit is 100 and the price is 1€, show 1€. If the credit is 100 and the price is 150€, show 100€
+        return Math.min(creditBalance.value, props.activeOrder.data.totalPrice);
+    });
+
     const addressForm = useForm({
         hasDifferentShippingAddress: false,
         email: page.props.auth.user.data.email,
@@ -240,16 +254,25 @@
                                     (total shipping cost will be calculated after ... )
                                 </dd>
                             </div>
-                            <div class="flex items-center justify-between">
+                            <!-- <div class="flex items-center justify-between">
                                 <dt class="text-sm">Expected Taxes</dt>
                                 <dd class="text-sm font-semibold text-gray-900">
                                     {{ formatCurrency(activeOrder.data.totalPrice * 0.19) }}
+                                </dd>
+                            </div> -->
+                            <div class="flex items-center justify-between" v-if="creditBalance > 0">
+                                <dt class="text-sm">Credit Balance</dt>
+                                <dd class="text-sm font-semibold text-gray-900">
+                                    {{ formatCurrency(creditBalance) }}
+                                    <span v-if="creditBalance > 0" class="text-sm text-gray-500"
+                                        >({{ formatCurrency(chargedCreditBalance) }} will be charged)</span
+                                    >
                                 </dd>
                             </div>
                             <div class="flex items-center justify-between border-t border-gray-200 pt-6">
                                 <dt class="text-base font-semibold">Total</dt>
                                 <dd class="text-base font-semibold text-gray-900">
-                                    {{ formatCurrency(activeOrder.data.totalPrice) }}
+                                    {{ formatCurrency(totalPrice) }}
                                 </dd>
                             </div>
                         </dl>

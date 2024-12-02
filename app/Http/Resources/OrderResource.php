@@ -19,6 +19,7 @@ class OrderResource extends JsonResource
             'userId' => $this->user_id,
             'user' => UserResource::make($this->whenLoaded('user')),
             'totalPrice' => $this->total_price,
+            'discount' => $this->discount,
             'shippingCost' => $this->shipping_cost,
             'orderItems' => OrderItemResource::collection($this->whenLoaded('orderItems')),
             'addresses' => $this->whenLoaded('addresses'),

@@ -9,7 +9,7 @@
     import { useForm } from '@inertiajs/vue3';
     import { Order } from '@models/order';
     import { NButton, NInput, NInputNumber, NModal, useMessage } from 'naive-ui';
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
 
     const emit = defineEmits(['created', 'updated']);
     const isOpen = ref(false);
@@ -17,6 +17,12 @@
     const orderRef = ref<Order | null>(null);
     const message = useMessage();
     const { formatCurrency } = useCurrency();
+
+    const payableAmount = computed(() => {
+        return (
+            (orderRef.value?.totalPrice ?? 0) + (orderRef.value?.shippingCost ?? 0) - (orderRef.value?.discount ?? 0)
+        );
+    });
 
     const form = useForm({
         shippingCost: 0,
@@ -77,10 +83,16 @@
                     >
                 </li>
                 <li class="grid items-center grid-cols-2">
-                    <span class="col-span-1">Total:</span>
-                    <span class="col-span-1 font-semibold">{{
-                        formatCurrency(orderRef.totalPrice + orderRef.shippingCost)
-                    }}</span>
+                    <span class="col-span-1">Subtotal:</span>
+                    <span class="col-span-1 font-semibold">{{ formatCurrency(orderRef.totalPrice) }}</span>
+                </li>
+                <li class="grid items-center grid-cols-2">
+                    <span class="col-span-1">Discount:</span>
+                    <span class="col-span-1 font-semibold">{{ formatCurrency(orderRef.discount ?? 0) }}</span>
+                </li>
+                <li class="grid items-center grid-cols-2">
+                    <span class="col-span-1">Payable Amount:</span>
+                    <span class="col-span-1 font-semibold">{{ formatCurrency(payableAmount) }}</span>
                 </li>
                 <li class="grid items-center grid-cols-2">
                     <span class="col-span-1">Status:</span>
