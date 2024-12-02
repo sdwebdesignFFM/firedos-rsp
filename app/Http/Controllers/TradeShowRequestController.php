@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TradeShowRequestRequest;
 use App\Mail\TradeShowRequestCreatedMail;
 use App\Models\TradeShowRequest;
+use App\DTO\TradeShowRequestDTO;
 use Illuminate\Support\Facades\Mail;
 
 class TradeShowRequestController extends Controller
@@ -20,12 +21,12 @@ class TradeShowRequestController extends Controller
     {
         $this->authorize('create', TradeShowRequest::class);
 
-        $tradeShowRequest = TradeShowRequest::create($request->validated());
-
         Mail::to([
             config('mail.marketing_email_address'),
             config('mail.service_email_address'),
-        ])->send(new TradeShowRequestCreatedMail($tradeShowRequest));
+        ])->send(new TradeShowRequestCreatedMail(
+            TradeShowRequestDTO::fromArray($request->validated())
+        ));
 
         return back();
     }

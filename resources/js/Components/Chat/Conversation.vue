@@ -190,7 +190,7 @@
 
 <template>
     <div
-        class="pointer-events-auto z-30 flex h-[696px] max-h-[calc(100vh-100px)] w-[350px] cursor-pointer flex-col divide-y-2 divide-gray-200 rounded-t-md bg-white text-sm shadow"
+        class="pointer-events-auto flex h-[696px] max-h-[calc(100vh-100px)] w-[350px] cursor-pointer flex-col divide-y-2 divide-gray-200 rounded-t-md bg-white text-sm shadow"
         :class="showConversation ? 'translate-y-0' : 'translate-y-full'">
         <header class="flex h-12 items-center bg-red-600 px-2 text-white hover:bg-red-500">
             <h3 class="flex w-full items-center font-bold leading-4 overflow-hidden" v-if="conversation">

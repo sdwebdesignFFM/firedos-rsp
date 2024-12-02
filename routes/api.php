@@ -7,7 +7,6 @@ use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\ERPProductController;
 use App\Http\Controllers\GlossaryController;
-use App\Http\Controllers\GlossaryEntryController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
@@ -17,6 +16,7 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
+use App\Http\Controllers\TradeShowRequestMaterialController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +55,10 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::get('/organizations', [OrganizationController::class, 'index'])->name('organizations.index');
     Route::delete('/organizations/{organization}', [OrganizationController::class, 'destroy'])
         ->name('organizations.destroy');
+
+    // Trade Show Request Materials
+    Route::get('/trade-show-request-materials', [TradeShowRequestMaterialController::class, 'index'])
+        ->name('trade-show-request-materials.index');
 
     // OneDrive Syncs
     Route::get('/onedrive-syncs', [OneDriveSyncController::class, 'index'])

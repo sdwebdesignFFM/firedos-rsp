@@ -14,44 +14,29 @@
     import { useTradeShowForm } from './SharedForm';
     import InputLabel from '../../../Components/InputLabel.vue';
     import InputError from '../../../Components/InputError.vue';
-    import { h } from 'vue';
+    import { computed, h } from 'vue';
     import { Step } from '@tiptap/pm/transform';
+    import { TradeShowRequestMaterial } from '@models/trade-show-request-material';
     const emit = defineEmits(['next', 'prev']);
+
+    const props = defineProps<{
+        tradeShowRequestMaterials: TradeShowRequestMaterial[];
+    }>();
 
     const { marketingMaterialForm } = useTradeShowForm();
 
-    const bannerTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
-        {
-            label: 'Stationary Proportioners',
-            value: 'Stationary Proportioners',
-            materialNumber: 'MART-001',
-            imageUrl: '/img/trade_show/banners/stationary_proportioners.png',
-        },
-        {
-            label: 'Firefighter',
-            value: 'Firefighter',
-            materialNumber: 'MART-002',
-            imageUrl: '/img/trade_show/banners/firefighter.png',
-        },
-        {
-            label: 'Monitor',
-            value: 'Monitor',
-            materialNumber: 'MART-003',
-            imageUrl: '/img/trade_show/banners/monitor.png',
-        },
-        {
-            label: 'Trailer',
-            value: 'Trailer',
-            materialNumber: 'MART-004',
-            imageUrl: '/img/trade_show/banners/trailer.png',
-        },
-        {
-            label: 'DZ1000 Wildfire',
-            value: 'DZ1000 Wildfire',
-            materialNumber: 'MART-006',
-            imageUrl: '/img/trade_show/banners/wildfire.png',
-        },
-    ];
+    const bannerTypeOptions = computed<{ label: string; value: number; materialNumber?: string; imageUrl?: string }[]>(
+        () => {
+            return props.tradeShowRequestMaterials
+                .filter((material) => material.type === 'banner')
+                .map((material) => ({
+                    label: material.name,
+                    value: material.id,
+                    materialNumber: material.material_number,
+                    imageUrl: material.image?.original_url,
+                }));
+        }
+    );
 
     const renderBannerTypeLabel: SelectRenderLabel = (option) => {
         return h(
@@ -111,96 +96,18 @@
         );
     };
 
-    const rollupTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
-        {
-            label: 'DZ1000',
-            value: 'DZ1000',
-            materialNumber: 'MART-007',
-            imageUrl: '/img/trade_show/rollups/dz1000.png',
-        },
-        {
-            label: 'Monitor',
-            value: 'Monitor',
-            materialNumber: 'MART-008',
-            imageUrl: '/img/trade_show/rollups/monitor.png',
-        },
-        {
-            label: 'Proportioner',
-            value: 'Proportioner',
-            materialNumber: 'MART-009',
-            imageUrl: '/img/trade_show/rollups/proportioner.png',
-        },
-        {
-            label: 'Trailer',
-            value: 'Trailer',
-            materialNumber: 'MART-010',
-            imageUrl: '/img/trade_show/rollups/trailer.png',
-        },
-        {
-            label: 'Firefighter',
-            value: 'Firefighter',
-            materialNumber: 'MART-011',
-            imageUrl: '/img/trade_show/rollups/firefighter.png',
-        },
-        {
-            label: 'Bypass English',
-            value: 'Bypass English',
-            materialNumber: 'MART-012',
-            imageUrl: '/img/trade_show/rollups/bypass.png',
-        },
-        {
-            label: 'Working principle Stationary Proportioner German',
-            value: 'Working principle Stationary Proportioner German',
-            materialNumber: 'MART-013',
-            imageUrl: '/img/trade_show/rollups/working_principle.png',
-        },
-        {
-            label: 'Working principle Stationary Proportioner English',
-            value: 'Working principle Stationary Proportioner English',
-            materialNumber: 'MART-014',
-            imageUrl: '/img/trade_show/rollups/working_principle_en.png',
-        },
-        {
-            label: 'Benefits Stationary Proportioner German',
-            value: 'Benefits Stationary Proportioner German',
-            materialNumber: 'MART-015',
-            imageUrl: '/img/trade_show/rollups/benefits.png',
-        },
-        {
-            label: 'Benefits Stationary Proportioner English',
-            value: 'Benefits Stationary Proportioner English',
-            materialNumber: 'MART-016',
-            imageUrl: '/img/trade_show/rollups/benefits_en.png',
-        },
-        {
-            label: 'Working principle Proportioner for Firefighters German',
-            value: 'Working principle Proportioner for Firefighters German',
-            materialNumber: 'MART-017',
-            imageUrl: '/img/trade_show/rollups/principle_firefighter.png',
-        },
-        {
-            label: 'Working principle Proportioner for Firefighters English',
-            value: 'Working principle Proportioner for Firefighters English',
-            materialNumber: 'MART-018',
-            imageUrl: '/img/trade_show/rollups/principle_firefighter_en.png',
-        },
-        {
-            label: 'Benefits Proportioner for Firefighters German',
-            value: 'Benefits Proportioner for Firefighters German',
-            materialNumber: 'MART-019',
-            imageUrl: '/img/trade_show/rollups/benefits_firefighter.png',
-        },
-        {
-            label: 'Benefits Proportioner for Firefighters English',
-            value: 'Benefits Proportioner for Firefighters English',
-            materialNumber: 'MART-020',
-            imageUrl: '/img/trade_show/rollups/benefits_firefighter_en.png',
-        },
-        {
-            label: 'Indoor',
-            value: 'Indoor',
-        },
-    ];
+    const rollupTypeOptions = computed<{ label: string; value: number; materialNumber?: string; imageUrl?: string }[]>(
+        () => {
+            return props.tradeShowRequestMaterials
+                .filter((material) => material.type === 'roll-up')
+                .map((material) => ({
+                    label: material.name,
+                    value: material.id,
+                    materialNumber: material.material_number,
+                    imageUrl: material.image?.original_url,
+                }));
+        }
+    );
 
     const renderRollupTypeLabel: SelectRenderLabel = (option) => {
         return h(
@@ -260,66 +167,18 @@
         );
     };
 
-    const brochureTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
-        {
-            label: 'Stationary Proportioners German',
-            value: 'Stationary Proportioners German',
-            materialNumber: 'PRPE-001-DE',
-            imageUrl: '/img/trade_show/brochures/stationary_prop.png',
-        },
-        {
-            label: 'Stationary Proportioners English',
-            value: 'Stationary Proportioners English',
-            materialNumber: 'PRPE-001-EN',
-            imageUrl: '/img/trade_show/brochures/stationary_prop_en.png',
-        },
-        {
-            label: 'Monitors German',
-            value: 'Monitors German',
-            materialNumber: 'PRPE-037-EN',
-            imageUrl: '/img/trade_show/brochures/monitors.png',
-        },
-        {
-            label: 'Monitors English',
-            value: 'Monitors English',
-            materialNumber: 'PRPE-037-EN',
-            imageUrl: '/img/trade_show/brochures/monitors_en.png',
-        },
-        {
-            label: 'Early Fire Detection German',
-            value: 'Early Fire Detection German',
-            materialNumber: 'PRPE-044-EN ',
-        },
-        {
-            label: 'Early Fire Detection English',
-            value: 'Early Fire Detection English',
-            materialNumber: 'PRPE-044-EN',
-        },
-        {
-            label: 'Image brochure German',
-            value: 'Image brochure German',
-            materialNumber: 'PRPE-038-DE',
-            imageUrl: '/img/trade_show/brochures/image_brochures.png',
-        },
-        {
-            label: 'Image brochure English',
-            value: 'Image brochure English',
-            materialNumber: 'PRPE-038-EN',
-            imageUrl: '/img/trade_show/brochures/image_brochures_en.png',
-        },
-        {
-            label: 'Brochure Firefighters German',
-            value: 'Brochure Firefighters German',
-            materialNumber: 'PRPE-002-DE',
-            imageUrl: '/img/trade_show/brochures/firefighter.png',
-        },
-        {
-            label: 'Brochure Firefighters English',
-            value: 'Brochure Firefighters English',
-            materialNumber: 'PRPE-002-EN',
-            imageUrl: '/img/trade_show/brochures/firefighter_en.png',
-        },
-    ];
+    const brochureTypeOptions = computed<
+        { label: string; value: number; materialNumber?: string; imageUrl?: string }[]
+    >(() => {
+        return props.tradeShowRequestMaterials
+            .filter((material) => material.type === 'brochure')
+            .map((material) => ({
+                label: material.name,
+                value: material.id,
+                materialNumber: material.material_number,
+                imageUrl: material.image?.original_url,
+            }));
+    });
 
     const renderBrochureTypeLabel: SelectRenderLabel = (option) => {
         return h(
@@ -379,44 +238,18 @@
         );
     };
 
-    const flyerTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
-        {
-            label: 'DZ German',
-            value: 'DZ German',
-            materialNumber: 'PRPE-040-DE',
-            imageUrl: '/img/trade_show/flyers/dz.png',
-        },
-        {
-            label: 'DZ English',
-            value: 'DZ English',
-            materialNumber: 'PRPE-040-EN',
-            imageUrl: '/img/trade_show/flyers/dz_en.png',
-        },
-        {
-            label: 'ECO German',
-            value: 'ECO German',
-            materialNumber: 'PRPE-043-DE',
-            imageUrl: '/img/trade_show/flyers/eco.png',
-        },
-        {
-            label: 'ECO English',
-            value: 'ECO English',
-            materialNumber: 'PRPE-043-EN',
-            imageUrl: '/img/trade_show/flyers/eco_en.png',
-        },
-        {
-            label: 'Smart Proportioners German',
-            value: 'Smart Proportioners German',
-            materialNumber: 'PRPE-041-DE',
-            imageUrl: '/img/trade_show/flyers/smart.png',
-        },
-        {
-            label: 'Smart Proportioners English',
-            value: 'Smart Proportioners English',
-            materialNumber: 'PRPE-041-EN',
-            imageUrl: '/img/trade_show/flyers/smart_en.png',
-        },
-    ];
+    const flyerTypeOptions = computed<{ label: string; value: number; materialNumber?: string; imageUrl?: string }[]>(
+        () => {
+            return props.tradeShowRequestMaterials
+                .filter((material) => material.type === 'flyer')
+                .map((material) => ({
+                    label: material.name,
+                    value: material.id,
+                    materialNumber: material.material_number,
+                    imageUrl: material.image?.original_url,
+                }));
+        }
+    );
 
     const renderFlyerTypeLabel: SelectRenderLabel = (option) => {
         return h(
@@ -476,56 +309,18 @@
         );
     };
 
-    const giveawayTypeOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
-        {
-            label: 'Glass cube',
-            value: 'Glass cube',
-            materialNumber: 'MART-022',
-            imageUrl: '/img/trade_show/giveaways/cube.jpg',
-        },
-        {
-            label: 'First aid kit',
-            value: 'First aid kit',
-            materialNumber: 'MART-023',
-            imageUrl: '/img/trade_show/giveaways/aid_kit.png',
-        },
-        {
-            label: 'Bags',
-            value: 'Bags',
-            materialNumber: 'MART-024',
-            imageUrl: '/img/trade_show/giveaways/bag.png',
-        },
-        {
-            label: 'Pens',
-            value: 'Pens',
-            materialNumber: 'MART-025',
-            imageUrl: '/img/trade_show/giveaways/pen.png',
-        },
-        {
-            label: 'Thermo mug',
-            value: 'Thermo mug',
-            materialNumber: 'MART-026',
-            imageUrl: '/img/trade_show/giveaways/thermo.png',
-        },
-        {
-            label: 'Cups',
-            value: 'Cups',
-            materialNumber: 'MART-027',
-            imageUrl: '/img/trade_show/giveaways/cup.png',
-        },
-        {
-            label: 'Charging cable',
-            value: 'Charging cable',
-            materialNumber: 'MART-034',
-            imageUrl: '/img/trade_show/giveaways/cable.png',
-        },
-        {
-            label: 'Caps',
-            value: 'Caps',
-            materialNumber: 'MART-036',
-            imageUrl: '/img/trade_show/giveaways/cap.png',
-        },
-    ];
+    const giveawayTypeOptions = computed<
+        { label: string; value: number; materialNumber?: string; imageUrl?: string }[]
+    >(() => {
+        return props.tradeShowRequestMaterials
+            .filter((material) => material.type === 'giveaway')
+            .map((material) => ({
+                label: material.name,
+                value: material.id,
+                materialNumber: material.material_number,
+                imageUrl: material.image?.original_url,
+            }));
+    });
 
     const renderGiveawayTypeLabel: SelectRenderLabel = (option) => {
         return h(
@@ -627,17 +422,20 @@
         marketingMaterialForm.exhibitor_pass_names.splice(index, 1);
     };
 
-    const getStep = (type: string) => {
+    const getStep = (id: number) => {
         const stepTypes10 = ['Kappen', 'Tassen', 'Ladekabel', 'Glasquader', 'Thermobecher', 'Erste-Hilfe-Set'];
         const stepTypes50 = ['Kulis', 'Taschen'];
 
-        if (stepTypes10.includes(type)) return 10;
-        if (stepTypes50.includes(type)) return 50;
+        const material = props.tradeShowRequestMaterials.find((material) => material.id === id);
+
+        // TODO: check if this is correct
+        // if (stepTypes10.includes(material?.name)) return 10;
+        // if (stepTypes50.includes(material?.name)) return 50;
 
         return 1;
     };
 
-    const adjustStep = (type: string) => {
+    const adjustStep = (id: number) => {
         // // adjust the correct step for the quantity input
         // // e.g. if the input is 2 for Kulis, the step should be 50
         // console.log(type, getStep(type));
@@ -668,20 +466,25 @@
                         <n-select
                             :options="
                                 bannerTypeOptions.filter(
-                                    (option) => !marketingMaterialForm.banners.some((b: any) => b.type === option.value)
+                                    (option) =>
+                                        !marketingMaterialForm.banners.some(
+                                            (b: any) =>
+                                                b.id === option.value &&
+                                                marketingMaterialForm.banners.indexOf(b) !== index
+                                        )
                                 )
                             "
                             placeholder="Select a banner type..."
-                            v-model:value="marketingMaterialForm.banners[index].type"
+                            v-model:value="marketingMaterialForm.banners[index].id"
                             :render-label="renderBannerTypeLabel" />
-                        <InputError :message="(marketingMaterialForm.errors as any)['banners.' + index + '.type']" />
+                        <InputError :message="(marketingMaterialForm.errors as any)['banners.' + index + '.id']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Count (max. 2)" />
                         <n-input-number
                             :min="0"
                             :max="2"
-                            :disabled="!marketingMaterialForm.banners[index].type"
+                            :disabled="!marketingMaterialForm.banners[index].id"
                             v-model:value="marketingMaterialForm.banners[index].quantity" />
                         <InputError
                             :message="(marketingMaterialForm.errors as any)['banners.' + index + '.quantity']" />
@@ -693,7 +496,7 @@
                 </div>
                 <div class="col-span-12 flex justify-center">
                     <n-button
-                        @click="marketingMaterialForm.banners.push({ type: '', quantity: 1 })"
+                        @click="marketingMaterialForm.banners.push({ id: null as any, quantity: 1 })"
                         v-if="marketingMaterialForm.banners.length !== bannerTypeOptions.length">
                         <fa-icon class="mr-2" :icon="['far', 'plus']" />
                         <span v-if="marketingMaterialForm.banners.length === 0">Add Banner</span>
@@ -719,20 +522,25 @@
                         <n-select
                             :options="
                                 rollupTypeOptions.filter(
-                                    (option) => !marketingMaterialForm.rollups.some((r: any) => r.type === option.value)
+                                    (option) =>
+                                        !marketingMaterialForm.rollups.some(
+                                            (r: any) =>
+                                                r.id === option.value &&
+                                                marketingMaterialForm.rollups.indexOf(r) !== index
+                                        )
                                 )
                             "
-                            v-model:value="marketingMaterialForm.rollups[index].type"
+                            v-model:value="marketingMaterialForm.rollups[index].id"
                             placeholder="Select a roll-up type..."
                             :render-label="renderRollupTypeLabel" />
-                        <InputError :message="(marketingMaterialForm.errors as any)['rollups.' + index + '.type']" />
+                        <InputError :message="(marketingMaterialForm.errors as any)['rollups.' + index + '.id']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Count (max. 1)" />
                         <n-input-number
                             :min="1"
                             :max="1"
-                            :disabled="!marketingMaterialForm.rollups[index].type"
+                            :disabled="!marketingMaterialForm.rollups[index].id"
                             v-model:value="marketingMaterialForm.rollups[index].quantity" />
                         <InputError
                             :message="(marketingMaterialForm.errors as any)['rollups.' + index + '.quantity']" />
@@ -744,7 +552,7 @@
                 </div>
                 <div class="col-span-12 flex justify-center">
                     <n-button
-                        @click="marketingMaterialForm.rollups.push({ type: '', quantity: 1 })"
+                        @click="marketingMaterialForm.rollups.push({ id: null as any, quantity: 1 })"
                         v-if="marketingMaterialForm.rollups.length !== bannerTypeOptions.length">
                         <fa-icon class="mr-2" :icon="['far', 'plus']" />
                         <span v-if="marketingMaterialForm.rollups.length === 0">Add Roll-Up</span>
@@ -776,11 +584,15 @@
                             :options="
                                 brochureTypeOptions.filter(
                                     (option) =>
-                                        !marketingMaterialForm.brochures.some((b: any) => b.type === option.value)
+                                        !marketingMaterialForm.brochures.some(
+                                            (b: any) =>
+                                                b.id === option.value &&
+                                                marketingMaterialForm.brochures.indexOf(b) !== index
+                                        )
                                 )
                             "
                             placeholder="Select a brochure type..."
-                            v-model:value="marketingMaterialForm.brochures[index].type"
+                            v-model:value="marketingMaterialForm.brochures[index].id"
                             :render-label="renderBrochureTypeLabel" />
                         <InputError :message="(marketingMaterialForm.errors as any)['brochures.' + index + '.type']" />
                     </div>
@@ -788,7 +600,7 @@
                         <InputLabel value="1 package = 40 pieces" />
                         <n-input-number
                             :min="0"
-                            :disabled="!marketingMaterialForm.brochures[index].type"
+                            :disabled="!marketingMaterialForm.brochures[index].id"
                             v-model:value="marketingMaterialForm.brochures[index].quantity" />
                         <InputError
                             :message="(marketingMaterialForm.errors as any)['brochures.' + index + '.quantity']" />
@@ -800,7 +612,7 @@
                 </div>
                 <div class="col-span-12 flex justify-center">
                     <n-button
-                        @click="marketingMaterialForm.brochures.push({ type: '', quantity: 1 })"
+                        @click="marketingMaterialForm.brochures.push({ id: null as any, quantity: 1 })"
                         v-if="marketingMaterialForm.brochures.length !== bannerTypeOptions.length">
                         <fa-icon class="mr-2" :icon="['far', 'plus']" />
                         <span v-if="marketingMaterialForm.brochures.length === 0">Add Brochure</span>
@@ -826,19 +638,24 @@
                         <n-select
                             :options="
                                 flyerTypeOptions.filter(
-                                    (option) => !marketingMaterialForm.flyers.some((b: any) => b.type === option.value)
+                                    (option) =>
+                                        !marketingMaterialForm.flyers.some(
+                                            (b: any) =>
+                                                b.id === option.value &&
+                                                marketingMaterialForm.flyers.indexOf(b) !== index
+                                        )
                                 )
                             "
                             placeholder="Select a flyer type..."
-                            v-model:value="marketingMaterialForm.flyers[index].type"
+                            v-model:value="marketingMaterialForm.flyers[index].id"
                             :render-label="renderFlyerTypeLabel" />
-                        <InputError :message="(marketingMaterialForm.errors as any)['flyers.' + index + '.type']" />
+                        <InputError :message="(marketingMaterialForm.errors as any)['flyers.' + index + '.id']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="1 package = 300 pieces" />
                         <n-input-number
                             :min="0"
-                            :disabled="!marketingMaterialForm.flyers[index].type"
+                            :disabled="!marketingMaterialForm.flyers[index].id"
                             v-model:value="marketingMaterialForm.flyers[index].quantity" />
                         <InputError :message="(marketingMaterialForm.errors as any)['flyers.' + index + '.quantity']" />
                     </div>
@@ -849,7 +666,7 @@
                 </div>
                 <div class="col-span-12 flex justify-center">
                     <n-button
-                        @click="marketingMaterialForm.flyers.push({ type: '', quantity: 1 })"
+                        @click="marketingMaterialForm.flyers.push({ id: null as any, quantity: 1 })"
                         v-if="marketingMaterialForm.flyers.length !== bannerTypeOptions.length">
                         <fa-icon class="mr-2" :icon="['far', 'plus']" />
                         <span v-if="marketingMaterialForm.flyers.length === 0">Add Flyer</span>
@@ -876,21 +693,25 @@
                             :options="
                                 giveawayTypeOptions.filter(
                                     (option) =>
-                                        !marketingMaterialForm.giveaways.some((b: any) => b.type === option.value)
+                                        !marketingMaterialForm.giveaways.some(
+                                            (b: any) =>
+                                                b.id === option.value &&
+                                                marketingMaterialForm.giveaways.indexOf(b) !== index
+                                        )
                                 )
                             "
-                            v-model:value="marketingMaterialForm.giveaways[index].type"
+                            v-model:value="marketingMaterialForm.giveaways[index].id"
                             :render-label="renderGiveawayTypeLabel" />
-                        <InputError :message="(marketingMaterialForm.errors as any)['giveaways.' + index + '.type']" />
+                        <InputError :message="(marketingMaterialForm.errors as any)['giveaways.' + index + '.id']" />
                     </div>
                     <div class="col-span-2 flex flex-col">
                         <InputLabel value="Count" />
                         <n-input-number
                             :min="0"
-                            :step="getStep(marketingMaterialForm.giveaways[index].type)"
-                            :disabled="!marketingMaterialForm.giveaways[index].type"
+                            :step="getStep(marketingMaterialForm.giveaways[index].id)"
+                            :disabled="!marketingMaterialForm.giveaways[index].id"
                             v-model:value="marketingMaterialForm.giveaways[index].quantity"
-                            @update-value="adjustStep(giveaway.type)" />
+                            @update-value="adjustStep(marketingMaterialForm.giveaways[index].id)" />
                         <InputError
                             :message="(marketingMaterialForm.errors as any)['giveaways.' + index + '.quantity']" />
                     </div>
@@ -901,7 +722,7 @@
                 </div>
                 <div class="col-span-12 flex justify-center">
                     <n-button
-                        @click="marketingMaterialForm.giveaways.push({ type: '', quantity: 1 })"
+                        @click="marketingMaterialForm.giveaways.push({ id: null as any, quantity: 1 })"
                         v-if="marketingMaterialForm.giveaways.length !== bannerTypeOptions.length">
                         <fa-icon class="mr-2" :icon="['far', 'plus']" />
                         <span v-if="marketingMaterialForm.giveaways.length === 0">Add Giveaway</span>

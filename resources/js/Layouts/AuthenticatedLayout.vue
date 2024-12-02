@@ -60,7 +60,7 @@
                             <aside id="fileAndFolderMetaDrawer"></aside>
                         </div>
                         <!-- Conversations -->
-                        <aside class="pointer-events-none fixed bottom-0 right-4 top-0 flex items-end">
+                        <aside class="pointer-events-none fixed bottom-0 right-4 top-0 flex items-end z-30">
                             <Conversations />
                         </aside>
                     </div>
