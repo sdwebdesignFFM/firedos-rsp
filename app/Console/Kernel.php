@@ -29,6 +29,9 @@ class Kernel extends ConsoleKernel
             ->hourly()
             ->emailOutputOnFailure('mnickl@pauly-it.com');
 
+        $schedule->command('budgets:reset')
+            ->yearly();
+
         // Backups
         if (app()->isProduction()) {
             $schedule->command('backup:clean')->daily()->at('01:00');

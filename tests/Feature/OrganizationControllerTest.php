@@ -17,6 +17,7 @@ it('should list organizations', function () {
                 '*' => [
                     'id',
                     'name',
+                    'organizationBudgetForCurrentYear',
                     'created_at',
                     'updated_at',
                 ],

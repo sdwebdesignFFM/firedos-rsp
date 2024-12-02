@@ -4,14 +4,18 @@ namespace App\Models;
 
 use App\Models\ERP\ERPCustomer;
 use App\Models\Traits\Addressable;
+use App\Observers\OrganizationObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Scout\Searchable;
 
+#[ObservedBy(OrganizationObserver::class)]
 class Organization extends Model
 {
     use HasFactory;
@@ -45,6 +49,16 @@ class Organization extends Model
     public function erpCustomer(): BelongsTo
     {
         return $this->belongsTo(ERPCustomer::class, 'customer_id', 'erp_id');
+    }
+
+    public function organizationBudgets(): HasMany
+    {
+        return $this->hasMany(OrganizationBudget::class);
+    }
+
+    public function organizationBudgetForCurrentYear(): HasOne
+    {
+        return $this->hasOne(OrganizationBudget::class)->latestOfMany('year');
     }
 
     public function scopeSearch(Builder $query, string $value)

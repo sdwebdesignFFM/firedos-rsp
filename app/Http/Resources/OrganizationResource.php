@@ -24,6 +24,8 @@ class OrganizationResource extends JsonResource
             'billingAddress' => $this->whenLoaded('billingAddress'),
             'shippingAddress' => $this->whenLoaded('shippingAddress'),
             'users' => $this->whenLoaded('users'),
+            'organizationBudgetForCurrentYear' => $this->whenLoaded('organizationBudgetForCurrentYear', fn() => OrganizationBudgetResource::make($this->organizationBudgetForCurrentYear)),
+            'organizationBudgets' => $this->whenLoaded('organizationBudgets', fn() => OrganizationBudgetResource::collection($this->organizationBudgets)),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
