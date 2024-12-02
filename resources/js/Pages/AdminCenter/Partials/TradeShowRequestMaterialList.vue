@@ -28,7 +28,7 @@
             )
             .then((response) => {
                 tradeShowRequestMaterials.value = response.data.data;
-                itemCount.value = response.data.itemCount;
+                itemCount.value = response.data.meta.total;
             });
     };
 
