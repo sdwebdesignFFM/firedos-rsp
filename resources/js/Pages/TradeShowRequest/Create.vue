@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { NSteps, NStep, StepsProps, useDialog } from 'naive-ui';
-    import { ref } from 'vue';
+    import { onMounted, ref } from 'vue';
     import ShowInformation from './Partials/ShowInformation.vue';
     import MarketingMaterials from './Partials/MarketingMaterials.vue';
     import ContactInformation from './Partials/ContactInformation.vue';
@@ -8,6 +8,7 @@
     import { Head, useForm } from '@inertiajs/vue3';
     import { useTradeShowForm } from './Partials/SharedForm';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
+    import { TradeShowRequestMaterial } from '@models/trade-show-request-material';
 
     const currentStatusRef = ref<StepsProps['status']>('process');
     const currentStep = ref(1);
@@ -15,6 +16,11 @@
     const form = useForm({});
     const dialog = useDialog();
     const { showInformationForm, marketingMaterialForm, contactInformationForm } = useTradeShowForm();
+    const tradeShowRequestMaterials = ref<TradeShowRequestMaterial[]>([]);
+
+    onMounted(() => {
+        fetchTradeShowRequestMaterials();
+    });
 
     const nextStep = () => {
         if (currentStep.value < steps.length) {
@@ -61,6 +67,12 @@
             },
         });
     };
+
+    const fetchTradeShowRequestMaterials = () => {
+        window.axios.get(route('trade-show-request-materials.index', { limit: 0 })).then((response) => {
+            tradeShowRequestMaterials.value = response.data.data;
+        });
+    };
 </script>
 
 <template>
@@ -77,6 +89,7 @@
             <component
                 class="px-6"
                 :is="steps[currentStep - 1]"
+                :trade-show-request-materials="tradeShowRequestMaterials"
                 @next="nextStep"
                 @prev="prevStep"
                 @confirm="submitForm" />

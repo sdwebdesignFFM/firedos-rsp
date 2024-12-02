@@ -45,6 +45,7 @@ use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
 use App\Http\Controllers\StickyNoteLikeController;
 use App\Http\Controllers\TradeShowRequestController;
+use App\Http\Controllers\TradeShowRequestMaterialController;
 use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
@@ -291,6 +292,10 @@ Route::middleware(['auth', 'password.check'])->group(function () {
     Route::post('/trade-show-request', [TradeShowRequestController::class, 'store'])
         ->middleware(HandlePrecognitiveRequests::class)
         ->name('trade-show-request.store');
+
+    // Trade Show Request Materials
+    Route::resource('trade-show-request-materials', TradeShowRequestMaterialController::class)
+        ->only(['store', 'update', 'destroy']);
 });
 
 // Signed Routes

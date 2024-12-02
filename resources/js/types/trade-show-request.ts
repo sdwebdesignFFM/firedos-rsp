@@ -7,27 +7,27 @@ export interface TradeShowRequest {
     location: string;
     starts_at: string;
     ends_at: string;
-    exhibits_details: string;
+    exhibits: number[];
     tools: string[];
     shipping_method: string;
     banners: {
-        type: string;
+        id: number;
         quantity: number;
     }[];
     rollups: {
-        type: string;
+        id: number;
         quantity: number;
     }[];
     brochures: {
-        type: string;
+        id: number;
         quantity: number;
     }[];
     flyers: {
-        type: string;
+        id: number;
         quantity: number;
     }[];
     giveaways: {
-        type: string;
+        id: number;
         quantity: number;
     }[];
     data_sheet_stands_quantity: number;

@@ -12,6 +12,7 @@ use App\Models\Organization;
 use App\Models\Product;
 use App\Models\StickyNote;
 use App\Models\TemporaryMedia;
+use App\Models\TradeShowRequestMaterial;
 use App\Models\User;
 use App\Services\DeepLService;
 use Illuminate\Database\Eloquent\Model;
@@ -57,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
             'temporary_media' => TemporaryMedia::class,
             'order' => Order::class,
             'organization' => Organization::class,
+            'trade_show_request_material' => TradeShowRequestMaterial::class,
         ]);
 
         Password::defaults(function () {

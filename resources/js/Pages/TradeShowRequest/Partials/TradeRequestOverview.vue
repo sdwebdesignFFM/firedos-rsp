@@ -2,9 +2,18 @@
     import { NButton } from 'naive-ui';
     import { useTradeShowForm } from './SharedForm';
     import dayjs from 'dayjs';
+    import { TradeShowRequestMaterial } from '@models/trade-show-request-material';
     const emit = defineEmits(['confirm', 'prev']);
 
+    const props = defineProps<{
+        tradeShowRequestMaterials: TradeShowRequestMaterial[];
+    }>();
+
     const { showInformationForm, marketingMaterialForm, contactInformationForm } = useTradeShowForm();
+
+    const getMaterial = (id: number) => {
+        return props.tradeShowRequestMaterials.find((material) => material.id === id);
+    };
 </script>
 
 <template>
@@ -45,8 +54,8 @@
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Present Exhibits:</span>
                     <ul class="flex flex-col list-disc gap-y-2">
-                        <li v-for="exhibit in showInformationForm.exhibits_details">
-                            {{ exhibit }}
+                        <li v-for="exhibit in showInformationForm.exhibits">
+                            {{ getMaterial(exhibit)?.name }}
                         </li>
                     </ul>
                 </li>
@@ -69,31 +78,37 @@
             <ul class="mt-4 w-1/2 flex flex-col gap-y-4">
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Banners:</span>
-                    <ul>
-                        <li v-for="banner in marketingMaterialForm.banners" :key="banner.type">
-                            <span
-                                ><strong>{{ banner.quantity }}x</strong> {{ banner.type }}</span
-                            >
+                    <ul class="flex flex-col gap-y-2">
+                        <li v-for="banner in marketingMaterialForm.banners" :key="banner.id" class="flex flex-col">
+                            <span>
+                                <strong>{{ banner.quantity }}x</strong> {{ getMaterial(banner.id)?.name }}
+                            </span>
+                            <span>({{ getMaterial(banner.id)?.material_number }})</span>
                         </li>
                     </ul>
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Roll-Ups:</span>
-                    <ul>
-                        <li v-for="rollup in marketingMaterialForm.rollups" :key="rollup.type">
-                            <span
-                                ><strong>{{ rollup.quantity }}x</strong> {{ rollup.type }}</span
-                            >
+                    <ul class="flex flex-col gap-y-2">
+                        <li v-for="rollup in marketingMaterialForm.rollups" :key="rollup.id" class="flex flex-col">
+                            <span>
+                                <strong>{{ rollup.quantity }}x</strong> {{ getMaterial(rollup.id)?.name }}
+                            </span>
+                            <span>({{ getMaterial(rollup.id)?.material_number }})</span>
                         </li>
                     </ul>
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Brochures:</span>
-                    <ul>
-                        <li v-for="brochure in marketingMaterialForm.brochures" :key="brochure.type">
-                            <span
-                                ><strong>{{ brochure.quantity }}x</strong> {{ brochure.type }}</span
-                            >
+                    <ul class="flex flex-col gap-y-2">
+                        <li
+                            v-for="brochure in marketingMaterialForm.brochures"
+                            :key="brochure.id"
+                            class="flex flex-col">
+                            <span>
+                                <strong>{{ brochure.quantity }}x</strong> {{ getMaterial(brochure.id)?.name }}
+                            </span>
+                            <span>({{ getMaterial(brochure.id)?.material_number }})</span>
                         </li>
                     </ul>
                 </li>
@@ -103,21 +118,26 @@
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Flyers:</span>
-                    <ul>
-                        <li v-for="flyer in marketingMaterialForm.flyers" :key="flyer.type">
-                            <span
-                                ><strong>{{ flyer.quantity }}x</strong> {{ flyer.type }}</span
-                            >
+                    <ul class="flex flex-col gap-y-2">
+                        <li v-for="flyer in marketingMaterialForm.flyers" :key="flyer.id" class="flex flex-col">
+                            <span>
+                                <strong>{{ flyer.quantity }}x</strong> {{ getMaterial(flyer.id)?.name }}
+                            </span>
+                            <span>({{ getMaterial(flyer.id)?.material_number }})</span>
                         </li>
                     </ul>
                 </li>
                 <li class="grid grid-cols-2">
                     <span class="font-semibold col-span-1">Giveaways:</span>
-                    <ul>
-                        <li v-for="giveaway in marketingMaterialForm.giveaways" :key="giveaway.type">
-                            <span
-                                ><strong>{{ giveaway.quantity }}x</strong> {{ giveaway.type }}</span
-                            >
+                    <ul class="flex flex-col gap-y-2">
+                        <li
+                            v-for="giveaway in marketingMaterialForm.giveaways"
+                            :key="giveaway.id"
+                            class="flex flex-col">
+                            <span>
+                                <strong>{{ giveaway.quantity }}x</strong> {{ getMaterial(giveaway.id)?.name }}
+                            </span>
+                            <span>({{ getMaterial(giveaway.id)?.material_number }})</span>
                         </li>
                     </ul>
                 </li>

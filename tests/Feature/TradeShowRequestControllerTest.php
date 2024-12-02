@@ -1,6 +1,8 @@
 <?php
 
 use App\Mail\TradeShowRequestCreatedMail;
+use App\Models\Enums\TradeShowRequestMaterialType;
+use App\Models\TradeShowRequestMaterial;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia;
 
@@ -25,12 +27,17 @@ it('should create a trade show request', function () {
     $partner = createPartner();
     $admin = createAdmin();
 
+    $exhibit = TradeShowRequestMaterial::factory()->create([
+        'type' => TradeShowRequestMaterialType::EXHIBIT,
+    ]);
+
     $data = [
         'trade_show_name' => 'Test Trade Show',
         'location' => 'Test Location',
         'starts_at' => now()->addDays(7)->format('Y-m-d'),
         'ends_at' => now()->addDays(10)->format('Y-m-d'),
-        'exhibits_details' => ['Test Exhibits Details'],
+        'exhibits' => [$exhibit->id],
+        'tools' => [],
         'shipping_method' => 'air',
         'exhibitor_pass_names' => [['name' => 'Test Exhibitor Pass Name', 'email' => 'test@example.com']],
         'first_name' => 'Test First Name',
@@ -38,10 +45,13 @@ it('should create a trade show request', function () {
         'email' => 'example@example.com',
         'banners' => [],
         'rollups' => [],
+        'brochure_stand_needed' => false,
         'brochures' => [],
         'flyers' => [],
         'giveaways' => [],
         'data_sheet_stands_quantity' => 1,
+        'additional_equipment' => '',
+        'parking_tickets_quantity' => 1,
     ];
 
     config()->set('mail.marketing_email_address', 'hello@example.com');

@@ -3,7 +3,7 @@
 namespace App\Mail;
 
 use App\Exports\TradeShowRequestExport;
-use App\Models\TradeShowRequest;
+use App\DTO\TradeShowRequestDTO;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -20,7 +20,7 @@ class TradeShowRequestCreatedMail extends Mailable implements ShouldQueue
     /**
      * Create a new message instance.
      */
-    public function __construct(public TradeShowRequest $tradeShowRequest)
+    public function __construct(public TradeShowRequestDTO $data)
     {
         //
     }
@@ -43,7 +43,7 @@ class TradeShowRequestCreatedMail extends Mailable implements ShouldQueue
         return new Content(
             markdown: 'mail.trade-show-request-created-mail',
             with: [
-                'tradeShowRequest' => $this->tradeShowRequest,
+                'tradeShowRequest' => $this->data,
             ]
         );
     }
@@ -59,7 +59,7 @@ class TradeShowRequestCreatedMail extends Mailable implements ShouldQueue
 
         return [
             Attachment::fromData(
-                fn () => $excelExport->getFile()->getContent(),
+                fn() => $excelExport->getFile()->getContent(),
                 'trade-show-requests.xlsx',
             )->withMime($excelExport->getFile()->getMimeType()),
         ];
@@ -67,6 +67,8 @@ class TradeShowRequestCreatedMail extends Mailable implements ShouldQueue
 
     public function createExcelExport()
     {
-        return Excel::download(new TradeShowRequestExport($this->tradeShowRequest), 'trade-show-requests.xlsx');
+        return Excel::download(new TradeShowRequestExport(
+            $this->data,
+        ), 'trade-show-requests.xlsx');
     }
 }

@@ -35,11 +35,13 @@
         "spatie/laravel-ray": "^1.31",
         "staudenmeir/eloquent-has-many-deep": "^1.7",
         "staudenmeir/laravel-adjacency-list": "^1.0",
+        "symfony/mailer": "~7.1.0",
         "tightenco/ziggy": "^2.0",
         "wire-elements/modal": "^2.0"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.8",
+        "beyondcode/helo-laravel": "^1.8",
         "fakerphp/faker": "^1.9.1",
         "laravel/breeze": "^2.0",
         "laravel/pint": "^1.0",

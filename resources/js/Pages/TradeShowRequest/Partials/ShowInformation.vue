@@ -6,6 +6,11 @@
     import InputError from '../../../Components/InputError.vue';
     import InputLabel from '../../../Components/InputLabel.vue';
     import { computed } from 'vue';
+    import { TradeShowRequestMaterial } from '@models/trade-show-request-material';
+
+    const props = defineProps<{
+        tradeShowRequestMaterials: TradeShowRequestMaterial[];
+    }>();
 
     const emit = defineEmits(['next', 'prev']);
 
@@ -16,95 +21,22 @@
             showInformationForm.valid('location') &&
             showInformationForm.valid('starts_at') &&
             showInformationForm.valid('ends_at') &&
-            showInformationForm.valid('exhibits_details') &&
+            showInformationForm.valid('exhibits') &&
             showInformationForm.valid('shipping_method')
     );
 
     const dateRange = ref<[number, number]>();
 
-    const exhibitsDetailOptions: { label: string; value: string; materialNumber?: string; imageUrl?: string }[] = [
-        {
-            label: 'FD500/1-S Demo stand',
-            value: 'FD500/1-S Demo stand (FD0500-A07SD2L-000-01, Dimensions: 210cmx120cmx130cm, Weight: 450 kg)',
-            materialNumber: 'FD0500-A07SD2L-000-01, Dimensions: 210cmx120cmx130cm, Weight: 450 kg',
-            imageUrl: '/img/trade_show/FD500 Demo.png',
-        },
-        {
-            label: 'FD500/1-S Cut away model',
-            value: 'FD500/1-S Cut away model (FD0500-A07SD1L-001-01, Dimensions: 60cmx47cmx28cm, Weight: 17 kg)',
-            materialNumber: 'FD0500-A07SD1L-001-01, Dimensions: 60cmx47cmx28cm, Weight: 17 kg',
-            imageUrl: '/img/trade_show/FD500 Cut.png',
-        },
-        {
-            label: 'FD1000/0,3-3(0,1-1)-F HLF/G6 "FZ1000"',
-            value: 'FD1000/0,3-3(0,1-1)-F HLF/G6 "FZ1000" (FD1000-A68FD2L-000-00)',
-            materialNumber: 'FD1000-A68FD2L-000-00',
-            imageUrl: '/img/trade_show/FD1000.png',
-        },
-        {
-            label: 'FD2000/3-S',
-            value: 'FD2000/3-S (FD2000-A09S1DL-007-01, Dimensions: 112cmx74cmx120cm, Weight: 170 kg)',
-            materialNumber: 'FD2000-A09S1DL-007-01, Dimensions: 112cmx74cmx120cm, Weight: 170 kg',
-            imageUrl: '/img/trade_show/FD2000.png',
-        },
-        {
-            label: 'FD2000/0,3(0,1)-3-F',
-            value: 'FD2000/0,3(0,1)-3-F (FD2000-A15FD3L-001-01)',
-            materialNumber: 'FD2000-A15FD3L-001-01',
-            imageUrl: '/img/trade_show/FD2000.png',
-        },
-        {
-            label: 'FD4000/3(1)-S',
-            value: 'FD4000/3(1)-S (FD4000-B09SD1L-002-01, Dimensions: 225x90x178cm, Weight: 585 kg)',
-            materialNumber: 'FD4000-B09SD1L-002-01, Dimensions: 225x90x178cm, Weight: 585 kg',
-        },
-        {
-            label: 'FD6000/1-S',
-            value: 'FD6000/1-S (FD6000-A07SD2L-000-01)',
-            materialNumber: 'FD6000-A07SD2L-000-01',
-            imageUrl: '/img/trade_show/FD6000.png',
-        },
-        {
-            label: 'FD6000/3-S Seawater',
-            value: 'FD6000/3-S Seawater (FD6000-B09SD1L-001-01, Dimensions: 135cmx95cmx145cm, Weight: 540 kg)',
-            materialNumber: 'FD6000-B09SD1L-001-01, Dimensions: 135cmx95cmx145cm, Weight: 540 kg',
-            imageUrl: '/img/trade_show/FD6000.png',
-        },
-        {
-            label: 'FD20000/3-S',
-            value: 'FD20000/3-S (FD20000-A09SD1L-003-01)',
-            materialNumber: 'FD20000-A09SD1L-003-01',
-        },
-        {
-            label: 'M2-DC/MPN2-DC/SU2-DC',
-            value: 'M2-DC/MPN2-DC/SU2-DC (MO2-00017-01)',
-            materialNumber: 'MO2-00017-01',
-            imageUrl: '/img/trade_show/m2.png',
-        },
-        {
-            label: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD',
-            value: 'M2-DC/AMPN2-DC/SU2-DC Orglmeister/DIAS/FGD (MO2-00054-01, Dimensions: 120cmx80cmx160cm, Weight: 110-260 kg)',
-            materialNumber: 'MO2-00054-01, Dimensions: 120cmx80cmx160cm, Weight: 110-260 kg',
-            imageUrl: '/img/trade_show/m2.png',
-        },
-        {
-            label: 'M3-MO/AMPN4',
-            value: 'M3-MO/AMPN4 (MO3-00036-02, Dimensions: 112cmx72cmx115cm, Weight: 130 kg)',
-            materialNumber: 'MO3-00036-02, Dimensions: 112cmx72cmx115cm, Weight: 130 kg',
-            imageUrl: '/img/trade_show/m3.png',
-        },
-        {
-            label: 'M5-MO/MPN12',
-            value: 'M5-MO/MPN12 (MO5-00010-01, Dimensions: 125cmx105cmx145cm, Weight: 250 kg)',
-            materialNumber: 'MO5-00010-01, Dimensions: 125cmx105cmx145cm, Weight: 250 kg',
-            imageUrl: '/img/trade_show/m5.png',
-        },
-        {
-            label: 'Pick-Up',
-            value: 'Pick-Up',
-            materialNumber: 'N/A',
-        },
-    ];
+    const exhibitsDetailOptions = computed(() =>
+        props.tradeShowRequestMaterials
+            .filter((material) => material.type === 'exhibit')
+            .map((material) => ({
+                label: material.name,
+                value: material.id,
+                materialNumber: material.material_number,
+                imageUrl: material.image?.original_url,
+            }))
+    );
 
     const renderExhibitsDetailLabel: SelectRenderLabel = (option) => {
         return h(
@@ -251,12 +183,12 @@
                         class="mt-1"
                         :options="exhibitsDetailOptions"
                         :multiple="true"
-                        v-model:value="showInformationForm.exhibits_details"
-                        @update:value="showInformationForm.validate('exhibits_details')"
+                        v-model:value="showInformationForm.exhibits"
+                        @update:value="showInformationForm.validate('exhibits')"
                         placeholder="Select an option..."
                         :render-label="renderExhibitsDetailLabel"
                         required />
-                    <InputError :message="showInformationForm.errors.exhibits_details" />
+                    <InputError :message="showInformationForm.errors.exhibits" />
                 </div>
                 <div>
                     <InputLabel value="Which tools are needed for the build-up?" />

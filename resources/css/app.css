@@ -47,6 +47,10 @@
     .fc-day-today .fc-daygrid-day-number {
         @apply !bg-red-500 rounded w-6 h-6 font-semibold flex items-center justify-center text-white;
     }
+
+    .n-base-select-option__content {
+        @apply w-full;
+    }
 @tailwind utilities;
 
 @layer base {
