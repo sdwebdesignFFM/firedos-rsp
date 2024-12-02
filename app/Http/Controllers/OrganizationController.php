@@ -14,7 +14,7 @@ class OrganizationController extends Controller
     public function index(Request $request)
     {
         $query = QueryBuilder::for(Organization::class)
-            ->with('users')
+            ->with(['users', 'organizationBudgetForCurrentYear'])
             ->defaultSort('name')
             ->when($request->q, function ($query, $value) {
                 $query->search($value);

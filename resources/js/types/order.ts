@@ -31,6 +31,7 @@ export interface Order {
     userId: number;
     user?: User;
     totalPrice: number;
+    discount?: number;
     shippingCost: number;
     status: OrderStatus;
     orderItems: OrderItem[];

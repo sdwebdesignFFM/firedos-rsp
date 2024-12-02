@@ -1,6 +1,7 @@
 import { User } from '@models/user';
 import { Address } from './address';
 import { ErpCustomer } from '@models/erp-customer';
+import { OrganizationBudget } from '@models/organization-budget';
 
 export interface Organization {
     id: number;
@@ -11,5 +12,7 @@ export interface Organization {
     billingAddress?: Address;
     shippingAddress?: Address;
     users?: User[];
+    organizationBudgetForCurrentYear?: OrganizationBudget;
+    organizationBudgets?: OrganizationBudget[];
     created_at: string;
 }

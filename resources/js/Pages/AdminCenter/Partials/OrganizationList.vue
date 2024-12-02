@@ -5,6 +5,7 @@
     import useDateFormat from '../../../Composables/useDateFormat';
     import { Organization } from '../../../types/organization';
     import CustomerSlideOver from './CustomerSlideOver.vue';
+    import { useCurrency } from '@composables/useCurrency';
 
     const organizations = ref<Organization[]>([]);
     const page = ref(1);
@@ -15,6 +16,7 @@
 
     const dialog = useDialog();
     const message = useMessage();
+    const { formatCurrency } = useCurrency();
 
     onMounted(() => {
         fetchOrganizations();
@@ -99,16 +101,12 @@
             :key="organization.id"
             class="flex items-center justify-between gap-x-6 px-4 py-5">
             <div class="flex items-center gap-x-4">
-                <!-- <Avatar :user="organization" /> -->
                 <div class="min-w-0">
                     <div class="flex items-start gap-x-3">
                         <p class="text-sm font-semibold leading-6 text-gray-900">
                             {{ organization.name }}
                             <small v-if="organization.erp_id">(#{{ organization.erp_id }})</small>
                         </p>
-                        <!-- <p class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
-                            {{ organization.email }}
-                        </p> -->
                     </div>
                     <div class="mt-1 flex items-center gap-x-2 text-xs leading-5 text-gray-500">
                         <p class="whitespace-nowrap">
@@ -122,12 +120,10 @@
             </div>
             <div class="flex flex-none items-center gap-x-4">
                 <div class="ml-6 flex items-center gap-x-3">
-                    <!-- <button
-                        class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
-                        @click="editUser(organization)">
-                        <fa-icon :icon="['far', 'edit']" />
-                        <span class="sr-only">, {{ organization.name }}</span>
-                    </button> -->
+                    <div class="mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-xs font-medium">
+                        Budget:
+                        {{ formatCurrency(organization.organizationBudgetForCurrentYear?.budget_amount ?? 0) }}
+                    </div>
                     <button
                         class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
                         @click="deleteOrganization(organization)"

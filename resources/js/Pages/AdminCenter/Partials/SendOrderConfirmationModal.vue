@@ -31,6 +31,12 @@
             .join(', ');
     });
 
+    const payableAmount = computed(() => {
+        return (
+            (orderRef.value?.totalPrice ?? 0) + (orderRef.value?.shippingCost ?? 0) - (orderRef.value?.discount ?? 0)
+        );
+    });
+
     function open(order?: Order) {
         if (order) {
             orderRef.value = order;
@@ -99,10 +105,12 @@
                     <span class="col-span-1 font-semibold">{{ formatCurrency(orderRef.shippingCost) }} </span>
                 </li>
                 <li class="grid items-center grid-cols-2">
-                    <span class="col-span-1">Total:</span>
-                    <span class="col-span-1 font-semibold"
-                        >{{ formatCurrency(orderRef.totalPrice + orderRef.shippingCost) }}
-                    </span>
+                    <span class="col-span-1">Discount:</span>
+                    <span class="col-span-1 font-semibold">{{ formatCurrency(orderRef.discount ?? 0) }}</span>
+                </li>
+                <li class="grid items-center grid-cols-2">
+                    <span class="col-span-1">Payable Amount:</span>
+                    <span class="col-span-1 font-semibold">{{ formatCurrency(payableAmount) }}</span>
                 </li>
                 <li class="grid items-center grid-cols-2">
                     <span class="col-span-1">Status:</span>

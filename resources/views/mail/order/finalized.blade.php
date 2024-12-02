@@ -22,10 +22,10 @@ a new enquiry has been finalized.<br>
 <tr>
 <td style="width: 33%; padding-right:1rem"><img src="{{ isset($item->product?->getMedia('featured')[0]) ? $item->product->getMedia('featured')[0]->getUrl() : '' }}" alt="" style="border: 1px solid #ddd; width: 100%; height:auto"></td>
 <td style="width: 33%; vertical-align: top; padding-right:1rem">
-    <div>
-        <div><small>Article No.: {{ $item->product->erp_id }}</small></div>
-        <div><strong>{{ $item->quantity }}x {{ $item->product->name }}</strong></div>
-    </div>
+<div>
+<div><small>Article No.: {{ $item->product->erp_id }}</small></div>
+<div><strong>{{ $item->quantity }}x {{ $item->product->name }}</strong></div>
+</div>
 </td>
 <td style="width: 33%; text-align: right; vertical-align: top">
 <div>
@@ -41,9 +41,15 @@ a new enquiry has been finalized.<br>
 
 <small>
 <table style="width: 100%">
+@if ($order->discount > 0)
+<tr>
+<td style="text-align: right">Discount/Used Credit:</td>
+<td style="text-align: right; width: 20%"> <strong>{{ number_format($order->discount, 2) }}€</strong><br></td>
+</tr>
+@endif
 <tr>
 <td style="text-align: right">Order Total:</td>
-<td style="text-align: right; width: 20%"> <strong>{{ number_format($order->total_price, 2) }}€</strong><br></td>
+<td style="text-align: right; width: 20%"> <strong>{{ number_format($order->payableAmount, 2) }}€</strong><br></td>
 </tr>
 </table>
 </small>

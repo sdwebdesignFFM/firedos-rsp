@@ -37,7 +37,7 @@ class OrderController extends Controller
                 'billingAddress',
                 'shippingAddress',
                 'orderItems.product',
-                'user.organization'
+                'user.organization.organizationBudgetForCurrentYear',
             ])),
         ]);
     }

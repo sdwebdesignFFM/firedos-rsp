@@ -4,7 +4,7 @@
     import { Head, Link, router } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { NButton, useMessage } from 'naive-ui';
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
     import DeclineOrderModal from './Partials/DeclineOrderModal.vue';
 
     const props = defineProps<{
@@ -15,6 +15,10 @@
     const declineOrderModal = ref<InstanceType<typeof DeclineOrderModal> | null>(null);
 
     const { formatCurrency } = useCurrency();
+
+    const payableAmount = computed(() => {
+        return props.order.data.totalPrice + props.order.data.shippingCost - (props.order.data.discount ?? 0);
+    });
 
     const declineOrder = () => {
         declineOrderModal.value?.open();
@@ -241,10 +245,14 @@
                                 <dd class="text-gray-700">{{ formatCurrency(order.data.shippingCost) }}</dd>
                             </div>
 
+                            <div class="flex justify-between" v-if="order.data.discount">
+                                <dt class="font-semibold text-gray-900">Discount</dt>
+                                <dd class="text-gray-700">{{ formatCurrency(order.data.discount) }}</dd>
+                            </div>
                             <div class="flex justify-between">
                                 <dt class="font-semibold text-gray-900">Total</dt>
                                 <dd class="text-gray-900">
-                                    {{ formatCurrency(order.data.totalPrice + order.data.shippingCost) }}
+                                    {{ formatCurrency(payableAmount) }}
                                 </dd>
                             </div>
                         </dl>

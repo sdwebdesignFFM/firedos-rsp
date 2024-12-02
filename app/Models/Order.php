@@ -35,6 +35,7 @@ class Order extends Model implements HasMedia
     protected $fillable = [
         'user_id',
         'total_price',
+        'discount',
         'status',
         'ordered_at',
         'sent_to_erp_at',
@@ -93,11 +94,29 @@ class Order extends Model implements HasMedia
         );
     }
 
+    public function discount(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value) => $value / 100,
+            set: fn($value) => $value * 100,
+        );
+    }
+
     public function shippingCost(): Attribute
     {
         return Attribute::make(
             get: fn($value) => $value / 100,
             set: fn($value) => $value * 100,
+        );
+    }
+
+    public function payableAmount(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value, array $attributes) => min(
+                $attributes['total_price'] / 100 - $attributes['discount'] / 100,
+                $attributes['total_price'] / 100
+            ),
         );
     }
 

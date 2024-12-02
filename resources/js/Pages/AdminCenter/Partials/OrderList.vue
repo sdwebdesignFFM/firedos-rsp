@@ -112,7 +112,9 @@
             </div>
 
             <div class="flex flex-none items-center gap-x-4 col-span-1">
-                <div class="flex items-center gap-x-3 font-semibold">€ {{ order.totalPrice }}</div>
+                <div class="flex items-center gap-x-3 font-semibold">
+                    € {{ order.totalPrice + order.shippingCost - (order.discount ?? 0) }}
+                </div>
             </div>
             <div class="flex items-center gap-x-3 col-span-3 justify-end">
                 <button
