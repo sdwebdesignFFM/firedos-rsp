@@ -13,7 +13,7 @@ class OrganizationObserver
     {
         $organization->organizationBudgets()->create([
             'year' => now()->year,
-            'budget_amount' => 100,
+            'budget_amount' => 1000,
         ]);
     }
 

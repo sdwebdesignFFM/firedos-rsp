@@ -21,7 +21,7 @@ class ResetOrganizationBudgets extends Command
 
         foreach ($organizations as $organization) {
 
-            $defaultBudgetAmount = $organization->default_budget_amount ?? 100;
+            $defaultBudgetAmount = $organization->default_budget_amount ?? 1000;
 
             $organization->organizationBudgets()->updateOrCreate([
                 'year' => $currentYear,
