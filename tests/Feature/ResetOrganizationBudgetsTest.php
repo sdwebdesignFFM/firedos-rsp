@@ -21,5 +21,5 @@ it('should reset the organization budgets at the start of a new year', function 
 
     expect(OrganizationBudget::count())->toBe(3);
     // Amount * 100 because its stored in cents
-    expect(OrganizationBudget::where('budget_amount', 10000)->count())->toBe(3);
+    expect(OrganizationBudget::where('budget_amount', 100000)->count())->toBe(3);
 });

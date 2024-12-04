@@ -61,7 +61,7 @@
                     <span>{{ quotation.valid_until }}</span>
                 </div>
                 <div class="whitespace-nowrap col-span-2">
-                    {{ quotation.grand_total }}
+                    {{ quotation.gross_amount }}
                 </div>
                 <div class="flex flex-none items-center gap-x-4 col-span-2 justify-end">
                     <div class="flex items-center gap-x-3">
