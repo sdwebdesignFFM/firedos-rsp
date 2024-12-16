@@ -52,8 +52,6 @@
                                 >{{ orderItem.product?.name }}</Link
                             >
                         </h4>
-                        <p class="mt-1 text-sm text-gray-500" v-if="orderItem.product?.is_digital">Digital Download</p>
-                        <!-- <p class="mt-1 text-sm text-gray-500">{{ product.size }}</p> -->
                     </div>
 
                     <div class="ml-4 flow-root flex-shrink-0" v-if="size === 'large'">

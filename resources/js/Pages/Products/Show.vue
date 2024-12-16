@@ -152,7 +152,6 @@
                             <span class="text-3xl font-bold tracking-tight text-gray-900">
                                 {{ product.data.name }}
                             </span>
-                            <small v-if="product.data.is_digital">Digital Download</small>
                         </h1>
                         <div class="mt-3">
                             <h2 class="sr-only">Product information</h2>
