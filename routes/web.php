@@ -53,7 +53,7 @@ use App\Http\Controllers\UserSettingController;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'password.check'])->group(function () {
+Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
     Route::redirect('/', '/dashboard');
     // Dashboard
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
