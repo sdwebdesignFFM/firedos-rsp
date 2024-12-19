@@ -10,6 +10,7 @@ enum TradeShowRequestMaterialType: string
     case BROCHURE = 'brochure';
     case FLYER = 'flyer';
     case GIVEAWAY = 'giveaway';
+    case FURTHER_EQUIPMENT = 'further_equipment';
 
     public static function getLabel(self $type): string
     {
@@ -20,6 +21,7 @@ enum TradeShowRequestMaterialType: string
             self::BROCHURE => 'Brochure',
             self::FLYER => 'Flyer',
             self::GIVEAWAY => 'Giveaway',
+            self::FURTHER_EQUIPMENT => 'Further Equipment',
         };
     }
 }

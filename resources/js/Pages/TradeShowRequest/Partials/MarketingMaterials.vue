@@ -380,6 +380,77 @@
         );
     };
 
+    const furtherEquipmentOptions = computed<
+        { label: string; value: number; materialNumber?: string; imageUrl?: string }[]
+    >(() => {
+        return props.tradeShowRequestMaterials
+            .filter((material) => material.type === 'further_equipment')
+            .map((material) => ({
+                label: material.name,
+                value: material.id,
+                materialNumber: material.material_number,
+                imageUrl: material.image?.original_url,
+            }));
+    });
+
+    const renderFurtherEquipmentLabel: SelectRenderLabel = (option) => {
+        return h(
+            NPopover,
+            {
+                trigger: 'hover',
+                placement: 'left',
+            },
+            {
+                trigger: () =>
+                    h(
+                        'div',
+                        {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                cursor: 'pointer',
+                            },
+                        },
+                        [
+                            h(NAvatar, {
+                                src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                                round: false,
+                                size: 'medium',
+                                style: {
+                                    flexShrink: 0,
+                                },
+                            }),
+                            h(
+                                'div',
+                                {
+                                    style: {
+                                        marginLeft: '12px',
+                                        padding: '4px 0',
+                                    },
+                                },
+                                [
+                                    h('div', null, [String(option.label)]),
+                                    h(
+                                        NText,
+                                        { depth: 3, tag: 'div' },
+                                        {
+                                            default: () => option.materialNumber,
+                                        }
+                                    ),
+                                ]
+                            ),
+                        ]
+                    ),
+                default: () =>
+                    h(NImage, {
+                        src: (option.imageUrl as string) ?? '/img/FD_placeholder.png',
+                        width: 300,
+                        previewDisabled: true,
+                    }),
+            }
+        );
+    };
+
     const documentationStandTypeOptions: { label: string; value: string }[] = [
         {
             label: 'Tent',
@@ -756,7 +827,11 @@
             <div class="col-span-8 flex flex-col gap-y-6 rounded border border-gray-200 px-4 py-6">
                 <div class="flex flex-col">
                     <InputLabel value="Further equipment" />
-                    <n-input type="textarea" :rows="5" v-model:value="marketingMaterialForm.additional_equipment" />
+                    <n-select
+                        :options="furtherEquipmentOptions"
+                        v-model:value="marketingMaterialForm.additional_equipment"
+                        multiple
+                        :render-label="renderFurtherEquipmentLabel" />
                     <InputError :message="marketingMaterialForm.errors.additional_equipment" />
                 </div>
             </div>

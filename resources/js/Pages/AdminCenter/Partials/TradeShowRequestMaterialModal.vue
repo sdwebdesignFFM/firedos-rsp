@@ -20,6 +20,7 @@
         { label: 'Brochure', value: 'brochure' },
         { label: 'Flyer', value: 'flyer' },
         { label: 'Giveaway', value: 'giveaway' },
+        { label: 'Further Equipment', value: 'further_equipment' },
     ]);
     const emit = defineEmits(['created', 'updated']);
 
