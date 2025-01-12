@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,16 +19,30 @@ class CheckGdprAcceptance
         $user = auth()->user();
 
         if ($request->is('gdpr')) {
-            return $user->gdpr_accepted_at
-                ? redirect()->route('dashboard')
-                : $next($request);
+            return $this->shouldAcceptGdpr($user)
+                ? $next($request)
+                : redirect()->route('dashboard');
         }
 
-        if ($user && !$user->gdpr_accepted_at) {
+        if ($user && $this->shouldAcceptGdpr($user)) {
             session(['url.intended' => $request->url()]);
             return redirect()->route('gdpr.index');
         }
 
         return $next($request);
+    }
+
+    /**
+     * Check if the user should accept GDPR. First time and after 1 year.
+     */
+    private function shouldAcceptGdpr(User $user): bool
+    {
+        if (!$user->gdpr_accepted_at) {
+            return true;
+        }
+
+        return $user->gdpr_accepted_at
+            ->addYear()
+            ->isPast();
     }
 }

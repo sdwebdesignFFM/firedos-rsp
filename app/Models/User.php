@@ -76,6 +76,7 @@ class User extends Authenticatable implements HasMedia
         'locale' => LocaleType::class,
         'password_changed_at' => 'datetime',
         'last_login_at' => 'datetime',
+        'gdpr_accepted_at' => 'datetime',
     ];
 
     public function toSearchableArray(): array
