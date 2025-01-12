@@ -3,8 +3,12 @@
     import { Link } from '@inertiajs/vue3';
     import naiveUiTheme from '../naive-ui-theme-overrides.json';
     import { NConfigProvider } from 'naive-ui';
+    import { ref } from 'vue';
 
     const themeOverrides = naiveUiTheme;
+    const props = defineProps<{
+        maxWidthClass?: string;
+    }>();
 </script>
 
 <template>
@@ -16,7 +20,9 @@
                 </Link>
             </div>
 
-            <div class="mt-6 w-full overflow-hidden bg-white px-6 py-8 sm:px-8 shadow-md sm:max-w-md sm:rounded-lg">
+            <div
+                class="mt-6 w-full overflow-hidden bg-white px-6 py-8 sm:px-8 shadow-md sm:rounded-lg"
+                :class="maxWidthClass">
                 <slot />
             </div>
         </div>

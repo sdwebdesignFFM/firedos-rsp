@@ -22,7 +22,9 @@ class GdprRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'gdpr_accepted_at' => ['required', 'boolean', 'accepted'],
+            'gdpr_visible_to_other_users' => ['required', 'boolean', 'accepted'],
+            'gdpr_chats_and_messages' => ['required', 'boolean', 'accepted'],
         ];
     }
 }

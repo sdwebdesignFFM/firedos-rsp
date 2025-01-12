@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\GdprRequest;
 use Inertia\Inertia;
 
 class GdprController extends Controller
@@ -12,7 +12,7 @@ class GdprController extends Controller
         return Inertia::render('Gdpr/Index');
     }
 
-    public function store(Request $request)
+    public function store(GdprRequest $request)
     {
         $request->user()
             ->update(['gdpr_accepted_at' => now()]);
