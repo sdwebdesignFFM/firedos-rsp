@@ -23,7 +23,7 @@ class OrderController extends Controller
 
         CreateOrderAddress::run($request, $activeOrder);
 
-        $activeOrder->state()->confirmOrder();
+        $activeOrder->state()->confirmOrder($request->safe()->requestedCreditAmount);
 
         return to_route('orders.show', $activeOrder->id);
     }

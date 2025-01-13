@@ -21,7 +21,10 @@ class StoreOrderRequest extends FormRequest
      */
     public function rules(): array
     {
+        $creditBalance = $this->user()->creditBalance;
+
         return [
+            'requestedCreditAmount' => 'required|numeric|min:0|max:' . $creditBalance,
             'hasDifferentShippingAddress' => 'required|boolean',
             'email' => 'nullable|required_if:hasDifferentShippingAddress,true|email',
             'name' => 'nullable|required_if:hasDifferentShippingAddress,true|string',

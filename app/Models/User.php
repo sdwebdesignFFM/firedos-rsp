@@ -95,6 +95,13 @@ class User extends Authenticatable implements HasMedia
         );
     }
 
+    public function creditBalance(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->organization->organizationBudgetForCurrentYear->budget_amount,
+        );
+    }
+
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
