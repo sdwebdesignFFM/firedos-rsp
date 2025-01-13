@@ -1,24 +1,31 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { Dialog, DialogPanel, DialogTitle, DialogDescription, TransitionRoot, TransitionChild } from '@headlessui/vue';
-import { watch } from 'vue';
+    import { ref } from 'vue';
+    import {
+        Dialog,
+        DialogPanel,
+        DialogTitle,
+        DialogDescription,
+        TransitionRoot,
+        TransitionChild,
+    } from '@headlessui/vue';
+    import { watch } from 'vue';
 
-const props = defineProps<{
-    isOpen: boolean;
-}>();
-const emit = defineEmits(['close']);
-const open = ref(props.isOpen);
-watch(
-    () => props.isOpen,
-    (isOpen) => {
-        open.value = isOpen;
-    }
-);
+    const props = defineProps<{
+        isOpen: boolean;
+    }>();
+    const emit = defineEmits(['close']);
+    const open = ref(props.isOpen);
+    watch(
+        () => props.isOpen,
+        (isOpen) => {
+            open.value = isOpen;
+        }
+    );
 </script>
 
 <template>
     <TransitionRoot as="template" :show="open">
-        <Dialog as="div" class="relative z-50" @close="$emit('close', false)">
+        <Dialog as="div" class="relative z-50" :isOpen="open" @close="$emit('close', false)">
             <TransitionChild
                 as="template"
                 enter="ease-out duration-300"
