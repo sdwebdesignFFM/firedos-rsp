@@ -6,9 +6,14 @@
     import { ref } from 'vue';
 
     const themeOverrides = naiveUiTheme;
-    const props = defineProps<{
-        maxWidthClass?: string;
-    }>();
+    const props = withDefaults(
+        defineProps<{
+            maxWidthClass?: string;
+        }>(),
+        {
+            maxWidthClass: 'sm:max-w-md',
+        }
+    );
 </script>
 
 <template>
