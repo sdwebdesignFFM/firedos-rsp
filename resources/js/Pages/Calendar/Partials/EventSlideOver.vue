@@ -435,4 +435,3 @@
         </template>
     </SlideOver>
 </template>
-../../../types/user

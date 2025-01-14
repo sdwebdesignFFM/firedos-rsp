@@ -83,6 +83,7 @@ import {
     faTimes as falFaTimes,
     faUpload as falFaUpload,
     faGraduationCap as falGraduationCap,
+    faCalendarWeek as falFaCalendarWeek,
 } from '@fortawesome/pro-light-svg-icons';
 
 import {
@@ -229,6 +230,7 @@ const icons = [
     faEye,
     fasFaCloud,
     faRotate,
+    falFaCalendarWeek,
 ];
 
 library.add(...icons);

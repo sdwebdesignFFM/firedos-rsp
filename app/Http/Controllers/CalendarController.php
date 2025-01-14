@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CalendarRequest;
 use App\Http\Resources\CalendarEventResource;
 use App\Models\Calendar;
 use Illuminate\Http\Request;
@@ -11,16 +12,18 @@ class CalendarController extends Controller
     public function index()
     {
         if (request()->wantsJson()) {
-            return Calendar::all();
+            return Calendar::with('groups')->get();
         }
 
         return inertia('Calendar/Index', [
-            'calendars' => Calendar::all(),
+            'calendars' => Calendar::with('groups')->get(),
         ]);
     }
 
     public function show(Request $request, Calendar $calendar)
     {
+        $this->authorize('view', $calendar);
+
         $this->validate($request, [
             'selectedMonth' => 'nullable|date_format:Y-m-d',
         ]);
@@ -48,5 +51,14 @@ class CalendarController extends Controller
             'date' => now()->toDateString(),
             'selectedMonth' => $request->date('selectedMonth')?->toDateString(),
         ]);
+    }
+
+    public function update(CalendarRequest $request, Calendar $calendar)
+    {
+        $this->authorize('update', $calendar);
+
+        $calendar->groups()->sync($request->groupIds);
+
+        return redirect()->back();
     }
 }

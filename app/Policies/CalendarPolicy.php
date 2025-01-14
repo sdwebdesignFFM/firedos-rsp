@@ -3,11 +3,20 @@
 namespace App\Policies;
 
 use App\Models\Calendar;
+use App\Models\Enums\RoleType;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
 class CalendarPolicy
 {
+
+    public function before(User $user)
+    {
+        if ($user->hasRole([RoleType::ADMIN, RoleType::STAFF])) {
+            return true;
+        }
+    }
+
     /**
      * Determine whether the user can view any models.
      */
@@ -19,9 +28,18 @@ class CalendarPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Calendar $calendar): bool
+    public function view(User $user, Calendar $calendar): Response
     {
-        //
+        $userGroup = $user->groups;
+
+        if (
+            $calendar->isPublic() ||
+            $calendar->groups->intersect($userGroup)->isNotEmpty()
+        ) {
+            return Response::allow();
+        }
+
+        return Response::deny();
     }
 
     /**
@@ -37,7 +55,7 @@ class CalendarPolicy
      */
     public function update(User $user, Calendar $calendar): bool
     {
-        //
+        return false;
     }
 
     /**

@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Models\Enums\CalendarType;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Calendar extends Model
 {
@@ -21,8 +24,29 @@ class Calendar extends Model
         'type' => CalendarType::class,
     ];
 
-    public function events()
+    protected $appends = [
+        'is_public',
+    ];
+
+    public function events(): HasMany
     {
         return $this->hasMany(CalendarEvent::class);
+    }
+
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class);
+    }
+
+    public function getIsPublicAttribute(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->groups->count() === 0,
+        );
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->groups->count() === 0;
     }
 }

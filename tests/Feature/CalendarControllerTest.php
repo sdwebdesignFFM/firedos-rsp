@@ -2,6 +2,7 @@
 
 use App\Models\Calendar;
 use App\Models\CalendarEvent;
+use App\Models\Group;
 use Inertia\Testing\AssertableInertia;
 
 use function Pest\Laravel\actingAs;
@@ -40,4 +41,28 @@ it('shows upcoming events', function () {
                 ->has('selectedMonth')
                 ->etc()
         );
+});
+
+it('should not show calendar to unauthorized user if it is not public', function () {
+    $calendar = Calendar::factory()
+        ->hasAttached(Group::factory())
+        ->create();
+
+    actingAs(createPartner())
+        ->get(route('calendars.show', $calendar))
+        ->assertForbidden();
+});
+
+it('can update calendar groups', function () {
+    $calendar = Calendar::factory()->create();
+
+    $groups = Group::factory(3)->create();
+
+    actingAs(createAdmin())
+        ->patch(route('calendars.update', $calendar), [
+            'groupIds' => $groups->pluck('id')->toArray()
+        ])
+        ->assertRedirect();
+
+    expect($calendar->groups->pluck('id')->toArray())->toEqual($groups->pluck('id')->toArray());
 });

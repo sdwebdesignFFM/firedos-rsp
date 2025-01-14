@@ -127,6 +127,13 @@
                                 Webinars & Trainings
                             </NavLink>
                             <NavLink
+                                :href="route('calendars.show', 3)"
+                                :icon="'fa-calendar-week'"
+                                :only-icon="hasSmallSidebar"
+                                :active="route().current('calendars.*', { calendar: 3 })">
+                                SAP
+                            </NavLink>
+                            <NavLink
                                 :href="route('folders.index')"
                                 :icon="'fa-database'"
                                 :only-icon="hasSmallSidebar"
