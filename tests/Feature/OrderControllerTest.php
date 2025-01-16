@@ -37,12 +37,14 @@ it('should confirm the activeOrder', function () {
     Mail::fake();
     $this->actingAs($anotherUser)
         ->post(route('orders.store'), [
+            'requestedCreditAmount' => 0,
             'hasDifferentShippingAddress' => false
         ])
         ->assertForbidden();
 
     $this->actingAs($organization->users->first())
         ->post(route('orders.store'), [
+            'requestedCreditAmount' => 0,
             'hasDifferentShippingAddress' => false
         ])
         ->assertRedirect();
@@ -84,6 +86,7 @@ it('should create an order billing and shipping address from an organization add
     Event::fake();
     $this->actingAs($organization->users->first())
         ->post(route('orders.store'), [
+            'requestedCreditAmount' => 0,
             'hasDifferentShippingAddress' => false
         ])
         ->assertRedirect();
@@ -113,6 +116,7 @@ it('should create a different shipping address', function () {
     Event::fake();
     $this->actingAs($organization->users->first())
         ->post(route('orders.store'), [
+            'requestedCreditAmount' => 100,
             'hasDifferentShippingAddress' => true,
             'name' => fake()->name,
             'street' => fake()->streetAddress,

@@ -3,8 +3,10 @@
     import { ref, onMounted } from 'vue';
     import { Calendar } from '../../../types/calendar';
     import { Link } from '@inertiajs/vue3';
+    import CalendarSlideOver from './CalendarSlideOver.vue';
 
     const calendars = ref<Calendar[]>([]);
+    const calendarSlideOver = ref<InstanceType<typeof CalendarSlideOver>>();
 
     onMounted(() => {
         fetchCalendars();
@@ -15,6 +17,10 @@
             calendars.value = response.data;
         });
     }
+
+    const editCalendar = (calendar: Calendar) => {
+        calendarSlideOver.value?.open(calendar);
+    };
 </script>
 
 <template>
@@ -45,6 +51,12 @@
                 </div>
             </div>
             <div class="flex flex-none items-center gap-x-4">
+                <button
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    @click="editCalendar(calendar)">
+                    <fa-icon :icon="['far', 'edit']" />
+                    <span class="sr-only">, {{ calendar.title }}</span>
+                </button>
                 <Link
                     as="a"
                     :href="route('calendars.show', calendar.id)"
@@ -101,4 +113,5 @@
             </div>
         </li>
     </ul>
+    <CalendarSlideOver ref="calendarSlideOver" @updated="fetchCalendars()" />
 </template>

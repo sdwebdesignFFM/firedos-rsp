@@ -121,6 +121,13 @@
                                         Webinars & Trainings
                                     </ResponsiveNavLink>
                                     <ResponsiveNavLink
+                                        :href="route('calendars.show', 3)"
+                                        :icon="'fa-graduation-cap'"
+                                        :active="route().current('calendars.*', { calendar: 3 })"
+                                        @click="closeSidebar">
+                                        SAP
+                                    </ResponsiveNavLink>
+                                    <ResponsiveNavLink
                                         :href="route('folders.index')"
                                         :icon="'fa-database'"
                                         :active="route().current('folders.*')"

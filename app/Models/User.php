@@ -76,6 +76,7 @@ class User extends Authenticatable implements HasMedia
         'locale' => LocaleType::class,
         'password_changed_at' => 'datetime',
         'last_login_at' => 'datetime',
+        'gdpr_accepted_at' => 'datetime',
     ];
 
     public function toSearchableArray(): array
@@ -91,6 +92,13 @@ class User extends Authenticatable implements HasMedia
     {
         return Attribute::make(
             get: fn() => $this->getFirstMediaUrl('avatar') ?: null,
+        );
+    }
+
+    public function creditBalance(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->organization->organizationBudgetForCurrentYear->budget_amount,
         );
     }
 

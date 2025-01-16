@@ -6,7 +6,7 @@
     import { Order } from '@/types/order';
     import { OrderItem } from '@/types/order-items';
     import { Head, router, useForm, usePage } from '@inertiajs/vue3';
-    import { NAlert, NButton, NInput, NSelect, NSwitch } from 'naive-ui';
+    import { NAlert, NButton, NInput, NInputNumber, NSelect, NSwitch } from 'naive-ui';
     import countries from '../../Utilities/countries.json';
     import ProductList from './Partials/ProductList.vue';
     import ShopHeader from './Partials/ShopHeader.vue';
@@ -24,15 +24,15 @@
     });
 
     const totalPrice = computed(() => {
-        return Math.max(props.activeOrder.data.totalPrice - creditBalance.value, 0);
+        return Math.max(props.activeOrder.data.totalPrice - form.requestedCreditAmount, 0);
     });
 
     const chargedCreditBalance = computed(() => {
-        // show the amount that will be used from the credit balance. e.g. if the credit is 100 and the price is 1€, show 1€. If the credit is 100 and the price is 150€, show 100€
         return Math.min(creditBalance.value, props.activeOrder.data.totalPrice);
     });
 
-    const addressForm = useForm({
+    const form = useForm({
+        requestedCreditAmount: 0,
         hasDifferentShippingAddress: false,
         email: page.props.auth.user.data.email,
         name: '',
@@ -63,7 +63,7 @@
     }
 
     const submit = () => {
-        addressForm.post(route('orders.store'));
+        form.post(route('orders.store'));
     };
 </script>
 
@@ -82,19 +82,19 @@
                             <InputLabel value="Email address" required />
                             <div class="mt-1">
                                 <n-input
-                                    v-model:value="addressForm.email"
-                                    :status="addressForm.errors.email ? 'error' : 'success'"
-                                    @change="addressForm.errors.email = ''"
+                                    v-model:value="form.email"
+                                    :status="form.errors.email ? 'error' : 'success'"
+                                    @change="form.errors.email = ''"
                                     placeholder=""
                                     required />
-                                <InputError :message="addressForm.errors.email" />
+                                <InputError :message="form.errors.email" />
                             </div>
                         </div>
                     </div>
                     <!-- Billing Address -->
                     <div class="mt-10 border-t border-gray-200 pt-4">
                         <h2 class="text-lg font-semibold text-gray-900">
-                            Billing <span v-if="!addressForm.hasDifferentShippingAddress">& Shipping</span> Address
+                            Billing <span v-if="!form.hasDifferentShippingAddress">& Shipping</span> Address
                         </h2>
                         <address class="mt-2 flex flex-col">
                             <span>{{ $page.props.auth.user.data.organization?.name }}</span>
@@ -109,22 +109,22 @@
                     <div class="mt-10 border-t border-gray-200 pt-4">
                         <div class="flex items-center justify-between">
                             <h2 class="text-lg font-semibold text-gray-900">Different Shipping information</h2>
-                            <n-switch v-model:value="addressForm.hasDifferentShippingAddress" />
+                            <n-switch v-model:value="form.hasDifferentShippingAddress" />
                         </div>
 
                         <div
                             class="mt-4 grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4"
-                            v-if="addressForm.hasDifferentShippingAddress">
+                            v-if="form.hasDifferentShippingAddress">
                             <div class="sm:col-span-2">
                                 <InputLabel value="Name" required />
                                 <div class="mt-1">
                                     <n-input
-                                        v-model:value="addressForm.name"
-                                        :status="addressForm.errors.name ? 'error' : 'success'"
-                                        @change="addressForm.errors.name = ''"
+                                        v-model:value="form.name"
+                                        :status="form.errors.name ? 'error' : 'success'"
+                                        @change="form.errors.name = ''"
                                         placeholder=""
                                         required />
-                                    <InputError :message="addressForm.errors.name" />
+                                    <InputError :message="form.errors.name" />
                                 </div>
                             </div>
 
@@ -132,12 +132,12 @@
                                 <InputLabel value="Street" required />
                                 <div class="mt-1">
                                     <n-input
-                                        v-model:value="addressForm.street"
-                                        :status="addressForm.errors.street ? 'error' : 'success'"
-                                        @change="addressForm.errors.street = ''"
+                                        v-model:value="form.street"
+                                        :status="form.errors.street ? 'error' : 'success'"
+                                        @change="form.errors.street = ''"
                                         placeholder="Example: 1234 Main St"
                                         required />
-                                    <InputError :message="addressForm.errors.street" />
+                                    <InputError :message="form.errors.street" />
                                 </div>
                             </div>
 
@@ -146,11 +146,11 @@
                                 <div class="mt-1">
                                     <n-input
                                         type="textarea"
-                                        v-model:value="addressForm.additionalInformation"
-                                        :status="addressForm.errors.additionalInformation ? 'error' : 'success'"
-                                        @change="addressForm.errors.additionalInformation = ''"
+                                        v-model:value="form.additionalInformation"
+                                        :status="form.errors.additionalInformation ? 'error' : 'success'"
+                                        @change="form.errors.additionalInformation = ''"
                                         placeholder="" />
-                                    <InputError :message="addressForm.errors.additionalInformation" />
+                                    <InputError :message="form.errors.additionalInformation" />
                                 </div>
                             </div>
 
@@ -158,12 +158,12 @@
                                 <InputLabel value="City" required />
                                 <div class="mt-1">
                                     <n-input
-                                        v-model:value="addressForm.city"
-                                        :status="addressForm.errors.city ? 'error' : 'success'"
-                                        @change="addressForm.errors.city = ''"
+                                        v-model:value="form.city"
+                                        :status="form.errors.city ? 'error' : 'success'"
+                                        @change="form.errors.city = ''"
                                         placeholder=""
                                         required />
-                                    <InputError :message="addressForm.errors.city" />
+                                    <InputError :message="form.errors.city" />
                                 </div>
                             </div>
 
@@ -172,13 +172,13 @@
                                 <div class="mt-1">
                                     <n-select
                                         :options="countries"
-                                        v-model:value="addressForm.country"
-                                        :status="addressForm.errors.country ? 'error' : 'success'"
-                                        @update:value="addressForm.errors.country = ''"
+                                        v-model:value="form.country"
+                                        :status="form.errors.country ? 'error' : 'success'"
+                                        @update:value="form.errors.country = ''"
                                         filterable
                                         placeholder="Select a country"
                                         required />
-                                    <InputError :message="addressForm.errors.country" />
+                                    <InputError :message="form.errors.country" />
                                 </div>
                             </div>
 
@@ -186,12 +186,12 @@
                                 <InputLabel value="State/Province" required />
                                 <div class="mt-1">
                                     <n-input
-                                        v-model:value="addressForm.state"
-                                        :status="addressForm.errors.state ? 'error' : 'success'"
-                                        @change="addressForm.errors.state = ''"
+                                        v-model:value="form.state"
+                                        :status="form.errors.state ? 'error' : 'success'"
+                                        @change="form.errors.state = ''"
                                         placeholder=""
                                         required />
-                                    <InputError :message="addressForm.errors.state" />
+                                    <InputError :message="form.errors.state" />
                                 </div>
                             </div>
 
@@ -199,12 +199,12 @@
                                 <InputLabel value="ZIP / Postal" required />
                                 <div class="mt-1">
                                     <n-input
-                                        v-model:value="addressForm.zipCode"
-                                        :status="addressForm.errors.zipCode ? 'error' : 'success'"
-                                        @change="addressForm.errors.zipCode = ''"
+                                        v-model:value="form.zipCode"
+                                        :status="form.errors.zipCode ? 'error' : 'success'"
+                                        @change="form.errors.zipCode = ''"
                                         placeholder=""
                                         required />
-                                    <InputError :message="addressForm.errors.zipCode" />
+                                    <InputError :message="form.errors.zipCode" />
                                 </div>
                             </div>
 
@@ -212,12 +212,12 @@
                                 <InputLabel value="Phone" required />
                                 <div class="mt-1">
                                     <n-input
-                                        v-model:value="addressForm.phone"
-                                        :status="addressForm.errors.phone ? 'error' : 'success'"
-                                        @change="addressForm.errors.phone = ''"
+                                        v-model:value="form.phone"
+                                        :status="form.errors.phone ? 'error' : 'success'"
+                                        @change="form.errors.phone = ''"
                                         placeholder=""
                                         required />
-                                    <InputError :message="addressForm.errors.phone" />
+                                    <InputError :message="form.errors.phone" />
                                 </div>
                             </div>
                         </div>
@@ -262,10 +262,23 @@
                             </div> -->
                             <div class="flex items-center justify-between" v-if="creditBalance > 0">
                                 <dt class="text-sm">Credit Balance</dt>
-                                <dd class="text-sm font-semibold text-gray-900">
-                                    {{ formatCurrency(creditBalance) }}
-                                    <span v-if="creditBalance > 0" class="text-sm text-gray-500"
-                                        >({{ formatCurrency(chargedCreditBalance) }} will be charged)</span
+                                <dd class="text-sm font-semibold text-gray-900 flex flex-col">
+                                    <n-input-number
+                                        v-model:value="form.requestedCreditAmount"
+                                        :status="form.errors.requestedCreditAmount ? 'error' : 'success'"
+                                        :min="0"
+                                        :max="creditBalance"
+                                        @change="form.errors.requestedCreditAmount = ''"
+                                        placeholder=""
+                                        required />
+                                    <span
+                                        v-if="creditBalance > 0 && !form.requestedCreditAmount"
+                                        class="text-sm font-normal text-gray-500 self-end"
+                                        >(Credit balance: {{ formatCurrency(creditBalance) }})</span
+                                    >
+                                    <span v-else class="text-sm font-normal text-gray-500 self-end"
+                                        >(Remaining credit balance:
+                                        {{ formatCurrency(creditBalance - form.requestedCreditAmount) }})</span
                                     >
                                 </dd>
                             </div>

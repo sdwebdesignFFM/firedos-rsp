@@ -219,6 +219,8 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
         ->name('calendars.index');
     Route::get('/calendar/{calendar}', [CalendarController::class, 'show'])
         ->name('calendars.show');
+    Route::patch('/calendar/{calendar}', [CalendarController::class, 'update'])
+        ->name('calendars.update');
     Route::get('/calendar/{calendar}/{viewType}', CalendarViewController::class)
         ->name('calendars.view.index');
     Route::get('/calendar/{calendar}/events/{event}', [CalendarEventController::class, 'show'])

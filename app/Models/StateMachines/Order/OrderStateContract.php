@@ -6,7 +6,7 @@ use Illuminate\Support\Carbon;
 
 interface OrderStateContract
 {
-    public function confirmOrder();
+    public function confirmOrder(?int $requestedCreditAmount = null);
 
     public function discard();
 

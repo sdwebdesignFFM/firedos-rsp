@@ -13,7 +13,7 @@ class BaseOrderState implements OrderStateContract
         //
     }
 
-    public function confirmOrder()
+    public function confirmOrder(?int $requestedCreditAmount = null)
     {
         throw new \Exception('Cannot finalize an order in this state');
     }
