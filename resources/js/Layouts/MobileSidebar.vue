@@ -106,26 +106,14 @@
                                         @click="closeSidebar">
                                         Forum
                                     </ResponsiveNavLink>
+                                    <!-- Calendars -->
                                     <ResponsiveNavLink
-                                        :href="route('calendars.show', 1)"
-                                        :icon="'fa-calendar'"
-                                        :active="route().current('calendars.*', { calendar: 1 })"
-                                        @click="closeSidebar">
-                                        Trade shows
-                                    </ResponsiveNavLink>
-                                    <ResponsiveNavLink
-                                        :href="route('calendars.show', 2)"
-                                        :icon="'fa-graduation-cap'"
-                                        :active="route().current('calendars.*', { calendar: 2 })"
-                                        @click="closeSidebar">
-                                        Webinars & Trainings
-                                    </ResponsiveNavLink>
-                                    <ResponsiveNavLink
-                                        :href="route('calendars.show', 3)"
-                                        :icon="'fa-graduation-cap'"
-                                        :active="route().current('calendars.*', { calendar: 3 })"
-                                        @click="closeSidebar">
-                                        SAP
+                                        :href="route('calendars.show', calendar.id)"
+                                        :icon="calendar.type === 'event' ? 'fa-calendar' : 'fa-graduation-cap'"
+                                        :active="route().current('calendars.*', { calendar: calendar.id })"
+                                        @click="closeSidebar"
+                                        v-for="calendar in $page.props.calendars">
+                                        {{ calendar.title }}
                                     </ResponsiveNavLink>
                                     <ResponsiveNavLink
                                         :href="route('folders.index')"

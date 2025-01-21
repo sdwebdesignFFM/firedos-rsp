@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Enums\CalendarType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -48,5 +49,15 @@ class Calendar extends Model
     public function isPublic(): bool
     {
         return $this->groups->count() === 0;
+    }
+
+    public function scopeAccessibleCalendars(Builder $query)
+    {
+        $query->whereDoesntHave('groups')
+            ->orWhereHas('groups', function ($query) {
+                $query->whereHas('users', function ($query) {
+                    $query->where('user_id', auth()->id());
+                });
+            });
     }
 }
