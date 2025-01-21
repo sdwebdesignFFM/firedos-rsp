@@ -112,26 +112,14 @@
                                 :active="route().current('threads.*')">
                                 Forum
                             </NavLink>
+                            <!-- Calendars -->
                             <NavLink
-                                :href="route('calendars.show', 1)"
-                                :icon="'fa-calendar'"
+                                :href="route('calendars.show', calendar.id)"
+                                :icon="calendar.type === 'event' ? 'fa-calendar' : 'fa-graduation-cap'"
                                 :only-icon="hasSmallSidebar"
-                                :active="route().current('calendars.*', { calendar: 1 })">
-                                Trade shows
-                            </NavLink>
-                            <NavLink
-                                :href="route('calendars.show', 2)"
-                                :icon="'fa-graduation-cap'"
-                                :only-icon="hasSmallSidebar"
-                                :active="route().current('calendars.*', { calendar: 2 })">
-                                Webinars & Trainings
-                            </NavLink>
-                            <NavLink
-                                :href="route('calendars.show', 3)"
-                                :icon="'fa-calendar-week'"
-                                :only-icon="hasSmallSidebar"
-                                :active="route().current('calendars.*', { calendar: 3 })">
-                                SAP
+                                :active="route().current('calendars.*', { calendar: calendar.id })"
+                                v-for="calendar in $page.props.calendars">
+                                {{ calendar.title }}
                             </NavLink>
                             <NavLink
                                 :href="route('folders.index')"

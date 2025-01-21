@@ -6,8 +6,8 @@ use App\Http\Resources\ConversationResource;
 use App\Http\Resources\UserResource;
 use App\Models\Calendar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
-use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -36,7 +36,18 @@ class HandleInertiaRequests extends Middleware
         $data = [];
 
         if (auth()->check()) {
-            $data['calendars'] = Calendar::all();
+            // Calendars are cached for 5 minutes
+            $data['calendars'] = fn() => Cache::remember(
+                key: 'accessible-calendars-' . auth()->id(),
+                ttl: 5 * 60,
+                callback: function () {
+                    return Calendar::accessibleCalendars()->get([
+                        'id',
+                        'title',
+                        'type',
+                    ]);
+                }
+            );
             $data['conversations'] = ConversationResource::collection(
                 $request->user()
                     ?->conversations()
