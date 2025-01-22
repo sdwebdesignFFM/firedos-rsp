@@ -29,6 +29,10 @@ class Kernel extends ConsoleKernel
             ->hourly()
             ->emailOutputOnFailure('mnickl@pauly-it.com');
 
+        $schedule->command('erp:sync-products')
+            ->hourly()
+            ->emailOutputOnFailure('mnickl@pauly-it.com');
+
         $schedule->command('budgets:reset')
             ->yearly();
 

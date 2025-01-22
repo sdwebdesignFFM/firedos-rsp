@@ -95,7 +95,7 @@
                 @click="toggle()">
                 <Avatar class="mr-2" :size="32" :user="$page.props?.auth.user.data" />
                 <h3 class="relative font-bold text-gray-700">
-                    Conversations
+                    Chats
                     <span
                         class="absolute -right-3.5 -top-1.5 ml-2 flex h-4 w-4 items-center justify-center rounded-full bg-yellow-300 text-sm font-bold"
                         v-if="unreadConversations.length !== 0">
