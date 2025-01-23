@@ -14,7 +14,7 @@ class SyncERPProducts extends Command
      *
      * @var string
      */
-    protected $signature = 'app:sync-erp-products';
+    protected $signature = 'erp:sync-products';
 
     /**
      * The console command description.
