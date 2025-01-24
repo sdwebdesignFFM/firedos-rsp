@@ -2,46 +2,49 @@
 
 namespace App\Actions;
 
-use App\Models\File;
+use App\Models\File as FileModel;
 use App\Models\Folder;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Http\File;
+use Illuminate\Support\Facades\Storage;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 class StoreFile
 {
     use AsAction;
 
-    public function handle(UploadedFile $file, Folder $folder = null): File
+    public function handle(string $filePath, Folder $folder = null): FileModel
     {
-        $path = $file->store('data-storage');
+        $fileName = basename($filePath);
+        $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
+        $destination = 'data-storage/' . sha1(uniqid()) . '.' . $fileExtension;
 
-        if (!$folder) {
-            return $this->createRootFile($file, $path);
-        }
+        Storage::move($filePath, $destination);
 
-        return $this->createFileWithinFolder($file, $folder, $path);
+        return $folder
+            ? $this->createFileWithinFolder($folder, $destination, $fileName)
+            : $this->createRootFile($destination, $fileName);
     }
 
-    private function createRootFile(UploadedFile $file, string $path)
+    private function createRootFile(string $path, string $fileName)
     {
-        return File::create([
+        return FileModel::query()->create([
             'owner_id' => auth()->id(),
-            'name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getMimeType(),
-            'extension' => $file->getClientOriginalExtension(),
-            'size' => $file->getSize(),
+            'name' => $fileName,
+            'mime_type' => Storage::mimeType($path),
+            'extension' => pathinfo($fileName, PATHINFO_EXTENSION),
+            'size' => Storage::size($path),
             'path' => $path,
         ]);
     }
 
-    private function createFileWithinFolder(UploadedFile $file, Folder $folder, string $path)
+    private function createFileWithinFolder(Folder $folder, string $path, string $fileName)
     {
         $file = $folder->files()->create([
             'owner_id' => auth()->id(),
-            'name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getMimeType(),
-            'extension' => $file->getClientOriginalExtension(),
-            'size' => $file->getSize(),
+            'name' => $fileName,
+            'mime_type' => Storage::mimeType($path),
+            'extension' => pathinfo($fileName, PATHINFO_EXTENSION),
+            'size' => Storage::size($path),
             'path' => $path,
         ]);
 

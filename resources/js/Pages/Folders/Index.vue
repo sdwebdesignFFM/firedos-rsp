@@ -206,7 +206,7 @@
         <FolderFileUpload
             ref="fileUpload"
             class="mt-6"
-            :routeTo="route('folders.files.store', folder.id)"
+            :folderId="folder.id"
             v-show="
                 files.length === 0 && folders.length === 0 && folder.can_write_by_user && folder.onedrive_id === null
             ">
