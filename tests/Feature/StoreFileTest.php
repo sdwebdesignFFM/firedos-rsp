@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\StoreFile;
+use App\Actions\AssignFileToUser;
 use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
@@ -15,7 +15,7 @@ it('should store a file to storage and create a file model', function () {
 
     $this->actingAs(User::factory()->create());
 
-    StoreFile::run($uploadedFile);
+    AssignFileToUser::run($uploadedFile);
 
     Storage::assertExists('data-storage/' . $uploadedFile->hashName());
     $this->assertDatabaseHas('files', [
@@ -45,7 +45,7 @@ it('should inherit the shares and permissions', function () {
 
     $this->actingAs($anotherUser);
 
-    StoreFile::run($uploadedFile, $sharedSubFolder);
+    AssignFileToUser::run($uploadedFile, $sharedSubFolder);
 
     Storage::assertExists('data-storage/' . $uploadedFile->hashName());
     $this->assertDatabaseHas('files', [

@@ -2,32 +2,27 @@
 
 namespace App\Actions;
 
-use App\Models\File as FileModel;
+use App\Models\File;
 use App\Models\Folder;
-use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
 use Lorisleiva\Actions\Concerns\AsAction;
 
-class StoreFile
+class AssignFileToUser
 {
     use AsAction;
 
-    public function handle(string $filePath, Folder $folder = null): FileModel
+    public function handle(string $fileName, string $path, Folder $folder = null): File
     {
-        $fileName = basename($filePath);
-        $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
-        $destination = 'data-storage/' . sha1(uniqid()) . '.' . $fileExtension;
-
-        Storage::move($filePath, $destination);
+        $path = substr($path, strlen(config('filesystems.disks.do.root')));
 
         return $folder
-            ? $this->createFileWithinFolder($folder, $destination, $fileName)
-            : $this->createRootFile($destination, $fileName);
+            ? $this->createFileWithinFolder($fileName, $folder, $path)
+            : $this->createRootFile($fileName, $path);
     }
 
     private function createRootFile(string $path, string $fileName)
     {
-        return FileModel::query()->create([
+        return File::query()->create([
             'owner_id' => auth()->id(),
             'name' => $fileName,
             'mime_type' => Storage::mimeType($path),
@@ -37,7 +32,7 @@ class StoreFile
         ]);
     }
 
-    private function createFileWithinFolder(Folder $folder, string $path, string $fileName)
+    private function createFileWithinFolder(string $fileName, Folder $folder, string $path)
     {
         $file = $folder->files()->create([
             'owner_id' => auth()->id(),

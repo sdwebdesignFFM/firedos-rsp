@@ -12,7 +12,7 @@
     // Import styles
     import 'filepond/dist/filepond.min.css';
     import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.min.css';
-    import { LoadServerConfigFunction, ProgressServerConfigFunction } from 'filepond';
+    import { FilePondFile, LoadServerConfigFunction, ProgressServerConfigFunction } from 'filepond';
     import { ProcessServerChunkTransferOptions } from 'filepond';
 
     // Create FilePond component
@@ -113,16 +113,22 @@
     const onProcessed = (error: any, file: any) => {
         console.log(error, file);
     };
+
+    const onAddFile = (error: Error | null, file: FilePondFile) => {
+        if (!error) {
+            file.setMetadata('filename', file.filename);
+            file.setMetadata('contentType', file.fileType);
+        }
+    };
 </script>
 
 <template>
     <div>
         <div class="h-40">
             <file-pond
-                name="files"
                 allow-multiple="true"
                 :chunk-uploads="true"
-                :chunk-size="30000000"
+                :chunk-size="5 * 1024 * 1024"
                 :chunk-force="true"
                 :server="{
                     url: route('file-chunks.store'),
@@ -130,11 +136,11 @@
                     headers: {
                         'X-CSRF-TOKEN': $page.props.csrf_token,
                     },
-
                     patch: {
-                        url: '/' + props.folderId + '?patch=',
+                        url: '/' + props.folderId + '?uploadId=',
                     },
                 }"
+                @addfile="onAddFile"
                 @processfile="onProcessed"
                 @error="onProcessed" />
         </div>

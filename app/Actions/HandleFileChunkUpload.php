@@ -17,37 +17,57 @@ class HandleFileChunkUpload
     {
         $uploadLength = (int) $request->header('upload-length');
         $uploadOffset = (int) $request->header('upload-offset');
-        $uploadName = $request->header('upload-name');
 
-        $filePath = 'transfers/' . $request->patch . '/' . $uploadName;
+        $uploadId = $request->uploadId;
+        abort_if(!$uploadId, 400, 'Upload ID not found');
 
-        if (!Storage::exists($filePath)) {
-            $this->createTempFile($filePath);
+        $fileName = $request->header('upload-name');
+        $path = session()->get("upload_path_{$uploadId}");
+        ray($path, session()->all());
+
+        $chunkSize = 5 * 1024 * 1024;
+        $partNumber = (int) ($uploadOffset / $chunkSize) + 1;
+
+        // Append chunk
+        if ($request->getContent()) {
+            $etag = $this->appendChunk(
+                path: $path,
+                uploadId: $uploadId,
+                content: $request->getContent(),
+                partNumber: $partNumber
+            );
+
+            $parts = session()->get("upload_parts_{$uploadId}", []);
+            $parts[] = [
+                'ETag' => $etag,
+                'PartNumber' => $partNumber,
+            ];
+            session()->put("upload_parts_{$uploadId}", $parts);
         }
-        ray('exists');
 
-        $currentSize = Storage::size($filePath);
-        ray('size');
-        if ($this->hasInvalidOffset($currentSize, $uploadOffset)) {
-            return response()->json([
-                'error' => 'Invalid upload offset',
-            ], 400);
-        }
-        ray('appending');
-        $this->appendChunk(
-            filePath: $filePath,
-            chunk: $request->getContent()
-        );
-        ray('append');
+        if ($this->fileIsComplete($uploadOffset + strlen($request->getContent()), $uploadLength) && $request->getContent()) {
+            $this->completeUpload(
+                path: $path,
+                uploadId: $uploadId,
+                parts: session()->get("upload_parts_{$uploadId}", [])
+            );
 
-        $newSize = Storage::size($filePath);
-        ray('newSize');
-        if (!$this->fileIsComplete($newSize, $uploadLength)) {
+            AssignFileToUser::run(
+                fileName: $fileName,
+                path: $path,
+                folder: $folder
+            );
+
+            $this->cleanUp($uploadId);
+
             return response()->json([
-                'message' => 'File chunk uploaded successfully',
+                'message' => 'File uploaded successfully',
             ], 200);
         }
 
+        return response()->json([
+            'message' => 'File chunk uploaded successfully',
+        ], 200);
         // if ($this->validateFile($filePath, $uploadName)->fails()) {
         //     $this->deleteFile($filePath);
 
@@ -56,33 +76,21 @@ class HandleFileChunkUpload
         //     ], 422);
         // }
 
-        // Storage::move($filePath, 'transfers/' . $request->patch . '/' . $uploadName);
-        StoreFile::run($filePath, $folder);
-        ray('store');
-
-        return response()->json([
-            'message' => 'File uploaded successfully',
-        ], 200);
+        // StoreFile::run($fileName, $folder);
     }
 
-    private function createTempFile($filePath)
+    private function appendChunk(string $path, string $uploadId, string $content, int $partNumber): string
     {
-        Storage::put($filePath, '');
-    }
+        $result = Storage::disk('do')->getClient()
+            ->uploadPart([
+                'Bucket' => config('filesystems.disks.do.bucket'),
+                'Key' => $path,
+                'UploadId' => $uploadId,
+                'PartNumber' => $partNumber,
+                'Body' => $content,
+            ]);
 
-    private function hasInvalidOffset(int $currentSize, int $uploadOffset)
-    {
-        $allowedOffset = 1024;
-        if (abs($currentSize - $uploadOffset) > $allowedOffset) {
-            return true;
-        }
-
-        return false;
-    }
-
-    private function appendChunk($filePath, $chunk)
-    {
-        Storage::append($filePath, $chunk);
+        return $result['ETag'];
     }
 
     private function fileIsComplete(int $newSize, int $uploadLength)
@@ -93,6 +101,27 @@ class HandleFileChunkUpload
         }
 
         return true;
+    }
+
+    private function completeUpload(string $path, string $uploadId, array $parts)
+    {
+        $result = Storage::disk('do')->getClient()
+            ->completeMultipartUpload([
+                'Bucket' => config('filesystems.disks.do.bucket'),
+                'Key' => $path,
+                'UploadId' => $uploadId,
+                'MultipartUpload' => [
+                    'Parts' => $parts,
+                ],
+            ]);
+
+        return $result;
+    }
+
+    private function cleanUp(string $uploadId)
+    {
+        session()->forget("upload_path_{$uploadId}");
+        session()->forget("upload_parts_{$uploadId}");
     }
 
     private function validateFile($filePath, $originalFileName)

@@ -7,18 +7,35 @@ use App\Models\File;
 use App\Models\Folder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class FileChunkController extends Controller
 {
-    public function store()
+    public function store(Request $request)
     {
-        $transferId = Str::uuid()->toString();
+        $this->authorize('create', File::class);
 
-        Storage::disk('local')
-            ->makeDirectory('transfers/' . $transferId);
+        $this->validate($request, [
+            'filepond' => 'required|string',
+        ]);
 
-        return response($transferId, 200, [
+        $metaData = json_decode($request->filepond, true);
+        $path = config('filesystems.disks.do.root')
+            . '/data-storage/'
+            . sha1(uniqid())
+            . '.'
+            . pathinfo($metaData['filename'], PATHINFO_EXTENSION);
+
+        $response = Storage::disk('do')->getClient()
+            ->createMultipartUpload([
+                'Bucket' => config('filesystems.disks.do.bucket'),
+                'Key' => $path,
+                'ContentType' => $metaData['contentType'],
+            ]);
+
+        session()->put("upload_path_{$response['UploadId']}", $path);
+        session()->save();
+
+        return response($response['UploadId'], 200, [
             'Content-Type' => 'text/plain'
         ]);
     }
@@ -32,7 +49,7 @@ class FileChunkController extends Controller
         }
 
         $this->validate($request, [
-            'patch' => 'required|uuid',
+            'uploadId' => 'required|string',
         ]);
 
         if (

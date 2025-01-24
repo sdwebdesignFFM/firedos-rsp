@@ -104,7 +104,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
 
     // File Chunks
     Route::post('/file-chunks', [FileChunkController::class, 'store'])
-        ->name('file-chunks.store');
+        ->name('file-chunks.store')
+        ->block(lockSeconds: 2, waitSeconds: 2);
     Route::patch('/file-chunks/{folder?}', [FileChunkController::class, 'update'])
         ->name('file-chunks.update');
 });
