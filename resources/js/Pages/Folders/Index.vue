@@ -32,6 +32,7 @@
     const downloadAnchor = ref<HTMLElement | null>(null);
     const isGridView = ref<boolean>(false);
     const isDragging = ref<boolean>(false);
+    const isUploading = ref<boolean>(false);
 
     onMounted(() => {
         isGridView.value = localStorage.getItem('isGridView') === 'true';
@@ -93,42 +94,6 @@
         event.preventDefault();
         isDragging.value = false;
     };
-
-    const onDrop = (event: DragEvent) => {
-        event.preventDefault();
-        isDragging.value = false;
-
-        const files = event.dataTransfer?.files;
-        if (files) {
-            for (let i = 0; i < files.length; i++) {
-                // setFile(files[i]);
-            }
-        }
-    };
-
-    function syncFileOrFolder(item: Folder | File) {
-        console.log(item);
-    }
-
-    const setFile = (file?: File) => {
-        // if (!file) {
-        //     return;
-        // }
-        // if (form.files === null) {
-        //     form.files = [];
-        // }
-        // form.files?.push(file);
-        // form.post(props.routeTo, {
-        //     preserveScroll: true,
-        //     onSuccess: () => {
-        //         form.reset();
-        //     },
-        //     onError: (err) => {
-        //         form.reset();
-        //         showErrorDialog(err);
-        //     },
-        // });
-    };
 </script>
 
 <template>
@@ -138,15 +103,10 @@
     <ShareModal ref="shareModal" :folder="folder" />
     <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
     <div
-        class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8"
-        :class="
-            isDragging
-                ? 'before:border-2 before:border-dashed before:border-gray-300 before:absolute before:inset-0'
-                : ''
-        "
+        class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8 relative"
         @dragover="onDragOver($event)"
         @dragleave="onDragLeave($event)"
-        @drop="onDrop($event)">
+        @drop.prevent="isDragging = false">
         <Breadcrumb
             :breadcrumbs="folder?.breadcrumbs"
             :current-folder="folder"
@@ -205,12 +165,18 @@
         </div>
         <FolderFileUpload
             ref="fileUpload"
-            class="mt-6"
+            :class="{
+                'absolute inset-0 z-10 bg-white/50 backdrop-blur-sm':
+                    (isDragging || isUploading) && (files.length > 0 || folders.length > 0),
+                'mt-6': files.length === 0 && folders.length === 0,
+                hidden: !isDragging && !isUploading && (files.length > 0 || folders.length > 0),
+            }"
             :folderId="folder.id"
-            v-show="
-                files.length === 0 && folders.length === 0 && folder.can_write_by_user && folder.onedrive_id === null
-            ">
-            <div class="mt-4 flex flex-col items-center gap-y-4">
+            :is-dragging="isDragging"
+            :has-files="files.length > 0 || folders.length > 0"
+            @uploading-change="(value) => (isUploading = value)"
+            v-if="folder.can_write_by_user && folder.onedrive_id === null">
+            <div class="mt-4 flex flex-col items-center gap-y-4" v-if="files.length === 0 && folders.length === 0">
                 <span class="italic">or</span>
                 <n-button @click="openFolderModal()">
                     <fa-icon :icon="['far', 'fa-plus']" class="mr-2" />
@@ -232,7 +198,6 @@
                 @shareFile="shareFile"
                 @shareFolder="shareFolder"
                 @move="moveFileOrFolder"
-                @sync="syncFileOrFolder"
                 v-if="!isGridView" />
             <!-- GridView -->
             <FileAndFolderGrid

@@ -60,6 +60,7 @@ import {
     faUserSecret,
     faEye,
     faRotate,
+    faFileWord,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -231,6 +232,7 @@ const icons = [
     fasFaCloud,
     faRotate,
     falFaCalendarWeek,
+    faFileWord,
 ];
 
 library.add(...icons);

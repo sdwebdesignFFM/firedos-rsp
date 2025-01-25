@@ -31,15 +31,37 @@
             default: '',
             required: true,
         },
+        isDragging: {
+            type: Boolean,
+            default: false,
+        },
+        hasFiles: {
+            type: Boolean,
+            default: false,
+        },
     });
+
+    const emit = defineEmits(['uploadingChange']);
 
     const dialog = useDialog();
     const isDragging = ref(false);
     const input = ref<HTMLInputElement>();
-
     const filePondRef = ref<any>();
     const uploadProgress = ref<Record<string, { loaded: number; total: number; filename: string }>>({});
     const isUploading = ref(false);
+    const activeFiles = ref<string[]>([]);
+
+    const addFilesToPond = (files: File[]) => {
+        files.forEach((file) => {
+            filePondRef.value.addFile(file);
+        });
+    };
+
+    defineExpose({
+        input,
+        addFilesToPond,
+    });
+
     const totalProgress = computed(() => {
         const uploads = Object.values(uploadProgress.value);
         if (uploads.length === 0) return 0;
@@ -47,12 +69,8 @@
         const totalSize = uploads.reduce((sum, curr) => sum + curr.total, 0);
         return totalLoaded / totalSize;
     });
-    const activeUploads = computed(() => Object.keys(uploadProgress.value).length);
-    const activeFiles = ref<string[]>([]);
 
-    defineExpose({
-        input,
-    });
+    const activeUploads = computed(() => Object.keys(uploadProgress.value).length);
 
     const showErrorDialog = (err: any) => {
         dialog.error({
@@ -84,6 +102,7 @@
         activeFiles.value = [];
         filePondRef.value?.removeFiles();
         uploadProgress.value = {};
+        emit('uploadingChange', false);
     };
 
     const onAddFile = (error: any, file: FilePondFile) => {
@@ -121,12 +140,6 @@
         }
     };
 
-    const addFilesToPond = (files: File[]) => {
-        files.forEach((file) => {
-            filePondRef.value.addFile(file);
-        });
-    };
-
     const onFileProgress = (file: FilePondFile, progress: any) => {
         if (uploadProgress.value[file.id]) {
             uploadProgress.value[file.id] = {
@@ -138,11 +151,12 @@
 
     const onFileProcessStart = () => {
         isUploading.value = true;
+        emit('uploadingChange', true);
     };
 </script>
 
 <template>
-    <div>
+    <div :class="{ 'h-full': hasFiles }">
         <!-- Hidden FilePond instance -->
         <file-pond
             ref="filePondRef"
@@ -169,15 +183,20 @@
             @processfiles="onProcessed"
             @error="onProcessed" />
 
-        <!-- Your custom UI -->
-        <div class="block" @dragover="onDragOver($event)" @dragleave="onDragLeave($event)" @drop="handleDrop($event)">
-            <div class="block text-left text-sm font-medium text-gray-700">
-                {{ label }} <small v-if="isOptional">(optional)</small>
-            </div>
+        <div
+            class="h-full flex items-center justify-center"
+            @dragover="onDragOver($event)"
+            @dragleave="onDragLeave($event)"
+            @drop="handleDrop($event)">
             <div
-                class="relative mt-1 flex cursor-pointer justify-center rounded-md border-2 border-dashed bg-white transition-colors duration-150 ease-in-out hover:bg-gray-50"
-                :class="[isDragging ? 'border-gray-500 bg-gray-100' : 'border-gray-200']">
-                <label for="file-upload" class="h-full w-full cursor-pointer px-6 py-6">
+                class="w-full h-full flex flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors duration-150 ease-in-out"
+                :class="[
+                    isDragging ? 'border-gray-500 bg-gray-100/50' : 'border-gray-200 bg-white/50',
+                    isUploading ? 'border-gray-400' : '',
+                ]">
+                <label
+                    for="file-upload"
+                    class="h-full w-full cursor-pointer px-6 py-6 flex items-center justify-center">
                     <div v-if="!isUploading" class="space-y-1 text-center">
                         <fa-icon :icon="['fal', 'fa-upload']" class="mx-auto h-12 w-12 text-gray-400" />
                         <div class="flex justify-center text-sm text-gray-600">
@@ -198,7 +217,7 @@
                             <slot />
                         </div>
                     </div>
-                    <div v-else class="space-y-4 text-center px-4">
+                    <div v-else class="space-y-4 text-center px-4 max-w-xl w-full">
                         <div class="text-sm text-gray-600">
                             Uploading {{ activeUploads }} {{ activeUploads === 1 ? 'file' : 'files' }}...
                             <span class="text-gray-500">({{ Math.round(totalProgress * 100) }}% complete)</span>
