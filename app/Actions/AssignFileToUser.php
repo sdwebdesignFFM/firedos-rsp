@@ -20,7 +20,7 @@ class AssignFileToUser
             : $this->createRootFile($fileName, $path);
     }
 
-    private function createRootFile(string $path, string $fileName)
+    private function createRootFile(string $fileName, string $path)
     {
         return File::query()->create([
             'owner_id' => auth()->id(),

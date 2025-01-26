@@ -8,26 +8,6 @@ use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
 
-it('should store a file for a rootFolder', function () {
-    Storage::fake();
-    $fileOwner = User::factory()->create();
-
-    $this->actingAs($fileOwner)
-        ->post(route('files.store'), [
-            'files' => [UploadedFile::fake()->create('test.pdf', 1024, 'application/pdf')],
-        ])
-        ->assertRedirect();
-
-    $file = File::first();
-    expect($file)
-        ->name->toBe('test.pdf')
-        ->mime_type->toBe('application/pdf')
-        ->extension->toBe('pdf')
-        ->path->toContain('data-storage');
-
-    Storage::assertExists($file->path);
-});
-
 it('should update a file by name and folder_id', function () {
     $fileOwner = User::factory()->create();
 

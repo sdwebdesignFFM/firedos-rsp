@@ -23,7 +23,6 @@ class HandleFileChunkUpload
 
         $fileName = $request->header('upload-name');
         $path = session()->get("upload_path_{$uploadId}");
-        ray($path, session()->all());
 
         $chunkSize = 5 * 1024 * 1024;
         $partNumber = (int) ($uploadOffset / $chunkSize) + 1;
