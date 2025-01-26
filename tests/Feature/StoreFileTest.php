@@ -71,4 +71,4 @@ it('should inherit the shares and permissions', function () {
         'shareable_id' => File::first()->id,
         'shareable_type' => 'file',
     ]);
-})->only();
+});
