@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Folder;
 use Illuminate\Http\File;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Lorisleiva\Actions\Concerns\AsAction;
@@ -22,33 +23,43 @@ class HandleFileChunkUpload
         abort_if(!$uploadId, 400, 'Upload ID not found');
 
         $fileName = $request->header('upload-name');
-        $path = session()->get("upload_path_{$uploadId}");
+        $path = Cache::get("upload_path_{$uploadId}");
 
         $chunkSize = 5 * 1024 * 1024;
         $partNumber = (int) ($uploadOffset / $chunkSize) + 1;
+        $content = $request->getContent();
 
         // Append chunk
-        if ($request->getContent()) {
+        if ($content) {
             $etag = $this->appendChunk(
                 path: $path,
                 uploadId: $uploadId,
-                content: $request->getContent(),
+                content: $content,
                 partNumber: $partNumber
             );
 
-            $parts = session()->get("upload_parts_{$uploadId}", []);
-            $parts[] = [
+            $parts = Cache::get("upload_parts_{$uploadId}", []);
+            $parts[$partNumber] = [
                 'ETag' => $etag,
                 'PartNumber' => $partNumber,
             ];
-            session()->put("upload_parts_{$uploadId}", $parts);
+            Cache::put("upload_parts_{$uploadId}", $parts, now()->addHours(24));
         }
 
-        if ($this->fileIsComplete($uploadOffset + strlen($request->getContent()), $uploadLength) && $request->getContent()) {
+        if (
+            $this->fileIsComplete($uploadOffset + strlen($content), $uploadLength) &&
+            $path &&
+            $this->allPartsUploaded($parts, $uploadLength, $chunkSize)
+        ) {
+            $parts = collect($parts ?? [])
+                ->sortBy('PartNumber')
+                ->values()
+                ->all();
+
             $this->completeUpload(
                 path: $path,
                 uploadId: $uploadId,
-                parts: session()->get("upload_parts_{$uploadId}", [])
+                parts: $parts ?? []
             );
 
             AssignFileToUser::run(
@@ -94,12 +105,8 @@ class HandleFileChunkUpload
 
     private function fileIsComplete(int $newSize, int $uploadLength)
     {
-        $allowedOffset = 1024;
-        if (abs($newSize - $uploadLength) > $allowedOffset) {
-            return false;
-        }
-
-        return true;
+        $allowedOffset = 16;
+        return abs($newSize - $uploadLength) <= $allowedOffset;
     }
 
     private function completeUpload(string $path, string $uploadId, array $parts)
@@ -119,8 +126,8 @@ class HandleFileChunkUpload
 
     private function cleanUp(string $uploadId)
     {
-        session()->forget("upload_path_{$uploadId}");
-        session()->forget("upload_parts_{$uploadId}");
+        Cache::forget("upload_path_{$uploadId}");
+        Cache::forget("upload_parts_{$uploadId}");
     }
 
     private function validateFile($filePath, $originalFileName)
@@ -139,5 +146,27 @@ class HandleFileChunkUpload
     private function deleteFile($filePath)
     {
         Storage::delete($filePath);
+    }
+
+    private function getUploadParts(string $uploadId): array
+    {
+        return Cache::get("upload_parts_{$uploadId}", []);
+    }
+
+    private function storeUploadParts(string $uploadId, array $parts): void
+    {
+        Cache::put("upload_parts_{$uploadId}", $parts, now()->addHours(24));
+    }
+
+    private function allPartsUploaded(array $parts, int $uploadLength, int $chunkSize): bool
+    {
+        $expectedParts = (int) ($uploadLength / $chunkSize) + ($uploadLength % $chunkSize ? 1 : 0);
+        $actualParts = count($parts);
+
+        if ($actualParts !== $expectedParts) {
+            abort(400, 'Missing file chunks');
+        }
+
+        return true;
     }
 }

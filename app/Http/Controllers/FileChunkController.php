@@ -6,6 +6,7 @@ use App\Actions\HandleFileChunkUpload;
 use App\Models\File;
 use App\Models\Folder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class FileChunkController extends Controller
@@ -32,8 +33,7 @@ class FileChunkController extends Controller
                 'ContentType' => $metaData['contentType'],
             ]);
 
-        session()->put("upload_path_{$response['UploadId']}", $path);
-        session()->save();
+        Cache::put("upload_path_{$response['UploadId']}", $path, now()->addHours(24));
 
         return response($response['UploadId'], 200, [
             'Content-Type' => 'text/plain'
