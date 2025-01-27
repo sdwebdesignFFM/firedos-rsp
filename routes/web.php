@@ -17,7 +17,6 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\FileDownloadController;
 use App\Http\Controllers\FileShareController;
 use App\Http\Controllers\FolderController;
-use App\Http\Controllers\FolderFileController;
 use App\Http\Controllers\FolderShareController;
 use App\Http\Controllers\FollowerThreadController;
 use App\Http\Controllers\ForumCategoryController;
@@ -172,14 +171,10 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
     // Files
     Route::get('/files/{file}/download', FileDownloadController::class)
         ->name('files.download');
-    Route::post('/files', [FileController::class, 'store'])
-        ->name('files.store');
     Route::put('/files/{file}', [FileController::class, 'update'])
         ->name('files.update');
     Route::delete('/files/{file}', [FileController::class, 'destroy'])
         ->name('files.destroy');
-    Route::post('/folders/{folder}/files', FolderFileController::class)
-        ->name('folders.files.store');
 
     // Shares
     // Create or Update Shares

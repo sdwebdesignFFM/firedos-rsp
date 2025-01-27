@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\StoreFile;
+use App\Actions\AssignFileToUser;
 use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
@@ -11,18 +11,24 @@ use Illuminate\Support\Facades\Storage;
 
 it('should store a file to storage and create a file model', function () {
     Storage::fake();
-    $uploadedFile = UploadedFile::fake()->create('document.pdf', 1000, 'application/pdf');
+    $uploadedFile = UploadedFile::fake()
+        ->create('document.pdf', 1000, 'application/pdf');
+    $path = Storage::putFileAs('data-storage', $uploadedFile, 'document.pdf');
 
     $this->actingAs(User::factory()->create());
 
-    StoreFile::run($uploadedFile);
+    AssignFileToUser::run(
+        fileName: $uploadedFile->getClientOriginalName(),
+        path: config('filesystems.disks.do.root') . $path,
+    );
 
-    Storage::assertExists('data-storage/' . $uploadedFile->hashName());
+
+    Storage::assertExists('data-storage/' . $uploadedFile->getClientOriginalName());
     $this->assertDatabaseHas('files', [
         'name' => 'document.pdf',
         'mime_type' => 'application/pdf',
         'extension' => 'pdf',
-        'path' => 'data-storage/' . $uploadedFile->hashName(),
+        'path' => 'data-storage/' . $uploadedFile->getClientOriginalName(),
     ]);
 });
 
@@ -38,21 +44,24 @@ it('should inherit the shares and permissions', function () {
         'permission' => SharePermissionType::READ,
     ]);
 
-
-
     Storage::fake();
     $uploadedFile = UploadedFile::fake()->create('document.pdf', 1000, 'application/pdf');
+    $path = Storage::putFileAs('data-storage', $uploadedFile, 'document.pdf');
 
     $this->actingAs($anotherUser);
 
-    StoreFile::run($uploadedFile, $sharedSubFolder);
+    AssignFileToUser::run(
+        fileName: $uploadedFile->getClientOriginalName(),
+        path: config('filesystems.disks.do.root') . $path,
+        folder: $sharedSubFolder,
+    );
 
-    Storage::assertExists('data-storage/' . $uploadedFile->hashName());
+    Storage::assertExists('data-storage/' . $uploadedFile->getClientOriginalName());
     $this->assertDatabaseHas('files', [
         'name' => 'document.pdf',
         'mime_type' => 'application/pdf',
         'extension' => 'pdf',
-        'path' => 'data-storage/' . $uploadedFile->hashName(),
+        'path' => 'data-storage/' . $uploadedFile->getClientOriginalName(),
     ]);
 
     $this->assertDatabaseHas('shares', [

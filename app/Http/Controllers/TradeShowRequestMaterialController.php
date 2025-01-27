@@ -54,7 +54,16 @@ class TradeShowRequestMaterialController extends Controller
     {
         $this->authorize('update', $tradeShowRequestMaterial);
 
-        $tradeShowRequestMaterial->update($request->validated());
+        $tradeShowRequestMaterial->update($request->only([
+            'name',
+            'type',
+            'material_number'
+        ]));
+
+        if ($request->has('temporary_image')) {
+            $media = Media::query()->where('id', $request->temporary_image)->get();
+            $media->each->move($tradeShowRequestMaterial, 'image');
+        }
 
         return back();
     }

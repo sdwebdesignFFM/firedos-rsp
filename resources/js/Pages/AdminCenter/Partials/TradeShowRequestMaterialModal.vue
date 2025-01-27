@@ -34,6 +34,10 @@
     const open = (tradeShowRequestMaterial?: TradeShowRequestMaterial) => {
         if (tradeShowRequestMaterial) {
             tradeShowRequestMaterialRef.value = tradeShowRequestMaterial;
+            form.name = tradeShowRequestMaterial.name;
+            form.type = tradeShowRequestMaterial.type;
+            form.material_number = tradeShowRequestMaterial.material_number;
+
             isEditMode.value = true;
         }
         isOpen.value = true;

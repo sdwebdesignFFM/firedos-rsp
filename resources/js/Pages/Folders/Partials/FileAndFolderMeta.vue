@@ -70,6 +70,13 @@
                             <li class="flex items-center">
                                 <span class="w-28 text-gray-500">Saved In:</span>
                             </li>
+                            <li class="flex items-start">
+                                <span class="w-28 text-gray-500">Created By:</span>
+                                <span class="font-semibold flex flex-col"
+                                    >{{ item?.owner?.name }} <br />
+                                    <small class="text-gray-500">({{ item?.owner?.email }})</small>
+                                </span>
+                            </li>
                             <li class="flex items-center">
                                 <span class="w-28 text-gray-500">Last Modified:</span>
                                 <span class="font-semibold">{{ useDateFormat(item?.updated_at!) }}</span>
@@ -78,7 +85,7 @@
                                 <span class="w-28 text-gray-500">Size:</span>
                                 <span class="font-semibold">{{ useReadableFileSize((item as File).size) }}</span>
                             </li>
-                            <li class="flex items-center" v-if="!isFolder">
+                            <li class="flex items-start" v-if="!isFolder">
                                 <span class="w-28 text-gray-500">Type:</span>
                                 <span class="font-semibold">{{ (item as File).mime_type }}</span>
                             </li>

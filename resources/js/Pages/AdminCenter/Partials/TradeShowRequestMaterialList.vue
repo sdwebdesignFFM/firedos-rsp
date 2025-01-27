@@ -47,6 +47,10 @@
         tradeShowRequestMaterialModal.value?.open();
     };
 
+    const editTradeShowRequestMaterial = (material: TradeShowRequestMaterial) => {
+        tradeShowRequestMaterialModal.value?.open(material);
+    };
+
     const deleteTradeShowRequestMaterial = (id: number) => {
         dialog.warning({
             title: 'Delete material',
@@ -71,8 +75,8 @@
 <template>
     <TradeShowRequestMaterialModal
         ref="tradeShowRequestMaterialModal"
-        @created="fetchTradeShowRequestMaterials()"
-        @updated="fetchTradeShowRequestMaterials()" />
+        @created="fetchTradeShowRequestMaterials"
+        @updated="fetchTradeShowRequestMaterials" />
     <div class="mb-4 flex items-center justify-end">
         <!-- <div class="w-96">
             <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">
@@ -122,7 +126,12 @@
 
             <div class="flex items-center gap-x-3 col-span-2 justify-end">
                 <button
-                    class="flex items-center gap-x-3"
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    @click="editTradeShowRequestMaterial(tradeShowRequestMaterial)">
+                    <fa-icon :icon="['far', 'edit']" />
+                </button>
+                <button
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
                     @click="deleteTradeShowRequestMaterial(tradeShowRequestMaterial.id)">
                     <fa-icon :icon="['far', 'trash']" />
                 </button>

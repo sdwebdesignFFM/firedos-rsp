@@ -30,6 +30,7 @@ class UserResource extends JsonResource
             'settings' => $this->whenLoaded('userSettings'),
             'used_storage_volume' => (int)$this->used_storage_volume,
             'has_pending_invitation' => $this->hasPendingInvitation(),
+            'gdpr_accepted_at' => $this->gdpr_accepted_at?->format('Y-m-d'),
         ];
     }
 }

@@ -57,12 +57,16 @@
         "class-variance-authority": "^0.7.0",
         "clsx": "^2.1.1",
         "dayjs": "^1.11.9",
+        "filepond": "^4.32.7",
+        "filepond-plugin-file-validate-type": "^1.2.9",
+        "filepond-plugin-image-preview": "^4.6.12",
         "laravel-precognition-vue-inertia": "^0.5.1",
         "radix-vue": "^1.9.3",
         "tailwind-merge": "^2.5.2",
         "tailwindcss-animate": "^1.0.7",
         "vue-advanced-cropper": "^2.8.8",
         "vue-country-flag-next": "^2.3.2",
+        "vue-filepond": "^7.0.4",
         "vue3-form-wizard": "^0.2.3"
     }
 }

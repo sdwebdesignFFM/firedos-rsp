@@ -223,7 +223,7 @@
                     </n-tooltip>
                 </template>
             </h3>
-            <h3 class="font-bold" v-else>New Conversation</h3>
+            <h3 class="font-bold" v-else>New Chat</h3>
             <div class="ml-auto flex items-center space-x-1">
                 <button class="icon h-8 w-8 rounded-md text-base hover:bg-red-400" @click.stop="destroyConversation()">
                     <fa-icon :icon="['fal', 'fa-times']" />
