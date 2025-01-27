@@ -21,4 +21,5 @@ export interface User {
     created_at: string;
     last_login_at?: string;
     has_pending_invitation: boolean;
+    gdpr_accepted_at?: string;
 }

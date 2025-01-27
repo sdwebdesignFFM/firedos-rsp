@@ -23,6 +23,7 @@ it('should list users', function () {
                     'name',
                     'email',
                     'created_at',
+                    'gdpr_accepted_at',
                 ],
             ],
         ])

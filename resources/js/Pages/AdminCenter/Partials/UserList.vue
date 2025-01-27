@@ -135,6 +135,11 @@
                             <span v-if="user.last_login_at">{{ user.last_login_at }}</span>
                             <span class="italic" v-else>No login yet</span>
                         </p>
+                        <p class="whitespace-nowrap pl-2">
+                            <span class="mr-1">GDPR accepted:</span>
+                            <span v-if="user.gdpr_accepted_at">{{ user.gdpr_accepted_at }}</span>
+                            <span class="italic" v-else>Not accepted</span>
+                        </p>
                     </div>
                 </div>
             </div>
