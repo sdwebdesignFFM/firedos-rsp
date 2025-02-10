@@ -7,7 +7,7 @@
     import ScheduledOrdersDetailModal from './ScheduledOrdersDetailModal.vue';
 
     defineProps<{
-        scheduledOrders: BackendResource<ERPScheduledOrder[]>;
+        scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
     }>();
 
     const scheduledOrdersDetailModal = ref<InstanceType<typeof ScheduledOrdersDetailModal>>();
@@ -45,7 +45,7 @@
                 <div class="col-span-3 font-semibold uppercase text-xs text-left">Total Amount</div>
             </li>
             <li
-                v-for="order in scheduledOrders.data"
+                v-for="order in scheduledOrders?.data"
                 :key="order.id"
                 class="grid items-center grid-cols-12 gap-x-6 px-4 py-4">
                 <div class="flex items-center gap-x-4 col-span-6">
@@ -75,7 +75,7 @@
                     </div>
                 </div>
             </li>
-            <li v-if="scheduledOrders.data.length === 0">
+            <li v-if="scheduledOrders?.data.length === 0">
                 <div class="flex items-center justify-center p-4">
                     <p class="text-gray-500">No scheduled orders found.</p>
                 </div>
@@ -85,7 +85,7 @@
             <n-pagination
                 v-model:page="page"
                 v-model:page-size="limit"
-                :item-count="scheduledOrders.meta.total"
+                :item-count="scheduledOrders?.meta.total"
                 :page-sizes="[5]"
                 @update:page="changePage" />
         </div>
