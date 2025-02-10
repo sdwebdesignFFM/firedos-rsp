@@ -8,6 +8,7 @@ use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Number;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -29,22 +30,26 @@ class DashboardController extends Controller
         }
 
         return inertia('Dashboard/Index', [
-            'scheduledOrders' => ERPScheduledOrderResource::collection(
-                ERPScheduledOrder::query()
-                    ->openOrders()
-                    ->when($erpId, function ($query) use ($erpId) {
-                        return $query->where('CUSTOMER', $erpId);
-                    })
-                    ->with(['items' => function ($query) {
-                        $query->onlyOpenItems();
-                    }, 'erpCustomer'])
-                    ->latest('DOCNUM')
-                    ->paginate(
-                        perPage: 5,
-                        pageName: 'scheduledOrdersPage',
-                    )
+            'scheduledOrders' => Inertia::defer(
+                fn() =>
+                ERPScheduledOrderResource::collection(
+                    ERPScheduledOrder::query()
+                        ->openOrders()
+                        ->when($erpId, function ($query) use ($erpId) {
+                            return $query->where('CUSTOMER', $erpId);
+                        })
+                        ->with(['items' => function ($query) {
+                            $query->onlyOpenItems();
+                        }, 'erpCustomer'])
+                        ->latest('DOCNUM')
+                        ->paginate(
+                            perPage: 5,
+                            pageName: 'scheduledOrdersPage',
+                        )
+                )
             ),
-            'openQuotations' => ERPOpenQuotationResource::collection(
+            'openQuotations' => Inertia::defer(fn() =>
+            ERPOpenQuotationResource::collection(
                 ERPOpenQuotation::query()
                     ->when($erpId, function ($query) use ($erpId) {
                         return $query->where('CUSTOMER', $erpId);
@@ -55,7 +60,7 @@ class DashboardController extends Controller
                         perPage: 5,
                         pageName: 'openQuotationsPage',
                     )
-            ),
+            )),
             'salesYtd' => Number::currency(ERPScheduledOrder::query()
                 ->when($erpId, function ($query) use ($erpId) {
                     return $query->where('CUSTOMER', $erpId);

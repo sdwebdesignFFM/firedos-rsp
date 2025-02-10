@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { Head } from '@inertiajs/vue3';
+    import { Deferred, Head } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import { OpenQuotation } from '@models/open-quotation';
@@ -8,8 +8,8 @@
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
 
     const props = defineProps<{
-        scheduledOrders: BackendResource<ERPScheduledOrder[]>;
-        openQuotations: BackendResource<OpenQuotation[]>;
+        scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
+        openQuotations?: BackendResource<OpenQuotation[]>;
         salesYtd: string;
         pendingTurnover: string;
         validQuotationCount: number;
@@ -52,12 +52,58 @@
             <!-- <div class="col-span-4">
                 <DonutChart index="name" :category="'total'" :data="data" :type="'pie'" />
             </div> -->
-            <div class="col-span-6 gap-4">
-                <ScheduledOrdersTable :scheduledOrders />
-            </div>
-            <div class="col-span-6 gap-4">
-                <OpenQuotationsTable :openQuotations />
-            </div>
+            <Deferred data="scheduledOrders">
+                <template #fallback>
+                    <div class="col-span-6 gap-4">
+                        <div class="flex flex-col gap-2">
+                            <h2 class="text-lg font-semibold">Scheduled Orders</h2>
+                            <p class="text-sm text-gray-500">
+                                This table shows all scheduled orders that are ready to be shipped.
+                            </p>
+                        </div>
+                        <div class="flex flex-col animate-pulse gap-px w-full mt-4">
+                            <div class="w-full h-8 bg-gray-300/70 rounded-sm"></div>
+                            <div class="w-full h-20 bg-gray-300/70 rounded-sm" v-for="i in 5" :key="i"></div>
+                        </div>
+                    </div>
+                </template>
+                <Transition name="fade">
+                    <div class="col-span-6 gap-4">
+                        <ScheduledOrdersTable :scheduledOrders />
+                    </div>
+                </Transition>
+            </Deferred>
+            <Deferred data="openQuotations">
+                <template #fallback>
+                    <div class="col-span-6 gap-4">
+                        <div class="flex flex-col gap-2">
+                            <h2 class="text-lg font-semibold">Open Quotations</h2>
+                            <p class="text-sm text-gray-500">This table shows all open quotations.</p>
+                        </div>
+                        <div class="flex flex-col animate-pulse gap-px w-full mt-4">
+                            <div class="w-full h-8 bg-gray-300/70 rounded-sm"></div>
+                            <div class="w-full h-20 bg-gray-300/70 rounded-sm" v-for="i in 5" :key="i"></div>
+                        </div>
+                    </div>
+                </template>
+                <Transition name="fade">
+                    <div class="col-span-6 gap-4">
+                        <OpenQuotationsTable :openQuotations />
+                    </div>
+                </Transition>
+            </Deferred>
         </div>
     </div>
 </template>
+
+<style>
+    .fade-enter-active,
+    .fade-leave-active {
+        transition: opacity 0.3s ease;
+    }
+
+    .fade-enter-from,
+    .fade-leave-to {
+        opacity: 0;
+    }
+</style>
