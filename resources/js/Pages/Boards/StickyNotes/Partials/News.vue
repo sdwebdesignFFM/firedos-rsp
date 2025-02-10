@@ -7,6 +7,7 @@
         pinnedNews: BackendResource<StickyNote[]>;
         unpinnedNews: BackendResource<StickyNote[]>;
     }>();
+
     const emit = defineEmits(['edit', 'create']);
 
     function handleSelect(news: StickyNote) {

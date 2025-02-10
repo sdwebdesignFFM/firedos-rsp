@@ -3,10 +3,11 @@
 use App\Http\Controllers\DashboardController;
 use App\Models\Enums\ERPScheduledOrderStatus;
 use App\Models\ERP\ERPScheduledOrder;
-use Illuminate\Support\Facades\Artisan;
+use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\withHeaders;
 
 covers(DashboardController::class);
 
@@ -20,8 +21,17 @@ it('can get cached scheduled orders', function () {
         ->get(route('dashboard'))
         ->assertOk()
         ->assertInertia(fn(AssertableInertia $page) => $page
-            ->component('Dashboard/Index')
-            ->has('scheduledOrders.data', 5));
+            ->component('Dashboard/Index'));
+
+    // Mock the deferred inertia request
+    withHeaders([
+        'X-Inertia'                   => 'true',
+        'X-Inertia-Partial-Component' => 'Dashboard/Index',
+        'X-Inertia-Partial-Data'      => implode(',', ['scheduledOrders']),
+        'X-Inertia-Version'           => Inertia::getVersion(),
+    ])
+        ->get(route('dashboard'))
+        ->assertJsonCount(5, 'props.scheduledOrders.data');
 });
 
 it('can get dashboard for partner', function () {
@@ -39,7 +49,43 @@ it('can get dashboard for partner', function () {
         ->get(route('dashboard'))
         ->assertOk()
         ->assertInertia(fn(AssertableInertia $page) => $page
-            ->component('Dashboard/Index')
-            ->has('scheduledOrders.data', 3)
-            ->etc());
+            ->component('Dashboard/Index'));
+
+    // Mock the deferred inertia request
+    withHeaders([
+        'X-Inertia'                   => 'true',
+        'X-Inertia-Partial-Component' => 'Dashboard/Index',
+        'X-Inertia-Partial-Data'      => implode(',', ['scheduledOrders']),
+        'X-Inertia-Version'           => Inertia::getVersion(),
+    ])
+        ->get(route('dashboard'))
+        ->assertJsonCount(3, 'props.scheduledOrders.data');
+});
+
+it('can filter scheduled orders by erp id for non partner users', function () {
+    $admin = createAdmin();
+
+    $order = ERPScheduledOrder::factory()->create([
+        'ORDSTAT' => ERPScheduledOrderStatus::OPEN,
+    ]);
+
+    $otherOrders = ERPScheduledOrder::factory()->count(10)->create([
+        'ORDSTAT' => ERPScheduledOrderStatus::OPEN,
+    ]);
+
+    actingAs($admin)
+        ->get(route('dashboard', ['erpId' => $order->CUSTOMER]))
+        ->assertOk()
+        ->assertInertia(fn(AssertableInertia $page) => $page
+            ->component('Dashboard/Index'));
+
+    // Mock the deferred inertia request
+    withHeaders([
+        'X-Inertia'                   => 'true',
+        'X-Inertia-Partial-Component' => 'Dashboard/Index',
+        'X-Inertia-Partial-Data'      => implode(',', ['scheduledOrders']),
+        'X-Inertia-Version'           => Inertia::getVersion(),
+    ])
+        ->get(route('dashboard', ['erpId' => $order->CUSTOMER]))
+        ->assertJsonCount(1, 'props.scheduledOrders.data');
 });

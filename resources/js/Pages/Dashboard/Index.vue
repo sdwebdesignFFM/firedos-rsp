@@ -1,11 +1,16 @@
 <script setup lang="ts">
-    import { Deferred, Head } from '@inertiajs/vue3';
+    import { Deferred, Head, router, usePage } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import { OpenQuotation } from '@models/open-quotation';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
     import OpenQuotationsTable from './Partials/OpenQuotationsTable.vue';
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
+    import { NSelect } from 'naive-ui';
+    import { ref } from 'vue';
+    import { ErpCustomer } from '@models/erp-customer';
+    import { useRole } from '@composables/useRole';
+    import InputLabel from '@components/InputLabel.vue';
 
     const props = defineProps<{
         scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
@@ -15,13 +20,63 @@
         validQuotationCount: number;
         validQuotationPossibleTurnover: string;
     }>();
+
+    const selectedCustomer = ref<string | null>(null);
+    const customers = ref<{ label: string; value: string }[]>([]);
+    const customerName = ref<string | undefined>(undefined);
+    const { isAdmin, isStaff } = useRole();
+    const page = usePage();
+
+    const fetchCustomers = () => {
+        window.axios.get(route('erp.customers.index')).then((response) => {
+            customers.value = response.data.data.map((customer: ErpCustomer) => ({
+                label: customer.name,
+                value: customer.customer_id,
+            }));
+
+            if (page.url.includes('erpId')) {
+                selectedCustomer.value = page.url.split('erpId=')[1];
+                customerName.value = customers.value.find(
+                    (customer) => customer.value === selectedCustomer.value
+                )?.label;
+            }
+        });
+    };
+
+    const handleCustomerChange = (value: string) => {
+        customerName.value = customers.value.find((customer) => customer.value === value)?.label;
+
+        router.get(
+            route('dashboard', { erpId: value }),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            }
+        );
+    };
 </script>
 
 <template>
     <Head title="Dashboard" />
 
     <div class="container mx-auto sm:px-6 lg:px-8">
-        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard" />
+        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard">
+            <div class="w-60 flex gap-2 items-center" v-if="isAdmin || isStaff">
+                <InputLabel for="customer" value="Customer" />
+                <n-select
+                    v-model:value="selectedCustomer"
+                    :options="customers"
+                    :filterable="true"
+                    :clearable="true"
+                    placeholder="Select Customer"
+                    @vue:mounted="fetchCustomers"
+                    @update:value="handleCustomerChange" />
+            </div>
+        </SectionHeading>
+        <h2 v-if="selectedCustomer" class="col-span-12 text-2xl font-semibold">
+            {{ customerName }}
+        </h2>
         <div class="grid grid-cols-12 gap-10">
             <div class="col-span-12">
                 <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">

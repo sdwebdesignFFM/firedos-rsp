@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\ERPScheduledOrderResource;
 use App\Http\Resources\ERPOpenQuotationResource;
+use App\Models\Enums\RoleType;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
 use Illuminate\Http\Request;
@@ -19,14 +20,16 @@ class DashboardController extends Controller
     {
         $user = request()->user()->load('organization');
 
-        if ($user->hasRole('partner')) {
+        if ($user->hasRole(RoleType::PARTNER)) {
             $erpId = $user->organization->erp_id;
 
             if (!$erpId) {
                 return inertia('Dashboard/Index', []);
             }
-        } else {
-            $erpId = null;
+        }
+
+        if ($user->hasRole([RoleType::ADMIN, RoleType::STAFF])) {
+            $erpId = $request->erpId ?? null;
         }
 
         return inertia('Dashboard/Index', [
