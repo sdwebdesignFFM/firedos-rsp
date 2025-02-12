@@ -1,27 +1,82 @@
 <script setup lang="ts">
-    import { Head } from '@inertiajs/vue3';
+    import { Deferred, Head, router, usePage } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import { OpenQuotation } from '@models/open-quotation';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
     import OpenQuotationsTable from './Partials/OpenQuotationsTable.vue';
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
+    import { NSelect } from 'naive-ui';
+    import { ref } from 'vue';
+    import { ErpCustomer } from '@models/erp-customer';
+    import { useRole } from '@composables/useRole';
+    import InputLabel from '@components/InputLabel.vue';
 
     const props = defineProps<{
-        scheduledOrders: BackendResource<ERPScheduledOrder[]>;
-        openQuotations: BackendResource<OpenQuotation[]>;
+        scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
+        openQuotations?: BackendResource<OpenQuotation[]>;
         salesYtd: string;
         pendingTurnover: string;
         validQuotationCount: number;
         validQuotationPossibleTurnover: string;
     }>();
+
+    const selectedCustomer = ref<string | null>(null);
+    const customers = ref<{ label: string; value: string }[]>([]);
+    const customerName = ref<string | undefined>(undefined);
+    const { isAdmin, isStaff } = useRole();
+    const page = usePage();
+
+    const fetchCustomers = () => {
+        window.axios.get(route('erp.customers.index')).then((response) => {
+            customers.value = response.data.data.map((customer: ErpCustomer) => ({
+                label: customer.name,
+                value: customer.customer_id,
+            }));
+
+            if (page.url.includes('erpId')) {
+                selectedCustomer.value = page.url.split('erpId=')[1];
+                customerName.value = customers.value.find(
+                    (customer) => customer.value === selectedCustomer.value
+                )?.label;
+            }
+        });
+    };
+
+    const handleCustomerChange = (value: string) => {
+        customerName.value = customers.value.find((customer) => customer.value === value)?.label;
+
+        router.get(
+            route('dashboard', { erpId: value }),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            }
+        );
+    };
 </script>
 
 <template>
     <Head title="Dashboard" />
 
     <div class="container mx-auto sm:px-6 lg:px-8">
-        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard" />
+        <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard">
+            <div class="w-60 flex gap-2 items-center" v-if="isAdmin || isStaff">
+                <InputLabel for="customer" value="Customer" />
+                <n-select
+                    v-model:value="selectedCustomer"
+                    :options="customers"
+                    :filterable="true"
+                    :clearable="true"
+                    placeholder="Select Customer"
+                    @vue:mounted="fetchCustomers"
+                    @update:value="handleCustomerChange" />
+            </div>
+        </SectionHeading>
+        <h2 v-if="selectedCustomer" class="col-span-12 text-2xl font-semibold">
+            {{ customerName }}
+        </h2>
         <div class="grid grid-cols-12 gap-10">
             <div class="col-span-12">
                 <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -52,12 +107,58 @@
             <!-- <div class="col-span-4">
                 <DonutChart index="name" :category="'total'" :data="data" :type="'pie'" />
             </div> -->
-            <div class="col-span-6 gap-4">
-                <ScheduledOrdersTable :scheduledOrders />
-            </div>
-            <div class="col-span-6 gap-4">
-                <OpenQuotationsTable :openQuotations />
-            </div>
+            <Deferred data="scheduledOrders">
+                <template #fallback>
+                    <div class="col-span-6 gap-4">
+                        <div class="flex flex-col gap-2">
+                            <h2 class="text-lg font-semibold">Scheduled Orders</h2>
+                            <p class="text-sm text-gray-500">
+                                This table shows all scheduled orders that are ready to be shipped.
+                            </p>
+                        </div>
+                        <div class="flex flex-col animate-pulse gap-px w-full mt-4">
+                            <div class="w-full h-8 bg-gray-300/70 rounded-sm"></div>
+                            <div class="w-full h-20 bg-gray-300/70 rounded-sm" v-for="i in 5" :key="i"></div>
+                        </div>
+                    </div>
+                </template>
+                <Transition name="fade">
+                    <div class="col-span-6 gap-4">
+                        <ScheduledOrdersTable :scheduledOrders />
+                    </div>
+                </Transition>
+            </Deferred>
+            <Deferred data="openQuotations">
+                <template #fallback>
+                    <div class="col-span-6 gap-4">
+                        <div class="flex flex-col gap-2">
+                            <h2 class="text-lg font-semibold">Open Quotations</h2>
+                            <p class="text-sm text-gray-500">This table shows all open quotations.</p>
+                        </div>
+                        <div class="flex flex-col animate-pulse gap-px w-full mt-4">
+                            <div class="w-full h-8 bg-gray-300/70 rounded-sm"></div>
+                            <div class="w-full h-20 bg-gray-300/70 rounded-sm" v-for="i in 5" :key="i"></div>
+                        </div>
+                    </div>
+                </template>
+                <Transition name="fade">
+                    <div class="col-span-6 gap-4">
+                        <OpenQuotationsTable :openQuotations />
+                    </div>
+                </Transition>
+            </Deferred>
         </div>
     </div>
 </template>
+
+<style>
+    .fade-enter-active,
+    .fade-leave-active {
+        transition: opacity 0.3s ease;
+    }
+
+    .fade-enter-from,
+    .fade-leave-to {
+        opacity: 0;
+    }
+</style>

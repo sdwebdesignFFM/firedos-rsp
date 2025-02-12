@@ -7,7 +7,7 @@
     import OpenQuotationDetailModal from './OpenQuotationDetailModal.vue';
 
     defineProps<{
-        openQuotations: BackendResource<OpenQuotation[]>;
+        openQuotations?: BackendResource<OpenQuotation[]>;
     }>();
 
     const page = ref(1);
@@ -45,7 +45,7 @@
                 <div class="col-span-3 font-semibold uppercase text-xs text-left">GRANDTOTAL</div>
             </li>
             <li
-                v-for="quotation in openQuotations.data"
+                v-for="quotation in openQuotations?.data"
                 :key="quotation.id"
                 class="grid items-center grid-cols-12 gap-x-6 px-4 py-4">
                 <div class="flex items-center gap-x-4 col-span-6">
@@ -73,7 +73,7 @@
                     </div>
                 </div>
             </li>
-            <li v-if="openQuotations.data.length === 0">
+            <li v-if="openQuotations?.data.length === 0">
                 <div class="flex items-center justify-center p-4">
                     <p class="text-gray-500">No open quotations found.</p>
                 </div>
@@ -83,7 +83,7 @@
             <n-pagination
                 v-model:page="page"
                 v-model:page-size="limit"
-                :item-count="openQuotations.meta.total"
+                :item-count="openQuotations?.meta.total"
                 :page-sizes="[5]"
                 @update:page="changePage" />
         </div>

@@ -13,7 +13,7 @@ class ERPCustomerController extends Controller
     public function __invoke()
     {
         return ERPCustomerResource::collection(
-            ERPCustomer::with('organization')->get()
+            ERPCustomer::with('organization')->orderBy('NAME')->get()
         );
     }
 }
