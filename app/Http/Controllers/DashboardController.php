@@ -68,6 +68,7 @@ class DashboardController extends Controller
                 ->when($erpId, function ($query) use ($erpId) {
                     return $query->where('CUSTOMER', $erpId);
                 })
+                ->openOrders()
                 ->whereYear('VALIDFROM', now()->year)
                 ->sum('GRANDTOTAL'), 'EUR'),
             'pendingTurnover' => Number::currency(ERPScheduledOrder::query()
