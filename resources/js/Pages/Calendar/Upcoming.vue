@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { Head, Link, router } from '@inertiajs/vue3';
+    import { Head, Link, router, WhenVisible } from '@inertiajs/vue3';
     import dayjs from 'dayjs';
     import { NTooltip, useDialog, useMessage } from 'naive-ui';
     import { onMounted, ref } from 'vue';
@@ -219,14 +219,16 @@
                     </div>
                 </div>
                 <ol class="mt-4 divide-y divide-gray-100 text-sm leading-6 lg:col-span-7 xl:col-span-8">
-                    <UpcomingEventItem
-                        v-for="event in upcomingEvents.data"
-                        :key="event.id"
-                        :event
-                        :calendar
-                        @edit="onEditEvent"
-                        @delete="deleteEvent"
-                        @refreshPage="refreshPage" />
+                    <WhenVisible data="upcomingEvents">
+                        <UpcomingEventItem
+                            v-for="event in upcomingEvents.data"
+                            :key="event.id"
+                            :event
+                            :calendar
+                            @edit="onEditEvent"
+                            @delete="deleteEvent"
+                            @refreshPage="refreshPage" />
+                    </WhenVisible>
                     <li class="py-6 text-center italic" v-if="upcomingEvents.data.length === 0">No upcoming events.</li>
                 </ol>
             </div>
