@@ -6,6 +6,8 @@ use App\Http\Requests\CalendarRequest;
 use App\Http\Resources\CalendarEventResource;
 use App\Models\Calendar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Inertia\Inertia;
 
 class CalendarController extends Controller
 {
@@ -35,21 +37,24 @@ class CalendarController extends Controller
             ])
             ->get();
 
-        $upcomingEvents = CalendarEventResource::collection(
-            $calendar->events()
-                ->with(['invitees', 'creator'])
-                ->whereDate('starts_at', '>', now())
-                ->orderBy('starts_at')
-                ->take(5)
-                ->get()
-        );
+        $upcomingEvents = $calendar->events()
+            ->with(['invitees', 'creator'])
+            ->whereDate('starts_at', '>', now())
+            ->orderBy('starts_at')
+            ->paginate(
+                perPage: 10,
+                page: $request->page ?? 1
+            );
 
-        return inertia('Calendar/Upcoming', [
+        $isPageOne = ((int) $request->page === 1);
+        return Inertia::render('Calendar/Upcoming', [
             'calendar' => $calendar,
+            'upcomingEvents' => $isPageOne ? Inertia::merge(fn() => CalendarEventResource::collection($upcomingEvents->items())) : CalendarEventResource::collection($upcomingEvents->items()),
             'monthlyEvents' => $monthlyEvents,
-            'upcomingEvents' => $upcomingEvents,
+            'upcomingEventsMeta' => Arr::except($upcomingEvents, 'data'),
             'date' => now()->toDateString(),
-            'selectedMonth' => $request->date('selectedMonth')?->toDateString(),
+            'selectedMonth' => $request->date('selectedMonth')
+                ?->toDateString(),
         ]);
     }
 
