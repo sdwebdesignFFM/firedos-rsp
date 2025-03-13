@@ -46,12 +46,13 @@ class CalendarController extends Controller
                 page: $request->page ?? 1
             );
 
-        $isPageOne = ((int) $request->page === 1);
+        $resource = CalendarEventResource::collection($upcomingEvents);
+
         return Inertia::render('Calendar/Upcoming', [
             'calendar' => $calendar,
-            'upcomingEvents' => $isPageOne ? Inertia::merge(fn() => CalendarEventResource::collection($upcomingEvents->items())) : CalendarEventResource::collection($upcomingEvents->items()),
+            'upcomingEvents' => Inertia::merge(json_decode($resource->toJson(), true)),
+            'upcomingEventsMeta' => Arr::except($upcomingEvents->toArray(), 'data'),
             'monthlyEvents' => $monthlyEvents,
-            'upcomingEventsMeta' => Arr::except($upcomingEvents, 'data'),
             'date' => now()->toDateString(),
             'selectedMonth' => $request->date('selectedMonth')
                 ?->toDateString(),

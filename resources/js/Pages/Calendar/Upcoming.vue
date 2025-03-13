@@ -13,7 +13,7 @@
     const props = defineProps<{
         calendar: Calendar;
         monthlyEvents: CalendarEvent[];
-        upcomingEvents: BackendResource<CalendarEvent[]>;
+        upcomingEvents: CalendarEvent[];
         upcomingEventsMeta: any;
         date: string;
         selectedMonth: string | null;
@@ -225,7 +225,7 @@
                 </div>
                 <ol class="mt-4 divide-y divide-gray-100 text-sm leading-6 lg:col-span-7 xl:col-span-8">
                     <UpcomingEventItem
-                        v-for="event in upcomingEvents.data"
+                        v-for="event in upcomingEvents"
                         :key="event.id"
                         :event
                         :calendar
@@ -245,7 +245,7 @@
                             <div>Loading...</div>
                         </template>
                     </WhenVisible>
-                    <li class="py-6 text-center italic" v-if="upcomingEvents.data.length === 0">No upcoming events.</li>
+                    <li class="py-6 text-center italic" v-if="upcomingEvents.length === 0">No upcoming events.</li>
                 </ol>
             </div>
         </div>
