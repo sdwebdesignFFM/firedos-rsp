@@ -66,7 +66,7 @@
         selectedGroups: [] as number[],
         starts_at: '',
         ends_at: '',
-        is_full_day: false,
+        is_full_day: false as boolean,
         location: '',
         link: '',
         reminder_time_in_minutes: null as number | null,

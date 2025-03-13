@@ -20,8 +20,9 @@
         isRootFolder?: boolean;
     }>();
 
+    // TODO: temp fix for File[] type: https://github.com/inertiajs/inertia/pull/2181
     const form = useForm({
-        files: [] as File[],
+        files: [] as any[],
     });
 
     const fileUpload = ref<InstanceType<typeof FolderFileUpload> | null>(null);

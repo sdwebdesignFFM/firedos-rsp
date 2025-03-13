@@ -16,7 +16,8 @@
     const dialog = useDialog();
     const users = ref<{ label: string; value: number }[]>([]);
 
-    const form = useForm<Partial<Group> & { userIds: number[] }>({
+    // TODO: temp fix for Partial<Group> & { userIds: number[] } type: https://github.com/inertiajs/inertia/pull/2181
+    const form = useForm<any>({
         id: undefined,
         name: '',
         userIds: [],

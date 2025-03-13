@@ -32,7 +32,8 @@
     const selectedFile = ref<File | null>(null);
     const filePicker = ref<InstanceType<typeof FilePicker>>();
 
-    const form = useForm<ProductStoreForm>({
+    // TODO: temp fix for ProductStoreForm type: https://github.com/inertiajs/inertia/pull/2181
+    const form = useForm<any>({
         categoryIds: [],
         name: '',
         erp_id: undefined,
