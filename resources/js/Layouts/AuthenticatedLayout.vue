@@ -49,7 +49,7 @@
                         <MainHeader :open="open" @update:open="open = $event"></MainHeader>
 
                         <!-- Page Content -->
-                        <div class="flex h-full transition-all duration-500 ease-in-out">
+                        <div class="flex h-[calc(100vh-4rem)] transition-all duration-500 ease-in-out">
                             <main
                                 class="relative h-[calc(100%-4rem)] py-10 transition-all duration-500 ease-in-out"
                                 :class="!isActiveInlayDrawer ? 'w-full' : 'w-[calc(100%-20rem)]'">
