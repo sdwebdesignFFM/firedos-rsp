@@ -23,7 +23,8 @@
     ]);
     const organizationOptions = ref<{ label: string; value: number }[]>([]);
 
-    const form = useForm<Partial<User> & { groupIds: number[] }>({
+    // TODO: temp fix for Partial<User> & { groupIds: number[] } type: https://github.com/inertiajs/inertia/pull/2181
+    const form = useForm<any>({
         id: undefined,
         name: '',
         email: '',

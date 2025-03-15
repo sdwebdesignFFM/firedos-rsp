@@ -31,14 +31,30 @@
     }
 
     function updateSidebarSetting() {
-        router.post(route('user-settings.store'), {
-            settings: [
-                {
-                    key: 'hasCollapsedLeftSidebar',
-                    value: !props.hasSmallSidebar,
+        router.post(
+            route('user-settings.store'),
+            {
+                settings: [
+                    {
+                        key: 'hasCollapsedLeftSidebar',
+                        value: !props.hasSmallSidebar,
+                    },
+                ],
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onBefore: () => {
+                    const setting = page.props.auth.user.data.settings?.find(
+                        (setting) => setting.key === 'hasCollapsedLeftSidebar'
+                    );
+
+                    if (setting) {
+                        setting.value = !props.hasSmallSidebar;
+                    }
                 },
-            ],
-        });
+            }
+        );
     }
 </script>
 <template>
@@ -136,7 +152,7 @@
                             :class="hasSmallSidebar ? 'text-center' : ''">
                             Internal
                         </div>
-                        <ul role="list" class="-mx-2 mt-2 space-y-1">
+                        <ul role="list" class="mt-2 space-y-1" :class="hasSmallSidebar ? '' : '-mx-2'">
                             <NavLink
                                 :href="route('trade-show-request.create')"
                                 :icon="'fa-ballot-check'"

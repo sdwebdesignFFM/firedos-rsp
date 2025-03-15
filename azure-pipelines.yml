@@ -61,7 +61,7 @@ stages:
       displayName: Staging Deploy
       environment:
         name: Staging
-        resourceName: paulydev
+        resourceName: paulydev-2
         resourceType: virtualMachine
       strategy:
         runOnce:

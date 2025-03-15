@@ -34,7 +34,7 @@
         type: '',
         body: '',
         color: colorPresets.value[0].value,
-        is_pinned: false,
+        is_pinned: false as boolean,
         image_url: '',
         locale: '',
         image: undefined,

@@ -15,8 +15,10 @@
     const itemToMove = ref<Folder | File | null>(null);
     const folders = ref<Folder[]>([]);
     const type = ref<'folder' | 'file'>('folder');
+
+    // TODO: temp fix for Folder | null type: https://github.com/inertiajs/inertia/pull/2181
     const form = useForm({
-        targetFolder: null as Folder | null,
+        targetFolder: null as any,
     });
 
     function open(folder: Folder, fileOrFolder: Folder | File, itemType: 'folder' | 'file') {

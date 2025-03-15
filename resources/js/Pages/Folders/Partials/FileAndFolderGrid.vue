@@ -96,7 +96,7 @@
 </script>
 
 <template>
-    <div class="mt-8 flex flex-wrap gap-4 overflow-hidden">
+    <div class="mt-8 flex flex-wrap gap-4 overflow-x-hidden overflow-y-auto">
         <FileAndFolderGridItem
             v-for="folder in folders"
             draggable="true"

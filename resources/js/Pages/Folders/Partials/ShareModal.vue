@@ -33,13 +33,15 @@
         });
     });
 
+    // TODO: temp fix for Share[] type: https://github.com/inertiajs/inertia/pull/2181
     const newShareForm = useForm({
         message: '',
-        userShares: [] as Share[],
-        groupShares: [] as Share[],
+        userShares: [] as any[],
+        groupShares: [] as any[],
         permission: 'read',
     });
 
+    // TODO: temp fix for Share[] type: https://github.com/inertiajs/inertia/pull/2181
     const updatedShareForm = useForm({
         userShares: [] as {
             id: number;
@@ -48,13 +50,13 @@
             external_email?: string;
             shared_with_user?: User;
             external_user?: ExternalUser;
-        }[],
+        }[] as any[],
         groupShares: [] as {
             id: number;
             permission: SharePermission;
             group_id?: number;
             shared_with_group?: Group;
-        }[],
+        }[] as any[],
     });
 
     const permissionOptions = ref<{ value: string; label: string }[]>([

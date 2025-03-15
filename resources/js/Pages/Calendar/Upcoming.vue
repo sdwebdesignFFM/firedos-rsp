@@ -1,8 +1,8 @@
 <script setup lang="ts">
-    import { Head, Link, router } from '@inertiajs/vue3';
+    import { Head, Link, router, WhenVisible } from '@inertiajs/vue3';
     import dayjs from 'dayjs';
     import { NTooltip, useDialog, useMessage } from 'naive-ui';
-    import { onMounted, ref } from 'vue';
+    import { computed, onMounted, ref } from 'vue';
     import { BackendResource } from '../../types/backend-resource';
     import { Calendar } from '../../types/calendar';
     import { CalendarEvent } from '../../types/calendar-event';
@@ -13,16 +13,21 @@
     const props = defineProps<{
         calendar: Calendar;
         monthlyEvents: CalendarEvent[];
-        upcomingEvents: BackendResource<CalendarEvent[]>;
+        upcomingEvents: CalendarEvent[];
+        upcomingEventsMeta: any;
         date: string;
         selectedMonth: string | null;
     }>();
-
+    console.log(props.upcomingEvents, props.upcomingEventsMeta);
     const dateInstance = ref<any>(null);
     const days = ref<Day[]>([]);
     const eventSlideOver = ref<InstanceType<typeof EventSlideOver>>();
     const dialog = useDialog();
     const message = useMessage();
+
+    const hasEnded = computed(() => {
+        return props.upcomingEventsMeta.current_page >= props.upcomingEventsMeta.last_page;
+    });
 
     onMounted(() => {
         if (props.date !== undefined) {
@@ -220,14 +225,27 @@
                 </div>
                 <ol class="mt-4 divide-y divide-gray-100 text-sm leading-6 lg:col-span-7 xl:col-span-8">
                     <UpcomingEventItem
-                        v-for="event in upcomingEvents.data"
+                        v-for="event in upcomingEvents"
                         :key="event.id"
                         :event
                         :calendar
                         @edit="onEditEvent"
                         @delete="deleteEvent"
                         @refreshPage="refreshPage" />
-                    <li class="py-6 text-center italic" v-if="upcomingEvents.data.length === 0">No upcoming events.</li>
+                    <WhenVisible
+                        :params="{
+                            preserveUrl: true,
+                            only: ['upcomingEvents', 'upcomingEventsMeta'],
+                            data: {
+                                page: upcomingEventsMeta.current_page + 1,
+                            },
+                        }"
+                        :always="hasEnded">
+                        <template #fallback>
+                            <div>Loading...</div>
+                        </template>
+                    </WhenVisible>
+                    <li class="py-6 text-center italic" v-if="upcomingEvents.length === 0">No upcoming events.</li>
                 </ol>
             </div>
         </div>

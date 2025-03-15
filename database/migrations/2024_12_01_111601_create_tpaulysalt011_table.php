@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         if (app()->runningUnitTests()) {
-            Schema::create('tpaulysalt011', function (Blueprint $table) {
+            Schema::create('tpaulysalt011r', function (Blueprint $table) {
                 $table->id();
                 $table->string('DOCCON', 30);
                 $table->string('DOCTYPE', 4);
@@ -37,7 +37,7 @@ return new class extends Migration
     public function down(): void
     {
         if (app()->runningUnitTests()) {
-            Schema::dropIfExists('tpaulysalt011');
+            Schema::dropIfExists('tpaulysalt011r');
         }
     }
 };

@@ -12,7 +12,7 @@ class GetAccessibleFiles
 {
     use AsAction;
 
-    public function handle(User $user, Collection $accessibleFolders = null, Folder $folder = null): Collection
+    public function handle(User $user, ?Collection $accessibleFolders = null, ?Folder $folder = null): Collection
     {
         if ($accessibleFolders === null) {
             $accessibleFolders = GetAccessibleFolders::run($user, $folder);
@@ -44,7 +44,7 @@ class GetAccessibleFiles
             ->get();
     }
 
-    private function getOwnFileIds(User $user, Folder $folder = null)
+    private function getOwnFileIds(User $user, ?Folder $folder = null)
     {
         return File::where('owner_id', $user->id)
             ->when(
@@ -54,25 +54,29 @@ class GetAccessibleFiles
             ->pluck('id');
     }
 
-    private function getAssignedFileIds(User $user, Folder $folder = null, string $relation)
+    private function getAssignedFileIds(User $user, ?Folder $folder = null, string $relation)
     {
+        $user->load('groups');
+
+        $groupIds = $user->groups->pluck('id');
+
         return $user->{$relation}()
             ->whereHasMorph('shareable', File::class)
             ->when($folder, fn($query) => $query->whereHasMorph(
                 'shareable',
                 File::class,
                 fn($query) => $query->where('folder_id', $folder->id)
-            ), function ($query) use ($user) {
+            ), function ($query) use ($user, $groupIds) {
                 $query->whereHasMorph(
                     'shareable',
                     File::class,
-                    fn($query) => $query->whereNotExists(function ($subQuery) use ($user) {
+                    fn($query) => $query->whereNotExists(function ($subQuery) use ($user, $groupIds) {
                         $subQuery->selectRaw(1)
                             ->from('shares')
                             ->whereColumn('shares.shareable_id', 'files.folder_id')
-                            ->where(function ($q) use ($user) {
+                            ->where(function ($q) use ($user, $groupIds) {
                                 $q->where('shares.shared_with_id', $user->id)
-                                    ->orWhereIn('shares.group_id', $user->groups->pluck('id'));
+                                    ->orWhereIn('shares.group_id', $groupIds);
                             })
                             ->whereNotNull('shares.shareable_id');
                     })
