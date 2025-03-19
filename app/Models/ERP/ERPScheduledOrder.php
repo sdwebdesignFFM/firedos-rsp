@@ -16,7 +16,7 @@ class ERPScheduledOrder extends Model
 
     public $timestamps = false;
     protected $connection = 'erp';
-    protected $table = 'tpaulysalt011r';
+    protected $table = 'tpaulysalt011';
     protected $primaryKey = 'DOCCON';
 
     protected $casts = [
