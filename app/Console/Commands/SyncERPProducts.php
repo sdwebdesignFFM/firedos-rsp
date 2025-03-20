@@ -61,8 +61,6 @@ class SyncERPProducts extends Command
 
             if ($erpProduct) {
                 $product->update([
-                    'name' => $erpProduct->STEXT,
-                    'description' => $erpProduct->LTEXT,
                     'price' => $erpProduct->PACKPRICE,
                     'condition' => $erpProduct->MATCOND,
                 ]);

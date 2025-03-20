@@ -7,6 +7,7 @@ use App\Http\Resources\ERPOpenQuotationResource;
 use App\Models\Enums\RoleType;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
+use App\Models\ERP\ERPScheduledOrderTest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Number;
 use Inertia\Inertia;
@@ -64,7 +65,7 @@ class DashboardController extends Controller
                         pageName: 'openQuotationsPage',
                     )
             )),
-            'salesYtd' => Number::currency(ERPScheduledOrder::query()
+            'salesYtd' => Number::currency(ERPScheduledOrderTest::query()
                 ->when($erpId, function ($query) use ($erpId) {
                     return $query->where('CUSTOMER', $erpId);
                 })
