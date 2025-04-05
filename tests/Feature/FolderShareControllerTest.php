@@ -188,13 +188,131 @@ it('should share a folder recursively', function () {
         ],
     ]);
 
-    expect($subSubFolder->shares())
+    expect($subSubFolder->shares()->get())
         ->count()->toBe(1)
         ->first()->shared_with_id->toBe($anotherUser->id);
 
     Notification::assertSentToTimes($anotherUser, FileSharedInternalNotification::class, 1);
     Mail::assertQueuedCount(0);
-    expect($fileOfSubSubFolder->shares())
+    expect($fileOfSubSubFolder->shares()->get())
         ->count()->toBe(1)
         ->first()->shared_with_id->toBe($anotherUser->id);
+});
+
+it('should only send one notification when sharing a folder with nested content', function () {
+    $owner = createPartner();
+    $sharedWithUser = createPartner();
+
+    actingAs($owner);
+
+    // Create a folder structure with files
+    $parentFolder = Folder::factory()->create([
+        'parent_id' => $owner->getRootFolder()->id,
+    ]);
+
+    // Add some files to the parent folder
+    $file1 = File::factory()->create([
+        'folder_id' => $parentFolder->id,
+    ]);
+    $file2 = File::factory()->create([
+        'folder_id' => $parentFolder->id,
+    ]);
+
+    // Add a subfolder with files
+    $subFolder = Folder::factory()->create([
+        'parent_id' => $parentFolder->id,
+    ]);
+
+    $subFile1 = File::factory()->create([
+        'folder_id' => $subFolder->id,
+    ]);
+
+    Notification::fake();
+    Mail::fake();
+
+    // Share the parent folder
+    postJson(route('folders.shares.upsert', $parentFolder), [
+        'userShares' => [
+            [
+                'internal_user_id' => $sharedWithUser->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+        'message' => 'Check out these files!'
+    ]);
+
+    // Verify shares were created for all items
+    expect($parentFolder->shares()->get())->toHaveCount(1);
+    expect($file1->shares()->get())->toHaveCount(1);
+    expect($file2->shares()->get())->toHaveCount(1);
+    expect($subFolder->shares()->get())->toHaveCount(1);
+    expect($subFile1->shares()->get())->toHaveCount(1);
+
+    // Verify only one notification was sent
+    Notification::assertSentToTimes($sharedWithUser, FileSharedInternalNotification::class, 1);
+
+    // Verify the notification content
+    Notification::assertSentTo($sharedWithUser, function (FileSharedInternalNotification $notification) use ($parentFolder, $owner) {
+        return $notification->shareable->is($parentFolder) &&
+            $notification->sharedBy->is($owner);
+    });
+});
+
+it('should only send one notification per group member when sharing a folder with nested content', function () {
+    $owner = createPartner();
+    $group = Group::factory()->create();
+
+    // Create three users in the group
+    $groupMember1 = createPartner();
+    $groupMember2 = createPartner();
+    $groupMember3 = createPartner();
+
+    $group->users()->attach([
+        $groupMember1->id,
+        $groupMember2->id,
+        $groupMember3->id,
+    ]);
+
+    actingAs($owner);
+
+    // Create a folder structure with files
+    $parentFolder = Folder::factory()->create([
+        'parent_id' => $owner->getRootFolder()->id,
+    ]);
+
+    // Add some files and a subfolder
+    $file1 = File::factory()->create(['folder_id' => $parentFolder->id]);
+    $subFolder = Folder::factory()->create(['parent_id' => $parentFolder->id]);
+    $subFile1 = File::factory()->create(['folder_id' => $subFolder->id]);
+
+    Notification::fake();
+    Mail::fake();
+
+    // Share the parent folder with the group
+    postJson(route('folders.shares.upsert', $parentFolder), [
+        'groupShares' => [
+            [
+                'group_id' => $group->id,
+                'permission' => SharePermissionType::READ->value,
+            ]
+        ],
+        'message' => 'Group share test'
+    ]);
+
+    // Verify shares were created for all items
+    expect($parentFolder->shares()->get())->toHaveCount(1);
+    expect($file1->shares()->get())->toHaveCount(1);
+    expect($subFolder->shares()->get())->toHaveCount(1);
+    expect($subFile1->shares()->get())->toHaveCount(1);
+
+    // Verify each group member received exactly one notification
+    Notification::assertSentToTimes($groupMember1, FileSharedInternalNotification::class, 1);
+    Notification::assertSentToTimes($groupMember2, FileSharedInternalNotification::class, 1);
+    Notification::assertSentToTimes($groupMember3, FileSharedInternalNotification::class, 1);
+
+    // Verify the notification content for one of the group members
+    Notification::assertSentTo($groupMember1, function (FileSharedInternalNotification $notification) use ($parentFolder, $owner) {
+        return $notification->shareable->is($parentFolder) &&
+            $notification->sharedBy->is($owner);
+    });
 });

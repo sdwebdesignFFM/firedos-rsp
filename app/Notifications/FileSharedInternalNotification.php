@@ -40,8 +40,11 @@ class FileSharedInternalNotification extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject($this->sharedBy->name . ' shared a file with you')
+        $subject = $this->sharedBy->name . ' shared a ' .
+            ($this->shareable instanceof File ? 'file' : 'folder') . ' with you';
+
+        $message = (new MailMessage)
+            ->subject($subject)
             ->markdown('mail.data-storage.file-shared-internal-mail', [
                 'shareable' => $this->shareable,
                 'sharedBy' => $this->sharedBy,
@@ -51,6 +54,12 @@ class FileSharedInternalNotification extends Notification implements ShouldQueue
                     ? route('folders.index')
                     : route('folders.show', $this->shareable),
             ]);
+
+        if ($this->shareable instanceof Folder) {
+            $message->line('This folder and all its contents have been shared with you.');
+        }
+
+        return $message;
     }
 
     /**

@@ -23,7 +23,8 @@ class CreateOrUpdateShares
         array $groupShares,
         User $sharedBy,
         ?string $message,
-        bool $withNotifications = true
+        bool $withNotifications = true,
+        bool $isRecursiveShare = false
     ): Collection {
         $shares = collect();
 
@@ -34,7 +35,7 @@ class CreateOrUpdateShares
                 shares: $shares,
                 sharedBy: $sharedBy,
                 message: $message,
-                withNotifications: $withNotifications
+                withNotifications: $withNotifications && !$isRecursiveShare
             );
         }
 
@@ -45,7 +46,7 @@ class CreateOrUpdateShares
                 shares: $shares,
                 sharedBy: $sharedBy,
                 message: $message,
-                withNotifications: $withNotifications
+                withNotifications: $withNotifications && !$isRecursiveShare
             );
         }
 
@@ -58,7 +59,8 @@ class CreateOrUpdateShares
                     groupShares: $groupShares,
                     sharedBy: $sharedBy,
                     message: $message,
-                    withNotifications: $withNotifications
+                    withNotifications: false,
+                    isRecursiveShare: true
                 );
             });
         }
@@ -203,7 +205,8 @@ class CreateOrUpdateShares
                     groupShares: $groupShares,
                     sharedBy: $sharedBy,
                     message: $message,
-                    withNotifications: false
+                    withNotifications: false,
+                    isRecursiveShare: true
                 );
             });
     }
