@@ -86,14 +86,30 @@
         moveFileOrFolderModal.value?.open(props.folder, item, type);
     }
 
+    const onDragEnter = (event: DragEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+        isDragging.value = true;
+    };
+
     const onDragOver = (event: DragEvent) => {
         event.preventDefault();
+        event.stopPropagation();
         isDragging.value = true;
     };
 
     const onDragLeave = (event: DragEvent) => {
         event.preventDefault();
-        isDragging.value = false;
+        event.stopPropagation();
+        // Only set isDragging to false if we're leaving the container
+        // and not entering a child element
+        const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+        const x = event.clientX;
+        const y = event.clientY;
+
+        if (x <= rect.left || x >= rect.right || y <= rect.top || y >= rect.bottom) {
+            isDragging.value = false;
+        }
     };
 </script>
 
@@ -105,6 +121,7 @@
     <MoveFileOrFolderModal ref="moveFileOrFolderModal" />
     <div
         class="container mx-auto flex h-full flex-1 flex-col sm:px-6 lg:px-8 relative"
+        @dragenter="onDragEnter($event)"
         @dragover="onDragOver($event)"
         @dragleave="onDragLeave($event)"
         @drop.prevent="isDragging = false">
