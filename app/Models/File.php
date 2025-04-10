@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Image\Image;
 
 class File extends Model
 {
@@ -24,6 +25,7 @@ class File extends Model
         'owner_id',
         'name',
         'path',
+        'thumbnail_path',
         'mime_type',
         'size',
         'extension',
@@ -31,7 +33,12 @@ class File extends Model
 
     protected $with = ['tags'];
 
-    protected $appends = ['signed_url', 'can_write_by_user', 'can_delete_by_user'];
+    protected $appends = [
+        'signed_url',
+        'thumbnail_url',
+        'can_write_by_user',
+        'can_delete_by_user'
+    ];
 
     protected static function boot()
     {
@@ -82,6 +89,104 @@ class File extends Model
                 $expirationDuration
             )
         );
+    }
+
+    protected function thumbnailUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->thumbnail_path
+                ? Storage::temporaryUrl($this->thumbnail_path, now()->addMinutes(1))
+                : null
+        );
+    }
+
+    public function createThumbnail(): void
+    {
+        if ($this->isPDF()) {
+            $this->createThumbnailFromPDF();
+        }
+
+        if ($this->isImage()) {
+            $this->createThumbnailFromImage();
+        }
+    }
+
+    private function isPDF(): bool
+    {
+        return $this->mime_type === 'application/pdf';
+    }
+
+    private function isImage(): bool
+    {
+        return preg_match('/^image\//', $this->mime_type);
+    }
+
+    /**
+     * Generates a thumbnail from a PDF file.
+     */
+    private function createThumbnailFromPDF(): void
+    {
+        $originalFile = Storage::disk('do')->get($this->path);
+
+        if (!$originalFile) {
+            return;
+        }
+
+        $tempFilePath = 'thumbnails' . $this->path;
+
+        try {
+            if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
+                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+
+                $pdf = new \Spatie\PdfToImage\Pdf(Storage::disk('local')->path($tempFilePath));
+                $pdf->selectPage(1)
+                    ->thumbnailSize(400, 565)
+                    ->save(Storage::disk('local')->path($thumbnailPath));
+
+                Storage::disk('local')->delete($tempFilePath);
+                $this->updateThumbnailPath($thumbnailPath);
+            }
+        } catch (\Exception) {
+            //
+        }
+    }
+
+    private function createThumbnailFromImage(): void
+    {
+        $originalFile = Storage::disk('do')->get($this->path);
+
+        if (!$originalFile) {
+            return;
+        }
+
+        $tempFilePath = 'thumbnails' . $this->path;
+
+        if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
+            $image = Image::load(Storage::disk('local')->path($tempFilePath));
+            $aspectRatio = $image->getWidth() / $image->getHeight();
+
+            $newWidth = 400;
+            $newHeight = $newWidth / $aspectRatio;
+
+            $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+            $image
+                ->resize($newWidth, $newHeight)
+                ->save(Storage::disk('local')->path($thumbnailPath));
+
+
+            Storage::disk('local')->delete($tempFilePath);
+            $this->updateThumbnailPath($thumbnailPath);
+        }
+    }
+
+    public function updateThumbnailPath(string $thumbnailPath): void
+    {
+        Storage::disk('do')->put($thumbnailPath, Storage::disk('local')->get($thumbnailPath));
+        Storage::disk('local')->delete($thumbnailPath);
+
+        $this->update([
+            'thumbnail_path' => $thumbnailPath,
+        ]);
     }
 
     public function isOneDriveFile(): bool

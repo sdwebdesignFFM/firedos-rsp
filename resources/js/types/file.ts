@@ -9,6 +9,8 @@ export interface File {
     owner?: User;
     name: string;
     path: string;
+    thumbnail_path?: string;
+    thumbnail_url?: string;
     signed_url?: string;
     can_write_by_user: boolean;
     can_delete_by_user: boolean;
