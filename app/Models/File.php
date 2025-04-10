@@ -154,7 +154,7 @@ class File extends Model
     private function createThumbnailFromImage(): void
     {
         $originalFile = Storage::disk('do')->get($this->path);
-
+        dump($originalFile);
         if (!$originalFile) {
             return;
         }
@@ -165,7 +165,7 @@ class File extends Model
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
                 $image = Image::load(Storage::disk('local')->path($tempFilePath));
                 $aspectRatio = $image->getWidth() / $image->getHeight();
-
+                dump($image);
                 $newWidth = 400;
                 $newHeight = $newWidth / $aspectRatio;
 
@@ -173,7 +173,6 @@ class File extends Model
                 $image
                     ->resize($newWidth, $newHeight)
                     ->save(Storage::disk('local')->path($thumbnailPath));
-
 
                 Storage::disk('local')->delete($tempFilePath);
                 $this->updateThumbnailPath($thumbnailPath);
@@ -187,7 +186,7 @@ class File extends Model
     {
         Storage::disk('do')->put($thumbnailPath, Storage::disk('local')->get($thumbnailPath));
         Storage::disk('local')->delete($thumbnailPath);
-
+        dump($thumbnailPath);
         $this->update([
             'thumbnail_path' => $thumbnailPath,
         ]);
