@@ -20,7 +20,7 @@ stages:
       - script: |
           convert --version
           gs --version
-      displayName: 'Check Versions'
+        displayName: 'Check Versions'
 
       - script: |
           sudo systemctl start mysql
