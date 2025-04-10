@@ -11,6 +11,12 @@ stages:
     - job:
       displayName: Build the application
       steps:
+
+        - script: |
+        sudo apt-get update
+        sudo apt-get install -y ghostscript
+      displayName: 'Install Ghostscript on Ubuntu'
+
       - script: |
           sudo systemctl start mysql
         displayName: 'Init MySQL'
