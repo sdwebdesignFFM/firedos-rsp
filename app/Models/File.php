@@ -127,7 +127,7 @@ class File extends Model
     private function createThumbnailFromPDF(): void
     {
         $originalFile = Storage::disk('do')->get($this->path);
-        dump($originalFile);
+
         if (!$originalFile) {
             return;
         }
@@ -137,13 +137,12 @@ class File extends Model
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
                 $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
-                dump($thumbnailPath);
                 $pdf = new \Spatie\PdfToImage\Pdf(Storage::disk('local')->path($tempFilePath));
-                dump($pdf);
-                $lorem = $pdf->selectPage(1)
+
+                $pdf->selectPage(1)
                     ->thumbnailSize(400, 565)
                     ->save(Storage::disk('local')->path($thumbnailPath));
-                dump($lorem);
+
                 Storage::disk('local')->delete($tempFilePath);
                 $this->updateThumbnailPath($thumbnailPath);
             }

@@ -74,7 +74,7 @@ it('should generate a thumbnailUrl for a PDF', function () {
     Storage::fake('do');
 
     $pdf = file_get_contents(storage_path('app/test.pdf'));
-    dump($pdf);
+
     $file = File::factory()->create([
         'name' => 'test.pdf',
         'mime_type' => 'application/pdf',
@@ -83,7 +83,7 @@ it('should generate a thumbnailUrl for a PDF', function () {
     ]);
 
     Storage::disk('do')->put($file->path, $pdf);
-    dump($file->path);
+
     $file->createThumbnail();
 
     $expectedThumbnailPath = 'thumbnails/' . $file->id . '.jpg';
@@ -94,7 +94,7 @@ it('should generate a thumbnailUrl for a PDF', function () {
 
     Storage::disk('local')->assertMissing('thumbnails' . $file->path);
     Storage::disk('local')->assertMissing($expectedThumbnailPath);
-})->only();
+});
 
 it('should generate a thumbnailUrl for an image', function () {
     Storage::fake('local');

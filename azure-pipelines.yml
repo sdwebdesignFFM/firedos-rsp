@@ -23,11 +23,6 @@ stages:
         displayName: 'Patch ImageMagick policy to allow PDF'
 
       - script: |
-          convert --version
-          gs --version
-        displayName: 'Check Versions'
-
-      - script: |
           sudo systemctl start mysql
         displayName: 'Init MySQL'
 
@@ -53,7 +48,7 @@ stages:
           npm install --force && npm run build
         displayName: 'npm install and build'
 
-      - script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test
+      - script: sed -i 's|<env name="ERP_DB_PASSWORD" value=""/>|<env name="ERP_DB_PASSWORD" value="root"/>|' phpunit.xml && php artisan test --parallel
         retryCountOnTaskFailure: 3
         displayName: 'Run testsuite'
 
