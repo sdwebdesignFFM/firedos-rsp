@@ -16,10 +16,11 @@ stages:
           sudo apt-get update
           sudo apt-get install -y ghostscript
         displayName: 'Install Ghostscript on Ubuntu'
+
       - script: |
-          echo "Dumping ImageMagick policy.xml..."
-          sudo cat /etc/ImageMagick-*/policy.xml
-        displayName: 'Show ImageMagick policy.xml'
+          echo "Patching ImageMagick policy.xml to allow PDF read/write..."
+          sudo sed -i 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy domain="coder" rights="read | write" pattern="PDF" \/>/' /etc/ImageMagick-*/policy.xml
+        displayName: 'Patch ImageMagick policy to allow PDF'
 
       - script: |
           convert --version
