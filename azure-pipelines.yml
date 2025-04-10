@@ -20,7 +20,7 @@ stages:
       - script: |
           convert --version
           gs --version
-      displayName: 'Install Ghostscript on Ubuntu'
+      displayName: 'Check Versions'
 
       - script: |
           sudo systemctl start mysql
