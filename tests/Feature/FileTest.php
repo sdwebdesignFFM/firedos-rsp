@@ -81,9 +81,9 @@ it('should generate a thumbnailUrl for a PDF', function () {
         'extension' => 'pdf',
         'path' => '/data-storage/test.pdf'
     ]);
-    dump($file->path);
-    Storage::disk('do')->put($file->path, $pdf);
 
+    Storage::disk('do')->put($file->path, $pdf);
+    dump($file->path);
     $file->createThumbnail();
 
     $expectedThumbnailPath = 'thumbnails/' . $file->id . '.jpg';
