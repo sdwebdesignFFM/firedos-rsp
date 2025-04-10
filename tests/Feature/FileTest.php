@@ -106,8 +106,10 @@ it('should generate a thumbnailUrl for an image', function () {
         'name' => 'test.jpg',
         'mime_type' => 'image/jpeg',
         'extension' => 'jpg',
-        'path' => '/' . $image->store('data-storage'),
+        'path' => '/data-storage/test.jpg',
     ]);
+
+    Storage::disk('do')->put($file->path, $image->get());
 
     $file->createThumbnail();
 
