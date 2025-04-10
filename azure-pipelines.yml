@@ -13,10 +13,8 @@ stages:
       steps:
 
       - script: |
-#          sudo apt-get update
-#          sudo apt-get install -y ghostscript
-           convert --version
-           gs --version
+          convert --version
+          gs --version
         displayName: 'Install Ghostscript on Ubuntu'
 
       - script: |
