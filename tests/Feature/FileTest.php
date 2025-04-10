@@ -119,4 +119,4 @@ it('should generate a thumbnailUrl for an image', function () {
 
     Storage::disk('local')->assertMissing('thumbnails' . $file->path);
     Storage::disk('local')->assertMissing($expectedThumbnailPath);
-});
+})->only();
