@@ -140,10 +140,10 @@ class File extends Model
                 dump($thumbnailPath);
                 $pdf = new \Spatie\PdfToImage\Pdf(Storage::disk('local')->path($tempFilePath));
                 dump($pdf);
-                $pdf->selectPage(1)
+                $lorem = $pdf->selectPage(1)
                     ->thumbnailSize(400, 565)
                     ->save(Storage::disk('local')->path($thumbnailPath));
-                dump($thumbnailPath);
+                dump($lorem);
                 Storage::disk('local')->delete($tempFilePath);
                 $this->updateThumbnailPath($thumbnailPath);
             }
