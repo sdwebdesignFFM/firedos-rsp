@@ -127,7 +127,7 @@ class File extends Model
     private function createThumbnailFromPDF(): void
     {
         $originalFile = Storage::disk('do')->get($this->path);
-
+        dump($originalFile);
         if (!$originalFile) {
             return;
         }
@@ -137,12 +137,13 @@ class File extends Model
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
                 $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
-
+                dump($thumbnailPath);
                 $pdf = new \Spatie\PdfToImage\Pdf(Storage::disk('local')->path($tempFilePath));
+                dump($pdf);
                 $pdf->selectPage(1)
                     ->thumbnailSize(400, 565)
                     ->save(Storage::disk('local')->path($thumbnailPath));
-
+                dump($thumbnailPath);
                 Storage::disk('local')->delete($tempFilePath);
                 $this->updateThumbnailPath($thumbnailPath);
             }
@@ -154,18 +155,16 @@ class File extends Model
     private function createThumbnailFromImage(): void
     {
         $originalFile = Storage::disk('do')->get($this->path);
-        dump($originalFile);
         if (!$originalFile) {
             return;
         }
 
         $tempFilePath = 'thumbnails' . $this->path;
-
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
                 $image = Image::load(Storage::disk('local')->path($tempFilePath));
                 $aspectRatio = $image->getWidth() / $image->getHeight();
-                dump($aspectRatio);
+
                 $newWidth = 400;
                 $newHeight = $newWidth / $aspectRatio;
 
@@ -173,12 +172,11 @@ class File extends Model
                 $image
                     ->resize($newWidth, $newHeight)
                     ->save(Storage::disk('local')->path($thumbnailPath));
-                dump($thumbnailPath);
+
                 Storage::disk('local')->delete($tempFilePath);
                 $this->updateThumbnailPath($thumbnailPath);
             }
         } catch (\Exception $e) {
-            dump($e);
             \Sentry\captureException($e);
         }
     }
