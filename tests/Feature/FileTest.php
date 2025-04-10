@@ -74,14 +74,14 @@ it('should generate a thumbnailUrl for a PDF', function () {
     Storage::fake('do');
 
     $pdf = file_get_contents(storage_path('app/test.pdf'));
-
+    dump($pdf);
     $file = File::factory()->create([
         'name' => 'test.pdf',
         'mime_type' => 'application/pdf',
         'extension' => 'pdf',
         'path' => '/data-storage/test.pdf'
     ]);
-
+    dump($file->path);
     Storage::disk('do')->put($file->path, $pdf);
 
     $file->createThumbnail();
