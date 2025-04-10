@@ -13,6 +13,13 @@ stages:
       steps:
 
       - script: |
+#          sudo apt-get update
+#          sudo apt-get install -y ghostscript
+           convert --version
+           gs --version
+        displayName: 'Install Ghostscript on Ubuntu'
+
+      - script: |
           sudo systemctl start mysql
         displayName: 'Init MySQL'
 
