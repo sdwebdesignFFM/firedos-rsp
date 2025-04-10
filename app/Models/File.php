@@ -146,8 +146,8 @@ class File extends Model
                 Storage::disk('local')->delete($tempFilePath);
                 $this->updateThumbnailPath($thumbnailPath);
             }
-        } catch (\Exception) {
-            //
+        } catch (\Exception $e) {
+            \Sentry\captureException($e);
         }
     }
 
@@ -161,21 +161,25 @@ class File extends Model
 
         $tempFilePath = 'thumbnails' . $this->path;
 
-        if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
-            $image = Image::load(Storage::disk('local')->path($tempFilePath));
-            $aspectRatio = $image->getWidth() / $image->getHeight();
+        try {
+            if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
+                $image = Image::load(Storage::disk('local')->path($tempFilePath));
+                $aspectRatio = $image->getWidth() / $image->getHeight();
 
-            $newWidth = 400;
-            $newHeight = $newWidth / $aspectRatio;
+                $newWidth = 400;
+                $newHeight = $newWidth / $aspectRatio;
 
-            $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
-            $image
-                ->resize($newWidth, $newHeight)
-                ->save(Storage::disk('local')->path($thumbnailPath));
+                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+                $image
+                    ->resize($newWidth, $newHeight)
+                    ->save(Storage::disk('local')->path($thumbnailPath));
 
 
-            Storage::disk('local')->delete($tempFilePath);
-            $this->updateThumbnailPath($thumbnailPath);
+                Storage::disk('local')->delete($tempFilePath);
+                $this->updateThumbnailPath($thumbnailPath);
+            }
+        } catch (\Exception $e) {
+            \Sentry\captureException($e);
         }
     }
 
