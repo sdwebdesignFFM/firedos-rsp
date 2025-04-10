@@ -178,6 +178,7 @@ class File extends Model
                 $this->updateThumbnailPath($thumbnailPath);
             }
         } catch (\Exception $e) {
+            dump($e);
             \Sentry\captureException($e);
         }
     }
