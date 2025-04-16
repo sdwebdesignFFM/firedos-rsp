@@ -6,8 +6,8 @@
     import SectionHeading from '../../Layouts/SectionHeading.vue';
     import OpenQuotationsTable from './Partials/OpenQuotationsTable.vue';
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
-    import { NSelect } from 'naive-ui';
-    import { ref } from 'vue';
+    import { NSelect, SelectOption } from 'naive-ui';
+    import { computed, h, ref } from 'vue';
     import { ErpCustomer } from '@models/erp-customer';
     import { useRole } from '@composables/useRole';
     import InputLabel from '@components/InputLabel.vue';
@@ -22,21 +22,38 @@
     }>();
 
     const selectedCustomer = ref<string | undefined>(undefined);
-    const customers = ref<{ label: string; value: string }[]>([]);
+    const customersRef = ref<{ label: string; value: string }[]>([]);
     const customerName = ref<string | undefined>(undefined);
     const { isAdmin, isStaff } = useRole();
     const page = usePage();
 
+    const customers = computed(() => {
+        // With name and id as label
+        return customersRef.value.map((customer) => ({
+            id: customer.value,
+            name: customer.label,
+            label: customer.value + ' - ' + customer.label,
+            value: customer.value,
+        }));
+    });
+
+    const renderLabel = (option: SelectOption) => {
+        return h('div', { class: 'flex flex-col py-1 ' }, [
+            h('span', { class: 'text-xs text-gray-500' }, option.id as string),
+            h('span', {}, option.name as string),
+        ]);
+    };
+
     const fetchCustomers = () => {
         window.axios.get(route('erp.customers.index')).then((response) => {
-            customers.value = response.data.data.map((customer: ErpCustomer) => ({
+            customersRef.value = response.data.data.map((customer: ErpCustomer) => ({
                 label: customer.name,
                 value: customer.customer_id,
             }));
 
             if (page.url.includes('erpId')) {
                 selectedCustomer.value = page.url.split('erpId=')[1];
-                customerName.value = customers.value.find(
+                customerName.value = customersRef.value.find(
                     (customer) => customer.value === selectedCustomer.value
                 )?.label;
             }
@@ -44,7 +61,7 @@
     };
 
     const handleCustomerChange = (value: string) => {
-        customerName.value = customers.value.find((customer) => customer.value === value)?.label;
+        customerName.value = customersRef.value.find((customer) => customer.value === value)?.label;
 
         router.get(
             route('dashboard', { erpId: value }),
@@ -69,6 +86,7 @@
                     :options="customers"
                     :filterable="true"
                     :clearable="true"
+                    :render-label="renderLabel"
                     placeholder="Select Customer"
                     @vue:mounted="fetchCustomers"
                     @update:value="handleCustomerChange" />
