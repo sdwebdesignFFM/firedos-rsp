@@ -60,7 +60,7 @@
 <template>
     <Head title="Dashboard" />
 
-    <div class="container mx-auto sm:px-6 lg:px-8">
+    <div class="container mx-auto sm:px-6 lg:px-8 pb-12">
         <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard">
             <div class="w-60 flex gap-2 items-center" v-if="isAdmin || isStaff">
                 <InputLabel for="customer" value="Customer" />

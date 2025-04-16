@@ -60,7 +60,6 @@
                 </div>
                 <div class="whitespace-nowrap col-span-2 flex flex-col">
                     <span>{{ quotation.valid_from }}</span>
-                    <span>{{ quotation.valid_until }}</span>
                 </div>
                 <div class="whitespace-nowrap col-span-2">
                     {{ quotation.gross_amount }}

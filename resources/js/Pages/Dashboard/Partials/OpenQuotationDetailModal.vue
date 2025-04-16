@@ -54,15 +54,6 @@
                             {{ quotationRef?.valid_from }}
                         </dd>
                     </div>
-                    <div class="mt-4 flex w-full flex-none gap-x-4">
-                        <dt class="flex-none w-20">
-                            <span class="sr-only">Status</span>
-                            Valid Until:
-                        </dt>
-                        <dd class="text-sm leading-6 text-gray-500 font-semibold">
-                            {{ quotationRef?.valid_until }} ({{ quotationRef?.valid_until_for_humans }})
-                        </dd>
-                    </div>
                 </dl>
                 <h2 class="text-base font-semibold gap-x-4 text-gray-900 mt-6 flex items-center">
                     <span class="shrink-0">Items</span>
