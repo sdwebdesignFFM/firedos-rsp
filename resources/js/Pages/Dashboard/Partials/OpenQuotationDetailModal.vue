@@ -49,6 +49,15 @@
                         </dd>
                     </div>
                     <div class="mt-4 flex w-full flex-none gap-x-4">
+                        <dt class="flex-none w-20">
+                            <span class="sr-only">Document Number</span>
+                            Document Number:
+                        </dt>
+                        <dd class="text-sm leading-6 text-gray-500 font-semibold">
+                            {{ quotationRef?.document_number }}
+                        </dd>
+                    </div>
+                    <div class="mt-4 flex w-full flex-none gap-x-4">
                         <dt class="flex-none w-20">Valid From:</dt>
                         <dd class="text-sm leading-6 text-gray-500 font-semibold">
                             {{ quotationRef?.valid_from }}
