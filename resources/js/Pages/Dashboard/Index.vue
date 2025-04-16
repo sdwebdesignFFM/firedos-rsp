@@ -21,7 +21,7 @@
         validQuotationPossibleTurnover: string;
     }>();
 
-    const selectedCustomer = ref<string | null>(null);
+    const selectedCustomer = ref<string | undefined>(undefined);
     const customers = ref<{ label: string; value: string }[]>([]);
     const customerName = ref<string | undefined>(undefined);
     const { isAdmin, isStaff } = useRole();
@@ -50,7 +50,7 @@
             route('dashboard', { erpId: value }),
             {},
             {
-                preserveState: true,
+                preserveState: false,
                 preserveScroll: true,
             }
         );
@@ -124,7 +124,7 @@
                 </template>
                 <Transition name="fade">
                     <div class="col-span-6 gap-4">
-                        <ScheduledOrdersTable :scheduledOrders />
+                        <ScheduledOrdersTable :scheduledOrders :erpId="selectedCustomer" />
                     </div>
                 </Transition>
             </Deferred>
@@ -143,7 +143,7 @@
                 </template>
                 <Transition name="fade">
                     <div class="col-span-6 gap-4">
-                        <OpenQuotationsTable :openQuotations />
+                        <OpenQuotationsTable :openQuotations :erpId="selectedCustomer" />
                     </div>
                 </Transition>
             </Deferred>

@@ -6,7 +6,8 @@
     import { router } from '@inertiajs/vue3';
     import ScheduledOrdersDetailModal from './ScheduledOrdersDetailModal.vue';
 
-    defineProps<{
+    const props = defineProps<{
+        erpId?: string;
         scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
     }>();
 
@@ -23,6 +24,7 @@
             only: ['scheduledOrders'],
             data: {
                 scheduledOrdersPage: newPage,
+                erpId: props.erpId,
             },
         });
     };

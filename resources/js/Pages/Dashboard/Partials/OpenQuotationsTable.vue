@@ -6,8 +6,9 @@
     import { router } from '@inertiajs/vue3';
     import OpenQuotationDetailModal from './OpenQuotationDetailModal.vue';
 
-    defineProps<{
+    const props = defineProps<{
         openQuotations?: BackendResource<OpenQuotation[]>;
+        erpId?: string;
     }>();
 
     const page = ref(1);
@@ -23,6 +24,7 @@
             only: ['openQuotations'],
             data: {
                 openQuotationsPage: newPage,
+                erpId: props.erpId,
             },
         });
     }

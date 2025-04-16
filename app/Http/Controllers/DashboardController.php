@@ -49,7 +49,7 @@ class DashboardController extends Controller
                         ->paginate(
                             perPage: 5,
                             pageName: 'scheduledOrdersPage',
-                        )
+                        )->withQueryString()
                 )
             ),
             'openQuotations' => Inertia::defer(fn() =>
@@ -63,7 +63,7 @@ class DashboardController extends Controller
                     ->paginate(
                         perPage: 5,
                         pageName: 'openQuotationsPage',
-                    )
+                    )->withQueryString()
             )),
             'salesYtd' => Number::currency(ERPScheduledOrderTest::query()
                 ->when($erpId, function ($query) use ($erpId) {
