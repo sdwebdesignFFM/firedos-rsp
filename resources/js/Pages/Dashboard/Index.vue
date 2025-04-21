@@ -7,10 +7,11 @@
     import OpenQuotationsTable from './Partials/OpenQuotationsTable.vue';
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
     import { NSelect, SelectOption } from 'naive-ui';
-    import { computed, h, ref } from 'vue';
+    import { computed, h, onMounted, ref } from 'vue';
     import { ErpCustomer } from '@models/erp-customer';
     import { useRole } from '@composables/useRole';
     import InputLabel from '@components/InputLabel.vue';
+    import { SalesRepresentative } from '@models/sales-representative';
 
     const props = defineProps<{
         scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
@@ -19,13 +20,15 @@
         pendingTurnover: string;
         validQuotationCount: number;
         validQuotationPossibleTurnover: string;
+        salesRepresentatives: BackendResource<SalesRepresentative[]>;
     }>();
 
     const selectedCustomer = ref<string | undefined>(undefined);
     const customersRef = ref<{ label: string; value: string }[]>([]);
     const customerName = ref<string | undefined>(undefined);
+    const salesRepresentativeOptions = ref<{ label: string; value: string }[]>([]);
+    const selectedSalesRepresentative = ref<string | undefined>(undefined);
     const { isAdmin, isStaff } = useRole();
-    const page = usePage();
 
     const customers = computed(() => {
         // With name and id as label
@@ -35,6 +38,17 @@
             label: customer.value + ' - ' + customer.label,
             value: customer.value,
         }));
+    });
+
+    onMounted(() => {
+        salesRepresentativeOptions.value = props.salesRepresentatives.data.map((salesRepresentative) => ({
+            label: salesRepresentative.name,
+            value: salesRepresentative.id,
+        }));
+
+        if (getQueryParamsByName('salesRepresentative')) {
+            selectedSalesRepresentative.value = getQueryParamsByName('salesRepresentative');
+        }
     });
 
     const renderLabel = (option: SelectOption) => {
@@ -51,8 +65,8 @@
                 value: customer.customer_id,
             }));
 
-            if (page.url.includes('erpId')) {
-                selectedCustomer.value = page.url.split('erpId=')[1];
+            if (getQueryParamsByName('erpId')) {
+                selectedCustomer.value = getQueryParamsByName('erpId');
                 customerName.value = customersRef.value.find(
                     (customer) => customer.value === selectedCustomer.value
                 )?.label;
@@ -72,6 +86,22 @@
             }
         );
     };
+
+    const handleSalesRepresentativeChange = (value: string) => {
+        router.get(
+            route('dashboard', { salesRepresentative: value, erpId: selectedCustomer.value }),
+            {},
+            {
+                preserveState: false,
+                preserveScroll: true,
+            }
+        );
+    };
+
+    const getQueryParamsByName = (name: string) => {
+        const url = new URL(window.location.href);
+        return url.searchParams.get(name) ?? undefined;
+    };
 </script>
 
 <template>
@@ -79,17 +109,29 @@
 
     <div class="container mx-auto sm:px-6 lg:px-8 pb-12">
         <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard">
-            <div class="w-60 flex gap-2 items-center" v-if="isAdmin || isStaff">
-                <InputLabel for="customer" value="Customer" />
-                <n-select
-                    v-model:value="selectedCustomer"
-                    :options="customers"
-                    :filterable="true"
-                    :clearable="true"
-                    :render-label="renderLabel"
-                    placeholder="Select Customer"
-                    @vue:mounted="fetchCustomers"
-                    @update:value="handleCustomerChange" />
+            <div class="flex gap-2 items-center">
+                <div class="w-96 flex gap-2 items-center" v-if="isAdmin || isStaff">
+                    <InputLabel for="Sales representative" value="Sales representative" />
+                    <n-select
+                        v-model:value="selectedSalesRepresentative"
+                        :options="salesRepresentativeOptions"
+                        :filterable="true"
+                        :clearable="true"
+                        placeholder="Select Sales Representative"
+                        @update:value="handleSalesRepresentativeChange" />
+                </div>
+                <div class="w-80 flex gap-2 items-center" v-if="isAdmin || isStaff">
+                    <InputLabel for="customer" value="Customer" />
+                    <n-select
+                        v-model:value="selectedCustomer"
+                        :options="customers"
+                        :filterable="true"
+                        :clearable="true"
+                        :render-label="renderLabel"
+                        placeholder="Select Customer"
+                        @vue:mounted="fetchCustomers"
+                        @update:value="handleCustomerChange" />
+                </div>
             </div>
         </SectionHeading>
         <h2 v-if="selectedCustomer" class="col-span-12 text-2xl font-semibold">
