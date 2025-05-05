@@ -8,6 +8,7 @@
 
     const props = defineProps<{
         erpId?: string;
+        salesRepresentative?: string;
         scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
     }>();
 
@@ -25,6 +26,7 @@
             data: {
                 scheduledOrdersPage: newPage,
                 erpId: props.erpId,
+                salesRepresentative: props.salesRepresentative,
             },
         });
     };

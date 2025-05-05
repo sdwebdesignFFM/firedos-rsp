@@ -9,6 +9,7 @@
     const props = defineProps<{
         openQuotations?: BackendResource<OpenQuotation[]>;
         erpId?: string;
+        salesRepresentative?: string;
     }>();
 
     const page = ref(1);
@@ -25,6 +26,7 @@
             data: {
                 openQuotationsPage: newPage,
                 erpId: props.erpId,
+                salesRepresentative: props.salesRepresentative,
             },
         });
     }

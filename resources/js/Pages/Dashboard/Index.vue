@@ -110,7 +110,7 @@
     <div class="container mx-auto sm:px-6 lg:px-8 pb-12">
         <SectionHeading class="w-full shrink-0 border-b border-gray-200 pb-4" title="Dashboard">
             <div class="flex gap-2 items-center">
-                <div class="w-96 flex gap-2 items-center" v-if="isAdmin || isStaff">
+                <div class="w-96 flex-col flex gap-1" v-if="isAdmin || isStaff">
                     <InputLabel for="Sales representative" value="Sales representative" />
                     <n-select
                         v-model:value="selectedSalesRepresentative"
@@ -120,7 +120,7 @@
                         placeholder="Select Sales Representative"
                         @update:value="handleSalesRepresentativeChange" />
                 </div>
-                <div class="w-80 flex gap-2 items-center" v-if="isAdmin || isStaff">
+                <div class="w-80 flex-col flex gap-1" v-if="isAdmin || isStaff">
                     <InputLabel for="customer" value="Customer" />
                     <n-select
                         v-model:value="selectedCustomer"
@@ -184,7 +184,10 @@
                 </template>
                 <Transition name="fade">
                     <div class="col-span-6 gap-4">
-                        <ScheduledOrdersTable :scheduledOrders :erpId="selectedCustomer" />
+                        <ScheduledOrdersTable
+                            :scheduledOrders
+                            :erpId="selectedCustomer"
+                            :salesRepresentative="selectedSalesRepresentative" />
                     </div>
                 </Transition>
             </Deferred>
@@ -203,7 +206,10 @@
                 </template>
                 <Transition name="fade">
                     <div class="col-span-6 gap-4">
-                        <OpenQuotationsTable :openQuotations :erpId="selectedCustomer" />
+                        <OpenQuotationsTable
+                            :openQuotations
+                            :erpId="selectedCustomer"
+                            :salesRepresentative="selectedSalesRepresentative" />
                     </div>
                 </Transition>
             </Deferred>
