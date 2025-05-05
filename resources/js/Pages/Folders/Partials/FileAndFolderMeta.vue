@@ -60,6 +60,12 @@
                     <div class="flex justify-center">
                         <fa-icon :icon="['fas', 'fa-folders']" class="text-7xl text-red-500" v-if="isFolder" />
                         <FileIcon :file="item as File" v-if="!isFolder" class="text-7xl" />
+                        <video
+                            :src="(item as File)?.signed_url"
+                            controls
+                            preload="metadata"
+                            controlsList="nodownload"
+                            v-if="!isFolder && (item as File)?.mime_type.includes('video')"></video>
                     </div>
                     <span class="text-xs font-semibold uppercase text-gray-600">TAGS</span>
                     <div class="flex flex-col">
