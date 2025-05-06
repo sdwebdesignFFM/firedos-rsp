@@ -109,6 +109,10 @@ class File extends Model
         if ($this->isImage()) {
             $this->createThumbnailFromImage();
         }
+
+        if ($this->isVideo()) {
+            $this->createThumbnailFromVideo();
+        }
     }
 
     private function isPDF(): bool
@@ -173,6 +177,25 @@ class File extends Model
                     ->save(Storage::disk('local')->path($thumbnailPath));
 
                 Storage::disk('local')->delete($tempFilePath);
+                $this->updateThumbnailPath($thumbnailPath);
+            }
+        } catch (\Exception $e) {
+            \Sentry\captureException($e);
+        }
+    }
+
+    private function createThumbnailFromVideo(): void
+    {
+        $originalFile = Storage::disk('do')->get($this->path);
+        if (!$originalFile) {
+            return;
+        }
+
+        $tempFilePath = 'thumbnails' . $this->path;
+
+        try {
+            if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
+                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
                 $this->updateThumbnailPath($thumbnailPath);
             }
         } catch (\Exception $e) {

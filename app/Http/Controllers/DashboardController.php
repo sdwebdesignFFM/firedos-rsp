@@ -30,7 +30,6 @@ class DashboardController extends Controller
                 return inertia('Dashboard/Index', []);
             }
         }
-        ray($request->all());
 
         if ($user->hasRole([RoleType::ADMIN, RoleType::STAFF])) {
             $erpId = $request->erpId ?? null;
