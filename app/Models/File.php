@@ -110,9 +110,9 @@ class File extends Model
             $this->createThumbnailFromImage();
         }
 
-        if ($this->isVideo()) {
-            $this->createThumbnailFromVideo();
-        }
+        // if ($this->isVideo()) {
+        //     $this->createThumbnailFromVideo();
+        // }
     }
 
     private function isPDF(): bool
