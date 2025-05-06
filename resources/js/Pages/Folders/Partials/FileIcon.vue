@@ -6,8 +6,8 @@
         file: File;
     }>();
 
-    const isImage = computed(() => {
-        return ['jpg', 'jpeg', 'png', 'gif'].includes(props.file.extension);
+    const hasThumbnail = computed(() => {
+        return ['jpg', 'jpeg', 'png', 'gif', 'pdf'].includes(props.file.extension);
     });
 
     const icon = computed(() => {
@@ -45,6 +45,6 @@
 </script>
 
 <template>
-    <fa-icon :icon="['far', icon]" v-if="!isImage" />
-    <img :src="file.signed_url" class="inline-block max-h-full" alt="" v-else />
+    <fa-icon :icon="['far', icon]" v-if="!hasThumbnail" />
+    <img :src="file.thumbnail_url" class="inline-block max-h-full border border-gray-200 rounded-sm" alt="" v-else />
 </template>

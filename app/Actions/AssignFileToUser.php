@@ -22,7 +22,7 @@ class AssignFileToUser
 
     private function createRootFile(string $fileName, string $path)
     {
-        return File::query()->create([
+        $file = File::query()->create([
             'owner_id' => auth()->id(),
             'name' => $fileName,
             'mime_type' => Storage::mimeType($path),
@@ -30,6 +30,10 @@ class AssignFileToUser
             'size' => Storage::size($path),
             'path' => $path,
         ]);
+
+        $file->createThumbnail();
+
+        return $file;
     }
 
     private function createFileWithinFolder(string $fileName, Folder $folder, string $path)
@@ -42,6 +46,8 @@ class AssignFileToUser
             'size' => Storage::size($path),
             'path' => $path,
         ]);
+
+        $file->createThumbnail();
 
         return $file;
     }

@@ -17,7 +17,7 @@ class ERPOpenQuotationResource extends JsonResource
     {
         return [
             'id' => $this->DOCCON,
-            'document_number' => $this->DOCNUM,
+            'document_number' => $this->docnum,
             'customer_id' => $this->customer,
             'customer_name' => $this->name1,
             'gross_amount' => Number::currency($this->gross, 'EUR'),

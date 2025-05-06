@@ -11,6 +11,17 @@ stages:
     - job:
       displayName: Build the application
       steps:
+
+      - script: |
+          sudo apt-get update
+          sudo apt-get install -y ghostscript
+        displayName: 'Install Ghostscript on Ubuntu'
+
+      - script: |
+          echo "Patching ImageMagick policy.xml to allow PDF read/write..."
+          sudo sed -i 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy domain="coder" rights="read | write" pattern="PDF" \/>/' /etc/ImageMagick-*/policy.xml
+        displayName: 'Patch ImageMagick policy to allow PDF'
+
       - script: |
           sudo systemctl start mysql
         displayName: 'Init MySQL'

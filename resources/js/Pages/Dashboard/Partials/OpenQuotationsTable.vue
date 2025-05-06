@@ -6,8 +6,10 @@
     import { router } from '@inertiajs/vue3';
     import OpenQuotationDetailModal from './OpenQuotationDetailModal.vue';
 
-    defineProps<{
+    const props = defineProps<{
         openQuotations?: BackendResource<OpenQuotation[]>;
+        erpId?: string;
+        salesRepresentative?: string;
     }>();
 
     const page = ref(1);
@@ -23,6 +25,8 @@
             only: ['openQuotations'],
             data: {
                 openQuotationsPage: newPage,
+                erpId: props.erpId,
+                salesRepresentative: props.salesRepresentative,
             },
         });
     }
@@ -58,7 +62,6 @@
                 </div>
                 <div class="whitespace-nowrap col-span-2 flex flex-col">
                     <span>{{ quotation.valid_from }}</span>
-                    <span>{{ quotation.valid_until }}</span>
                 </div>
                 <div class="whitespace-nowrap col-span-2">
                     {{ quotation.gross_amount }}

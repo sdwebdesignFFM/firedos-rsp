@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { ref } from 'vue';
     import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
-    import { router } from '@inertiajs/vue3';
+    import { router, usePage } from '@inertiajs/vue3';
     import { NDropdown, useDialog } from 'naive-ui';
     import { h, onMounted } from 'vue';
     import { File } from '../../../types/file';
@@ -15,6 +15,7 @@
     const emit = defineEmits(['download', 'rename', 'share', 'move', 'sync']);
 
     const dialog = useDialog();
+    const page = usePage();
 
     const renderIcon = (icon: string[]) => {
         return () => {
@@ -63,6 +64,10 @@
     onMounted(() => {
         if (props.asFolder) {
             options.value = options.value.filter((option) => option.key !== 'download');
+        }
+
+        if (!props.item.can_delete_by_user) {
+            options.value = options.value.filter((option) => option.key !== 'delete');
         }
 
         if (props.item.onedrive_id) {
@@ -136,7 +141,7 @@
         size="small"
         :options="options"
         @select="handleSelect($event, item)"
-        v-if="item.can_write_by_user">
+        v-if="item.can_write_by_user || item.can_delete_by_user">
         <button
             class="icon h-6 w-6 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white"
             :class="classes"

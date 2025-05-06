@@ -68,3 +68,57 @@ it('should append a signedUrl for an image', function () {
     expect($file->signed_url)->toBeString()
         ->toContain('data-storage');
 });
+
+it('should generate a thumbnailUrl for a PDF', function () {
+    Storage::fake('local');
+    Storage::fake('do');
+
+    $pdf = file_get_contents(storage_path('app/test.pdf'));
+
+    $file = File::factory()->create([
+        'name' => 'test.pdf',
+        'mime_type' => 'application/pdf',
+        'extension' => 'pdf',
+        'path' => '/data-storage/test.pdf'
+    ]);
+
+    Storage::disk('do')->put($file->path, $pdf);
+
+    $file->createThumbnail();
+
+    $expectedThumbnailPath = 'thumbnails/' . $file->id . '.jpg';
+
+    Storage::disk('do')->assertExists($expectedThumbnailPath);
+
+    expect($file->fresh()->thumbnail_path)->toBe($expectedThumbnailPath);
+
+    Storage::disk('local')->assertMissing('thumbnails' . $file->path);
+    Storage::disk('local')->assertMissing($expectedThumbnailPath);
+});
+
+it('should generate a thumbnailUrl for an image', function () {
+    Storage::fake('local');
+    Storage::fake('do');
+
+    $image = UploadedFile::fake()->image('test.jpg');
+
+    $file = File::factory()->create([
+        'name' => 'test.jpg',
+        'mime_type' => 'image/jpeg',
+        'extension' => 'jpg',
+        'path' => '/data-storage/test.jpg',
+    ]);
+
+    Storage::disk('do')->put($file->path, $image->get());
+
+    $file->createThumbnail();
+
+    $expectedThumbnailPath = 'thumbnails/' . $file->id . '.jpg';
+
+    Storage::disk('do')->assertExists($expectedThumbnailPath);
+
+    expect($file->fresh()->thumbnail_path)->toBe($expectedThumbnailPath);
+
+    Storage::disk('local')->assertMissing('thumbnails' . $file->path);
+    Storage::disk('local')->assertMissing($expectedThumbnailPath);
+});
