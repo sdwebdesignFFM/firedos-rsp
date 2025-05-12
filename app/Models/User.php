@@ -245,12 +245,15 @@ class User extends Authenticatable implements HasMedia
                 fn($share) =>
                 $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
-                    $share->permission === SharePermissionType::WRITE
+                    ($share->permission === SharePermissionType::WRITE ||
+                        $share->permission === SharePermissionType::DELETE)
             )
             || $this->indirectlyAssignedShares->contains(
                 fn($share) =>
                 $share->shareable_id === $file->id &&
-                    $share->permission === SharePermissionType::WRITE
+                    $share->shareable_type === 'file' &&
+                    ($share->permission === SharePermissionType::WRITE ||
+                        $share->permission === SharePermissionType::DELETE)
             );
     }
 

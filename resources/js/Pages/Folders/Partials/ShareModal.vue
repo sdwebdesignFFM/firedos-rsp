@@ -288,7 +288,7 @@
                         </div>
                         <span class="ml-auto text-gray-500">Owner</span>
                     </li>
-                    <template v-if="fileOrFolderRef?.can_write_by_user">
+                    <template v-if="fileOrFolderRef?.can_write_by_user || fileOrFolderRef?.can_delete_by_user">
                         <li
                             class="flex items-center px-6 py-2 hover:bg-gray-100"
                             v-for="share in updatedShareForm.userShares">
@@ -322,7 +322,7 @@
                 </ul>
 
                 <!-- GroupShare -->
-                <template v-if="fileOrFolderRef?.can_write_by_user">
+                <template v-if="fileOrFolderRef?.can_write_by_user || fileOrFolderRef?.can_delete_by_user">
                     <div class="flex flex-col" v-if="updatedShareForm.groupShares.length">
                         <h2 class="mb-2 mt-4 text-base font-semibold text-gray-800">Groups with access:</h2>
                         <ul class="-mx-6">
