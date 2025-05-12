@@ -156,7 +156,7 @@
             $event.stopPropagation();
             emit('download', item.id, asFolder);
         "
-        v-if="!item.can_write_by_user && !asFolder">
+        v-if="!item.can_write_by_user && !item.can_delete_by_user && !asFolder">
         <fa-icon :icon="['far', 'fa-download']" />
     </button>
 </template>

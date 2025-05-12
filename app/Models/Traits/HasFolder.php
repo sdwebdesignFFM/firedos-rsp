@@ -53,13 +53,15 @@ trait HasFolder
                 fn($share) =>
                 $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
-                    $share->permission === SharePermissionType::WRITE
+                    ($share->permission === SharePermissionType::WRITE ||
+                        $share->permission === SharePermissionType::DELETE)
             )
             || $this->indirectlyAssignedShares->contains(
                 fn($share) =>
                 $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
-                    $share->permission === SharePermissionType::WRITE
+                    ($share->permission === SharePermissionType::WRITE ||
+                        $share->permission === SharePermissionType::DELETE)
             );
     }
 

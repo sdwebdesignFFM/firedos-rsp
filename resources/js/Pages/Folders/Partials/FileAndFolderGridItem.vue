@@ -139,7 +139,7 @@
                 size="small"
                 :options="options"
                 @select="handleSelect($event, item)"
-                v-if="item.can_write_by_user">
+                v-if="item.can_write_by_user || item.can_delete_by_user">
                 <button
                     class="icon h-6 w-6 shrink-0 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white"
                     @click="$event.stopPropagation()">
@@ -152,7 +152,7 @@
                     $event.stopPropagation();
                     emit('download', item.id, asFolder);
                 "
-                v-if="!item.can_write_by_user && !asFolder">
+                v-if="!item.can_write_by_user && !item.can_delete_by_user && !asFolder">
                 <fa-icon :icon="['far', 'fa-download']" />
             </button>
         </div>
