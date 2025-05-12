@@ -15,7 +15,10 @@ class FolderController extends Controller
 {
     public function index()
     {
-        $user = request()->user();
+        $user = request()->user()->load([
+            'directlyAssignedShares',
+            'indirectlyAssignedShares'
+        ]);
 
         $data = [
             'folder' => $user->getRootFolder(),
