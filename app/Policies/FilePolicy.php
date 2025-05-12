@@ -37,6 +37,8 @@ class FilePolicy
      */
     public function update(User $user, File $file): Response
     {
+        $this->loadShares($user);
+
         return $user->canWriteFile($file) && !$file->isOneDriveFile()
             ? Response::allow()
             : Response::deny('You do not have permission to update this file.');
@@ -47,6 +49,8 @@ class FilePolicy
      */
     public function delete(User $user, File $file): Response
     {
+        $this->loadShares($user);
+
         return $user->canDeleteFile($file) && !$file->isOneDriveFile()
             ? Response::allow()
             : Response::deny('You do not have permission to delete this file.');
@@ -54,8 +58,18 @@ class FilePolicy
 
     public function share(User $user, File $file): Response
     {
+        $this->loadShares($user);
+
         return $user->canWriteFile($file)
             ? Response::allow()
             : Response::deny('You do not have permission to share this file.');
+    }
+
+    private function loadShares(User $user): void
+    {
+        $user->load([
+            'directlyAssignedShares',
+            'indirectlyAssignedShares'
+        ]);
     }
 }

@@ -8,6 +8,8 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertModelExists;
+use function Pest\Laravel\assertModelMissing;
 
 it('has a list of accessible folders', function () {
     $user = User::factory()->create();
@@ -273,6 +275,46 @@ it('can delete a folder', function () {
         ->assertRedirect();
 
     $this->assertModelMissing($folder);
+});
+
+it('cannot delete a folder if the user does not have delete permission', function () {
+    $admin = createAdmin();
+    $otherAdmin = createAdmin();
+
+    $folder = Folder::factory()->create([
+        'owner_id' => $admin->id,
+        'parent_id' => $admin->getRootFolder()->id,
+    ]);
+
+    actingAs($otherAdmin)
+        ->delete(route('folders.destroy', $folder->id))
+        ->assertForbidden();
+
+    assertModelExists($folder);
+
+    $share = Share::factory()
+        ->for($admin, 'owner')
+        ->for($folder, 'shareable')
+        ->create([
+            'shared_with_id' => $otherAdmin->id,
+            'permission' => SharePermissionType::WRITE,
+        ]);
+
+    actingAs($otherAdmin)
+        ->delete(route('folders.destroy', $folder->id))
+        ->assertForbidden();
+
+    assertModelExists($folder);
+
+    $share->update([
+        'permission' => SharePermissionType::DELETE,
+    ]);
+
+    actingAs($otherAdmin)
+        ->delete(route('folders.destroy', $folder->id))
+        ->assertRedirect();
+
+    assertModelMissing($folder);
 });
 
 it('should not delete inherited shares when a folder is created', function () {
