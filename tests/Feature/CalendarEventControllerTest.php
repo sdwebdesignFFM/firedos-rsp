@@ -417,9 +417,9 @@ it('should inform invitees on event updates except for updating participants', f
     $eventData = [
         'title' => 'Test Event',
         'is_full_day' => false,
-        'starts_at' => now()->subDays(1),
-        'ends_at' => now()->subDays(1)->addHour(),
-        'type' => CalendarEventType::WEBINAR
+        'starts_at' => now()->subDays(1)->toDateTimeString(),
+        'ends_at' => now()->subDays(1)->addHour()->toDateTimeString(),
+        'type' => CalendarEventType::WEBINAR->value
     ];
 
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])
