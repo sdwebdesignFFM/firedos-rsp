@@ -2,7 +2,7 @@ trigger:
 - none
 
 pool:
-  vmImage: 'ubuntu-22.04'
+  vmImage: 'ubuntu-latest'
 
 
 stages:
@@ -17,6 +17,27 @@ stages:
           sudo apt-get install -y ghostscript
           php -v
         displayName: 'Install Ghostscript on Ubuntu'
+
+      - script: |
+          set -e
+
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+          php8.3-dev php-pear autoconf gcc make
+
+          sudo phpdismod -v 8.3 xdebug || true
+          sudo apt-get -y purge php8.3-xdebug || true
+
+          sudo pecl channel-update pecl.php.net
+          printf "\n" | sudo pecl install xdebug   # empty answers = defaults
+
+          ini="/etc/php/8.3/cli/conf.d/99-xdebug.ini"
+          echo "zend_extension=$(php -r 'echo ini_get(\"extension_dir\");')/xdebug.so" | sudo tee "$ini"
+          echo "xdebug.mode=develop,coverage" | sudo tee -a "$ini"
+
+          php -v   # sanity-check: should now show Xdebug 3.3.x
+          php -m | grep -i xdebug
+        displayName: '💡 Upgrade Xdebug to 3.3'
 
       - script: |
           echo "Patching ImageMagick policy.xml to allow PDF read/write..."
