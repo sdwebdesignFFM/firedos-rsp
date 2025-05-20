@@ -94,8 +94,8 @@ it('should create an event for a calendar', function () {
 
     $this->assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
         'approval_status' => CalendarEventApprovalStatus::APPROVED,
     ]);
 
@@ -172,8 +172,8 @@ it('should create an event for a calendar as a partner', function () {
 
     assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
         // Partner users should have their created events as pending
         'approval_status' => CalendarEventApprovalStatus::PENDING,
     ]);
@@ -395,8 +395,8 @@ it('should invite groups and participants', function () {
 
     $this->assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
     ]);
 
     Mail::assertQueuedCount(7);
