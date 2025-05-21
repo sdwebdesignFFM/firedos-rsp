@@ -64,7 +64,7 @@ class DashboardController extends Controller
                         return $query->where('CUSTOMER', $erpId);
                     })
                     ->when($request->salesRepresentative, function ($query) use ($request) {
-                        return $query->where('saldept', $request->salesRepresentative);
+                        return $query->where('SALDEP', $request->salesRepresentative);
                     })
                     ->with(['items'])
                     ->latest('DOCNUM')
@@ -78,6 +78,9 @@ class DashboardController extends Controller
                     return $query->where('CUSTOMER', $erpId);
                 })
                 ->openOrders()
+                ->when($request->salesRepresentative, function ($query) use ($request) {
+                    return $query->where('SALDEPT', $request->salesRepresentative);
+                })
                 ->whereYear('VALIDFROM', now()->year)
                 ->sum('GRANDTOTAL'), 'EUR'),
             'pendingTurnover' => Number::currency(ERPScheduledOrder::query()
