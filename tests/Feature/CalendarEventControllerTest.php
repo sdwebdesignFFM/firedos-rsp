@@ -94,8 +94,8 @@ it('should create an event for a calendar', function () {
 
     $this->assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
         'approval_status' => CalendarEventApprovalStatus::APPROVED,
     ]);
 
@@ -172,8 +172,8 @@ it('should create an event for a calendar as a partner', function () {
 
     assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
         // Partner users should have their created events as pending
         'approval_status' => CalendarEventApprovalStatus::PENDING,
     ]);
@@ -395,8 +395,8 @@ it('should invite groups and participants', function () {
 
     $this->assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => now()->toDateTimeString(),
+        'ends_at' => now()->addHour()->toDateTimeString(),
     ]);
 
     Mail::assertQueuedCount(7);
@@ -417,9 +417,9 @@ it('should inform invitees on event updates except for updating participants', f
     $eventData = [
         'title' => 'Test Event',
         'is_full_day' => false,
-        'starts_at' => now()->subDays(1),
-        'ends_at' => now()->subDays(1)->addHour(),
-        'type' => CalendarEventType::WEBINAR
+        'starts_at' => now()->subDays(1)->toDateTimeString(),
+        'ends_at' => now()->subDays(1)->addHour()->toDateTimeString(),
+        'type' => CalendarEventType::WEBINAR->value
     ];
 
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])
