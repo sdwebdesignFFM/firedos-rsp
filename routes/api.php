@@ -46,6 +46,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     // Orders
     Route::get('/orders', [ProcessedOrderController::class, 'index'])
         ->name('processed-orders.index');
+    Route::delete('/processed-orders/{order}', [ProcessedOrderController::class, 'destroy'])
+        ->name('processed-orders.destroy');
     // Users
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     // Groups

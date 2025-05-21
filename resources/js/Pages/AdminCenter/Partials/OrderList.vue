@@ -4,7 +4,7 @@
     import OrderStatusTag from '@components/OrderStatusTag.vue';
     import useDateFormat from '@composables/useDateFormat';
     import { debounce } from 'lodash';
-    import { NInput, NPagination } from 'naive-ui';
+    import { NInput, NPagination, useDialog, NTooltip, useMessage } from 'naive-ui';
     import { onMounted, ref } from 'vue';
     import SendOfferModal from './SendOfferModal.vue';
     import SendOrderConfirmationModal from './SendOrderConfirmationModal.vue';
@@ -16,6 +16,9 @@
     const itemCount = ref(0);
     const sendOfferModal = ref<InstanceType<typeof SendOfferModal> | null>(null);
     const sendOrderConfirmationModal = ref<InstanceType<typeof SendOrderConfirmationModal> | null>(null);
+
+    const dialog = useDialog();
+    const message = useMessage();
 
     onMounted(() => {
         fetchOrders();
@@ -63,6 +66,22 @@
 
     const ship = (order: Order) => {
         sendOrderConfirmationModal.value?.open(order);
+    };
+
+    const cancelOrder = (order: Order) => {
+        dialog.error({
+            title: 'Cancel Order',
+            content: 'Are you sure you want to cancel this order?',
+            positiveText: 'Cancel',
+            transformOrigin: 'center',
+            negativeText: 'Cancel',
+            onPositiveClick: () => {
+                window.axios.delete(route('processed-orders.destroy', order.id)).then(() => {
+                    message.success('Order cancelled successfully');
+                    fetchOrders();
+                });
+            },
+        });
     };
 </script>
 
@@ -117,28 +136,49 @@
                 </div>
             </div>
             <div class="flex items-center gap-x-3 col-span-3 justify-end">
-                <button
-                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
-                    @click="sendOffer(order)"
-                    v-if="order.status === 'confirmed' || order.status === 'declined'">
-                    <fa-icon :icon="['far', 'paper-plane']" />
-                </button>
-                <button
-                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
-                    @click="sendOrderConfirmation(order)"
-                    v-if="order.status === 'accepted'">
-                    <fa-icon :icon="['far', 'paper-plane']" />
-                </button>
-                <button
-                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
-                    @click="ship(order)"
-                    v-if="order.status === 'processing'">
-                    <fa-icon :icon="['far', 'paper-plane']" />
-                </button>
-                <button
-                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block">
-                    <fa-icon :icon="['far', 'trash']" />
-                </button>
+                <n-tooltip
+                    v-if="
+                        (order.status !== 'cancelled' && order.status === 'confirmed') || order.status === 'declined'
+                    ">
+                    <template #trigger>
+                        <button
+                            class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                            @click="sendOffer(order)">
+                            <fa-icon :icon="['far', 'paper-plane']" />
+                        </button>
+                    </template>
+                    <span>Send Offer</span>
+                </n-tooltip>
+                <n-tooltip v-if="order.status !== 'cancelled' && order.status === 'accepted'">
+                    <template #trigger>
+                        <button
+                            class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                            @click="sendOrderConfirmation(order)">
+                            <fa-icon :icon="['far', 'paper-plane']" />
+                        </button>
+                    </template>
+                    <span>Send Order Confirmation</span>
+                </n-tooltip>
+                <n-tooltip v-if="order.status !== 'cancelled' && order.status === 'processing'">
+                    <template #trigger>
+                        <button
+                            class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                            @click="ship(order)">
+                            <fa-icon :icon="['far', 'paper-plane']" />
+                        </button>
+                    </template>
+                    <span>Ship Order</span>
+                </n-tooltip>
+                <n-tooltip v-if="order.status !== 'cancelled'">
+                    <template #trigger>
+                        <button
+                            class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                            @click="cancelOrder(order)">
+                            <fa-icon :icon="['far', 'file-slash']" />
+                        </button>
+                    </template>
+                    <span>Cancel Order</span>
+                </n-tooltip>
             </div>
         </li>
     </ul>
