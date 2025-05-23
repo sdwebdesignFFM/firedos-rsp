@@ -44,4 +44,13 @@ class ProcessedOrderController extends Controller
 
         return back();
     }
+
+    public function destroy(Order $order)
+    {
+        $this->authorize('delete', $order);
+
+        $order->state()->cancel();
+
+        return response()->json(['message' => 'Order deleted successfully']);
+    }
 }
