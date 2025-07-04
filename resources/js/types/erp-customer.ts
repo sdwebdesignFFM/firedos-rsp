@@ -10,5 +10,6 @@ export interface ErpCustomer {
     city: string;
     country: string;
     currency: string;
+    sales_department: string;
     is_active: boolean;
 }

@@ -23,6 +23,7 @@ class ERPCustomer extends Model
         'phone',
         'email',
         'price_list_type',
+        'sales_department',
     ];
 
     public function organization(): HasOne

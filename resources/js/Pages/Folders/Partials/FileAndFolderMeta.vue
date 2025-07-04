@@ -4,7 +4,7 @@
     import { File } from '@/types/file';
     import { Folder } from '@/types/folder';
     import { NButton } from 'naive-ui';
-    import { onMounted, ref, watch } from 'vue';
+    import { onMounted, onUnmounted, ref, watch } from 'vue';
     import FileIcon from './FileIcon.vue';
 
     const props = defineProps<{
@@ -20,6 +20,10 @@
 
     onMounted(() => {
         isMounted.value = true;
+    });
+
+    onUnmounted(() => {
+        emit('close');
     });
 
     watch(
