@@ -26,6 +26,7 @@ class ERPCustomerResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'price_list_type' => $this->price_list_type,
+            'sales_department' => $this->sales_department,
         ];
     }
 }

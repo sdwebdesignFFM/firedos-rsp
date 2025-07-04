@@ -62,6 +62,7 @@ class SyncERPData extends Command
                         'phone' => $item->TELNUM,
                         'email' => $item->TLXNUM,
                         'price_list_type' => $item->PRICELIST,
+                        'sales_department' => $item->SALDEPT,
                     ]);
                 }
             });

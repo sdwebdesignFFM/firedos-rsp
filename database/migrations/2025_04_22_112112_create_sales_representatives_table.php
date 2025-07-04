@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (Schema::connection('erp')->hasTable('tpaulysalesdept')) {
-            return;
-        }
-
         if (app()->runningUnitTests()) {
+            if (Schema::connection('erp')->hasTable('tpaulysalesdept')) {
+                return;
+            }
+
             Schema::connection('erp')
                 ->create('tpaulysalesdept', function (Blueprint $table) {
                     $table->string('SALDEPT');

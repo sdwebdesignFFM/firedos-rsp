@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminCenterController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\BulkFileDownloadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarController;
@@ -168,9 +169,12 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
         ->name('folders.update');
     Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])
         ->name('folders.destroy');
+
     // Files
     Route::get('/files/{file}/download', FileDownloadController::class)
         ->name('files.download');
+    Route::get('/files/bulk-download', BulkFileDownloadController::class)
+        ->name('files.bulk-download');
     Route::put('/files/{file}', [FileController::class, 'update'])
         ->name('files.update');
     Route::delete('/files/{file}', [FileController::class, 'destroy'])

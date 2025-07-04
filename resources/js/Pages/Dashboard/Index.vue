@@ -60,10 +60,19 @@
 
     const fetchCustomers = () => {
         window.axios.get(route('erp.customers.index')).then((response) => {
-            customersRef.value = response.data.data.map((customer: ErpCustomer) => ({
-                label: customer.name,
-                value: customer.customer_id,
-            }));
+            console.log(response.data.data);
+            customersRef.value = response.data.data
+                .filter((customer: ErpCustomer) => {
+                    console.log(customer.sales_department, getQueryParamsByName('salesRepresentative'));
+                    return (
+                        customer.sales_department &&
+                        customer.sales_department === getQueryParamsByName('salesRepresentative')
+                    );
+                })
+                .map((customer: ErpCustomer) => ({
+                    label: customer.name,
+                    value: customer.customer_id,
+                }));
 
             if (getQueryParamsByName('erpId')) {
                 selectedCustomer.value = getQueryParamsByName('erpId');
