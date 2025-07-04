@@ -6,18 +6,28 @@
     import { inject, ref, Ref } from 'vue';
     import FileAndFolderMeta from './FileAndFolderMeta.vue';
 
-    const props = defineProps<{
+    defineProps<{
         folder?: Folder;
         isRootFolder?: boolean;
         folders: Folder[];
         files?: File[];
+        selectedItems?: Set<string>;
+        isSelectionMode?: boolean;
     }>();
 
     const selectedItem = ref<Folder | File | null>(null);
     const toggleInlayDrawer = inject<(isActive: boolean) => void>('toggleInlayDrawer');
     const isActiveInlayDrawer = inject<Ref<boolean>>('isActiveInlayDrawer')!;
 
-    const emit = defineEmits(['download', 'renameFolder', 'renameFile', 'shareFolder', 'shareFile', 'move']);
+    const emit = defineEmits([
+        'download',
+        'renameFolder',
+        'renameFile',
+        'shareFolder',
+        'shareFile',
+        'move',
+        'toggleSelection',
+    ]);
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
         if (type === 'folder') {
@@ -108,11 +118,14 @@
             :key="folder.id"
             :item="folder"
             :asFolder="true"
+            :selected="selectedItems?.has(String(folder.id))"
+            :is-selection-mode="isSelectionMode"
             @download="$emit('download', $event, true)"
             @rename="$emit('renameFolder', folder)"
             @share="$emit('shareFolder', folder)"
             @select="showMetaData(folder, 'folder')"
-            @move="$emit('move', folder)" />
+            @move="$emit('move', folder)"
+            @toggle-selection="(itemId, type) => emit('toggleSelection', itemId, type)" />
         <FileAndFolderGridItem
             v-for="file in files"
             draggable="true"
@@ -124,11 +137,14 @@
             :key="file.id"
             :item="file"
             :asFolder="false"
+            :selected="selectedItems?.has(String(file.id))"
+            :is-selection-mode="isSelectionMode"
             @download="$emit('download', file.id, false)"
             @rename="$emit('renameFile', file)"
             @share="$emit('shareFile', file)"
             @select="showMetaData(file, 'file')"
-            @move="$emit('move', file, 'file')" />
+            @move="$emit('move', file, 'file')"
+            @toggle-selection="(itemId, type) => emit('toggleSelection', itemId, type)" />
     </div>
     <FileAndFolderMeta :item="selectedItem" :is-active-inlay-drawer="!!selectedItem" @close="closeDrawer()" />
 </template>

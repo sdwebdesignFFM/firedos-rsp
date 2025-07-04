@@ -11,9 +11,11 @@
     const props = defineProps<{
         item: File | Folder;
         asFolder: boolean;
+        selected?: boolean;
+        isSelectionMode?: boolean;
     }>();
 
-    const emit = defineEmits(['download', 'rename', 'select', 'share', 'move']);
+    const emit = defineEmits(['download', 'rename', 'select', 'share', 'move', 'toggleSelection']);
     const dialog = useDialog();
 
     const renderIcon = (icon: string[]) => {
@@ -66,6 +68,14 @@
         }
     });
 
+    function handleCheckboxClick(event: Event) {
+        event.stopPropagation();
+
+        if (!props.asFolder) {
+            emit('toggleSelection', props.item.id, 'file');
+        }
+    }
+
     function handleSelect(type: 'download' | 'delete' | 'rename' | 'share' | 'move', item: Folder | File) {
         switch (type) {
             case 'download':
@@ -112,8 +122,25 @@
 
 <template>
     <div
-        class="group flex w-64 cursor-pointer flex-col rounded bg-gray-200 shadow focus-within:bg-gray-200 hover:bg-gray-300"
-        @click="$emit('select')">
+        class="group flex w-64 cursor-pointer flex-col rounded bg-gray-200 shadow focus-within:bg-gray-200 hover:bg-gray-300 transition-all duration-200 ease-in-out transform hover:scale-[1.02]"
+        :class="{ 'ring-2 ring-blue-500 bg-blue-100 shadow-lg': selected }"
+        @click="emit('select')">
+        <!-- Checkbox overlay for selection mode - only for files -->
+        <div
+            v-if="!asFolder"
+            class="absolute top-2 left-2 z-10 animate-in zoom-in-95 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+            :class="{ 'opacity-100': selected || isSelectionMode }">
+            <input
+                type="checkbox"
+                :checked="selected"
+                @click="handleCheckboxClick"
+                class="h-5 w-5 rounded border-gray-500 text-blue-600 focus:ring-blue-500 transition-all duration-200 ease-in-out transform scale-100 hover:scale-110" />
+        </div>
+        <!-- Invisible spacer for folders to maintain consistent hover behavior -->
+        <div
+            v-if="asFolder"
+            class="absolute top-2 left-2 z-10 w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+
         <div class="flex h-40 items-center justify-center px-8 py-4">
             <fa-icon icon="fas fa-folder" class="mr-2 text-8xl text-red-500" v-if="asFolder" />
             <FileIcon :file="item as File" class="mr-2 shrink-0 text-8xl text-red-500" v-else />

@@ -7,11 +7,13 @@
     import FileAndFolderMeta from './FileAndFolderMeta.vue';
     import { useMessage } from 'naive-ui';
 
-    const props = defineProps<{
+    defineProps<{
         folder?: Folder;
         isRootFolder?: boolean;
         folders: Folder[];
         files?: File[];
+        selectedItems?: Set<string>;
+        isSelectionMode?: boolean;
     }>();
 
     const message = useMessage();
@@ -19,7 +21,16 @@
     const toggleInlayDrawer = inject<(isActive: boolean) => void>('toggleInlayDrawer');
     const isActiveInlayDrawer = inject<Ref<boolean>>('isActiveInlayDrawer')!;
 
-    const emit = defineEmits(['download', 'renameFolder', 'renameFile', 'shareFolder', 'shareFile', 'move', 'sync']);
+    const emit = defineEmits([
+        'download',
+        'renameFolder',
+        'renameFile',
+        'shareFolder',
+        'shareFile',
+        'move',
+        'sync',
+        'toggleSelection',
+    ]);
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
         if (type === 'folder') {
@@ -185,12 +196,15 @@
                     :key="folder.id"
                     :item="folder"
                     :asFolder="true"
+                    :selected="selectedItems?.has(String(folder.id))"
+                    :is-selection-mode="isSelectionMode"
                     @download="$emit('download', $event, true)"
                     @rename="$emit('renameFolder', folder)"
                     @share="$emit('shareFolder', folder)"
                     @select="showMetaData(folder, 'folder')"
                     @move="$emit('move', folder)"
-                    @sync="$emit('sync', folder)" />
+                    @sync="$emit('sync', folder)"
+                    @toggle-selection="(itemId, type) => emit('toggleSelection', itemId, type)" />
                 <FileAndFolderTableItem
                     v-for="file in files"
                     draggable="true"
@@ -202,11 +216,14 @@
                     :key="file.id"
                     :item="file"
                     :asFolder="false"
+                    :selected="selectedItems?.has(String(file.id))"
+                    :is-selection-mode="isSelectionMode"
                     @download="$emit('download', file.id, false)"
                     @rename="$emit('renameFile', file)"
                     @share="$emit('shareFile', file)"
                     @select="showMetaData(file, 'file')"
-                    @move="$emit('move', file, 'file')" />
+                    @move="$emit('move', file, 'file')"
+                    @toggle-selection="(itemId, type) => emit('toggleSelection', itemId, type)" />
             </tbody>
         </table>
     </div>

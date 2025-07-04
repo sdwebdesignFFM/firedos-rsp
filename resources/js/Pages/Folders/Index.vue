@@ -1,9 +1,10 @@
 <script setup lang="ts">
     import { Folder } from '@/types/folder';
-    import { Head, useForm } from '@inertiajs/vue3';
+    import { Head } from '@inertiajs/vue3';
     import { File } from '@models/file';
     import { NButton } from 'naive-ui';
-    import { onMounted, ref } from 'vue';
+
+    import { onMounted, ref, computed } from 'vue';
     import Breadcrumb from './Partials/Breadcrumb.vue';
     import FileAndFolderGrid from './Partials/FileAndFolderGrid.vue';
     import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
@@ -20,11 +21,6 @@
         isRootFolder?: boolean;
     }>();
 
-    // TODO: temp fix for File[] type: https://github.com/inertiajs/inertia/pull/2181
-    const form = useForm({
-        files: [] as any[],
-    });
-
     const fileUpload = ref<InstanceType<typeof FolderFileUpload> | null>(null);
     const folderModal = ref<InstanceType<typeof FolderModal>>();
     const shareModal = ref<InstanceType<typeof ShareModal>>();
@@ -34,6 +30,9 @@
     const isGridView = ref<boolean>(false);
     const isDragging = ref<boolean>(false);
     const isUploading = ref<boolean>(false);
+
+    const selectedItems = ref<Set<string>>(new Set());
+    const isSelectionMode = ref<boolean>(false);
 
     onMounted(() => {
         isGridView.value = localStorage.getItem('isGridView') === 'true';
@@ -46,6 +45,43 @@
             downloadAnchor.value?.setAttribute('href', route('folders.download', id));
         }
         downloadAnchor.value?.click();
+    }
+
+    function bulkDownload() {
+        const selectedFileIds = Array.from(selectedItems.value);
+
+        if (selectedFileIds.length === 0) {
+            return;
+        }
+
+        downloadAnchor.value?.setAttribute('href', route('files.bulk-download', { file_ids: selectedFileIds }));
+        downloadAnchor.value?.click();
+
+        clearSelection();
+    }
+
+    function toggleFileSelection(itemId: string, type: 'folder' | 'file') {
+        if (type === 'folder') {
+            return;
+        }
+
+        if (selectedItems.value.has(itemId)) {
+            selectedItems.value.delete(itemId);
+        } else {
+            selectedItems.value.add(itemId);
+        }
+
+        // Enable selection mode if we have selections
+        if (selectedItems.value.size > 0 && !isSelectionMode.value) {
+            isSelectionMode.value = true;
+        } else if (selectedItems.value.size === 0 && isSelectionMode.value) {
+            isSelectionMode.value = false;
+        }
+    }
+
+    function clearSelection() {
+        selectedItems.value.clear();
+        isSelectionMode.value = false;
     }
 
     function openFolderModal() {
@@ -133,6 +169,7 @@
             @rename="renameFolder"
             @share="shareFolder"
             @move="moveFileOrFolder" />
+
         <div class="mt-4 sm:flex sm:items-center">
             <div class="sm:flex-auto">
                 <p class="mt-2 text-sm text-gray-700" v-if="isRootFolder">
@@ -181,6 +218,44 @@
                 </template>
             </div>
         </div>
+
+        <!-- Selection Toolbar -->
+        <Transition
+            enter-active-class="transition-all duration-300 ease-out"
+            enter-from-class="opacity-0 transform -translate-y-2 scale-95"
+            enter-to-class="opacity-100 transform translate-y-0 scale-100"
+            leave-active-class="transition-all duration-200 ease-in"
+            leave-from-class="opacity-100 transform translate-y-0 scale-100"
+            leave-to-class="opacity-0 transform -translate-y-2 scale-95">
+            <div
+                v-if="selectedItems.size > 0"
+                class="mt-3 flex items-center justify-between bg-white border border-gray-200 rounded-lg px-4 py-3 shadow-sm">
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center space-x-2">
+                        <fa-icon icon="far fa-check-square" class="text-sm text-gray-600" />
+                        <span class="text-sm font-medium text-gray-900">
+                            {{ selectedItems.size }} file{{ selectedItems.size !== 1 ? 's' : '' }} selected
+                        </span>
+                    </div>
+                    <div class="h-4 w-px bg-gray-300"></div>
+                    <span class="text-sm text-gray-500"> Ready for bulk download </span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <n-button size="small" @click="clearSelection">
+                        <template #icon>
+                            <fa-icon icon="far fa-times" class="text-sm" />
+                        </template>
+                        <span>Clear Selection</span>
+                    </n-button>
+                    <n-button size="small" type="primary" @click="bulkDownload">
+                        <template #icon>
+                            <fa-icon icon="far fa-download" class="text-sm" />
+                        </template>
+                        <span>Download {{ selectedItems.size }} file{{ selectedItems.size !== 1 ? 's' : '' }}</span>
+                    </n-button>
+                </div>
+            </div>
+        </Transition>
         <FolderFileUpload
             ref="fileUpload"
             :class="{
@@ -210,12 +285,15 @@
                 :folder="folder"
                 :files="files"
                 :isRootFolder="true"
+                :selected-items="selectedItems"
+                :is-selection-mode="isSelectionMode"
                 @download="download"
                 @renameFile="renameFile"
                 @renameFolder="renameFolder"
                 @shareFile="shareFile"
                 @shareFolder="shareFolder"
                 @move="moveFileOrFolder"
+                @toggle-selection="toggleFileSelection"
                 v-if="!isGridView" />
             <!-- GridView -->
             <FileAndFolderGrid
@@ -223,12 +301,15 @@
                 :folder="folder"
                 :files="files"
                 :isRootFolder="true"
+                :selected-items="selectedItems"
+                :is-selection-mode="isSelectionMode"
                 @download="download"
                 @renameFile="renameFile"
                 @renameFolder="renameFolder"
                 @shareFile="shareFile"
                 @shareFolder="shareFolder"
                 @move="moveFileOrFolder"
+                @toggle-selection="toggleFileSelection"
                 v-if="isGridView" />
         </template>
     </div>
