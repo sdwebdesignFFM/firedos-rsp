@@ -48,8 +48,8 @@
                     <h1 class="text-base font-semibold text-red-700">Thank you!</h1>
                     <p class="mt-2 text-4xl font-bold tracking-tight">Your enquiry has been placed.</p>
                     <p class="mt-2 text-base text-gray-500">
-                        Your enquiry #{{ order.data.id }} will be verified. We will inform you when about the status of
-                        your order.
+                        Your enquiry #{{ order.data.id }} will be verified. We will inform you about the status of your
+                        order.
                     </p>
                 </div>
 
