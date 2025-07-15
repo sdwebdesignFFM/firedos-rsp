@@ -87,17 +87,26 @@ class DashboardController extends Controller
                 ->when($erpId, function ($query) use ($erpId) {
                     return $query->where('CUSTOMER', $erpId);
                 })
+                ->when($request->salesRepresentative, function ($query) use ($request) {
+                    return $query->where('SALDEPT', $request->salesRepresentative);
+                })
                 ->where('ORDSTAT', '<=', 1)
                 ->sum('GRANDTOTAL'), 'EUR'),
             'validQuotationCount' => ERPOpenQuotation::query()
                 ->when($erpId, function ($query) use ($erpId) {
                     return $query->where('CUSTOMER', $erpId);
                 })
+                ->when($request->salesRepresentative, function ($query) use ($request) {
+                    return $query->where('SALDEP', $request->salesRepresentative);
+                })
                 ->valid()
                 ->count(),
             'validQuotationPossibleTurnover' => Number::currency(ERPOpenQuotation::query()
                 ->when($erpId, function ($query) use ($erpId) {
                     return $query->where('CUSTOMER', $erpId);
+                })
+                ->when($request->salesRepresentative, function ($query) use ($request) {
+                    return $query->where('SALDEP', $request->salesRepresentative);
                 })
                 ->valid()
                 ->sum('GRANDTOTAL'), 'EUR'),
