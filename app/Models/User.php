@@ -238,6 +238,21 @@ class User extends Authenticatable implements HasMedia
             })->get();
     }
 
+    public function canViewFile(File $file)
+    {
+        return $this->id === $file->owner_id
+            || $this->directlyAssignedShares->contains(
+                fn($share) =>
+                $share->shareable_id === $file->id &&
+                    $share->shareable_type === 'file'
+            )
+            || $this->indirectlyAssignedShares->contains(
+                fn($share) =>
+                $share->shareable_id === $file->id &&
+                    $share->shareable_type === 'file'
+            );
+    }
+
     public function canWriteFile(File $file)
     {
         return $this->id === $file->owner_id
