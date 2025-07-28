@@ -61,7 +61,7 @@ class Organization extends Model
         return $this->hasOne(OrganizationBudget::class)->latestOfMany('year');
     }
 
-    public function refundDiscount(int $discount)
+    public function refundDiscount(float $discount)
     {
         $this->organizationBudgetForCurrentYear()
             ->increment('budget_amount', $discount * 100);
