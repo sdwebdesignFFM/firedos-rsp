@@ -61,6 +61,12 @@ class Organization extends Model
         return $this->hasOne(OrganizationBudget::class)->latestOfMany('year');
     }
 
+    public function refundDiscount(float $discount)
+    {
+        $this->organizationBudgetForCurrentYear()
+            ->increment('budget_amount', $discount * 100);
+    }
+
     public function scopeSearch(Builder $query, string $value)
     {
         $ids = self::search($value)

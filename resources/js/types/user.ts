@@ -19,7 +19,10 @@ export interface User {
     settings?: UserSetting[];
     used_storage_volume: number;
     created_at: string;
-    last_login_at?: string;
+    last_login_at: string;
+    last_activity_at: string;
+    last_login_at_diff?: string;
+    last_activity_at_diff?: string;
     has_pending_invitation: boolean;
     gdpr_accepted_at?: string;
 }

@@ -4,10 +4,12 @@
     import { debounce } from 'lodash';
     import { NButton, NInput, NPagination, NProgress, NTag, useDialog, useMessage } from 'naive-ui';
     import { onMounted, ref } from 'vue';
-    import Avatar from '../../../Components/Avatar.vue';
-    import RoleTag from '../../../Components/RoleTag.vue';
-    import useDateFormat from '../../../Composables/useDateFormat';
-    import { useReadableFileSize } from '../../../Composables/useReadableFileSize';
+    import Avatar from '@/Components/Avatar.vue';
+    import RoleTag from '@/Components/RoleTag.vue';
+    import OnlineIndicator from '@/Components/OnlineIndicator.vue';
+    import useDateFormat from '@/Composables/useDateFormat';
+    import { useReadableFileSize } from '@/Composables/useReadableFileSize';
+    import { useOnlineUsers } from '@/Composables/useOnlineUsers';
     import UserSlideOver from './UserSlideOver.vue';
 
     const users = ref<User[]>([]);
@@ -18,6 +20,9 @@
     const dialog = useDialog();
     const message = useMessage();
     const userSlideOver = ref<InstanceType<typeof UserSlideOver>>();
+
+    // Initialize online users tracking (only for admins)
+    const { isUserOnline, onlineUsers } = useOnlineUsers();
 
     onMounted(() => {
         fetchUsers();
@@ -112,7 +117,14 @@
         </li>
         <li v-for="user in users" :key="user.id" class="grid items-center grid-cols-12 gap-x-6 px-4 py-4">
             <div class="flex items-center gap-x-4 col-span-7">
-                <Avatar :user="user" />
+                <div class="relative">
+                    <Avatar :user="user" />
+                    <OnlineIndicator
+                        :is-online="isUserOnline(user.id)"
+                        :last-activity-at="user.last_activity_at"
+                        size="size-3"
+                        class="absolute bottom-1.5 -right-0.5" />
+                </div>
                 <div class="min-w-0">
                     <div class="flex items-start gap-x-3">
                         <p class="text-sm font-semibold leading-6 text-gray-900">{{ user.name }}</p>
@@ -131,9 +143,11 @@
                             {{ user.email }}
                         </p>
                         <p class="whitespace-nowrap pl-2">
-                            <span class="mr-1">Last login:</span>
-                            <span v-if="user.last_login_at">{{ user.last_login_at }}</span>
-                            <span class="italic" v-else>No login yet</span>
+                            <OnlineIndicator
+                                :is-online="isUserOnline(user.id)"
+                                :last-activity-at="user.last_activity_at || user.last_login_at"
+                                size="size-2.5"
+                                :show-text="true" />
                         </p>
                         <p class="whitespace-nowrap pl-2">
                             <span class="mr-1">GDPR accepted:</span>

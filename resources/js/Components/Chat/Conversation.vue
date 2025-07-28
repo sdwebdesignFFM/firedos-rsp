@@ -10,6 +10,8 @@
     import { SelectData } from '../../types/select-data';
     import Avatar from '../Avatar.vue';
     import { SelectMixedOption } from 'naive-ui/es/select/src/interface';
+    import OnlineIndicator from '@components/OnlineIndicator.vue';
+    import { useOnlineUsers } from '@composables/useOnlineUsers';
 
     const props = defineProps<{
         conversationId: string | number;
@@ -22,6 +24,8 @@
     const conversation = ref<Conversation | null>(null);
     const users = ref<SelectMixedOption[]>([]);
     const section = ref<HTMLElement | null>(null);
+
+    const { isUserOnline } = useOnlineUsers();
 
     const form = reactive({
         selectedParticipantIds: [],
@@ -195,7 +199,14 @@
         <header class="flex h-12 items-center bg-red-600 px-2 text-white hover:bg-red-500">
             <h3 class="flex w-full items-center font-bold leading-4 overflow-hidden" v-if="conversation">
                 <template v-if="conversation.participants?.length === 1">
-                    <Avatar class="mr-2" :size="32" :user="conversation.participants[0]" />
+                    <div class="relative">
+                        <Avatar class="mr-2" :size="32" :user="conversation.participants[0]" />
+                        <OnlineIndicator
+                            :is-online="isUserOnline(conversation.participants?.[0]?.id)"
+                            :last-activity-at="conversation.participants?.[0]?.last_activity_at"
+                            size="size-3"
+                            class="absolute bottom-0 right-1" />
+                    </div>
                     {{ conversation.participants[0].name }}
                 </template>
                 <template v-else>

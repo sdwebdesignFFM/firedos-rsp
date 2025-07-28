@@ -5,11 +5,12 @@
     import MainHeader from './MainHeader.vue';
     import { NConfigProvider, NThemeEditor, NDialogProvider, NMessageProvider } from 'naive-ui';
     import naiveUiTheme from '../naive-ui-theme-overrides.json';
-    import Conversations from '../Components/Chat/Conversations.vue';
+    import Conversations from '@/Components/Chat/Conversations.vue';
     import { provide, computed } from 'vue';
     import { usePage } from '@inertiajs/vue3';
-    import { UserSetting } from '../types/user-setting';
-    import FlashMessage from '../Components/FlashMessage.vue';
+    import { UserSetting } from '@/types/user-setting';
+    import FlashMessage from '@/Components/FlashMessage.vue';
+    import { useOnlineUsers } from '@/Composables/useOnlineUsers';
 
     const themeOverrides = naiveUiTheme;
 
@@ -17,9 +18,12 @@
     const page = usePage();
     const isActiveInlayDrawer = ref(false);
 
-    function toggleInlayDrawer(isActive: boolean) {
+    // Its a composable. so it cannot be initialized in the mount hook.
+    useOnlineUsers();
+
+    const toggleInlayDrawer = (isActive: boolean) => {
         isActiveInlayDrawer.value = isActive;
-    }
+    };
 
     const hasSmallSidebar = computed(() => {
         return !!(
