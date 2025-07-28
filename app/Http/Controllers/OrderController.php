@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Actions\CreateOrderAddress;
-use App\Events\OrderFinalized;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
-use App\Models\Enums\AddressType;
 use App\Models\Order;
 
 class OrderController extends Controller

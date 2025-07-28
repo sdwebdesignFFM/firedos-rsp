@@ -15,6 +15,8 @@ use App\Models\StateMachines\Order\{
     ProcessingOrderState,
 };
 use App\Models\Traits\Addressable;
+use App\Observers\OrderObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,6 +27,7 @@ use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
+#[ObservedBy(OrderObserver::class)]
 class Order extends Model implements HasMedia
 {
     use HasFactory;
