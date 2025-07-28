@@ -50,6 +50,7 @@ class User extends Authenticatable implements HasMedia
         'password_changed_at',
         'last_login_at',
         'gdpr_accepted_at',
+        'last_activity_at',
     ];
 
     /**
@@ -77,6 +78,7 @@ class User extends Authenticatable implements HasMedia
         'password_changed_at' => 'datetime',
         'last_login_at' => 'datetime',
         'gdpr_accepted_at' => 'datetime',
+        'last_activity_at' => 'datetime',
     ];
 
     public function toSearchableArray(): array

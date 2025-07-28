@@ -18,6 +18,7 @@ use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
 use App\Http\Controllers\TradeShowRequestMaterialController;
+use App\Http\Controllers\UserActivityController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -110,4 +111,7 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         ->block(lockSeconds: 2, waitSeconds: 2);
     Route::patch('/file-chunks/{folder?}', [FileChunkController::class, 'update'])
         ->name('file-chunks.update');
+
+    Route::post('/users/activity', UserActivityController::class)
+        ->name('users.activity');
 });

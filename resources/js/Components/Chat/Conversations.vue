@@ -4,11 +4,15 @@
     import { Message } from '../../types/message';
     import Avatar from '../Avatar.vue';
     import Conversation from './Conversation.vue';
+    import { useOnlineUsers } from '@composables/useOnlineUsers';
+    import OnlineIndicator from '@components/OnlineIndicator.vue';
 
     const page = usePage();
     const maxConversations = 3;
     const showConversations = ref(false);
     const openConversationIds = ref<(string | number)[]>([]);
+
+    const { isUserOnline } = useOnlineUsers();
 
     onMounted(() => {
         listenForConversationChanges();
@@ -133,7 +137,14 @@
                         @click="openConversation(conversation.id)"
                         v-for="conversation in $page.props.conversations.data"
                         :key="conversation.id">
-                        <Avatar class="mr-2" :size="32" :user="conversation.participants?.[0]" />
+                        <div class="relative">
+                            <Avatar class="mr-2" :size="32" :user="conversation.participants?.[0]" />
+                            <OnlineIndicator
+                                :is-online="isUserOnline(conversation.participants?.[0]?.id)"
+                                size="size-2.5"
+                                :last-activity-at="conversation.participants?.[0]?.last_activity_at"
+                                class="absolute bottom-1 right-1.5" />
+                        </div>
                         <div class="flex flex-1 flex-col">
                             <div class="flex items-center">
                                 <template v-if="conversation.participants.length === 1">
