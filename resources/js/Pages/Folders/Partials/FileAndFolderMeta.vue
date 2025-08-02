@@ -54,9 +54,10 @@
             leave-from-class="translate-x-0"
             leave-to-class="translate-x-full">
             <div
-                class="fixed bottom-0 right-0 top-16 flex h-full w-80 bg-white shadow-xl ring-1 ring-black ring-opacity-5"
+                class="fixed bottom-0 right-0 top-16 flex h-[calc(100vh-4rem)] w-80 bg-white shadow-xl ring-1 ring-black ring-opacity-5"
                 v-if="isActiveInlayDrawer">
-                <div class="relative flex w-full flex-col gap-y-10 border border-gray-100 px-4 py-6">
+                <div
+                    class="relative flex w-full flex-col gap-y-10 border border-gray-100 px-4 pt-6 pb-16 overflow-y-auto">
                     <button class="absolute right-4 top-4 h-5 w-5 rounded hover:bg-gray-100" @click="$emit('close')">
                         <fa-icon :icon="['far', 'fa-times']" />
                     </button>
