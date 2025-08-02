@@ -144,18 +144,19 @@ class SyncERPData extends Command
             ->chunk(200, function ($chunk) {
                 $docNums = $chunk->pluck('DOCNUM')->unique();
 
-                $scheduledOrders = ERPScheduledOrder::query()->whereIn('document_number', $docNums)
+                $scheduledOrders = ERPScheduledOrder::query()->whereIn('DOCNUM', $docNums)
                     ->get()
-                    ->keyBy('document_number');
+                    ->keyBy('DOCNUM');
 
                 foreach ($chunk as $item) {
-                    $scheduledOrder = $scheduledOrders->where('document_number', $item->DOCNUM)->first();
+                    $scheduledOrder = $scheduledOrders->where('DOCNUM', $item->DOCNUM)->first();
 
                     if (!$scheduledOrder) {
                         $this->warn('ERPScheduledOrder not found for document number: ' . $item->DOCNUM);
                         continue;
                     }
 
+                    // TODO: check sync again
                     ERPReadyShipmentItem::updateOrCreate([
                         'erp_scheduled_order_id' => $scheduledOrder->id,
                         'customer_id' => $item->CUSTOMER,

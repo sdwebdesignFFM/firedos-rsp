@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ERPCustomerResource;
 use App\Http\Resources\ERPScheduledOrderResource;
 use App\Http\Resources\ERPOpenQuotationResource;
 use App\Http\Resources\SalesRepresentativeResource;
 use App\Models\Enums\RoleType;
+use App\Models\ERP\ERPCustomer;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
 use App\Models\ERP\ERPScheduledOrderTest;
@@ -110,7 +112,22 @@ class DashboardController extends Controller
                 })
                 ->valid()
                 ->sum('GRANDTOTAL'), 'EUR'),
-            'salesRepresentatives' => SalesRepresentativeResource::collection(SalesRepresentative::all()),
+            'salesRepresentatives' => SalesRepresentativeResource::collection(
+                SalesRepresentative::query()
+                    ->orderBy('DEPTNAME')
+                    ->get()
+            ),
+            'customers' => ERPCustomerResource::collection(
+                ERPCustomer::query()
+                    ->when($erpId, function ($query) use ($erpId) {
+                        return $query->where('customer_id', $erpId);
+                    })
+                    ->when($request->salesRepresentative, function ($query) use ($request) {
+                        return $query->where('sales_department', $request->salesRepresentative);
+                    })
+                    ->orderBy('name')
+                    ->get()
+            ),
         ]);
     }
 }

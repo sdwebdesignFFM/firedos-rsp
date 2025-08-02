@@ -6,6 +6,7 @@ use App\Actions\ConvertTemporaryMedia;
 use App\Http\Requests\StoreForumThreadRequest;
 use App\Http\Requests\UpdateForumThreadRequest;
 use App\Http\Resources\ForumThreadResource;
+use App\Models\Enums\RoleType;
 use App\Models\ForumCategory;
 use App\Models\ForumThread;
 use Illuminate\Http\Request;
@@ -54,12 +55,13 @@ class ForumThreadController extends Controller
     public function store(StoreForumThreadRequest $request)
     {
         $user = $request->user();
+
         $thread = $user->threads()->create([
             'title' => $request->safe()->title,
             'body' => $request->safe()->body,
             'forum_category_id' => $request->safe()->categoryId,
             'latest_posted_at' => now(),
-            'published_at' => $user->hasRole('admin') ? now() : null,
+            'published_at' => $user->hasRole([RoleType::ADMIN, RoleType::STAFF]) ? now() : null,
         ]);
 
         $thread->followers()->attach($request->user());
