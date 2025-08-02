@@ -1,8 +1,9 @@
 <script setup lang="ts">
     import { Head } from '@inertiajs/vue3';
-    import { NTag } from 'naive-ui';
-    import { provide, ref } from 'vue';
+    import { NTag, NButton } from 'naive-ui';
+    import { provide, ref, computed, watchEffect, onMounted, nextTick } from 'vue';
     import { useDiffForHumans } from '../../Composables/useDiffForHumans';
+    import { useIntersectionObserver } from '../../Composables/useIntersectionObserver';
     import { BackendResource } from '../../types/backend-resource';
     import { ForumCategory } from '../../types/forum-category';
     import { ForumPost } from '../../types/forum-posts';
@@ -19,11 +20,68 @@
     }>();
 
     const postFormRef = ref<InstanceType<typeof PostForm>>();
+    const lastPostElement = ref<HTMLElement>();
+
+    // Use intersection observer composable
+    const { isIntersecting } = useIntersectionObserver(lastPostElement, { threshold: 0 });
+
+    // Show button when last post is NOT visible
+    const showJumpButton = computed(() => !isIntersecting.value && !!lastPostElement.value);
+
     provide('openPostForm', openPostForm);
+
+    // Watch for DOM changes and update last post element reference
+    watchEffect(() => {
+        nextTick(() => {
+            const postElements = document.querySelectorAll('[id^="post-"]');
+            if (postElements.length > 0) {
+                lastPostElement.value = postElements[postElements.length - 1] as HTMLElement;
+            }
+        });
+    });
+
+    onMounted(() => {
+        handleUrlFragment();
+    });
 
     function openPostForm(post?: ForumPost, isEditMode?: boolean) {
         postFormRef.value?.open(post, isEditMode);
     }
+
+    const jumpToLastPost = () => {
+        if (!lastPostElement.value) return;
+
+        const postId = lastPostElement.value.id.replace('post-', '');
+
+        // Update URL with fragment
+        window.history.replaceState(null, '', `#post-${postId}`);
+
+        lastPostElement.value.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Add highlight effect directly to element
+        lastPostElement.value.classList.add('highlight-post');
+        setTimeout(() => {
+            lastPostElement.value?.classList.remove('highlight-post');
+        }, 2000);
+    };
+
+    const handleUrlFragment = () => {
+        if (window.location.hash) {
+            const postId = window.location.hash.replace('#post-', '');
+            if (postId) {
+                nextTick(() => {
+                    const element = document.getElementById(`post-${postId}`);
+                    if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        element.classList.add('highlight-post');
+                        setTimeout(() => {
+                            element.classList.remove('highlight-post');
+                        }, 2000);
+                    }
+                });
+            }
+        }
+    };
 </script>
 
 <template>
@@ -53,4 +111,38 @@
         </div>
     </div>
     <PostForm ref="postFormRef" :thread="thread.data" />
+
+    <!-- Jump to Last Post Button -->
+    <Transition name="fade">
+        <div v-if="showJumpButton" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50">
+            <n-button @click="jumpToLastPost" class="shadow-lg" type="primary" round> Jump to Last Post ↓ </n-button>
+        </div>
+    </Transition>
 </template>
+
+<style>
+    .fade-enter-active,
+    .fade-leave-active {
+        transition: opacity 0.3s;
+    }
+    .fade-enter-from,
+    .fade-leave-to {
+        opacity: 0;
+    }
+
+    /* Dynamic highlight class */
+    [id^='post-'].highlight-post {
+        animation: highlight 2s ease-out;
+    }
+
+    @keyframes highlight {
+        0% {
+            background-color: rgb(250 204 21 / 0.3);
+            box-shadow: 0 0 0 4px rgb(250 204 21 / 0.2);
+        }
+        100% {
+            background-color: transparent;
+            box-shadow: none;
+        }
+    }
+</style>

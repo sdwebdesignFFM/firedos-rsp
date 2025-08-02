@@ -93,6 +93,7 @@ class ForumThreadController extends Controller
                     'posts.replies.likes',
                     'user',
                     'category',
+                    'latestPost',
                 ])),
             'categories' => ForumCategory::all(),
         ]);
