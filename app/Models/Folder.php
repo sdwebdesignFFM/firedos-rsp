@@ -25,7 +25,15 @@ class Folder extends Model
         'slug',
         'parent_id',
         'owner_id',
+        'is_shared_root',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_shared_root' => 'boolean',
+        ];
+    }
 
     protected $appends = [
         'breadcrumbs',
@@ -38,13 +46,24 @@ class Folder extends Model
         parent::boot();
 
         static::creating(function (Folder $folder) {
-            throw_if(!$folder->parent_id && $folder->owner->getRootFolder(), new \Exception('Root folder already exists'));
+            if (
+                !$folder->parent_id &&
+                !$folder->is_shared_root &&
+                $folder->owner->getRootFolder()
+            ) {
+                throw new \Exception('Root folder already exists');
+            }
 
             $folder->slug = Str::slug($folder->name);
         });
 
         static::updating(function (Folder $folder) {
             if (!$folder->parent_id && $folder->owner->getRootFolder()) {
+                return false;
+            }
+
+            // Prevent renaming or moving shared root folders
+            if ($folder->is_shared_root && ($folder->isDirty('name') || $folder->isDirty('parent_id'))) {
                 return false;
             }
 
@@ -101,5 +120,10 @@ class Folder extends Model
     public function isOneDriveFolder(): bool
     {
         return !is_null($this->onedrive_id);
+    }
+
+    public function isSharedRoot(): bool
+    {
+        return $this->is_shared_root;
     }
 }

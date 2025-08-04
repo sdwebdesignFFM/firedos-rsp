@@ -11,9 +11,17 @@ trait HasFolder
     protected static function bootHasFolder()
     {
         static::created(function ($user) {
+            // Create root folder
             $user->ownedFolders()->create([
                 'name' => $user->email,
                 'parent_id' => null,
+            ]);
+
+            // Create shared folder
+            $user->ownedFolders()->create([
+                'name' => 'Shared',
+                'parent_id' => null,
+                'is_shared_root' => true,
             ]);
         });
 
@@ -30,7 +38,17 @@ trait HasFolder
     public function getRootFolder(): Folder | null
     {
         return $this->ownedFolders()
-            ->firstWhere('parent_id', null);
+            ->where('parent_id', null)
+            ->where('is_shared_root', false)
+            ->first();
+    }
+
+    public function getSharedFolder(): Folder | null
+    {
+        return $this->ownedFolders()
+            ->where('parent_id', null)
+            ->where('is_shared_root', true)
+            ->first();
     }
 
     public function canAccessFolder(Folder $folder): bool

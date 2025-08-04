@@ -16,6 +16,7 @@ export interface Folder {
     shares: Share[];
     can_write_by_user: boolean;
     can_delete_by_user: boolean;
+    is_shared_root: boolean;
     created_at: string;
     updated_at: string;
 }
