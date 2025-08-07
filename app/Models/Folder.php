@@ -127,10 +127,16 @@ class Folder extends Model
         return $this->is_shared_root;
     }
 
-    public function isRootFolder(): bool
+    public function isRootFolder(?User $user = null): bool
     {
+        $user = $user ?? auth()->user();
+
+        if (!$user) {
+            return false;
+        }
+
         return $this->parent_id === null &&
             !$this->is_shared_root &&
-            $this->owner_id === auth()->id();
+            $this->owner_id === $user->id;
     }
 }

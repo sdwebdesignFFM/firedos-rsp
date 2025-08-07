@@ -38,11 +38,15 @@ class GenerateBreadcrumbs
                     'slug' => $ancestor->slug,
                 ];
             } else {
-                $this->breadcrumbs[] = [
-                    'id' => $user->getSharedFolder()->id,
-                    'name' => $user->getSharedFolder()->name,
-                    'slug' => $user->getSharedFolder()->slug,
-                ];
+                $sharedFolder = $user->getSharedFolder();
+                if ($sharedFolder) {
+                    $this->breadcrumbs[] = [
+                        'id' => $sharedFolder->id,
+                        'name' => $sharedFolder->name,
+                        'slug' => $sharedFolder->slug,
+                    ];
+                }
+                return false; // Stop iteration after adding shared folder
             }
         });
     }
@@ -58,7 +62,14 @@ class GenerateBreadcrumbs
 
     private function removeRootFromBreadcrumbs(User $user)
     {
-        $rootFolderId = $user->getRootFolder()->id;
+        $rootFolder = $user->getRootFolder();
+        
+        // If user doesn't have a root folder, nothing to remove
+        if (!$rootFolder) {
+            return;
+        }
+
+        $rootFolderId = $rootFolder->id;
 
         if (count($this->breadcrumbs) === 0) {
             return;
