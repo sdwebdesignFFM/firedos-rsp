@@ -378,3 +378,26 @@ it('cannot be deleted if it is a onedrive folder', function () {
 
     $this->assertModelExists($folder);
 });
+
+it('should redirect to the index page folder is the root folder', function () {
+    $user = createAdmin();
+
+    $folder = $user->getRootFolder();
+
+    actingAs($user)
+        ->get(route('folders.show', $folder->id))
+        ->assertRedirect(route('folders.index'));
+});
+
+it('should redirect to the index page if parent folder is the root folder when deleting a folder', function () {
+    $user = createAdmin();
+
+    $folder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    actingAs($user)
+        ->delete(route('folders.destroy', $folder->id))
+        ->assertRedirect(route('folders.index'));
+});

@@ -63,6 +63,7 @@ import {
     faFileWord,
     faXmark,
     faFileSlash,
+    faShareNodes,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -237,6 +238,7 @@ const icons = [
     faFileWord,
     faXmark,
     faFileSlash,
+    faShareNodes,
 ];
 
 library.add(...icons);

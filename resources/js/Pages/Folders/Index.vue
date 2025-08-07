@@ -38,6 +38,10 @@
         isGridView.value = localStorage.getItem('isGridView') === 'true';
     });
 
+    const isSharedRootFolder = computed(() => {
+        return props.folder.is_shared_root;
+    });
+
     function download(id: number, asFolder = false) {
         if (!asFolder) {
             downloadAnchor.value?.setAttribute('href', route('files.download', id));
@@ -202,7 +206,11 @@
                         <fa-icon :icon="['far', 'fa-th-list']" class="text-xl" />
                     </button>
                 </div>
-                <template v-if="folder.can_write_by_user || (folder.can_delete_by_user && folder.onedrive_id === null)">
+                <template
+                    v-if="
+                        !isSharedRootFolder &&
+                        (folder.can_write_by_user || (folder.can_delete_by_user && folder.onedrive_id === null))
+                    ">
                     <n-button @click="openFolderModal">
                         <template #icon>
                             <fa-icon icon="far fa-plus" class="text-sm" />
@@ -268,7 +276,10 @@
             :is-dragging="isDragging"
             :has-files="files.length > 0 || folders.length > 0"
             @uploading-change="(value) => (isUploading = value)"
-            v-if="folder.can_write_by_user || (folder.can_delete_by_user && folder.onedrive_id === null)">
+            v-if="
+                !isSharedRootFolder &&
+                (folder.can_write_by_user || (folder.can_delete_by_user && folder.onedrive_id === null))
+            ">
             <div class="mt-4 flex flex-col items-center gap-y-4" v-if="files.length === 0 && folders.length === 0">
                 <span class="italic">or</span>
                 <n-button @click="openFolderModal()">

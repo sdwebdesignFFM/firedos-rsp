@@ -38,7 +38,11 @@ class GenerateBreadcrumbs
                     'slug' => $ancestor->slug,
                 ];
             } else {
-                return false;
+                $this->breadcrumbs[] = [
+                    'id' => $user->getSharedFolder()->id,
+                    'name' => $user->getSharedFolder()->name,
+                    'slug' => $user->getSharedFolder()->slug,
+                ];
             }
         });
     }
