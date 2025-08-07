@@ -12,7 +12,30 @@ use function Pest\Laravel\assertModelExists;
 use function Pest\Laravel\assertModelMissing;
 
 it('has a list of accessible folders', function () {
-    $user = User::factory()->create();
+    $user = createAdmin();
+
+    $subFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $unrelatedFolder = Folder::factory()->create();
+
+    actingAs($user)
+        ->get(route('folders.index'))
+        ->assertOk()
+        ->assertInertia(
+            fn(AssertableInertia $page) => $page
+                ->component('Folders/Index')
+                ->has('folders', 2)
+                ->where('folders.0.id', $user->getSharedFolder()->id)
+                ->where('folders.1.id', $subFolder->id)
+        );
+});
+
+it('has a list of accessible folders for a shared folder', function () {
+    $user = createAdmin();
+
     $subFolder = Folder::factory()->create([
         'owner_id' => $user->id,
         'parent_id' => $user->getRootFolder()->id,
@@ -33,16 +56,15 @@ it('has a list of accessible folders', function () {
         'permission' => SharePermissionType::READ,
     ]);
 
-    $this->actingAs($user)
-        ->get(route('folders.index'))
+    actingAs($user)
+        ->get(route('folders.show', $user->getSharedFolder()->id))
         ->assertOk()
         ->assertInertia(
             fn(AssertableInertia $page) => $page
                 ->component('Folders/Index')
-                ->has('folders', 3)
-                ->where('folders.0.id', $subFolder->id)
-                ->where('folders.1.id', $assignedFolder->id)
-                ->where('folders.2.id', $groupAssignedFolder->id)
+                ->has('folders', 2)
+                ->where('folders.0.id', $assignedFolder->id)
+                ->where('folders.1.id', $groupAssignedFolder->id)
         );
 });
 
@@ -400,4 +422,173 @@ it('should redirect to the index page if parent folder is the root folder when d
     actingAs($user)
         ->delete(route('folders.destroy', $folder->id))
         ->assertRedirect(route('folders.index'));
+});
+
+it('prevents moving a folder into itself', function () {
+    $user = createAdmin();
+
+    $folder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $data = [
+        'name' => $folder->name,
+        'parentId' => $folder->id, // Trying to move folder into itself
+    ];
+
+    actingAs($user)
+        ->put(route('folders.update', $folder->id), $data)
+        ->assertSessionHasErrors(['parentId']);
+
+    // Verify the folder wasn't moved
+    expect($folder->fresh()->parent_id)->not()->toBe($folder->id);
+});
+
+it('prevents moving a folder into its direct child', function () {
+    $user = createAdmin();
+
+    $parentFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $childFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $parentFolder->id,
+    ]);
+
+    $data = [
+        'name' => $parentFolder->name,
+        'parentId' => $childFolder->id, // Trying to move parent into its child
+    ];
+    ray('childFolder', $childFolder->id);
+    ray('parentFolder', $parentFolder->id);
+    actingAs($user)
+        ->put(route('folders.update', $parentFolder->id), $data)
+        ->assertSessionHasErrors(['parentId']);
+
+    // Verify the folder wasn't moved
+    expect($parentFolder->fresh()->parent_id)->not()->toBe($childFolder->id);
+});
+
+it('prevents moving a folder into its deep descendant', function () {
+    $user = createAdmin();
+
+    // Create a hierarchy: root -> level1 -> level2 -> level3
+    $level1 = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $level2 = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $level1->id,
+    ]);
+
+    $level3 = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $level2->id,
+    ]);
+
+    $data = [
+        'name' => $level1->name,
+        'parentId' => $level3->id, // Trying to move level1 into its grandchild
+    ];
+
+    actingAs($user)
+        ->put(route('folders.update', $level1->id), $data)
+        ->assertSessionHasErrors(['parentId']);
+
+    // Verify the folder wasn't moved
+    expect($level1->fresh()->parent_id)->not()->toBe($level3->id);
+});
+
+it('allows moving a folder to a non-descendant folder', function () {
+    $user = createAdmin();
+
+    // Create two separate branches
+    $branch1 = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+        'name' => 'Branch 1',
+    ]);
+
+    $branch2 = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+        'name' => 'Branch 2',
+    ]);
+
+    $data = [
+        'name' => $branch1->name,
+        'parentId' => $branch2->id, // Moving branch1 into branch2 (valid move)
+    ];
+
+    actingAs($user)
+        ->put(route('folders.update', $branch1->id), $data)
+        ->assertSessionDoesntHaveErrors()
+        ->assertRedirect();
+
+    // Verify the folder was moved
+    expect($branch1->fresh()->parent_id)->toBe($branch2->id);
+});
+
+it('allows moving a folder to root level', function () {
+    $user = createAdmin();
+
+    $parentFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $childFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $parentFolder->id,
+        'name' => 'Child Folder',
+    ]);
+
+    $data = [
+        'name' => $childFolder->name,
+        'parentId' => $user->getRootFolder()->id, // Moving to root
+    ];
+
+    actingAs($user)
+        ->put(route('folders.update', $childFolder->id), $data)
+        ->assertSessionDoesntHaveErrors()
+        ->assertRedirect();
+
+    // Verify the folder was moved to root
+    expect($childFolder->fresh()->parent_id)->toBe($user->getRootFolder()->id);
+});
+
+it('prevents circular reference when swapping two folders', function () {
+    $user = createAdmin();
+
+    // Create folder A with child B
+    $folderA = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+        'name' => 'Folder A',
+    ]);
+
+    $folderB = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $folderA->id,
+        'name' => 'Folder B',
+    ]);
+
+    // Try to move A into B (which would create a circular reference)
+    $data = [
+        'name' => $folderA->name,
+        'parentId' => $folderB->id,
+    ];
+
+    actingAs($user)
+        ->put(route('folders.update', $folderA->id), $data)
+        ->assertSessionHasErrors(['parentId']);
+
+    // Verify hierarchy remains unchanged
+    expect($folderA->fresh()->parent_id)->toBe($user->getRootFolder()->id);
+    expect($folderB->fresh()->parent_id)->toBe($folderA->id);
 });

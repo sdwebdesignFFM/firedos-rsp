@@ -116,7 +116,7 @@ class FolderController extends Controller
 
         DeleteFoldersRecursively::run($folder);
 
-        if ($folder->isRootFolder()) {
+        if ($parentFolder->isRootFolder()) {
             return to_route('folders.index');
         }
 

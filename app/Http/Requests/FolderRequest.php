@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Enums\SharePermissionType;
+use App\Rules\PreventCircularFolderReferenceRule;
 use App\Rules\UniqueFolderOnSameLevelRule;
 use App\Rules\WritableParentFolderRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -37,15 +38,20 @@ class FolderRequest extends FormRequest
             'parentId' => [
                 'nullable',
                 'exists:folders,id',
-                new WritableParentFolderRule()
+                new WritableParentFolderRule(),
+                new PreventCircularFolderReferenceRule($this->route('folder'))
             ],
 
             'userShares' => 'nullable|array',
             'userShares.*.internal_user_id' => [
-                'nullable', 'exists:users,id', 'required_without:userShares.*.external_email'
+                'nullable',
+                'exists:users,id',
+                'required_without:userShares.*.external_email'
             ],
             'userShares.*.external_email' => [
-                'nullable', 'email', 'required_without:userShares.*.internal_user_id'
+                'nullable',
+                'email',
+                'required_without:userShares.*.internal_user_id'
             ],
             'userShares.*.permission' => ['required', new Enum(SharePermissionType::class)],
 
