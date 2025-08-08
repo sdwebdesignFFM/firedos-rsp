@@ -8,7 +8,7 @@ use App\Models\Group;
 use App\Models\User;
 
 it('returns the owners subFolders from the root folder', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
     $subFolders = Folder::factory(3)->create([
         'owner_id' => $user->id,
         'parent_id' => $user->getRootFolder()->id,
@@ -20,11 +20,14 @@ it('returns the owners subFolders from the root folder', function () {
 
     $accessibleFolders = GetAccessibleFolders::run($user);
 
-    expect($accessibleFolders->pluck('id'))->toEqual($subFolders->pluck('id'));
+    expect($accessibleFolders->pluck('id'))->toEqual(collect([
+        $user->getSharedFolder()->id,
+        ...$subFolders->pluck('id'),
+    ]));
 });
 
 it('returns a folder for a explicit assigned user', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
 
     $folder = Folder::factory()->create();
     $folder->shares()->create([
@@ -43,7 +46,7 @@ it('returns a folder for a explicit assigned user', function () {
         'permission' => SharePermissionType::READ
     ]);
 
-    $accessibleFolders = GetAccessibleFolders::run($user);
+    $accessibleFolders = GetAccessibleFolders::run($user, $user->getSharedFolder());
 
     expect($accessibleFolders->count())->toEqual(1);
 
@@ -54,7 +57,7 @@ it('returns a folder for a explicit assigned user', function () {
 });
 
 it('returns a folder for a implicit assigned user through a group', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
     $folder = Folder::factory()->create();
 
     $unrelatedFolder = Folder::factory()->create();
@@ -73,7 +76,7 @@ it('returns a folder for a implicit assigned user through a group', function () 
         'permission' => SharePermissionType::READ
     ]);
 
-    $accessibleFolders = GetAccessibleFolders::run($user);
+    $accessibleFolders = GetAccessibleFolders::run($user, $user->getSharedFolder());
 
     expect($accessibleFolders->count())->toEqual(1);
     expect($accessibleFolders->pluck('id'))->toContain(
@@ -83,7 +86,7 @@ it('returns a folder for a implicit assigned user through a group', function () 
 });
 
 it('returns folders for a all types of assignments', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
 
     // Explicitly assigned folder
     $assignedFolder = Folder::factory()->create([
@@ -108,7 +111,7 @@ it('returns folders for a all types of assignments', function () {
         'parent_id' => null,
     ]);
 
-    $accessibleFolders = GetAccessibleFolders::run($user);
+    $accessibleFolders = GetAccessibleFolders::run($user, $user->getSharedFolder());
 
     expect($accessibleFolders->pluck('id'))->toContain(
         $assignedFolder->id,
@@ -117,7 +120,7 @@ it('returns folders for a all types of assignments', function () {
 });
 
 it('should return the accessible subfolder at root level', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
 
     $unrelatedFolder = Folder::factory()->create();
     $unrelatedSubFoldersFromUnrelatedFolder = Folder::factory(4)->create([
@@ -135,12 +138,20 @@ it('should return the accessible subfolder at root level', function () {
     $accessibleFolders = GetAccessibleFolders::run($user);
 
     expect($accessibleFolders->pluck('id'))->toContain(
+        $user->getSharedFolder()->id,
+    );
+
+    $accessibleFoldersOnSharedFolder = GetAccessibleFolders::run(
+        user: $user,
+        folder: $user->getSharedFolder()
+    );
+    expect($accessibleFoldersOnSharedFolder->pluck('id'))->toContain(
         $assignedSubFolderFromUnrelatedFolder->id,
     );
 });
 
 it('should return all accessible folders for a given rootFolder', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
 
     $ownSubFolders = Folder::factory(4)->create([
         'owner_id' => $user->id,
