@@ -31,7 +31,7 @@ class GenerateBreadcrumbs
         $ancestors = $folder->ancestors()->get();
 
         $ancestors->each(function ($ancestor) use ($user) {
-            if ($user->canAccessFolder($ancestor)) {
+            if ($user->can('view', $ancestor)) {
                 $this->breadcrumbs[] = [
                     'id' => $ancestor->id,
                     'name' => $ancestor->name,

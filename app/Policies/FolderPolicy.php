@@ -9,11 +9,21 @@ use Illuminate\Auth\Access\Response;
 class FolderPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Perform pre-authorization checks before other policy methods.
      */
-    public function viewAny(User $user): bool
+    public function before(User $user): ?bool
     {
-        //
+        // Load shares once for all policy checks
+        if (!$user->relationLoaded('directlyAssignedShares') || !$user->relationLoaded('indirectlyAssignedShares')) {
+            $user->load(['directlyAssignedShares', 'indirectlyAssignedShares']);
+        }
+
+        // Super admin bypass (if applicable)
+        // if ($user->isSuperAdmin()) {
+        //     return true;
+        // }
+
+        return null;
     }
 
     /**
@@ -21,23 +31,29 @@ class FolderPolicy
      */
     public function view(User $user, Folder $folder): Response
     {
-        $this->loadShares($user);
+        if ($user->canAccessFolder($folder)) {
+            return Response::allow();
+        }
 
-        return $user->canAccessFolder($folder)
-            ? Response::allow()
-            : Response::deny('This folder does not exist.', 404);
+        return Response::deny('You do not have permission to view this folder.', 404);
     }
 
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, ?Folder $folder): Response
+    public function create(User $user, ?Folder $parentFolder = null): Response
     {
-        $this->loadShares($user);
+        // Creating in root (no parent folder specified)
+        if (!$parentFolder) {
+            return Response::allow();
+        }
 
-        return $user->canWriteFolder($folder)
-            ? Response::allow()
-            : Response::deny('You do not have permission to edit this folder or create a subfolder.');
+        // Check if user can write to the parent folder
+        if ($user->canWriteFolder($parentFolder)) {
+            return Response::allow();
+        }
+
+        return Response::deny('You do not have permission to create folders in this location.');
     }
 
     /**
@@ -45,11 +61,21 @@ class FolderPolicy
      */
     public function update(User $user, Folder $folder): Response
     {
-        $this->loadShares($user);
+        // Prevent updating OneDrive folders
+        if ($folder->isOneDriveFolder()) {
+            return Response::deny('OneDrive folders cannot be modified.');
+        }
 
-        return $user->canWriteFolder($folder) && !$folder->isOneDriveFolder()
-            ? Response::allow()
-            : Response::deny('You do not have permission to edit this folder or create a subfolder.');
+        // Prevent updating shared root folders
+        if ($folder->is_shared_root) {
+            return Response::deny('Shared root folders cannot be modified.');
+        }
+
+        if ($user->canWriteFolder($folder)) {
+            return Response::allow();
+        }
+
+        return Response::deny('You do not have permission to update this folder.');
     }
 
     /**
@@ -57,27 +83,66 @@ class FolderPolicy
      */
     public function delete(User $user, Folder $folder): Response
     {
-        $this->loadShares($user);
+        // Prevent deleting OneDrive folders
+        if ($folder->isOneDriveFolder()) {
+            return Response::deny('OneDrive folders cannot be deleted.');
+        }
 
-        return $user->canDeleteFolder($folder) && !$folder->isOneDriveFolder()
-            ? Response::allow()
-            : Response::deny('You do not have permission to delete this folder.');
+        // Prevent deleting root folders
+        if ($folder->parent_id === null) {
+            return Response::deny('Root folders cannot be deleted.');
+        }
+
+        // Prevent deleting shared root folders
+        if ($folder->is_shared_root) {
+            return Response::deny('Shared root folders cannot be deleted.');
+        }
+
+        if ($user->canDeleteFolder($folder)) {
+            return Response::allow();
+        }
+
+        return Response::deny('You do not have permission to delete this folder.');
     }
 
+    /**
+     * Determine whether the user can share the folder.
+     */
     public function share(User $user, Folder $folder): Response
     {
-        $this->loadShares($user);
+        // Only owners or users with write permission can share
+        if ($user->canWriteFolder($folder)) {
+            return Response::allow();
+        }
 
-        return $user->canWriteFolder($folder)
-            ? Response::allow()
-            : Response::deny('You do not have permission to share this folder.');
+        return Response::deny('You do not have permission to share this folder.');
     }
 
-    private function loadShares(User $user): void
+    /**
+     * Determine whether the user can move the folder.
+     */
+    public function move(User $user, Folder $folder): Response
     {
-        $user->load([
-            'directlyAssignedShares',
-            'indirectlyAssignedShares'
-        ]);
+        // Prevent moving OneDrive folders
+        if ($folder->isOneDriveFolder()) {
+            return Response::deny('OneDrive folders cannot be moved.');
+        }
+
+        // Prevent moving root folders
+        if ($folder->parent_id === null) {
+            return Response::deny('Root folders cannot be moved.');
+        }
+
+        // Prevent moving shared root folders
+        if ($folder->is_shared_root) {
+            return Response::deny('Shared root folders cannot be moved.');
+        }
+
+        if ($user->canWriteFolder($folder)) {
+            return Response::allow();
+        }
+
+        return Response::deny('You do not have permission to move this folder.');
     }
+
 }
