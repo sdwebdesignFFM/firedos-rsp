@@ -334,7 +334,7 @@ it('cannot delete a folder if the user does not have delete permission', functio
 
     actingAs($otherAdmin)
         ->delete(route('folders.destroy', $folder->id))
-        ->assertRedirect();
+        ->assertForbidden();
 
     assertModelMissing($folder);
 });

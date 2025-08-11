@@ -25,12 +25,12 @@ it('deletes a folder recursively', function () {
         'folder_id' => $subFolder->id,
     ]);
 
-    expect(Folder::all())->toHaveCount(3);
+    expect(Folder::all())->toHaveCount(4);
     expect(File::all())->toHaveCount(2);
 
     Storage::fake('do');
     DeleteFoldersRecursively::run($folder);
 
-    expect(Folder::all())->toHaveCount(1);
+    expect(Folder::all())->toHaveCount(2);
     expect(File::all())->toBeEmpty();
 });

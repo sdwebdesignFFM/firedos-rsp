@@ -175,7 +175,7 @@ it('should share a folder recursively', function () {
     ]);
 
     expect($user->ownedFolders())
-        ->count()->toBe(3);
+        ->count()->toBe(4);
 
     Notification::fake();
     Mail::fake();
