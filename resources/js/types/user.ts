@@ -15,6 +15,7 @@ export interface User {
     avatar?: string;
     permissions: string[];
     locale: LocaleType;
+    timezone: string;
     email_verified_at: string;
     settings?: UserSetting[];
     used_storage_volume: number;

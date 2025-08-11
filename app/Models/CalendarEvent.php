@@ -37,6 +37,7 @@ class CalendarEvent extends Model
         'reminder_time_in_minutes',
         'approval_status',
         'is_full_day',
+        'timezone',
     ];
 
     protected $casts = [
@@ -70,22 +71,44 @@ class CalendarEvent extends Model
 
     protected function startsAt(): Attribute
     {
-        $userTimezone = auth()->user()?->timezone ?? 'UTC';
-
         return Attribute::make(
-            get: fn($value) => Carbon::parse($value)->timezone($userTimezone)
+            get: function ($value) {
+                // Display in user's timezone
+                $displayTimezone = auth()->user()?->timezone ?? 'UTC';
+                return Carbon::parse($value)->timezone($displayTimezone);
+            },
         );
     }
 
     protected function endsAt(): Attribute
     {
-        $userTimezone = auth()->user()?->timezone ?? 'UTC';
-
         return Attribute::make(
-            get: fn($value) => Carbon::parse($value)->timezone($userTimezone)
+            get: function ($value) {
+                // Display in user's timezone
+                $displayTimezone = auth()->user()?->timezone ?? 'UTC';
+                return Carbon::parse($value)->timezone($displayTimezone);
+            },
         );
     }
 
+
+    /**
+     * Get the event's start time in its original timezone
+     */
+    public function getStartsAtInEventTimezone(): Carbon
+    {
+        $eventTimezone = $this->timezone ?? auth()->user()?->timezone ?? 'UTC';
+        return Carbon::parse($this->getRawOriginal('starts_at'))->timezone($eventTimezone);
+    }
+
+    /**
+     * Get the event's end time in its original timezone
+     */
+    public function getEndsAtInEventTimezone(): Carbon
+    {
+        $eventTimezone = $this->timezone ?? auth()->user()?->timezone ?? 'UTC';
+        return Carbon::parse($this->getRawOriginal('ends_at'))->timezone($eventTimezone);
+    }
 
     public function scopeUpcoming(Builder $query)
     {

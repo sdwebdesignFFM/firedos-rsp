@@ -17,6 +17,7 @@ export interface CalendarEvent {
     location: string | null;
     link: string | null;
     reminder_time_in_minutes: number | null;
+    timezone: string | null;
     approval_status: 'pending' | 'approved' | 'rejected';
     invitees?: Invitee[];
     created_at: string;

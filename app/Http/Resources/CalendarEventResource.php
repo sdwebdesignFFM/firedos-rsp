@@ -29,6 +29,7 @@ class CalendarEventResource extends JsonResource
             'location' => $this->location,
             'link' => $this->link,
             'reminder_time_in_minutes' => $this->reminder_time_in_minutes,
+            'timezone' => $this->timezone,
             'approval_status' => $this->approval_status,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

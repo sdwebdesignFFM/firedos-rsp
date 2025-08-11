@@ -14,9 +14,13 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OneDriveSearchController;
 use App\Http\Controllers\OneDriveSyncController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\PerformSearchController;
+use App\Http\Controllers\SearchHistoryController;
+use App\Http\Controllers\SearchSuggestionsController;
 use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
+use App\Http\Controllers\TimezoneController;
 use App\Http\Controllers\TradeShowRequestMaterialController;
 use App\Http\Controllers\UserActivityController;
 use App\Http\Controllers\UserController;
@@ -43,6 +47,9 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
 
     // Locale
     Route::get('/locales', LocaleController::class)->name('locales.index');
+
+    // Timezones
+    Route::get('/timezones', [TimezoneController::class, 'index'])->name('timezones.index');
 
     // Orders
     Route::get('/orders', [ProcessedOrderController::class, 'index'])
@@ -74,6 +81,14 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
 
     Route::get('/onedrive-search', OneDriveSearchController::class)
         ->name('onedrive.search');
+
+    // Search
+    // Route::post('/search', PerformSearchController::class)->name('search.api');
+    // Route::get('/search/suggestions', SearchSuggestionsController::class)->name('search.suggestions');
+
+    // // Search History
+    // Route::get('/search/history', [SearchHistoryController::class, 'index'])->name('search.history');
+    // Route::post('/search/history', [SearchHistoryController::class, 'store'])->name('search.history.store');
 
     // ERP Data
     Route::group([

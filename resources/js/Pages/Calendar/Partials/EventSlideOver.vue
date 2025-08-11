@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import FullCalendarComponent from '@fullcalendar/vue3';
-    import { useForm } from '@inertiajs/vue3';
+    import { useForm, usePage } from '@inertiajs/vue3';
     import { Invitee } from '@models/invitee';
     import { User } from '@models/user';
     import dayjs from 'dayjs';
@@ -24,6 +24,7 @@
     import { Calendar } from '../../../types/calendar';
     import { CalendarEvent } from '../../../types/calendar-event';
     import { Group } from '../../../types/group';
+    import { Timezone } from '@models/timezone';
 
     const props = defineProps<{
         calendar: Calendar;
@@ -32,16 +33,22 @@
     }>();
 
     const emit = defineEmits(['created', 'updated']);
+    const page = usePage();
 
     onMounted(() => {
         fetchParticipants();
         fetchGroups();
+        fetchTimezones();
     });
 
     const message = useMessage();
     const isOpen = ref(false);
     const isEditMode = ref(false);
     const event = ref<CalendarEvent | null>(null);
+
+    const userTimezone = computed(() => {
+        return page.props.auth?.user?.data?.timezone || null;
+    });
 
     const startDate = ref<number | null>(null);
     const startTime = ref<number | null>(null);
@@ -52,6 +59,7 @@
     const participants = ref<{ value: string; label: string }[]>([]);
     const groups = ref<{ value: number; label: string }[]>([]);
     const invitees = ref<Invitee[]>([]);
+    const timezoneOptions = ref<Timezone[]>([]);
 
     const acceptedInvitees = computed(() => {
         return invitees.value.filter((invitee) => invitee.invitation_status === 'accepted');
@@ -70,6 +78,7 @@
         location: '',
         link: '',
         reminder_time_in_minutes: null as number | null,
+        timezone: userTimezone.value,
     });
 
     const fetchParticipants = window._.debounce((query?: string) => {
@@ -122,6 +131,12 @@
         });
     };
 
+    const fetchTimezones = () => {
+        window.axios.get(route('timezones.index')).then((response) => {
+            timezoneOptions.value = response.data;
+        });
+    };
+
     function open(event?: CalendarEvent) {
         if (event) {
             form.id = event.id;
@@ -137,6 +152,7 @@
             form.link = event.link ?? '';
             form.selectedParticipants = event.invitees?.map((participant) => participant.email) ?? [];
             form.reminder_time_in_minutes = event.reminder_time_in_minutes;
+            form.timezone = event.timezone ?? null;
             isEditMode.value = true;
             startDate.value = dayjs(event.starts_at).valueOf();
             startTime.value = dayjs(event.starts_at).valueOf();
@@ -259,6 +275,7 @@
 
     function reset() {
         form.reset();
+        form.timezone = userTimezone.value; // Set timezone back to user's default
         event.value = null;
         isEditMode.value = false;
         setDefaultDateSelection();
@@ -359,6 +376,16 @@
                     <InputError class="col-span-1" :message="form.errors.starts_at" />
                     <InputError class="col-span-1" :message="form.errors.ends_at" />
                 </div>
+            </div>
+            <div>
+                <InputLabel for="timezone" value="Timezone" :optional="true" />
+                <n-select
+                    v-model:value="form.timezone"
+                    :options="timezoneOptions"
+                    filterable
+                    clearable
+                    :placeholder="userTimezone ? `My timezone (${userTimezone})` : 'Select timezone'" />
+                <InputError class="mt-1" :message="form.errors.timezone" />
             </div>
             <div>
                 <InputLabel for="range" value="Participants" :optional="true" />
