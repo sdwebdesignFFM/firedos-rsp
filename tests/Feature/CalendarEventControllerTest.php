@@ -196,21 +196,21 @@ it('should update an event for a calendar', function () {
         'ends_at' => now()->addHour()->toDateTimeString(),
     ];
 
-    $this->actingAs($partner)
+    actingAs($partner)
         ->putJson(route('calendars.events.update', [
             $calendar,
             $calendar->events->first()
         ]), $data)
         ->assertForbidden();
 
-    $this->actingAs($admin)
+    actingAs($admin)
         ->putJson(route('calendars.events.update', [
             $calendar,
             $calendar->events->first()
         ]), $data)
         ->assertOk();
 
-    $this->assertDatabaseHas('calendar_events', [
+    assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
         'starts_at' => now(),
         'ends_at' => now()->addHour(),
@@ -438,4 +438,184 @@ it('should inform invitees on event updates except for updating participants', f
         ->assertOk();
 
     Mail::assertQueuedCount(0);
+});
+
+it('should correctly handle timezone conversion between Brazilian and German users', function () {
+    // Create admin users with different timezones
+    $brazilianUser = createAdmin();
+    $brazilianUser->update([
+        'timezone' => 'America/Sao_Paulo', // UTC-3
+        'name' => 'Brazilian Admin'
+    ]);
+
+    $germanUser = createAdmin();
+    $germanUser->update([
+        'timezone' => 'Europe/Berlin', // UTC+1 (or UTC+2 in summer)
+        'name' => 'German Admin'
+    ]);
+
+    $calendar = Calendar::factory()->create();
+
+    // Brazilian user creates an event at 3:00 PM Brazil time
+    // This should be stored in UTC in the database
+    $brazilTime = Carbon::parse('2025-02-15 15:00:00', 'America/Sao_Paulo');
+    $utcTime = $brazilTime->copy()->setTimezone('UTC');
+
+    $eventData = [
+        'title' => 'International Meeting',
+        'type' => CalendarEventType::DEFAULT->value,
+        'starts_at' => $brazilTime->toDateTimeString(),
+        'ends_at' => $brazilTime->copy()->addHour()->toDateTimeString(),
+        'is_full_day' => false,
+        'selectedParticipants' => [$germanUser->email]
+    ];
+
+    Mail::fake();
+
+    // Brazilian user creates the event
+    actingAs($brazilianUser)
+        ->postJson(route('calendars.events.store', $calendar), $eventData)
+        ->assertCreated();
+
+    // Verify the event is stored in UTC in the database
+    $event = CalendarEvent::latest()->first();
+    expect($event->getRawOriginal('starts_at'))->toBe($utcTime->toDateTimeString());
+    expect($event->getRawOriginal('ends_at'))->toBe($utcTime->copy()->addHour()->toDateTimeString());
+
+    // Now test that each user sees the correct time in their timezone
+    // Brazilian user should see 15:00 (3:00 PM)
+    actingAs($brazilianUser);
+    $brazilianEvent = CalendarEvent::find($event->id);
+    expect($brazilianEvent->starts_at->timezone('America/Sao_Paulo')->format('H:i'))->toBe('15:00');
+
+    // German user should see 19:00 (7:00 PM) - 4 hours ahead of Brazil
+    actingAs($germanUser);
+    $germanEvent = CalendarEvent::find($event->id);
+    expect($germanEvent->starts_at->timezone('Europe/Berlin')->format('H:i'))->toBe('19:00');
+
+    // Test retrieving events through the API endpoint
+    $startsAt = $utcTime->copy()->subDay()->toDateString();
+    $endsAt = $utcTime->copy()->addDay()->toDateString();
+
+    // Brazilian user retrieves events
+    actingAs($brazilianUser)
+        ->getJson(route('calendars.events.index', [
+            $calendar,
+            'startsAt' => $startsAt,
+            'endsAt' => $endsAt,
+        ]))
+        ->assertOk()
+        ->assertJsonFragment([
+            'title' => 'International Meeting',
+        ]);
+
+    // German user retrieves events
+    actingAs($germanUser)
+        ->getJson(route('calendars.events.index', [
+            $calendar,
+            'startsAt' => $startsAt,
+            'endsAt' => $endsAt,
+        ]))
+        ->assertOk()
+        ->assertJsonFragment([
+            'title' => 'International Meeting',
+        ]);
+});
+
+it('should handle full-day events correctly across timezones', function () {
+    $brazilianUser = createAdmin();
+    $brazilianUser->update([
+        'timezone' => 'America/Sao_Paulo',
+        'name' => 'Brazilian Admin'
+    ]);
+
+    $germanUser = createAdmin();
+    $germanUser->update([
+        'timezone' => 'Europe/Berlin',
+        'name' => 'German Admin'
+    ]);
+
+    $calendar = Calendar::factory()->create();
+
+    // Create a full-day event
+    $eventData = [
+        'title' => 'Company Holiday',
+        'type' => CalendarEventType::VACATION->value,
+        'starts_at' => '2025-03-01 00:00:00',
+        'ends_at' => '2025-03-01 23:59:59',
+        'is_full_day' => true,
+        'selectedParticipants' => [$germanUser->email]
+    ];
+
+    Mail::fake();
+
+    actingAs($brazilianUser)
+        ->postJson(route('calendars.events.store', $calendar), $eventData)
+        ->assertCreated();
+
+    $event = CalendarEvent::latest()->first();
+
+    // Full-day events should be adjusted to start and end of day
+    expect($event->is_full_day)->toBeTrue();
+    // Both users should see the same date for full-day events
+    actingAs($brazilianUser);
+    $brazilianEvent = CalendarEvent::find($event->id);
+
+    actingAs($germanUser);
+    $germanEvent = CalendarEvent::find($event->id);
+
+    // Both should see March 1st as the event date
+    expect($brazilianEvent->starts_at->toDateString())->toBe($germanEvent->starts_at->toDateString());
+});
+
+it('should handle manual timezone selection when creating events', function () {
+    $admin = createAdmin();
+    $admin->update([
+        'timezone' => 'America/Los_Angeles', // User is in LA (PST/PDT)
+        'name' => 'LA Admin'
+    ]);
+
+    $calendar = Calendar::factory()->create();
+
+    // User creates an event specifying Tokyo timezone
+    // Event is at 14:00 Tokyo time
+    $eventData = [
+        'title' => 'Tokyo Meeting',
+        'type' => CalendarEventType::DEFAULT->value,
+        'starts_at' => '2025-03-15 14:00:00', // 2 PM Tokyo time
+        'ends_at' => '2025-03-15 15:00:00',   // 3 PM Tokyo time
+        'is_full_day' => false,
+        'timezone' => 'Asia/Tokyo', // Explicitly set to Tokyo timezone
+        'selectedParticipants' => []
+    ];
+
+    Mail::fake();
+
+    actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), $eventData)
+        ->assertCreated();
+
+    $event = CalendarEvent::latest()->first();
+
+    // Event should have the Tokyo timezone stored
+    expect($event->timezone)->toBe('Asia/Tokyo');
+
+    // The event should be stored in UTC
+    // Tokyo is UTC+9, so 14:00 Tokyo = 05:00 UTC
+    $tokyoTime = Carbon::parse('2025-03-15 14:00:00', 'Asia/Tokyo');
+    $utcTime = $tokyoTime->copy()->setTimezone('UTC');
+
+    expect($event->getRawOriginal('starts_at'))->toBe($utcTime->toDateTimeString());
+
+    // When the LA user views it, they should see it in LA time
+    // UTC 05:00 = LA 22:00 (previous day) in PST
+    actingAs($admin);
+    $laEvent = CalendarEvent::find($event->id);
+    $laTime = $utcTime->copy()->setTimezone('America/Los_Angeles');
+
+    expect($laEvent->starts_at->format('Y-m-d H:i'))->toBe($laTime->format('Y-m-d H:i'));
+
+    // Test helper methods for getting event time in its original timezone
+    expect($event->getStartsAtInEventTimezone()->format('Y-m-d H:i'))->toBe('2025-03-15 14:00');
+    expect($event->getEndsAtInEventTimezone()->format('Y-m-d H:i'))->toBe('2025-03-15 15:00');
 });

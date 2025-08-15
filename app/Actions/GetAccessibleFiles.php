@@ -18,12 +18,30 @@ class GetAccessibleFiles
             $accessibleFolders = GetAccessibleFolders::run($user, $folder);
         }
 
-        $ownFileIds = $this->getOwnFileIds($user, $folder ?? $user->getRootFolder());
-        $directlyAssignedFileIds = $this->getAssignedFileIds($user, $folder, 'directlyAssignedShares');
-        $indirectlyAssignedFileIds = $this->getAssignedFileIds($user, $folder, 'indirectlyAssignedShares');
+        if ($this->isSharedFolderOnRoot($folder, $user)) {
+            return $this->getSharedFolderFiles($user);
+        }
 
-        $fileIds = $ownFileIds
-            ->concat($directlyAssignedFileIds)
+        if ($this->isRootFolder($folder)) {
+            return $this->getRootFolderFiles($user);
+        }
+
+        return $this->getFolderFiles($user, $folder);
+    }
+
+    private function getSharedFolderFiles(User $user): Collection
+    {
+        $directlyAssignedFileIds = $this->getAssignedFileIds(
+            user: $user,
+            relation: 'directlyAssignedShares'
+        );
+
+        $indirectlyAssignedFileIds = $this->getAssignedFileIds(
+            user: $user,
+            relation: 'indirectlyAssignedShares'
+        );
+
+        $fileIds = $directlyAssignedFileIds
             ->concat($indirectlyAssignedFileIds)
             ->unique();
 
@@ -31,16 +49,19 @@ class GetAccessibleFiles
             return collect();
         }
 
-        return File::query()->whereIn('id', $fileIds)
+        return File::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'owner'])
-            ->when(!$folder, function ($query) use ($accessibleFolders) {
-                $query->where(function ($query) use ($accessibleFolders) {
-                    $accessibleFolderIds = $accessibleFolders
-                        ->pluck('id');
-                    $query->whereNull('folder_id')
-                        ->orWhereNotIn('folder_id', $accessibleFolderIds);
-                });
-            })
+            ->whereIn('id', $fileIds)
+            ->get();
+    }
+
+    private function getRootFolderFiles(User $user): Collection
+    {
+        $ownFileIds = $this->getOwnFileIds($user, $user->getRootFolder());
+
+        return File::query()
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'owner'])
+            ->whereIn('id', $ownFileIds)
             ->get();
     }
 
@@ -54,7 +75,7 @@ class GetAccessibleFiles
             ->pluck('id');
     }
 
-    private function getAssignedFileIds(User $user, ?Folder $folder = null, string $relation)
+    private function getAssignedFileIds(User $user, string $relation, ?Folder $folder = null)
     {
         $user->load('groups');
 
@@ -84,5 +105,47 @@ class GetAccessibleFiles
             })
             ->get()
             ->pluck('shareable_id');
+    }
+
+    public function getFolderFiles(User $user, Folder $folder)
+    {
+        $ownFileIds = $this->getOwnFileIds($user, $folder);
+
+        $directlyAssignedFileIds = $this->getAssignedFileIds(
+            user: $user,
+            relation: 'directlyAssignedShares',
+            folder: $folder
+        );
+        $indirectlyAssignedFileIds = $this->getAssignedFileIds(
+            user: $user,
+            relation: 'indirectlyAssignedShares',
+            folder: $folder
+        );
+
+        $fileIds = $ownFileIds
+            ->concat($directlyAssignedFileIds)
+            ->concat($indirectlyAssignedFileIds)
+            ->unique();
+
+        if ($fileIds->isEmpty()) {
+            return collect();
+        }
+
+        return File::query()
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'owner'])
+            ->whereIn('id', $fileIds)
+            ->get();
+    }
+
+    private function isSharedFolderOnRoot(?Folder $folder, User $user): bool
+    {
+        return $folder &&
+            $folder->is_shared_root &&
+            $folder->owner_id === $user->id;
+    }
+
+    private function isRootFolder(?Folder $folder): bool
+    {
+        return !$folder;
     }
 }

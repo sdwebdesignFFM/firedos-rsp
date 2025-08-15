@@ -70,6 +70,13 @@
             options.value = options.value.filter((option) => option.key !== 'delete');
         }
 
+        // Hide rename for shared root folders
+        if (props.asFolder && (props.item as Folder).is_shared_root) {
+            options.value = options.value.filter(
+                (option) => option.key !== 'rename' && option.key !== 'move' && option.key !== 'delete'
+            );
+        }
+
         if (props.item.onedrive_id) {
             options.value = options.value.filter(
                 (option) =>
@@ -87,7 +94,7 @@
         }
     });
 
-    function handleSelect(type: 'download' | 'delete' | 'rename' | 'share' | 'move' | 'sync', item: Folder | File) {
+    const handleSelect = (type: 'download' | 'delete' | 'rename' | 'share' | 'move' | 'sync', item: Folder | File) => {
         switch (type) {
             case 'download':
                 emit('download', item.id, props.asFolder);
@@ -131,7 +138,7 @@
             default:
                 break;
         }
-    }
+    };
 </script>
 
 <template>

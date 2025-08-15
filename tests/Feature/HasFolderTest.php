@@ -6,10 +6,12 @@ use App\Models\Group;
 use App\Models\User;
 
 it('should create a root folder for every new user', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
 
-    expect($user->ownedFolders)->toHaveCount(1);
+    // Root and Shared folder
+    expect($user->ownedFolders)->toHaveCount(2);
     expect($user->ownedFolders->first()->name)->toEqual($user->email);
+    expect($user->ownedFolders->last()->name)->toEqual('Shared');
 });
 
 it('should not create another root folder for an existing user', function () {
@@ -28,9 +30,10 @@ it('should return the root folder', function () {
 });
 
 it('has many owned folders', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
 
-    expect($user->ownedFolders)->toHaveCount(1);
+    // Root and Shared folder
+    expect($user->ownedFolders)->toHaveCount(2);
     expect($user->ownedFolders->first())->toBeInstanceOf(Folder::class);
 });
 

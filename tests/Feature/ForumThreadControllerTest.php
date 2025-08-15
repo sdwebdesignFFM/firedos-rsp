@@ -27,7 +27,7 @@ it('should list all forum threads', function () {
 });
 
 it('should create a new unpublished forum thread', function () {
-    $user = createStaff();
+    $user = createPartner();
     $category = ForumCategory::factory()->create();
 
     $this->actingAs($user)

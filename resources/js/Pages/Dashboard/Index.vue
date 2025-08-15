@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { Deferred, Head, router, usePage } from '@inertiajs/vue3';
+    import { Deferred, Head, router } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { ERPScheduledOrder } from '@models/erp-scheduled-order';
     import { OpenQuotation } from '@models/open-quotation';
@@ -7,7 +7,7 @@
     import OpenQuotationsTable from './Partials/OpenQuotationsTable.vue';
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
     import { NSelect, SelectOption } from 'naive-ui';
-    import { computed, h, onMounted, ref } from 'vue';
+    import { h, onMounted, ref } from 'vue';
     import { ErpCustomer } from '@models/erp-customer';
     import { useRole } from '@composables/useRole';
     import InputLabel from '@components/InputLabel.vue';
@@ -21,24 +21,16 @@
         validQuotationCount: number;
         validQuotationPossibleTurnover: string;
         salesRepresentatives: BackendResource<SalesRepresentative[]>;
+        customers: BackendResource<ErpCustomer[]>;
     }>();
 
     const selectedCustomer = ref<string | undefined>(undefined);
-    const customersRef = ref<{ label: string; value: string }[]>([]);
     const customerName = ref<string | undefined>(undefined);
     const salesRepresentativeOptions = ref<{ label: string; value: string }[]>([]);
     const selectedSalesRepresentative = ref<string | undefined>(undefined);
     const { isAdmin, isStaff } = useRole();
 
-    const customers = computed(() => {
-        // With name and id as label
-        return customersRef.value.map((customer) => ({
-            id: customer.value,
-            name: customer.label,
-            label: customer.value + ' - ' + customer.label,
-            value: customer.value,
-        }));
-    });
+    const customerOptions = ref<{ id: string; name: string; label: string; value: string }[]>([]);
 
     onMounted(() => {
         salesRepresentativeOptions.value = props.salesRepresentatives.data.map((salesRepresentative) => ({
@@ -46,10 +38,18 @@
             value: salesRepresentative.id,
         }));
 
-        if (getQueryParamsByName('salesRepresentative')) {
-            selectedSalesRepresentative.value = getQueryParamsByName('salesRepresentative');
-        }
+        updateSelectedQueryParams();
+        setCustomerOptions();
     });
+
+    const setCustomerOptions = () => {
+        customerOptions.value = props.customers.data.map((customer) => ({
+            id: customer.customer_id,
+            name: customer.name,
+            label: customer.customer_id + ' - ' + customer.name,
+            value: customer.customer_id,
+        }));
+    };
 
     const renderLabel = (option: SelectOption) => {
         return h('div', { class: 'flex flex-col py-1 ' }, [
@@ -58,42 +58,20 @@
         ]);
     };
 
-    const fetchCustomers = () => {
-        window.axios.get(route('erp.customers.index')).then((response) => {
-            customersRef.value = response.data.data
-                .filter((customer: ErpCustomer) => {
-                    const selectedSalesRep = getQueryParamsByName('salesRepresentative');
-
-                    if (!selectedSalesRep) {
-                        return true;
-                    }
-                    return customer.sales_department && customer.sales_department === selectedSalesRep;
-                })
-                .map((customer: ErpCustomer) => ({
-                    label: customer.name,
-                    value: customer.customer_id,
-                }));
-
-            if (getQueryParamsByName('erpId')) {
-                selectedCustomer.value = getQueryParamsByName('erpId');
-                customerName.value = customersRef.value.find(
-                    (customer) => customer.value === selectedCustomer.value
-                )?.label;
-            }
-        });
-    };
-
     const handleCustomerChange = (value: string) => {
-        customerName.value = customersRef.value.find((customer) => customer.value === value)?.label;
+        customerName.value = props.customers.data.find((customer) => customer.id === value)?.name;
 
         router.get(
-            route('dashboard', { erpId: value }),
+            route('dashboard', { erpId: value, salesRepresentative: selectedSalesRepresentative.value }),
             {},
             {
                 preserveState: false,
                 preserveScroll: true,
             }
         );
+
+        setCustomerOptions();
+        updateSelectedQueryParams();
     };
 
     const handleSalesRepresentativeChange = (value: string) => {
@@ -105,6 +83,19 @@
                 preserveScroll: true,
             }
         );
+
+        setCustomerOptions();
+        updateSelectedQueryParams();
+    };
+
+    const updateSelectedQueryParams = () => {
+        if (getQueryParamsByName('salesRepresentative')) {
+            selectedSalesRepresentative.value = getQueryParamsByName('salesRepresentative');
+        }
+
+        if (getQueryParamsByName('erpId')) {
+            selectedCustomer.value = getQueryParamsByName('erpId');
+        }
     };
 
     const getQueryParamsByName = (name: string) => {
@@ -133,12 +124,11 @@
                     <InputLabel for="customer" value="Customer" />
                     <n-select
                         v-model:value="selectedCustomer"
-                        :options="customers"
+                        :options="customerOptions"
                         :filterable="true"
                         :clearable="true"
                         :render-label="renderLabel"
                         placeholder="Select Customer"
-                        @vue:mounted="fetchCustomers"
                         @update:value="handleCustomerChange" />
                 </div>
             </div>

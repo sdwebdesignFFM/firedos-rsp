@@ -115,7 +115,8 @@
 <template>
     <div class="flex flex-col">
         <div
-            class="group relative flex rounded bg-white p-4"
+            :id="`post-${post?.id}`"
+            class="group relative flex rounded bg-white p-4 transition-all duration-300"
             :class="isSolution ? 'border-2 border-gray-700' : 'border border-gray-200/70'">
             <div
                 class="absolute right-0 top-0 rounded-bl-md bg-gray-700 px-3 py-1 text-sm text-white"
@@ -162,6 +163,7 @@
             class="relative ml-16 mt-3 flex flex-col gap-y-3 before:absolute before:-left-10 before:top-0 before:block before:h-full before:w-[3px] before:bg-gray-200"
             v-if="post?.replies?.length !== 0">
             <div
+                :id="`post-${reply.id}`"
                 class="group relative flex bg-white py-4 before:relative before:-left-10 before:top-12 before:block before:h-[3px] before:w-6 before:bg-gray-200"
                 :class="reply.id === thread.solution_id ? 'border-2 border-gray-700' : 'border border-gray-200/70'"
                 v-for="reply in post?.replies">

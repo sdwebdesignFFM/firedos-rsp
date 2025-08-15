@@ -72,6 +72,10 @@ class FolderController extends Controller
     {
         $this->authorize('view', $folder);
 
+        if ($folder->isRootFolder()) {
+            return to_route('folders.index');
+        }
+
         $user = request()->user();
         $data = [
             'folder' => $folder->load(['owner', 'shares']),
@@ -107,8 +111,14 @@ class FolderController extends Controller
     public function destroy(Folder $folder)
     {
         $this->authorize('delete', $folder);
+
         $parentFolder = $folder->parent;
+
         DeleteFoldersRecursively::run($folder);
+
+        if ($parentFolder->isRootFolder()) {
+            return to_route('folders.index');
+        }
 
         return to_route('folders.show', $parentFolder);
     }

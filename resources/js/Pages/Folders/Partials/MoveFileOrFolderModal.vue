@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { router, useForm } from '@inertiajs/vue3';
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
     import { NButton, NModal, useMessage } from 'naive-ui';
     import { Folder } from '../../../types/folder';
     import { File } from '../../../types/file';
@@ -21,7 +21,7 @@
         targetFolder: null as any,
     });
 
-    function open(folder: Folder, fileOrFolder: Folder | File, itemType: 'folder' | 'file') {
+    const open = (folder: Folder, fileOrFolder: Folder | File, itemType: 'folder' | 'file') => {
         showModal.value = true;
         startingFolder.value = folder;
         selectedFolder.value = folder;
@@ -29,25 +29,29 @@
         type.value = itemType;
 
         fetchFolderStructure(startingFolder.value);
-    }
+    };
 
-    function close() {
+    const itemIsFolder = computed(() => {
+        return type.value === 'folder';
+    });
+
+    const close = () => {
         showModal.value = false;
-    }
+    };
 
     defineExpose({
         open,
     });
 
-    function onClose() {
+    const onClose = () => {
         form.reset();
         form.clearErrors();
         type.value = 'folder';
         itemToMove.value = null;
         folders.value = [];
-    }
+    };
 
-    function move() {
+    const move = () => {
         if (!itemToMove.value) {
             return;
         }
@@ -81,7 +85,7 @@
         }
 
         close();
-    }
+    };
 
     function fetchFolderStructure(folder?: Folder) {
         window.axios.get(getFolderURL(folder)).then((response) => {
@@ -126,17 +130,19 @@
                     :withRouting="false"
                     @select="changeFolder" />
                 <ul class="mt-2">
-                    <li
-                        class="flex items-center px-3 py-2 hover:bg-gray-100"
-                        :class="[
-                            form.targetFolder?.id === folder?.id ? 'bg-red-50' : '',
-                            itemToMove?.id === folder.id ? 'cursor-not-allowed' : 'cursor-pointer',
-                        ]"
-                        v-for="folder in folders"
-                        @click="changeFolder(folder)">
-                        <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" />
-                        <span>{{ folder.name }}</span>
-                    </li>
+                    <template v-for="folder in folders" :key="folder.id">
+                        <li
+                            class="flex items-center px-3 py-2 hover:bg-gray-100"
+                            :class="[
+                                form.targetFolder?.id === folder?.id ? 'bg-red-50' : '',
+                                itemToMove?.id === folder.id ? 'cursor-not-allowed' : 'cursor-pointer',
+                            ]"
+                            @click="changeFolder(folder)"
+                            v-if="!folder.is_shared_root && itemIsFolder && folder.id !== itemToMove?.id">
+                            <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" />
+                            <span>{{ folder.name }}</span>
+                        </li>
+                    </template>
                 </ul>
             </div>
         </div>

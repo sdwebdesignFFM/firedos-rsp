@@ -66,6 +66,26 @@
         if (props.asFolder) {
             options.splice(0, 2);
         }
+
+        // Hide rename, move, and delete for shared root folders
+        if (props.asFolder && (props.item as Folder).is_shared_root) {
+            options.splice(
+                options.findIndex((o) => o.key === 'rename'),
+                1
+            );
+            options.splice(
+                options.findIndex((o) => o.key === 'move'),
+                1
+            );
+            options.splice(
+                options.findIndex((o) => o.key === 'delete'),
+                1
+            );
+            // Remove empty divider if needed
+            if (options[options.length - 1].type === 'divider') {
+                options.pop();
+            }
+        }
     });
 
     function handleCheckboxClick(event: Event) {
@@ -142,7 +162,14 @@
             class="absolute top-2 left-2 z-10 w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
 
         <div class="flex h-40 items-center justify-center px-8 py-4">
-            <fa-icon icon="fas fa-folder" class="mr-2 text-8xl text-red-500" v-if="asFolder" />
+            <fa-icon
+                icon="far fa-share-nodes"
+                class="mr-2 text-8xl text-blue-500"
+                v-if="asFolder && (item as Folder).is_shared_root" />
+            <fa-icon
+                icon="fas fa-folder"
+                class="mr-2 text-8xl text-red-500"
+                v-if="asFolder && !(item as Folder).is_shared_root" />
             <FileIcon :file="item as File" class="mr-2 shrink-0 text-8xl text-red-500" v-else />
         </div>
         <div class="mt-auto flex h-14 max-h-16 w-full items-center justify-between bg-white px-4">

@@ -14,14 +14,32 @@ class GetAccessibleFolders
     /**
      * Get the accessible folders for the given user.
      */
-    public function handle(User $user, Folder $folder = null): Collection
+    public function handle(User $user, ?Folder $folder = null): Collection
     {
-        $ownFolderIds = $this->getOwnFolderIds($user, $folder ?? $user->getRootFolder());
-        $directlyAssignedFolderIds = $this->getAssignedFolderIds($user, $folder, 'directlyAssignedShares');
-        $indirectlyAssignedFolderIds = $this->getAssignedFolderIds($user, $folder, 'indirectlyAssignedShares');
+        if ($this->isSharedFolderOnRoot($folder, $user)) {
+            return $this->getSharedFolderContents($user);
+        }
 
-        $folderIds = $ownFolderIds
-            ->concat($directlyAssignedFolderIds)
+        if ($this->isRootFolder($folder)) {
+            return $this->getRootFolderContents($user);
+        }
+
+        return $this->getFolderContents($user, $folder);
+    }
+
+    private function getSharedFolderContents(User $user): Collection
+    {
+        $directlyAssignedFolderIds = $this->getAssignedFolderIds(
+            user: $user,
+            relation: 'directlyAssignedShares'
+        );
+
+        $indirectlyAssignedFolderIds = $this->getAssignedFolderIds(
+            user: $user,
+            relation: 'indirectlyAssignedShares'
+        );
+
+        $folderIds = $directlyAssignedFolderIds
             ->concat($indirectlyAssignedFolderIds)
             ->unique();
 
@@ -29,20 +47,20 @@ class GetAccessibleFolders
             return collect();
         }
 
-        return Folder::query()->whereIn('id', $folderIds)
+        return Folder::query()
             ->with(['shares.sharedWithUser', 'owner'])
-            ->when(!$folder, function ($query) use ($folderIds) {
-                $query->where(function ($query) use ($folderIds) {
-                    $query->whereNull('parent_id')
-                        ->orWhereNotIn('parent_id', $folderIds);
-                });
+            ->whereIn('id', $folderIds)
+            ->where(function ($query) use ($folderIds) {
+                $query->whereNull('parent_id')
+                    ->orWhereNotIn('parent_id', $folderIds);
             })
             ->get();
     }
 
-    private function getOwnFolderIds(User $user, Folder $folder = null): Collection
+    private function getOwnFolderIds(User $user, ?Folder $folder = null): Collection
     {
-        return Folder::query()->where('owner_id', $user->id)
+        return Folder::query()
+            ->where('owner_id', $user->id)
             ->when(
                 $folder,
                 fn($query) => $query->where('parent_id', $folder->id)
@@ -50,7 +68,7 @@ class GetAccessibleFolders
             ->pluck('id');
     }
 
-    private function getAssignedFolderIds(User $user, Folder $folder = null, string $relation)
+    private function getAssignedFolderIds(User $user, string $relation, ?Folder $folder = null)
     {
         return $user->{$relation}()
             ->whereHasMorph('shareable', Folder::class)
@@ -61,5 +79,64 @@ class GetAccessibleFolders
             ))
             ->get()
             ->pluck('shareable_id');
+    }
+
+    private function isSharedFolderOnRoot(?Folder $folder, User $user): bool
+    {
+        return $folder &&
+            $folder->is_shared_root &&
+            $folder->owner_id === $user->id;
+    }
+
+    private function isRootFolder(?Folder $folder): bool
+    {
+        return !$folder;
+    }
+
+    private function getRootFolderContents(User $user): Collection
+    {
+        $ownFolderIds = $this->getOwnFolderIds($user, $user->getRootFolder());
+        $sharedFolderId = $user->getSharedFolder()->id;
+
+        return Folder::query()
+            ->with(['shares.sharedWithUser', 'owner'])
+            ->whereIn('id', [...$ownFolderIds, $sharedFolderId])
+            ->get();
+    }
+
+    private function getFolderContents(User $user, ?Folder $folder = null): Collection
+    {
+        $ownFolderIds = $this->getOwnFolderIds($user, $folder);
+
+        $directlyAssignedFolderIds = $this->getAssignedFolderIds(
+            user: $user,
+            relation: 'directlyAssignedShares',
+            folder: $folder
+        );
+        $indirectlyAssignedFolderIds = $this->getAssignedFolderIds(
+            user: $user,
+            relation: 'indirectlyAssignedShares',
+            folder: $folder
+        );
+
+        $folderIds = $ownFolderIds
+            ->concat($directlyAssignedFolderIds)
+            ->concat($indirectlyAssignedFolderIds)
+            ->unique();
+
+        if ($folderIds->isEmpty()) {
+            return collect();
+        }
+
+        return Folder::query()
+            ->with(['shares.sharedWithUser', 'owner'])
+            ->whereIn('id', $folderIds)
+            ->when(!$folder, function ($query) use ($folderIds) {
+                $query->where(function ($query) use ($folderIds) {
+                    $query->whereNull('parent_id')
+                        ->orWhereNotIn('parent_id', $folderIds);
+                });
+            })
+            ->get();
     }
 }

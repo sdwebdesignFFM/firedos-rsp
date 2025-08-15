@@ -39,7 +39,7 @@ class CalendarController extends Controller
 
         $upcomingEvents = $calendar->events()
             ->with(['invitees', 'creator'])
-            ->whereDate('starts_at', '>', now())
+            ->whereDate('ends_at', '>=', now())
             ->orderBy('starts_at')
             ->paginate(
                 perPage: 10,

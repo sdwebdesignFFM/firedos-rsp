@@ -36,11 +36,11 @@ it('returns the owners root files', function () {
 });
 
 it('returns root files for a explicit assigned user', function () {
-    $user = User::factory()->create();
-    $file = File::factory()->create([
+    $user = createStaff();
+    $sharedFile = File::factory()->create([
         'folder_id' => null,
     ]);
-    $file->shares()->create([
+    $sharedFile->shares()->create([
         'shared_with_id' => $user->id,
         'permission' => SharePermissionType::READ
     ]);
@@ -59,14 +59,22 @@ it('returns root files for a explicit assigned user', function () {
 
     $accessibleFiles = GetAccessibleFiles::run($user);
 
-    expect($accessibleFiles->pluck('id'))->toEqual(collect([$file->id]));
-    expect($accessibleFiles->count())->toEqual(1);
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([]));
+    expect($accessibleFiles->count())->toEqual(0);
     expect($accessibleFiles->doesntContain($assignedFolder->folder))->toBeTrue();
+
+    $accessibleFilesOnSharedFolder = GetAccessibleFiles::run(
+        user: $user,
+        folder: $user->getSharedFolder()
+    );
+    expect($accessibleFilesOnSharedFolder->pluck('id'))->toEqual(collect([
+        $sharedFile->id,
+    ]));
 });
 
 it('returns root files for a implicit assigned user through a group', function () {
-    $user = User::factory()->create();
-    $file = File::factory()->create([
+    $user = createStaff();
+    $sharedFile = File::factory()->create([
         'folder_id' => null,
     ]);
     $unrelatedFile = File::factory()->create([
@@ -74,7 +82,7 @@ it('returns root files for a implicit assigned user through a group', function (
     ]);
 
     $group = Group::factory()->hasAttached($user)->create();
-    $file->shares()->create([
+    $sharedFile->shares()->create([
         'group_id' => $group->id,
         'permission' => SharePermissionType::READ
     ]);
@@ -89,13 +97,21 @@ it('returns root files for a implicit assigned user through a group', function (
 
     $accessibleFiles = GetAccessibleFiles::run($user);
 
-    expect($accessibleFiles->pluck('id'))->toEqual(collect([$file->id]));
-    expect($accessibleFiles->count())->toEqual(1);
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([]));
+    expect($accessibleFiles->count())->toEqual(0);
     expect($accessibleFiles->doesntContain($assignedFolder->folder))->toBeTrue();
+
+    $accessibleFilesOnSharedFolder = GetAccessibleFiles::run(
+        user: $user,
+        folder: $user->getSharedFolder()
+    );
+    expect($accessibleFilesOnSharedFolder->pluck('id'))->toEqual(collect([
+        $sharedFile->id,
+    ]));
 });
 
 it('returns root files for a all types of assignments', function () {
-    $user = User::factory()->create();
+    $user = createStaff();
     // Own root file
     $ownRootFile = File::factory()->create([
         'owner_id' => $user->id,
@@ -129,13 +145,21 @@ it('returns root files for a all types of assignments', function () {
 
     expect($accessibleFiles->pluck('id'))->toEqual(collect([
         $ownRootFile->id,
+    ]));
+
+    $accessibleFilesOnSharedFolder = GetAccessibleFiles::run(
+        user: $user,
+        folder: $user->getSharedFolder()
+    );
+
+    expect($accessibleFilesOnSharedFolder->pluck('id'))->toEqual(collect([
         $assignedRootFile->id,
         $groupAssignedRootFile->id,
     ]));
 });
 
-it('lists assigned files from inaccessible subfolders at root level', function () {
-    $user = User::factory()->create();
+it('lists assigned files from inaccessible subfolders at shared root level', function () {
+    $user = createStaff();
     $ownRootFile = File::factory()->create([
         'owner_id' => $user->id,
         'folder_id' => $user->getRootFolder()->id,
@@ -160,6 +184,13 @@ it('lists assigned files from inaccessible subfolders at root level', function (
 
     expect($accessibleFiles->pluck('id'))->toEqual(collect([
         $ownRootFile->id,
+    ]));
+
+    $accessibleFilesOnSharedFolder = GetAccessibleFiles::run(
+        user: $user,
+        folder: $user->getSharedFolder()
+    );
+    expect($accessibleFilesOnSharedFolder->pluck('id'))->toEqual(collect([
         $assignedFileFromUnrelatedRootFolder->id,
     ]));
 });
@@ -255,7 +286,7 @@ it('should not return a file at from a subSubfolder in the root folder', functio
     expect($accessibleFilesInRootFolder->pluck('id'))->toEqual(collect([]));
 });
 
-it('returns independently shared files but not files in shared folders at root level', function () {
+it('returns independently shared files but not files in shared folder', function () {
     $owner = createStaff();
     $userToShareWith = createStaff();
 
@@ -301,9 +332,21 @@ it('returns independently shared files but not files in shared folders at root l
 
     expect($userToShareWith->directlyAssignedShares()->count())->toEqual(3);
 
+    // for Root Folder no files should be returned
     $accessibleFolders = GetAccessibleFolders::run($userToShareWith);
-    // for Root Folder only the independently shared file should be returned
     $accessibleFiles = GetAccessibleFiles::run($userToShareWith, $accessibleFolders);
+    expect($accessibleFiles->pluck('id'))->toEqual(collect([]));
+
+    // for Shared Root Folder only the independently shared file should be returned
+    $accessibleFolders = GetAccessibleFolders::run(
+        user: $userToShareWith,
+        folder: $userToShareWith->getSharedFolder()
+    );
+    $accessibleFiles = GetAccessibleFiles::run(
+        user: $userToShareWith,
+        accessibleFolders: $accessibleFolders,
+        folder: $userToShareWith->getSharedFolder()
+    );
     expect($accessibleFiles->pluck('id'))->toEqual(collect([
         $independentlySharedFile->id,
     ]));
@@ -311,6 +354,7 @@ it('returns independently shared files but not files in shared folders at root l
     // for the shared subfolder only the file in the subfolder should be returned
     $accessibleFolders = GetAccessibleFolders::run($userToShareWith, $sharedSubFolder);
     $accessibleFiles = GetAccessibleFiles::run($userToShareWith, $accessibleFolders, $sharedSubFolder);
+
     expect($accessibleFiles->pluck('id'))->toEqual(collect([
         $fileInSharedSubFolder->id,
     ]));

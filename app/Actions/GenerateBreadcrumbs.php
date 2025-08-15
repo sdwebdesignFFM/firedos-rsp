@@ -31,14 +31,22 @@ class GenerateBreadcrumbs
         $ancestors = $folder->ancestors()->get();
 
         $ancestors->each(function ($ancestor) use ($user) {
-            if ($user->canAccessFolder($ancestor)) {
+            if ($user->can('view', $ancestor)) {
                 $this->breadcrumbs[] = [
                     'id' => $ancestor->id,
                     'name' => $ancestor->name,
                     'slug' => $ancestor->slug,
                 ];
             } else {
-                return false;
+                $sharedFolder = $user->getSharedFolder();
+                if ($sharedFolder) {
+                    $this->breadcrumbs[] = [
+                        'id' => $sharedFolder->id,
+                        'name' => $sharedFolder->name,
+                        'slug' => $sharedFolder->slug,
+                    ];
+                }
+                return false; // Stop iteration after adding shared folder
             }
         });
     }
@@ -54,7 +62,14 @@ class GenerateBreadcrumbs
 
     private function removeRootFromBreadcrumbs(User $user)
     {
-        $rootFolderId = $user->getRootFolder()->id;
+        $rootFolder = $user->getRootFolder();
+        
+        // If user doesn't have a root folder, nothing to remove
+        if (!$rootFolder) {
+            return;
+        }
+
+        $rootFolderId = $rootFolder->id;
 
         if (count($this->breadcrumbs) === 0) {
             return;

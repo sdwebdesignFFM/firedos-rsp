@@ -7,6 +7,8 @@ use App\Models\OneDriveSync;
 use App\Models\Share;
 use App\Models\User;
 
+use function Pest\Laravel\actingAs;
+
 it('belongs to a parent folder', function () {
     $folder = Folder::factory()->create();
 
@@ -78,7 +80,8 @@ it('has breadcrumbs', function () {
 });
 
 it('has breadcrumbs with no rootFolder access', function () {
-    $user = User::factory()->create();
+    $user = createPartner();
+
     $rootFolder = Folder::factory()->create([
         'parent_id' => null,
     ]);
@@ -96,12 +99,17 @@ it('has breadcrumbs with no rootFolder access', function () {
         'parent_id' => $subFolder->id,
     ]);
 
-    $this->actingAs($user);
+    actingAs($user);
 
     expect($subSubFolder->breadcrumbs)
         ->toBeArray()
-        ->toHaveCount(2)
+        ->toHaveCount(3)
         ->toEqual([
+            [
+                'id' => $user->getSharedFolder()->id,
+                'name' => $user->getSharedFolder()->name,
+                'slug' => $user->getSharedFolder()->slug,
+            ],
             [
                 'id' => $subFolder->id,
                 'name' => $subFolder->name,
@@ -116,8 +124,7 @@ it('has breadcrumbs with no rootFolder access', function () {
 });
 
 it('has breadcrumbs with rootFolder and subSubFolder access but no access to the folder in between', function () {
-    $user = User::factory()->create();
-
+    $user = createPartner();
 
     $someonesSubFolder = Folder::factory()->create();
 
@@ -130,11 +137,17 @@ it('has breadcrumbs with rootFolder and subSubFolder access but no access to the
         'permission' => SharePermissionType::READ,
     ]);
 
-    $this->actingAs($user);
+    actingAs($user);
+
     expect($subSubFolder->breadcrumbs)
         ->toBeArray()
-        ->toHaveCount(1)
+        ->toHaveCount(2)
         ->toEqual([
+            [
+                'id' => $user->getSharedFolder()->id,
+                'name' => $user->getSharedFolder()->name,
+                'slug' => $user->getSharedFolder()->slug,
+            ],
             [
                 'id' => $subSubFolder->id,
                 'name' => $subSubFolder->name,

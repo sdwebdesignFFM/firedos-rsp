@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\DTO\EventRequestDto;
 use App\Models\Enums\CalendarEventType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rules\Enum;
 
 class EventRequest extends FormRequest
@@ -33,11 +35,30 @@ class EventRequest extends FormRequest
             'location' => ['nullable', 'string', 'max:255'],
             'link' => ['nullable', 'string', 'max:255', 'url'],
             'reminder_time_in_minutes' => ['nullable', 'integer'],
+            'timezone' => ['nullable', 'string', 'timezone'],
 
             'selectedParticipants' => ['nullable', 'array'],
             'selectedParticipants.*' => ['required', 'string', 'email'],
             'selectedGroups' => ['nullable', 'array'],
             'selectedGroups.*' => ['required', 'integer', 'exists:groups,id'],
         ];
+    }
+
+    public function toDto(): EventRequestDto
+    {
+        return new EventRequestDto(
+            title: $this->validated('title'),
+            description: $this->validated('description'),
+            type: CalendarEventType::from($this->validated('type')),
+            isFullDay: $this->validated('is_full_day'),
+            startsAt: $this->validated('starts_at'),
+            endsAt: $this->validated('ends_at'),
+            location: $this->validated('location'),
+            link: $this->validated('link'),
+            reminderTimeInMinutes: $this->validated('reminder_time_in_minutes'),
+            timezone: $this->validated('timezone'),
+            selectedParticipants: $this->validated('selectedParticipants'),
+            selectedGroups: $this->validated('selectedGroups'),
+        );
     }
 }

@@ -157,7 +157,7 @@
                 @rename="$emit('rename', $event)"
                 @share="$emit('share', $event)"
                 @move="$emit('move', $event)"
-                v-if="withMenu && currentFolder" />
+                v-if="withMenu && currentFolder && !currentFolder.is_shared_root" />
         </div>
     </nav>
 </template>

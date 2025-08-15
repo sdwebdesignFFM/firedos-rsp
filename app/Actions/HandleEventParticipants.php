@@ -2,7 +2,7 @@
 
 namespace App\Actions;
 
-use App\Http\Requests\EventRequest;
+use App\DTO\EventRequestDto;
 use App\Models\CalendarEvent;
 use App\Models\Group;
 use App\Models\Invitee;
@@ -17,12 +17,12 @@ class HandleEventParticipants
     private Collection $selectedParticipants;
     private Collection $existingParticipants;
 
-    public function handle(CalendarEvent $event, EventRequest $request)
+    public function handle(CalendarEvent $event, EventRequestDto $data)
     {
         $this->event = $event;
 
         $this->existingParticipants = $event->invitees->pluck('email');
-        $this->collectSelectedParticipantsFrom($request);
+        $this->collectSelectedParticipantsFrom($data);
 
         if ($this->selectedParticipants->isEmpty()) {
             $event->invitees()->delete();
@@ -35,14 +35,14 @@ class HandleEventParticipants
         $this->inviteNewParticipants();
     }
 
-    public function collectSelectedParticipantsFrom(EventRequest $request): void
+    public function collectSelectedParticipantsFrom(EventRequestDto $data): void
     {
-        if ($request->filled('selectedGroups')) {
-            $groupParticipants = Group::find($request->selectedGroups)
-                ->flatMap(fn ($group) => $group->users)->pluck('email');
+        if ($data->selectedGroups) {
+            $groupParticipants = Group::find($data->selectedGroups)
+                ->flatMap(fn($group) => $group->users)->pluck('email');
         }
 
-        $this->selectedParticipants = $request->collect('selectedParticipants')
+        $this->selectedParticipants = collect($data->selectedParticipants)
             ->merge($groupParticipants ?? collect())
             ->unique();
     }
@@ -67,6 +67,6 @@ class HandleEventParticipants
     private function inviteNewParticipants()
     {
         $this->selectedParticipants->diff($this->existingParticipants)
-            ->each(fn ($participant) => $this->event->invite($participant));
+            ->each(fn($participant) => $this->event->invite($participant));
     }
 }

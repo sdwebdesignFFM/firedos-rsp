@@ -44,13 +44,26 @@
                 <div v-if="asFolder" class="w-4"></div>
                 <div class="flex items-center">
                     <fa-icon
+                        icon="far fa-share-nodes"
+                        class="mr-2 w-6 text-xl text-red-500"
+                        v-if="asFolder && (item as Folder).is_shared_root" />
+                    <fa-icon
                         icon="fas fa-folders"
                         class="mr-2 w-6 text-xl text-red-500"
-                        v-if="asFolder && item.onedrive_id === null && item.name !== 'Synced OneDrive'" />
+                        v-if="
+                            asFolder &&
+                            !(item as Folder).is_shared_root &&
+                            item.onedrive_id === null &&
+                            item.name !== 'Synced OneDrive'
+                        " />
                     <fa-icon
                         icon="fas fa-cloud"
                         class="mr-2 w-6 text-xl text-red-500"
-                        v-if="asFolder && (item.onedrive_id !== null || item.name === 'Synced OneDrive')" />
+                        v-if="
+                            asFolder &&
+                            !(item as Folder).is_shared_root &&
+                            (item.onedrive_id !== null || item.name === 'Synced OneDrive')
+                        " />
                     <FileIcon :file="item as File" class="mr-2 w-6 shrink-0 text-xl text-red-500" v-if="!asFolder" />
                     <Link
                         @click="$event.stopPropagation()"
@@ -86,7 +99,8 @@
                     @rename="$emit('rename')"
                     @share="$emit('share')"
                     @move="$emit('move')"
-                    @sync="$emit('sync')" />
+                    @sync="$emit('sync')"
+                    v-if="!(asFolder && (item as Folder).is_shared_root)" />
             </div>
         </td>
     </tr>
