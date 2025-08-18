@@ -5,6 +5,7 @@
     import { NButton } from 'naive-ui';
 
     import { onMounted, ref, computed } from 'vue';
+    import { router } from '@inertiajs/vue3';
     import Breadcrumb from './Partials/Breadcrumb.vue';
     import FileAndFolderGrid from './Partials/FileAndFolderGrid.vue';
     import FileAndFolderTable from './Partials/FileAndFolderTable.vue';
@@ -13,6 +14,8 @@
     import FolderModal from './Partials/FolderModal.vue';
     import MoveFileOrFolderModal from './Partials/MoveFileOrFolderModal.vue';
     import ShareModal from './Partials/ShareModal.vue';
+    import { NInput } from 'naive-ui';
+    import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
 
     const props = defineProps<{
         folders: Folder[];
@@ -151,6 +154,19 @@
             isDragging.value = false;
         }
     };
+
+    // Navigate to search page with context
+    const goToSearch = () => {
+        const params: any = {};
+
+        // If not in root folder, add folder context
+        if (!props.isRootFolder && props.folder.id) {
+            params.folder_id = props.folder.id;
+            params.folder_name = props.folder.name;
+        }
+
+        router.visit(route('search.index', params));
+    };
 </script>
 
 <template>
@@ -173,6 +189,22 @@
             @rename="renameFolder"
             @share="shareFolder"
             @move="moveFileOrFolder" />
+
+        <!-- Search Bar Trigger -->
+        <div class="mt-4">
+            <div class="search-trigger cursor-pointer" @click="goToSearch">
+                <n-input
+                    :placeholder="isRootFolder ? 'Search for keywords, people, and tags' : `Search in ${folder.name}`"
+                    size="large"
+                    readonly
+                    class="cursor-pointer"
+                    @focus="goToSearch">
+                    <template #prefix>
+                        <font-awesome-icon icon="fa-regular fa-search" class="text-gray-400" />
+                    </template>
+                </n-input>
+            </div>
+        </div>
 
         <div class="mt-4 sm:flex sm:items-center">
             <div class="sm:flex-auto">

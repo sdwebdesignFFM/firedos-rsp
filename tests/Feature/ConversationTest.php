@@ -5,6 +5,8 @@ use App\Models\Message;
 use App\Models\MessageRead;
 use App\Models\User;
 
+use function Pest\Laravel\actingAs;
+
 it('has participants', function () {
     $conversation = Conversation::factory()
         ->has(User::factory()->count(2), 'participants')
@@ -57,7 +59,7 @@ it('has latest message relation', function () {
 
 it('should get all participants except the current user', function () {
     $user = User::factory()->create();
-    $this->actingAs($user);
+    actingAs($user);
 
     $conversation = Conversation::factory()
         ->has(User::factory(4), 'participants')
@@ -65,11 +67,15 @@ it('should get all participants except the current user', function () {
 
     $conversation->participants()->attach($user->id);
 
-    expect(Conversation::withParticipants()->first()->participants)
+    $conversationWithScope = Conversation::withParticipants()->first();
+
+    expect($conversationWithScope->participants)
         ->toHaveCount(4)
-        ->first()->toBeInstanceOf(User::class)
-        ->and($conversation->participants->first()->id)
-        ->not->toEqual($user->id);
+        ->each(
+            fn($participant) => $participant
+                ->toBeInstanceOf(User::class)
+                ->id->not->toEqual($user->id)
+        );
 });
 
 it('should get the latest message with sender', function () {

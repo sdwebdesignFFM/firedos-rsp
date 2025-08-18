@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Laravel\Scout\Searchable;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
 use Illuminate\Support\Str;
 
@@ -18,6 +19,7 @@ class Folder extends Model
     use HasUlids;
     use HasRecursiveRelationships;
     use Shareable;
+    use Searchable;
 
     protected $fillable = [
         'name',
@@ -138,5 +140,17 @@ class Folder extends Model
         return $this->parent_id === null &&
             !$this->is_shared_root &&
             $this->owner_id === $user->id;
+    }
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'owner_id' => $this->owner_id,
+            'parent_id' => $this->parent_id,
+            'created_at' => $this->created_at?->toDateTimeString(),
+            'updated_at' => $this->updated_at?->toDateTimeString(),
+        ];
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Scout\Searchable;
 use Spatie\Image\Image;
 
 class File extends Model
@@ -18,6 +19,7 @@ class File extends Model
     use HasUlids;
     use Taggable;
     use Shareable;
+    use Searchable;
 
     protected $fillable = [
         'folder_id',
@@ -221,5 +223,20 @@ class File extends Model
     public function getUrl()
     {
         //
+    }
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'extension' => $this->extension,
+            'mime_type' => $this->mime_type,
+            'size' => $this->size,
+            'owner_id' => $this->owner_id,
+            'folder_id' => $this->folder_id,
+            'created_at' => $this->created_at?->toDateTimeString(),
+            'updated_at' => $this->updated_at?->toDateTimeString(),
+        ];
     }
 }
