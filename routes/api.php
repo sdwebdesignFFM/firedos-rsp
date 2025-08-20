@@ -14,7 +14,6 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OneDriveSearchController;
 use App\Http\Controllers\OneDriveSyncController;
 use App\Http\Controllers\OrganizationController;
-use App\Http\Controllers\PerformSearchController;
 use App\Http\Controllers\SearchHistoryController;
 use App\Http\Controllers\SearchSuggestionsController;
 use App\Http\Controllers\ProcessedOrderController;
@@ -82,13 +81,12 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::get('/onedrive-search', OneDriveSearchController::class)
         ->name('onedrive.search');
 
-    // Search
-    // Route::post('/search', PerformSearchController::class)->name('search.api');
-    // Route::get('/search/suggestions', SearchSuggestionsController::class)->name('search.suggestions');
+    // Data Storage Search
+    Route::get('/data-storage-search/suggestions', SearchSuggestionsController::class)->name('search.suggestions');
 
-    // // Search History
-    // Route::get('/search/history', [SearchHistoryController::class, 'index'])->name('search.history');
-    // Route::post('/search/history', [SearchHistoryController::class, 'store'])->name('search.history.store');
+    // Search History
+    Route::get('/data-storage-search/history', [SearchHistoryController::class, 'index'])->name('search.history');
+    Route::post('/data-storage-search/history', [SearchHistoryController::class, 'store'])->name('search.history.store');
 
     // ERP Data
     Route::group([

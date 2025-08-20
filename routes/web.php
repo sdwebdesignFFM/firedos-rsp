@@ -36,7 +36,6 @@ use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\GdprController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
-use App\Http\Controllers\OneDriveSearchController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\PublishedForumThreadController;
@@ -50,6 +49,7 @@ use App\Http\Controllers\UserAvatarController;
 use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -157,17 +157,20 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
         ->name('likes.destroy');
 
     // Data Storage
+    // Search
+    Route::get('/data-storage-search', [SearchController::class, 'index'])->name('search.index');
+
     // Folders
-    Route::get('/folders', [FolderController::class, 'index'])
+    Route::get('/data-storage', [FolderController::class, 'index'])
         ->name('folders.index');
-    Route::post('/folders', [FolderController::class, 'store'])
+    Route::post('/data-storage', [FolderController::class, 'store'])
         ->name('folders.store')
         ->middleware([HandlePrecognitiveRequests::class]);
-    Route::get('/folders/{folder}', [FolderController::class, 'show'])
+    Route::get('/data-storage/{folder}', [FolderController::class, 'show'])
         ->name('folders.show')->where('virtualFolderPath', '.*');
-    Route::put('/folders/{folder}', [FolderController::class, 'update'])
+    Route::put('/data-storage/{folder}', [FolderController::class, 'update'])
         ->name('folders.update');
-    Route::delete('/folders/{folder}', [FolderController::class, 'destroy'])
+    Route::delete('/data-storage/{folder}', [FolderController::class, 'destroy'])
         ->name('folders.destroy');
 
     // Files
