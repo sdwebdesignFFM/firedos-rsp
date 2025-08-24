@@ -14,6 +14,7 @@
     import FolderModal from './Partials/FolderModal.vue';
     import MoveFileOrFolderModal from './Partials/MoveFileOrFolderModal.vue';
     import ShareModal from './Partials/ShareModal.vue';
+    import FileFeedSlideOver from '../FileFeed/Partials/FileFeedSlideOver.vue';
     import { NInput } from 'naive-ui';
     import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
 
@@ -33,6 +34,7 @@
     const isGridView = ref<boolean>(false);
     const isDragging = ref<boolean>(false);
     const isUploading = ref<boolean>(false);
+    const isFileFeedOpen = ref<boolean>(false);
 
     const selectedItems = ref<Set<string>>(new Set());
     const isSelectionMode = ref<boolean>(false);
@@ -113,6 +115,14 @@
 
     function uploadFile() {
         fileUpload.value?.input?.click();
+    }
+
+    function openFileFeed() {
+        isFileFeedOpen.value = true;
+    }
+
+    function closeFileFeed() {
+        isFileFeedOpen.value = false;
     }
 
     function enableGridView() {
@@ -214,6 +224,9 @@
                 </p>
             </div>
             <div class="mt-4 flex items-center gap-x-3 sm:ml-16 sm:mt-0">
+                <NButton @click="openFileFeed" secondary>
+                    <fa-icon icon="fa-solid fa-clock-rotate-left" />
+                </NButton>
                 <div class="flex space-x-1 rounded border-gray-300 bg-gray-200 p-0.5 text-gray-400">
                     <button
                         class="rounded p-1.5"
@@ -357,4 +370,7 @@
         </template>
     </div>
     <a ref="downloadAnchor" href="" class="hidden"></a>
+
+    <!-- File Feed Slide-Over -->
+    <FileFeedSlideOver :is-open="isFileFeedOpen" @close="closeFileFeed" />
 </template>
