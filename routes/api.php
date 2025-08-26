@@ -7,6 +7,7 @@ use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\ERPProductController;
 use App\Http\Controllers\FileChunkController;
+use App\Http\Controllers\FileFeedController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\LocaleController;
@@ -14,9 +15,9 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OneDriveSearchController;
 use App\Http\Controllers\OneDriveSyncController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\SearchHistoryController;
 use App\Http\Controllers\SearchSuggestionsController;
-use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
 use App\Http\Controllers\TimezoneController;
@@ -29,7 +30,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
-
 
 Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::post('temporary-media', TemporaryMediaController::class)
@@ -124,6 +124,10 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         ->block(lockSeconds: 2, waitSeconds: 2);
     Route::patch('/file-chunks/{folder?}', [FileChunkController::class, 'update'])
         ->name('file-chunks.update');
+
+    // File Feed
+    Route::get('/files/feed', FileFeedController::class)
+        ->name('files.feed');
 
     Route::post('/users/activity', UserActivityController::class)
         ->name('users.activity');

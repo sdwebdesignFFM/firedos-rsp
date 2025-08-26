@@ -123,6 +123,7 @@ import {
     faLink as fasLink,
     faUnlink as fasUnlink,
     faCloud as fasFaCloud,
+    faClockRotateLeft as fasFaClockRotateLeft,
 } from '@fortawesome/pro-solid-svg-icons';
 
 const icons = [
@@ -241,6 +242,7 @@ const icons = [
     faXmark,
     faFileSlash,
     faShareNodes,
+    fasFaClockRotateLeft,
 ];
 
 library.add(...icons);

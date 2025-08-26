@@ -1,9 +1,13 @@
 <script setup lang="ts">
     import { computed } from 'vue';
-    import { File } from '../../../types/file';
+
+    interface FileIconProps {
+        extension: string;
+        thumbnail_url?: string;
+    }
 
     const props = defineProps<{
-        file: File;
+        file: FileIconProps;
     }>();
 
     const hasThumbnail = computed(() => {

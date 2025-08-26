@@ -51,6 +51,7 @@
 
     function create(): void {
         if (props.folder) {
+            // @ts-ignore
             form.parentId = props.folder.id;
         }
 
