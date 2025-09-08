@@ -176,7 +176,7 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
     // Files
     Route::get('/files/{file}/download', FileDownloadController::class)
         ->name('files.download');
-    Route::post('/files/bulk-download', BulkFileDownloadController::class)
+    Route::get('/files/bulk-download', BulkFileDownloadController::class)
         ->name('files.bulk-download');
     Route::put('/files/{file}', [FileController::class, 'update'])
         ->name('files.update');
