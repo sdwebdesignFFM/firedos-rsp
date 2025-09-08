@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use function Pest\Laravel\{actingAs, post};
+use function Pest\Laravel\{actingAs, get};
 
 beforeEach(function () {
     Storage::fake('do');
@@ -16,20 +16,20 @@ beforeEach(function () {
 });
 
 it('requires authentication', function () {
-    post(route('files.bulk-download'), [
+    get(route('files.bulk-download'), [
         'file_ids' => ['123']
     ])->assertRedirect(route('login'));
 });
 
 it('validates file_ids are required', function () {
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [])
+        ->get(route('files.bulk-download'), [])
         ->assertSessionHasErrors('file_ids');
 });
 
 it('validates file_ids must be array', function () {
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [
+        ->get(route('files.bulk-download'), [
             'file_ids' => 'not-an-array'
         ])
         ->assertSessionHasErrors('file_ids');
@@ -37,9 +37,7 @@ it('validates file_ids must be array', function () {
 
 it('validates file_ids must exist', function () {
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [
-            'file_ids' => ['non-existent-id']
-        ])
+        ->get(route('files.bulk-download', ['file_ids' => ['non-existent-id']]))
         ->assertSessionHasErrors('file_ids.0');
 });
 
@@ -52,9 +50,7 @@ it('prevents downloading files without permission', function () {
     ]);
 
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [
-            'file_ids' => [$file->id]
-        ])
+        ->get(route('files.bulk-download', ['file_ids' => [$file->id]]))
         ->assertForbidden();
 });
 
@@ -71,9 +67,7 @@ it('prevents downloading files exceeding size limit', function () {
     }
 
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [
-            'file_ids' => $files->pluck('id')->toArray()
-        ])
+        ->get(route('files.bulk-download', ['file_ids' => $files->pluck('id')->toArray()]))
         ->assertStatus(413);
 });
 
@@ -89,9 +83,7 @@ it('allows owner to download their files', function () {
     }
 
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [
-            'file_ids' => $files->pluck('id')->toArray()
-        ])
+        ->get(route('files.bulk-download', ['file_ids' => $files->pluck('id')->toArray()]))
         ->assertOk()
         ->assertHeader('content-disposition', 'attachment; filename=files_' . now()->format('Y-m-d_His') . '.zip');
 });
@@ -113,9 +105,7 @@ it('handles missing files gracefully', function () {
     Storage::disk('do')->put($file1->path, 'Content');
 
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [
-            'file_ids' => [$file1->id, $file2->id]
-        ])
+        ->get(route('files.bulk-download', ['file_ids' => [$file1->id, $file2->id]]))
         ->assertOk();
 });
 
@@ -123,8 +113,6 @@ it('enforces maximum file count', function () {
     $fileIds = array_fill(0, 101, 'dummy-id');
 
     actingAs($this->admin)
-        ->post(route('files.bulk-download'), [
-            'file_ids' => $fileIds
-        ])
+        ->get(route('files.bulk-download', ['file_ids' => $fileIds]))
         ->assertSessionHasErrors('file_ids.0');
 });
