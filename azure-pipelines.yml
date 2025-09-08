@@ -102,7 +102,7 @@ stages:
                   ln -s /home/forge/test-partnerinfo.firedos.de/.env /home/forge/test-partnerinfo.firedos.de/current/.env
 
                   ( flock -w 10 9 || exit 1
-                      echo 'Restarting FPM...'; sudo -S service php8.2-fpm reload ) 9>/tmp/fpmlock
+                      echo 'Restarting FPM...'; sudo -S service php8.3-fpm reload ) 9>/tmp/fpmlock
                 displayName: 'Link new release'
               - bash: |
                   php /home/forge/test-partnerinfo.firedos.de/current/artisan migrate --force
