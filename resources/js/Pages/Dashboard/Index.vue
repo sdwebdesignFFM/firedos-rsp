@@ -2,10 +2,12 @@
     import { Deferred, Head, router } from '@inertiajs/vue3';
     import { BackendResource } from '@models/backend-resource';
     import { ERPScheduledOrder } from '@models/erp-scheduled-order';
+    import { ERPProject } from '@models/erp-project';
     import { OpenQuotation } from '@models/open-quotation';
     import SectionHeading from '../../Layouts/SectionHeading.vue';
     import OpenQuotationsTable from './Partials/OpenQuotationsTable.vue';
     import ScheduledOrdersTable from './Partials/ScheduledOrdersTable.vue';
+    import ERPProjectsTable from './Partials/ERPProjectsTable.vue';
     import { NSelect, SelectOption } from 'naive-ui';
     import { h, onMounted, ref } from 'vue';
     import { ErpCustomer } from '@models/erp-customer';
@@ -16,12 +18,15 @@
     const props = defineProps<{
         scheduledOrders?: BackendResource<ERPScheduledOrder[]>;
         openQuotations?: BackendResource<OpenQuotation[]>;
+        erpProjects?: BackendResource<ERPProject[]>;
         salesYtd: string;
         pendingTurnover: string;
         validQuotationCount: number;
         validQuotationPossibleTurnover: string;
         salesRepresentatives: BackendResource<SalesRepresentative[]>;
         customers: BackendResource<ErpCustomer[]>;
+        projectStatuses: string[];
+        projectPhases: string[];
     }>();
 
     const selectedCustomer = ref<string | undefined>(undefined);
@@ -212,6 +217,34 @@
                     </div>
                 </Transition>
             </Deferred>
+
+            <!-- ERP Projects Section - Admin Only -->
+            <div v-if="isAdmin" class="col-span-12 mt-6">
+                <Deferred data="erpProjects">
+                    <template #fallback>
+                        <div class="gap-4">
+                            <div class="flex flex-col gap-2">
+                                <h2 class="text-lg font-semibold">ERP Projects</h2>
+                                <p class="text-sm text-gray-500">Overview of all projects from the ERP system.</p>
+                            </div>
+                            <div class="flex flex-col animate-pulse gap-px w-full mt-4">
+                                <div class="w-full h-8 bg-gray-300/70 rounded-sm"></div>
+                                <div class="w-full h-20 bg-gray-300/70 rounded-sm" v-for="i in 7" :key="i"></div>
+                            </div>
+                        </div>
+                    </template>
+                    <Transition name="fade">
+                        <div class="gap-4">
+                            <ERPProjectsTable
+                                :erpProjects
+                                :erpId="selectedCustomer"
+                                :salesRepresentative="selectedSalesRepresentative"
+                                :projectStatuses="props.projectStatuses"
+                                :projectPhases="props.projectPhases" />
+                        </div>
+                    </Transition>
+                </Deferred>
+            </div>
         </div>
     </div>
 </template>
