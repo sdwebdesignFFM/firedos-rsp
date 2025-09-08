@@ -2,16 +2,13 @@
 
 use App\Http\Controllers\AdminCenterController;
 use App\Http\Controllers\BillingController;
-use App\Http\Controllers\BulkFileDownloadController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BoardController;
+use App\Http\Controllers\BulkFileDownloadController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\OrderOfferController;
-use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ExternalUserFileController;
 use App\Http\Controllers\ExternalUserFileDownloadController;
 use App\Http\Controllers\FileController;
@@ -24,21 +21,26 @@ use App\Http\Controllers\ForumCategoryController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\ForumPostLikeController;
 use App\Http\Controllers\ForumThreadController;
-use App\Http\Controllers\LikeController;
-use App\Http\Controllers\OrderItemController;
-use App\Http\Controllers\OrderSummaryController;
-use App\Http\Controllers\OrganizationController;
-use App\Http\Controllers\PinnedStickyNoteController;
-use App\Http\Controllers\ProductCategoryController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\ForumThreadSolutionController;
 use App\Http\Controllers\GdprController;
 use App\Http\Controllers\GlossaryController;
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\LikeController;
+use App\Http\Controllers\NewsArchiveController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderItemController;
+use App\Http\Controllers\OrderOfferController;
+use App\Http\Controllers\OrderSummaryController;
+use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\PinnedStickyNoteController;
 use App\Http\Controllers\ProcessedOrderController;
+use App\Http\Controllers\ProductCategoryController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublishedForumThreadController;
+use App\Http\Controllers\ResetPasswordController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShippedOrderController;
 use App\Http\Controllers\StickyNoteCommentController;
 use App\Http\Controllers\StickyNoteController;
@@ -46,10 +48,9 @@ use App\Http\Controllers\StickyNoteLikeController;
 use App\Http\Controllers\TradeShowRequestController;
 use App\Http\Controllers\TradeShowRequestMaterialController;
 use App\Http\Controllers\UserAvatarController;
-use App\Http\Controllers\WeekTestController as CalendarViewController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSettingController;
-use App\Http\Controllers\SearchController;
+use App\Http\Controllers\WeekTestController as CalendarViewController;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
@@ -67,6 +68,7 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
 
     // Boards
     Route::get('/boards/{board}', [BoardController::class, 'show'])->name('boards.show');
+    Route::get('/boards/{board}/news-archive', NewsArchiveController::class)->name('boards.news-archive');
 
     // Sticky Notes
     Route::get('/boards/{board}/sticky-notes', [StickyNoteController::class, 'index'])
@@ -316,4 +318,4 @@ Route::middleware(['signed'])->group(function () {
         ->name('external-users.files.download');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

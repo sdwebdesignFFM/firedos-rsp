@@ -65,6 +65,8 @@ import {
     faXmark,
     faFileSlash,
     faShareNodes,
+    faArchive,
+    faSpinner,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -243,6 +245,8 @@ const icons = [
     faFileSlash,
     faShareNodes,
     fasFaClockRotateLeft,
+    faArchive,
+    faSpinner,
 ];
 
 library.add(...icons);
