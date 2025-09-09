@@ -1,12 +1,10 @@
 <?php
 
 use App\Models\File;
-use App\Models\Folder;
-use App\Models\User;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use function Pest\Laravel\{actingAs, get};
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
 
 beforeEach(function () {
     Storage::fake('do');
@@ -17,7 +15,7 @@ beforeEach(function () {
 
 it('requires authentication', function () {
     get(route('files.bulk-download'), [
-        'file_ids' => ['123']
+        'file_ids' => ['123'],
     ])->assertRedirect(route('login'));
 });
 
@@ -30,7 +28,7 @@ it('validates file_ids are required', function () {
 it('validates file_ids must be array', function () {
     actingAs($this->admin)
         ->get(route('files.bulk-download'), [
-            'file_ids' => 'not-an-array'
+            'file_ids' => 'not-an-array',
         ])
         ->assertSessionHasErrors('file_ids');
 });
@@ -46,7 +44,7 @@ it('prevents downloading files without permission', function () {
     $file = File::factory()->create([
         'folder_id' => $this->admin->getRootFolder()->id,
         'owner_id' => $otherUser->id,
-        'name' => 'secret.txt'
+        'name' => 'secret.txt',
     ]);
 
     actingAs($this->admin)
@@ -59,7 +57,7 @@ it('prevents downloading files exceeding size limit', function () {
     $files = File::factory(3)->create([
         'folder_id' => $this->admin->getRootFolder()->id,
         'owner_id' => $this->admin->id,
-        'size' => 200 * 1024 * 1024 // 200MB each
+        'size' => 200 * 1024 * 1024, // 200MB each
     ]);
 
     foreach ($files as $file) {
@@ -75,7 +73,7 @@ it('allows owner to download their files', function () {
     $files = File::factory(3)->create([
         'folder_id' => $this->admin->getRootFolder()->id,
         'owner_id' => $this->admin->id,
-        'size' => 1024
+        'size' => 1024,
     ]);
 
     foreach ($files as $file) {
@@ -85,20 +83,20 @@ it('allows owner to download their files', function () {
     actingAs($this->admin)
         ->get(route('files.bulk-download', ['file_ids' => $files->pluck('id')->toArray()]))
         ->assertOk()
-        ->assertHeader('content-disposition', 'attachment; filename=files_' . now()->format('Y-m-d_His') . '.zip');
+        ->assertHeader('content-disposition', 'attachment; filename=files_'.now()->format('Y-m-d_His').'.zip');
 });
 
 it('handles missing files gracefully', function () {
     $file1 = File::factory()->create([
         'folder_id' => $this->admin->getRootFolder()->id,
         'owner_id' => $this->admin->id,
-        'name' => 'exists.txt'
+        'name' => 'exists.txt',
     ]);
 
     $file2 = File::factory()->create([
         'folder_id' => $this->admin->getRootFolder()->id,
         'owner_id' => $this->admin->id,
-        'name' => 'missing.txt'
+        'name' => 'missing.txt',
     ]);
 
     // Only create file1 in storage

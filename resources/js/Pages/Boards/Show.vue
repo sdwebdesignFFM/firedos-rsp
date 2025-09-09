@@ -141,7 +141,17 @@
         @created="resetInfiniteScrollAfterCreatingNewStickyNote" />
     <div class="container mx-auto sm:px-6 lg:px-8 pb-6">
         <SectionHeading class="border-b border-gray-300 pb-4" title="News">
-            <n-button type="primary" @click="openSlideOver('news')" v-if="$can('create news')">Create News</n-button>
+            <div class="flex items-center gap-2">
+                <Link :href="route('boards.news-archive', board.id)">
+                    <n-button>
+                        <template #icon>
+                            <fa-icon :icon="['far', 'fa-archive']" />
+                        </template>
+                        Archive
+                    </n-button>
+                </Link>
+                <n-button type="primary" @click="openSlideOver('news')" v-if="$can('create news')">Create News</n-button>
+            </div>
         </SectionHeading>
         <News
             :pinnedNews="pinnedNews"

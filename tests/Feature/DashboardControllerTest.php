@@ -25,10 +25,10 @@ it('can get cached scheduled orders', function () {
 
     // Mock the deferred inertia request
     withHeaders([
-        'X-Inertia'                   => 'true',
+        'X-Inertia' => 'true',
         'X-Inertia-Partial-Component' => 'Dashboard/Index',
-        'X-Inertia-Partial-Data'      => implode(',', ['scheduledOrders']),
-        'X-Inertia-Version'           => Inertia::getVersion(),
+        'X-Inertia-Partial-Data' => implode(',', ['scheduledOrders']),
+        'X-Inertia-Version' => Inertia::getVersion(),
     ])
         ->get(route('dashboard'))
         ->assertJsonCount(5, 'props.scheduledOrders.data');
@@ -53,10 +53,10 @@ it('can get dashboard for partner', function () {
 
     // Mock the deferred inertia request
     withHeaders([
-        'X-Inertia'                   => 'true',
+        'X-Inertia' => 'true',
         'X-Inertia-Partial-Component' => 'Dashboard/Index',
-        'X-Inertia-Partial-Data'      => implode(',', ['scheduledOrders']),
-        'X-Inertia-Version'           => Inertia::getVersion(),
+        'X-Inertia-Partial-Data' => implode(',', ['scheduledOrders']),
+        'X-Inertia-Version' => Inertia::getVersion(),
     ])
         ->get(route('dashboard'))
         ->assertJsonCount(3, 'props.scheduledOrders.data');
@@ -81,10 +81,10 @@ it('can filter scheduled orders by erp id for non partner users', function () {
 
     // Mock the deferred inertia request
     withHeaders([
-        'X-Inertia'                   => 'true',
+        'X-Inertia' => 'true',
         'X-Inertia-Partial-Component' => 'Dashboard/Index',
-        'X-Inertia-Partial-Data'      => implode(',', ['scheduledOrders']),
-        'X-Inertia-Version'           => Inertia::getVersion(),
+        'X-Inertia-Partial-Data' => implode(',', ['scheduledOrders']),
+        'X-Inertia-Version' => Inertia::getVersion(),
     ])
         ->get(route('dashboard', ['erpId' => $order->CUSTOMER]))
         ->assertJsonCount(1, 'props.scheduledOrders.data');

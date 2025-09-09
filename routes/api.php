@@ -6,6 +6,7 @@ use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\ERPProductController;
+use App\Http\Controllers\ERPProjectController;
 use App\Http\Controllers\FileChunkController;
 use App\Http\Controllers\FileFeedController;
 use App\Http\Controllers\GlossaryController;
@@ -100,6 +101,10 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         // Products
         Route::get('/erp-products', ERPProductController::class)
             ->name('erp.products.index');
+
+        // Projects
+        Route::get('/projects', ERPProjectController::class)
+            ->name('erp.projects.index');
     });
 
     // Events

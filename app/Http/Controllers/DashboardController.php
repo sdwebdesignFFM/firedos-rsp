@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\ERPCustomerResource;
-use App\Http\Resources\ERPScheduledOrderResource;
 use App\Http\Resources\ERPOpenQuotationResource;
+use App\Http\Resources\ERPProjectResource;
+use App\Http\Resources\ERPScheduledOrderResource;
 use App\Http\Resources\SalesRepresentativeResource;
+use App\Models\Enums\ProjectPhase;
+use App\Models\Enums\ProjectStatus;
 use App\Models\Enums\RoleType;
 use App\Models\ERP\ERPCustomer;
-use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPOpenQuotation;
+use App\Models\ERP\ERPProject;
+use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPScheduledOrderTest;
 use App\Models\SalesRepresentative;
 use Illuminate\Http\Request;
@@ -28,7 +32,7 @@ class DashboardController extends Controller
         if ($user->hasRole(RoleType::PARTNER)) {
             $erpId = $user->organization->erp_id;
 
-            if (!$erpId) {
+            if (! $erpId) {
                 return inertia('Dashboard/Index', []);
             }
         }
@@ -39,8 +43,7 @@ class DashboardController extends Controller
 
         return inertia('Dashboard/Index', [
             'scheduledOrders' => Inertia::defer(
-                fn() =>
-                ERPScheduledOrderResource::collection(
+                fn () => ERPScheduledOrderResource::collection(
                     ERPScheduledOrder::query()
                         ->openOrders()
                         ->when($erpId, function ($query) use ($erpId) {
@@ -59,8 +62,7 @@ class DashboardController extends Controller
                         )->withQueryString()
                 )
             ),
-            'openQuotations' => Inertia::defer(fn() =>
-            ERPOpenQuotationResource::collection(
+            'openQuotations' => Inertia::defer(fn () => ERPOpenQuotationResource::collection(
                 ERPOpenQuotation::query()
                     ->when($erpId, function ($query) use ($erpId) {
                         return $query->where('CUSTOMER', $erpId);
@@ -128,6 +130,28 @@ class DashboardController extends Controller
                     ->orderBy('name')
                     ->get()
             ),
+            'erpProjects' => $user->hasRole(RoleType::ADMIN) ? Inertia::defer(
+                fn () => ERPProjectResource::collection(
+                    ERPProject::query()
+                        ->active()
+                        ->when($erpId, function ($query) use ($erpId) {
+                            return $query->where('CLIENT', $erpId);
+                        })
+                        ->when($request->projectStatus, function ($query) use ($request) {
+                            return $query->where('STATUS', $request->projectStatus);
+                        })
+                        ->when($request->projectPhase, function ($query) use ($request) {
+                            return $query->where('PHASE', $request->projectPhase);
+                        })
+                        ->latest('CREATEDAT')
+                        ->paginate(
+                            perPage: 7,
+                            pageName: 'erpProjectsPage',
+                        )->withQueryString()
+                )
+            ) : null,
+            'projectStatuses' => $user->hasRole(RoleType::ADMIN) ? ProjectStatus::values() : [],
+            'projectPhases' => $user->hasRole(RoleType::ADMIN) ? ProjectPhase::values() : [],
         ]);
     }
 }
