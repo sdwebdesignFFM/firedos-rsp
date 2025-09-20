@@ -17,3 +17,5 @@ enum ProjectPhase: string
         return array_map(fn ($case) => $case->value, $cases);
     }
 }
+
+
