@@ -181,6 +181,7 @@
                         :href="route('folders.show', (item as Folder).id)"
                         v-if="asFolder"
                         prefetch
+                        cache-tags="folders"
                         >{{ item.name }}</Link
                     >
                     <span class="truncate font-semibold text-gray-900 hover:underline" v-else>{{ item.name }}</span>

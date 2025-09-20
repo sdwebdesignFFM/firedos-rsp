@@ -64,8 +64,11 @@
                     folderId: selectedFolder.value?.id,
                 },
                 {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
                     onSuccess: () => {
                         message.success('File moved successfully to ' + selectedFolder.value?.name);
+                        close();
                     },
                 }
             );
@@ -77,14 +80,16 @@
                     parentId: selectedFolder.value?.id,
                 },
                 {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
                     onSuccess: () => {
                         message.success('Folder moved successfully');
+                        close();
+                        router.reload();
                     },
                 }
             );
         }
-
-        close();
     };
 
     function fetchFolderStructure(folder?: Folder) {

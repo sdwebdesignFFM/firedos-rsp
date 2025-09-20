@@ -133,6 +133,8 @@
                     folderId: target.id,
                 },
                 {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
                     onSuccess: () => {
                         message.success('File moved successfully to ' + target.name);
                     },
@@ -146,6 +148,8 @@
                     parentId: target.id,
                 },
                 {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
                     onSuccess: () => {
                         message.success('Folder moved successfully');
                     },

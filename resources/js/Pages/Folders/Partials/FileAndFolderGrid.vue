@@ -91,15 +91,29 @@
 
     function moveFileOrFolder(item: Folder | File, target: Folder | File) {
         if ('folder_id' in item) {
-            router.put(route('files.update', item.id), {
-                name: item.name,
-                folderId: target.id,
-            });
+            router.put(
+                route('files.update', item.id),
+                {
+                    name: item.name,
+                    folderId: target.id,
+                },
+                {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
+                }
+            );
         } else {
-            router.put(route('folders.update', item.id), {
-                name: item.name,
-                parentId: target.id,
-            });
+            router.put(
+                route('folders.update', item.id),
+                {
+                    name: item.name,
+                    parentId: target.id,
+                },
+                {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
+                }
+            );
         }
     }
 
