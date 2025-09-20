@@ -38,6 +38,7 @@
 
     const selectedItems = ref<Set<string>>(new Set());
     const isSelectionMode = ref<boolean>(false);
+    const isInternalDrag = ref<boolean>(false);
 
     onMounted(() => {
         isGridView.value = localStorage.getItem('isGridView') === 'true';
@@ -142,13 +143,19 @@
     const onDragEnter = (event: DragEvent) => {
         event.preventDefault();
         event.stopPropagation();
-        isDragging.value = true;
+        // Only show upload overlay for external file drags, not internal drag operations
+        if (!isInternalDrag.value) {
+            isDragging.value = true;
+        }
     };
 
     const onDragOver = (event: DragEvent) => {
         event.preventDefault();
         event.stopPropagation();
-        isDragging.value = true;
+        // Only show upload overlay for external file drags, not internal drag operations
+        if (!isInternalDrag.value) {
+            isDragging.value = true;
+        }
     };
 
     const onDragLeave = (event: DragEvent) => {
@@ -163,6 +170,14 @@
         if (x <= rect.left || x >= rect.right || y <= rect.top || y >= rect.bottom) {
             isDragging.value = false;
         }
+    };
+
+    const onInternalDragStart = () => {
+        isInternalDrag.value = true;
+    };
+
+    const onInternalDragEnd = () => {
+        isInternalDrag.value = false;
     };
 
     // Navigate to search page with context
@@ -312,10 +327,10 @@
         <FolderFileUpload
             ref="fileUpload"
             :class="{
-                'absolute inset-0 z-10 bg-white/50 backdrop-blur-sm':
-                    (isDragging || isUploading) && (files.length > 0 || folders.length > 0),
+                'absolute inset-0 z-40 bg-white/50 backdrop-blur-sm':
+                    (isDragging || isUploading) && (files.length > 0 || folders.length > 0) && !isInternalDrag,
                 'mt-6': files.length === 0 && folders.length === 0,
-                hidden: !isDragging && !isUploading && (files.length > 0 || folders.length > 0),
+                hidden: (!isDragging && !isUploading && (files.length > 0 || folders.length > 0)) || isInternalDrag,
             }"
             :folderId="folder.id"
             :is-dragging="isDragging"
@@ -350,6 +365,8 @@
                 @shareFolder="shareFolder"
                 @move="moveFileOrFolder"
                 @toggle-selection="toggleFileSelection"
+                @internal-drag-start="onInternalDragStart"
+                @internal-drag-end="onInternalDragEnd"
                 v-if="!isGridView" />
             <!-- GridView -->
             <FileAndFolderGrid
@@ -366,6 +383,8 @@
                 @shareFolder="shareFolder"
                 @move="moveFileOrFolder"
                 @toggle-selection="toggleFileSelection"
+                @internal-drag-start="onInternalDragStart"
+                @internal-drag-end="onInternalDragEnd"
                 v-if="isGridView" />
         </template>
     </div>

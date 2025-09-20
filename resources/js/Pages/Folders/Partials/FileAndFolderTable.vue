@@ -30,6 +30,8 @@
         'move',
         'sync',
         'toggleSelection',
+        'internalDragStart',
+        'internalDragEnd',
     ]);
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
@@ -67,6 +69,7 @@
         preview.innerHTML = fileOrFolder.name;
         document.body.appendChild(preview);
         e.dataTransfer.setDragImage(preview, 0, 0);
+        emit('internalDragStart');
     }
 
     function dragEnd(e: DragEvent) {
@@ -74,6 +77,7 @@
 
         const preview = document.querySelector('.drag-preview');
         preview?.remove();
+        emit('internalDragEnd');
     }
 
     function dragOver(e: DragEvent) {

@@ -27,6 +27,8 @@
         'shareFile',
         'move',
         'toggleSelection',
+        'internalDragStart',
+        'internalDragEnd',
     ]);
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
@@ -43,10 +45,12 @@
             return;
         }
         e.dataTransfer.setData('text/plain', JSON.stringify(fileOrFolder));
+        emit('internalDragStart');
     }
 
     function dragEnd(e: DragEvent) {
         e.preventDefault();
+        emit('internalDragEnd');
     }
 
     function dragOver(e: DragEvent) {
