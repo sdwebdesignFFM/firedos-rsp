@@ -140,12 +140,13 @@
                             class="flex items-center px-3 py-2 hover:bg-gray-100"
                             :class="[
                                 form.targetFolder?.id === folder?.id ? 'bg-red-50' : '',
-                                itemToMove?.id === folder.id ? 'cursor-not-allowed' : 'cursor-pointer',
+                                itemToMove?.id === folder.id || folder.is_shared_root ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                             ]"
-                            @click="changeFolder(folder)"
-                            v-if="!folder.is_shared_root && itemIsFolder && folder.id !== itemToMove?.id">
+                            @click="!folder.is_shared_root && changeFolder(folder)"
+                            v-if="itemIsFolder && folder.id !== itemToMove?.id">
                             <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" />
                             <span>{{ folder.name }}</span>
+                            <span v-if="folder.is_shared_root" class="ml-auto text-xs text-gray-500">(Shared - cannot move here)</span>
                         </li>
                     </template>
                 </ul>

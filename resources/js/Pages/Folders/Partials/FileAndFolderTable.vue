@@ -80,8 +80,13 @@
         emit('internalDragEnd');
     }
 
-    function dragOver(e: DragEvent) {
+    function dragOver(e: DragEvent, target?: Folder | File) {
         e.preventDefault();
+
+        // Don't show hover effect for shared root folders
+        if (target && 'is_shared_root' in target && (target as Folder).is_shared_root) {
+            return;
+        }
 
         if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
             (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
@@ -114,6 +119,15 @@
         }
 
         if ('folder_id' in fileOrFolder && 'folder_id' in target) {
+            return;
+        }
+
+        // Prevent dropping into shared root folders
+        if ('is_shared_root' in target && (target as Folder).is_shared_root) {
+            message.warning('Cannot move items into shared folders');
+            if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+                (e.target as HTMLElement).parentElement?.classList.remove('bg-gray-200');
+            }
             return;
         }
 
@@ -198,7 +212,7 @@
                     draggable="true"
                     @dragstart="dragStart($event, folder)"
                     @dragend="dragEnd($event)"
-                    @dragover="dragOver"
+                    @dragover="dragOver($event, folder)"
                     @dragleave="dragLeave"
                     @drop="drop($event, folder)"
                     :key="folder.id"
