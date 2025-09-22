@@ -94,7 +94,8 @@
                         :href="route('folders.index')"
                         class="text-base font-medium text-gray-500 hover:text-gray-500 hover:underline"
                         v-if="withRouting && visibleLinks?.length !== 0 && hiddenLinks.length === 0"
-                        prefetch>
+                        prefetch
+                        cache-tags="folders">
                         Data Storage
                     </Link>
                     <span
@@ -127,7 +128,8 @@
                         class="ml-1 font-medium text-gray-500 hover:text-gray-700 hover:underline"
                         :class="size === 'sm' ? 'text-sm' : 'text-base'"
                         v-if="withRouting && index !== visibleLinks?.length - 1"
-                        prefetch>
+                        prefetch
+                        cache-tags="folders">
                         {{ link.name }}
                     </Link>
                     <span

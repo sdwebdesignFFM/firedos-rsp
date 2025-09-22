@@ -30,6 +30,8 @@
         'move',
         'sync',
         'toggleSelection',
+        'internalDragStart',
+        'internalDragEnd',
     ]);
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
@@ -67,6 +69,7 @@
         preview.innerHTML = fileOrFolder.name;
         document.body.appendChild(preview);
         e.dataTransfer.setDragImage(preview, 0, 0);
+        emit('internalDragStart');
     }
 
     function dragEnd(e: DragEvent) {
@@ -74,10 +77,16 @@
 
         const preview = document.querySelector('.drag-preview');
         preview?.remove();
+        emit('internalDragEnd');
     }
 
-    function dragOver(e: DragEvent) {
+    function dragOver(e: DragEvent, target?: Folder | File) {
         e.preventDefault();
+
+        // Don't show hover effect for shared root folders
+        if (target && 'is_shared_root' in target && (target as Folder).is_shared_root) {
+            return;
+        }
 
         if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
             (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
@@ -113,6 +122,15 @@
             return;
         }
 
+        // Prevent dropping into shared root folders
+        if ('is_shared_root' in target && (target as Folder).is_shared_root) {
+            message.warning('Cannot move items into shared folders');
+            if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+                (e.target as HTMLElement).parentElement?.classList.remove('bg-gray-200');
+            }
+            return;
+        }
+
         if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
             (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
         }
@@ -129,6 +147,8 @@
                     folderId: target.id,
                 },
                 {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
                     onSuccess: () => {
                         message.success('File moved successfully to ' + target.name);
                     },
@@ -142,6 +162,8 @@
                     parentId: target.id,
                 },
                 {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
                     onSuccess: () => {
                         message.success('Folder moved successfully');
                     },
@@ -190,7 +212,7 @@
                     draggable="true"
                     @dragstart="dragStart($event, folder)"
                     @dragend="dragEnd($event)"
-                    @dragover="dragOver"
+                    @dragover="dragOver($event, folder)"
                     @dragleave="dragLeave"
                     @drop="drop($event, folder)"
                     :key="folder.id"

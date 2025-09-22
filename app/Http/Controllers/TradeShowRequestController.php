@@ -24,6 +24,7 @@ class TradeShowRequestController extends Controller
         Mail::to([
             config('mail.marketing_email_address'),
             config('mail.service_email_address'),
+            auth()->user()->email,
         ])->send(new TradeShowRequestCreatedMail(
             TradeShowRequestDTO::fromArray($request->validated())
         ));

@@ -5,6 +5,7 @@
     import FileAndFolderGridItem from './FileAndFolderGridItem.vue';
     import { inject, ref, Ref } from 'vue';
     import FileAndFolderMeta from './FileAndFolderMeta.vue';
+    import { useMessage } from 'naive-ui';
 
     defineProps<{
         folder?: Folder;
@@ -15,6 +16,7 @@
         isSelectionMode?: boolean;
     }>();
 
+    const message = useMessage();
     const selectedItem = ref<Folder | File | null>(null);
     const toggleInlayDrawer = inject<(isActive: boolean) => void>('toggleInlayDrawer');
     const isActiveInlayDrawer = inject<Ref<boolean>>('isActiveInlayDrawer')!;
@@ -27,6 +29,8 @@
         'shareFile',
         'move',
         'toggleSelection',
+        'internalDragStart',
+        'internalDragEnd',
     ]);
 
     function showMetaData(item: Folder | File, type: 'folder' | 'file') {
@@ -43,14 +47,21 @@
             return;
         }
         e.dataTransfer.setData('text/plain', JSON.stringify(fileOrFolder));
+        emit('internalDragStart');
     }
 
     function dragEnd(e: DragEvent) {
         e.preventDefault();
+        emit('internalDragEnd');
     }
 
-    function dragOver(e: DragEvent) {
+    function dragOver(e: DragEvent, target?: Folder | File) {
         e.preventDefault();
+
+        // Don't show hover effect for shared root folders
+        if (target && 'is_shared_root' in target && (target as Folder).is_shared_root) {
+            return;
+        }
 
         if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
             (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
@@ -78,6 +89,15 @@
             return;
         }
 
+        // Prevent dropping into shared root folders
+        if ('is_shared_root' in target && (target as Folder).is_shared_root) {
+            message.warning('Cannot move items into shared folders');
+            if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
+                (e.target as HTMLElement).parentElement?.classList.remove('bg-gray-200');
+            }
+            return;
+        }
+
         if (e.target && (e.target as HTMLElement).tagName !== 'TR') {
             (e.target as HTMLElement).parentElement?.classList.add('bg-gray-200');
         }
@@ -87,15 +107,29 @@
 
     function moveFileOrFolder(item: Folder | File, target: Folder | File) {
         if ('folder_id' in item) {
-            router.put(route('files.update', item.id), {
-                name: item.name,
-                folderId: target.id,
-            });
+            router.put(
+                route('files.update', item.id),
+                {
+                    name: item.name,
+                    folderId: target.id,
+                },
+                {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
+                }
+            );
         } else {
-            router.put(route('folders.update', item.id), {
-                name: item.name,
-                parentId: target.id,
-            });
+            router.put(
+                route('folders.update', item.id),
+                {
+                    name: item.name,
+                    parentId: target.id,
+                },
+                {
+                    invalidateCacheTags: ['folders'],
+                    preserveScroll: true,
+                }
+            );
         }
     }
 
@@ -112,7 +146,7 @@
             draggable="true"
             @dragstart="dragStart($event, folder)"
             @dragend="dragEnd($event)"
-            @dragover="dragOver"
+            @dragover="dragOver($event, folder)"
             @dragleave="dragLeave"
             @drop="drop($event, folder)"
             :key="folder.id"
@@ -131,7 +165,7 @@
             draggable="true"
             @dragstart="dragStart($event, file)"
             @dragend="dragEnd($event)"
-            @dragover="dragOver"
+            @dragover="dragOver($event, file)"
             @dragleave="dragLeave"
             @drop="drop($event, file)"
             :key="file.id"
