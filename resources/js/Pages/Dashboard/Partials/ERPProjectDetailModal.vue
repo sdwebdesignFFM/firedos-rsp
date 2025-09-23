@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { ref } from 'vue';
     import { NModal, NDescriptions, NDescriptionsItem, NTag, NProgress } from 'naive-ui';
-    import { ERPProject } from '@models/erp-project';
+    import { ERPProject } from '@/types/erp-project';
 
     const showModal = ref(false);
     const selectedProject = ref<ERPProject | null>(null);
@@ -79,11 +79,11 @@
 
             <!-- Main Information -->
             <n-descriptions :column="2" label-placement="left" bordered>
-                <n-descriptions-item label="Client">
-                    {{ selectedProject.client }}
+                <n-descriptions-item label="Company">
+                    {{ selectedProject.client_name || selectedProject.contact_number || '-' }}
                 </n-descriptions-item>
-                <n-descriptions-item label="Contact Number">
-                    {{ selectedProject.contact_number || '-' }}
+                <n-descriptions-item label="Client ID">
+                    {{ selectedProject.client || '-' }}
                 </n-descriptions-item>
                 <n-descriptions-item label="Status">
                     <n-tag :type="getStatusType(selectedProject.status)">
@@ -102,15 +102,12 @@
                     {{ formatCurrency(selectedProject.volume) }}
                 </n-descriptions-item>
                 <n-descriptions-item label="Probability" :span="2">
-                    <div class="flex items-center gap-4 w-full">
-                        <span>{{ selectedProject.probability || 0 }}%</span>
-                        <n-progress
-                            type="line"
-                            :percentage="selectedProject.probability || 0"
-                            :height="20"
-                            :border-radius="4"
-                            :fill-border-radius="0" />
-                    </div>
+                    <n-progress
+                        type="line"
+                        :percentage="selectedProject.probability || 0"
+                        :height="20"
+                        :border-radius="4"
+                        :fill-border-radius="0" />
                 </n-descriptions-item>
             </n-descriptions>
 
@@ -133,7 +130,7 @@
                 <n-descriptions-item label="Client Country">
                     {{ selectedProject.client_country || '-' }}
                 </n-descriptions-item>
-                <n-descriptions-item label="Company">
+                <n-descriptions-item label="Project Company">
                     {{ selectedProject.company || '-' }}
                 </n-descriptions-item>
                 <n-descriptions-item label="Won/Lost">

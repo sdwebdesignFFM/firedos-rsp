@@ -2,6 +2,8 @@
 
 namespace App\Models\ERP;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 class ERPProject extends ERPModel
 {
     protected $table = 'fdaditoproj';
@@ -54,5 +56,11 @@ class ERPProject extends ERPModel
     public function scopeActive($query)
     {
         return $query->where('ISDELETE', 0);
+    }
+
+    public function erpCustomer(): BelongsTo
+    {
+        return $this->setConnection('mysql')
+            ->belongsTo(ERPCustomer::class, 'CONTACTNUM', 'customer_id');
     }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
     import { BackendResource } from '@models/backend-resource';
-    import { ERPProject } from '@models/erp-project';
+    import { ERPProject } from '@/types/erp-project';
     import { ref, onMounted } from 'vue';
     import { NPagination, NSelect } from 'naive-ui';
     import { router } from '@inertiajs/vue3';
@@ -170,7 +170,7 @@
                             <p class="text-sm font-semibold leading-6 text-gray-900">{{ project.title }}</p>
                         </div>
                         <div class="flex items-center gap-x-2 text-sm text-gray-500">
-                            {{ project.client }} · {{ project.phase }}
+                            {{ project.client_name || project.client }} · {{ project.phase }}
                         </div>
                     </div>
                 </div>

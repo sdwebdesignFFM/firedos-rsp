@@ -17,6 +17,7 @@ class ERPProjectResource extends JsonResource
         return [
             'pronum' => $this->PRONUM,
             'client' => $this->CLIENT,
+            'client_name' => $this->whenLoaded('erpCustomer', fn() => $this->erpCustomer?->name),
             'title' => $this->TITEL,
             'contact_number' => $this->CONTACTNUM,
             'status' => $this->STATUS,
