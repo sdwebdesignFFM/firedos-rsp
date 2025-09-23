@@ -43,8 +43,8 @@
             value: salesRepresentative.id,
         }));
 
-        updateSelectedQueryParams();
         setCustomerOptions();
+        updateSelectedQueryParams();
     });
 
     const setCustomerOptions = () => {
@@ -64,7 +64,7 @@
     };
 
     const handleCustomerChange = (value: string) => {
-        customerName.value = props.customers.data.find((customer) => customer.id === value)?.name;
+        customerName.value = props.customers.data.find((customer) => customer.customer_id === value)?.name;
 
         router.get(
             route('dashboard', { erpId: value, salesRepresentative: selectedSalesRepresentative.value }),

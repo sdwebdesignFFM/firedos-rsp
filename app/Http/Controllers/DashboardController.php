@@ -2,22 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\ERPCustomerResource;
+use App\Actions\Dashboard\GetDashboardFilters;
+use App\Actions\Dashboard\GetERPProjects;
+use App\Actions\Dashboard\GetOpenQuotations;
+use App\Actions\Dashboard\GetQuotationMetrics;
+use App\Actions\Dashboard\GetSalesMetrics;
+use App\Actions\Dashboard\GetScheduledOrders;
 use App\Http\Resources\ERPOpenQuotationResource;
 use App\Http\Resources\ERPProjectResource;
 use App\Http\Resources\ERPScheduledOrderResource;
-use App\Http\Resources\SalesRepresentativeResource;
 use App\Models\Enums\ProjectPhase;
 use App\Models\Enums\ProjectStatus;
 use App\Models\Enums\RoleType;
-use App\Models\ERP\ERPCustomer;
-use App\Models\ERP\ERPOpenQuotation;
-use App\Models\ERP\ERPProject;
-use App\Models\ERP\ERPScheduledOrder;
-use App\Models\ERP\ERPScheduledOrderTest;
-use App\Models\SalesRepresentative;
 use Illuminate\Http\Request;
-use Illuminate\Support\Number;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -28,6 +25,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request)
     {
         $user = request()->user()->load('organization');
+        $erpId = null;
 
         if ($user->hasRole(RoleType::PARTNER)) {
             $erpId = $user->organization->erp_id;
@@ -38,117 +36,57 @@ class DashboardController extends Controller
         }
 
         if ($user->hasRole([RoleType::ADMIN, RoleType::STAFF])) {
+            // Validate erpId if provided and not empty
+            if ($request->filled('erpId')) {
+                $request->validate([
+                    'erpId' => 'string|exists:erp_customers,customer_id',
+                ]);
+            }
+
+            // Validate salesRepresentative if provided and not empty
+            if ($request->filled('salesRepresentative')) {
+                $request->validate([
+                    'salesRepresentative' => 'string|exists:sales_representatives,id',
+                ]);
+            }
+
             $erpId = $request->erpId ?? null;
         }
 
+        $salesRepresentative = $request->salesRepresentative ?? null;
+
+        // Get sales and quotation metrics
+        $salesMetrics = GetSalesMetrics::run($erpId, $salesRepresentative);
+        $quotationMetrics = GetQuotationMetrics::run($erpId, $salesRepresentative);
+
+        // Get filters
+        $filters = GetDashboardFilters::run($erpId, $salesRepresentative);
+
         return inertia('Dashboard/Index', [
             'scheduledOrders' => Inertia::defer(
-                fn() => ERPScheduledOrderResource::collection(
-                    ERPScheduledOrder::query()
-                        ->openOrders()
-                        ->when($erpId, function ($query) use ($erpId) {
-                            return $query->where('CUSTOMER', $erpId);
-                        })
-                        ->when($request->salesRepresentative, function ($query) use ($request) {
-                            return $query->where('SALDEPT', $request->salesRepresentative);
-                        })
-                        ->with(['items' => function ($query) {
-                            $query->onlyOpenItems();
-                        }, 'erpCustomer'])
-                        ->latest('DOCNUM')
-                        ->paginate(
-                            perPage: 5,
-                            pageName: 'scheduledOrdersPage',
-                        )->withQueryString()
+                fn () => ERPScheduledOrderResource::collection(
+                    GetScheduledOrders::run($erpId, $salesRepresentative)
                 )
             ),
-            'openQuotations' => Inertia::defer(fn() => ERPOpenQuotationResource::collection(
-                ERPOpenQuotation::query()
-                    ->when($erpId, function ($query) use ($erpId) {
-                        return $query->where('CUSTOMER', $erpId);
-                    })
-                    ->when($request->salesRepresentative, function ($query) use ($request) {
-                        return $query->where('SALDEP', $request->salesRepresentative);
-                    })
-                    ->with(['items'])
-                    ->latest('DOCNUM')
-                    ->paginate(
-                        perPage: 5,
-                        pageName: 'openQuotationsPage',
-                    )->withQueryString()
-            )),
-            'salesYtd' => Number::currency(ERPScheduledOrderTest::query()
-                ->when($erpId, function ($query) use ($erpId) {
-                    return $query->where('CUSTOMER', $erpId);
-                })
-                ->openOrders()
-                ->when($request->salesRepresentative, function ($query) use ($request) {
-                    return $query->where('SALDEPT', $request->salesRepresentative);
-                })
-                ->whereYear('VALIDFROM', now()->year)
-                ->sum('GRANDTOTAL'), 'EUR'),
-            'pendingTurnover' => Number::currency(ERPScheduledOrder::query()
-                ->when($erpId, function ($query) use ($erpId) {
-                    return $query->where('CUSTOMER', $erpId);
-                })
-                ->when($request->salesRepresentative, function ($query) use ($request) {
-                    return $query->where('SALDEPT', $request->salesRepresentative);
-                })
-                ->where('ORDSTAT', '<=', 1)
-                ->sum('GRANDTOTAL'), 'EUR'),
-            'validQuotationCount' => ERPOpenQuotation::query()
-                ->when($erpId, function ($query) use ($erpId) {
-                    return $query->where('CUSTOMER', $erpId);
-                })
-                ->when($request->salesRepresentative, function ($query) use ($request) {
-                    return $query->where('SALDEP', $request->salesRepresentative);
-                })
-                ->valid()
-                ->count(),
-            'validQuotationPossibleTurnover' => Number::currency(ERPOpenQuotation::query()
-                ->when($erpId, function ($query) use ($erpId) {
-                    return $query->where('CUSTOMER', $erpId);
-                })
-                ->when($request->salesRepresentative, function ($query) use ($request) {
-                    return $query->where('SALDEP', $request->salesRepresentative);
-                })
-                ->valid()
-                ->sum('GRANDTOTAL'), 'EUR'),
-            'salesRepresentatives' => SalesRepresentativeResource::collection(
-                SalesRepresentative::query()
-                    ->orderBy('DEPTNAME')
-                    ->get()
+            'openQuotations' => Inertia::defer(
+                fn () => ERPOpenQuotationResource::collection(
+                    GetOpenQuotations::run($erpId, $salesRepresentative)
+                )
             ),
-            'customers' => ERPCustomerResource::collection(
-                ERPCustomer::query()
-                    ->when($erpId, function ($query) use ($erpId) {
-                        return $query->where('customer_id', $erpId);
-                    })
-                    ->when($request->salesRepresentative, function ($query) use ($request) {
-                        return $query->where('sales_department', $request->salesRepresentative);
-                    })
-                    ->orderBy('name')
-                    ->get()
-            ),
+            'salesYtd' => $salesMetrics['salesYtd'],
+            'pendingTurnover' => $salesMetrics['pendingTurnover'],
+            'validQuotationCount' => $quotationMetrics['validQuotationCount'],
+            'validQuotationPossibleTurnover' => $quotationMetrics['validQuotationPossibleTurnover'],
+            'salesRepresentatives' => $filters['salesRepresentatives'],
+            'customers' => $filters['customers'],
             'erpProjects' => $user->hasRole(RoleType::ADMIN) ? Inertia::defer(
-                fn() => ERPProjectResource::collection(
-                    ERPProject::query()
-                        ->active()
-                        ->when($erpId, function ($query) use ($erpId) {
-                            return $query->where('CLIENT', $erpId);
-                        })
-                        ->when($request->projectStatus, function ($query) use ($request) {
-                            return $query->where('STATUS', $request->projectStatus);
-                        })
-                        ->when($request->projectPhase, function ($query) use ($request) {
-                            return $query->where('PHASE', $request->projectPhase);
-                        })
-                        ->with('erpCustomer')
-                        ->latest('CREATEDAT')
-                        ->paginate(
-                            perPage: 7,
-                            pageName: 'erpProjectsPage',
-                        )->withQueryString()
+                fn () => ERPProjectResource::collection(
+                    GetERPProjects::run(
+                        $erpId,
+                        $salesRepresentative,
+                        $request->projectStatus,
+                        $request->projectPhase
+                    )
                 )
             ) : null,
             'projectStatuses' => $user->hasRole(RoleType::ADMIN) ? ProjectStatus::values() : [],
