@@ -14,8 +14,6 @@ enum ProjectPhase: string
     {
         $cases = self::cases();
 
-        return array_map(fn ($case) => $case->value, $cases);
+        return array_map(fn($case) => $case->value, $cases);
     }
 }
-
-

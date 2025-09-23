@@ -43,7 +43,7 @@ class DashboardController extends Controller
 
         return inertia('Dashboard/Index', [
             'scheduledOrders' => Inertia::defer(
-                fn () => ERPScheduledOrderResource::collection(
+                fn() => ERPScheduledOrderResource::collection(
                     ERPScheduledOrder::query()
                         ->openOrders()
                         ->when($erpId, function ($query) use ($erpId) {
@@ -62,7 +62,7 @@ class DashboardController extends Controller
                         )->withQueryString()
                 )
             ),
-            'openQuotations' => Inertia::defer(fn () => ERPOpenQuotationResource::collection(
+            'openQuotations' => Inertia::defer(fn() => ERPOpenQuotationResource::collection(
                 ERPOpenQuotation::query()
                     ->when($erpId, function ($query) use ($erpId) {
                         return $query->where('CUSTOMER', $erpId);
@@ -131,7 +131,7 @@ class DashboardController extends Controller
                     ->get()
             ),
             'erpProjects' => $user->hasRole(RoleType::ADMIN) ? Inertia::defer(
-                fn () => ERPProjectResource::collection(
+                fn() => ERPProjectResource::collection(
                     ERPProject::query()
                         ->active()
                         ->when($erpId, function ($query) use ($erpId) {
@@ -143,6 +143,7 @@ class DashboardController extends Controller
                         ->when($request->projectPhase, function ($query) use ($request) {
                             return $query->where('PHASE', $request->projectPhase);
                         })
+                        ->with('erpCustomer')
                         ->latest('CREATEDAT')
                         ->paginate(
                             perPage: 7,

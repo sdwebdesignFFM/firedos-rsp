@@ -1,6 +1,7 @@
 export interface ERPProject {
     pronum: string;
     client: string;
+    client_name?: string;
     title: string;
     contact_number: string;
     status: string;
