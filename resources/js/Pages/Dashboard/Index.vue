@@ -26,7 +26,6 @@
         salesRepresentatives: BackendResource<SalesRepresentative[]>;
         customers: BackendResource<ErpCustomer[]>;
         projectStatuses: string[];
-        projectPhases: string[];
     }>();
 
     const selectedCustomer = ref<string | undefined>(undefined);
@@ -239,8 +238,7 @@
                                 :erpProjects
                                 :erpId="selectedCustomer"
                                 :salesRepresentative="selectedSalesRepresentative"
-                                :projectStatuses="props.projectStatuses"
-                                :projectPhases="props.projectPhases" />
+                                :projectStatuses="props.projectStatuses" />
                         </div>
                     </Transition>
                 </Deferred>

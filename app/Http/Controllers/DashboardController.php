@@ -11,7 +11,6 @@ use App\Actions\Dashboard\GetScheduledOrders;
 use App\Http\Resources\ERPOpenQuotationResource;
 use App\Http\Resources\ERPProjectResource;
 use App\Http\Resources\ERPScheduledOrderResource;
-use App\Models\Enums\ProjectPhase;
 use App\Models\Enums\ProjectStatus;
 use App\Models\Enums\RoleType;
 use Illuminate\Http\Request;
@@ -84,13 +83,11 @@ class DashboardController extends Controller
                     GetERPProjects::run(
                         $erpId,
                         $salesRepresentative,
-                        $request->projectStatus,
-                        $request->projectPhase
+                        $request->projectStatus
                     )
                 )
             ) : null,
             'projectStatuses' => $user->hasRole(RoleType::ADMIN) ? ProjectStatus::values() : [],
-            'projectPhases' => $user->hasRole(RoleType::ADMIN) ? ProjectPhase::values() : [],
         ]);
     }
 }

@@ -14,8 +14,7 @@ class GetERPProjects
     public function handle(
         ?string $erpId = null,
         ?string $salesRepresentative = null,
-        ?string $projectStatus = null,
-        ?string $projectPhase = null
+        ?string $projectStatus = null
     ): LengthAwarePaginator {
         return ERPProject::query()
             ->active()
@@ -31,9 +30,6 @@ class GetERPProjects
             })
             ->when($projectStatus, function ($query) use ($projectStatus) {
                 return $query->where('STATUS', $projectStatus);
-            })
-            ->when($projectPhase, function ($query) use ($projectPhase) {
-                return $query->where('PHASE', $projectPhase);
             })
             ->with('erpCustomer')
             ->latest('CREATEDAT')
