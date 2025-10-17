@@ -21,7 +21,7 @@ class GetAllAccessibleFolders
     {
         $user = $user ?? auth()->user();
 
-        if (!$user) {
+        if (! $user) {
             return collect();
         }
 

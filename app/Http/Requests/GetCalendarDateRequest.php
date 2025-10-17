@@ -37,8 +37,8 @@ class GetCalendarDateRequest extends FormRequest
                 'nullable',
                 'integer',
                 'between:1,31',
-                'lte:' . cal_days_in_month(CAL_GREGORIAN, $this->month, $this->year)
-            ]
+                'lte:'.cal_days_in_month(CAL_GREGORIAN, $this->month, $this->year),
+            ],
         ];
     }
 }

@@ -23,12 +23,12 @@ class ZipFiles
             throw new \Exception('No files found to zip');
         }
 
-        $zipName = 'bulk_download_' . now()->format('Y-m-d_H-i-s') . '_' . uniqid() . '.zip';
+        $zipName = 'bulk_download_'.now()->format('Y-m-d_H-i-s').'_'.uniqid().'.zip';
         $zipPath = $this->getZipPath($zipName);
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
-        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new \Exception('Could not create zip file');
         }
 
@@ -42,6 +42,7 @@ class ZipFiles
 
                     if ($fileContent === false) {
                         $errors[] = "Could not read file: {$file->name}";
+
                         continue;
                     }
 
@@ -56,7 +57,7 @@ class ZipFiles
                     $errors[] = "File not found: {$file->name}";
                 }
             } catch (\Exception $e) {
-                $errors[] = "Error processing file {$file->name}: " . $e->getMessage();
+                $errors[] = "Error processing file {$file->name}: ".$e->getMessage();
             }
         }
 
@@ -68,11 +69,11 @@ class ZipFiles
         }
 
         // Log errors if any
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             Log::warning('Bulk download had errors', [
                 'errors' => $errors,
                 'total_files' => $files->count(),
-                'added_files' => $addedFiles
+                'added_files' => $addedFiles,
             ]);
         }
 
@@ -83,14 +84,14 @@ class ZipFiles
     {
         $tempDir = storage_path('app/temp/bulk-downloads');
 
-        if (!is_dir($tempDir)) {
+        if (! is_dir($tempDir)) {
             mkdir($tempDir, 0755, true);
         }
 
         // Clean up old files (older than 1 hour)
         $this->cleanupOldFiles($tempDir);
 
-        return $tempDir . '/' . $zipName;
+        return $tempDir.'/'.$zipName;
     }
 
     private function getUniqueFileName(ZipArchive $zip, string $fileName): string
@@ -101,7 +102,7 @@ class ZipFiles
         $uniqueName = $fileName;
 
         while ($zip->locateName($uniqueName) !== false) {
-            $uniqueName = $baseName . '_' . $counter . ($extension ? '.' . $extension : '');
+            $uniqueName = $baseName.'_'.$counter.($extension ? '.'.$extension : '');
             $counter++;
         }
 
@@ -110,7 +111,7 @@ class ZipFiles
 
     private function cleanupOldFiles(string $directory): void
     {
-        $files = glob($directory . '/*.zip');
+        $files = glob($directory.'/*.zip');
         $now = time();
 
         foreach ($files as $file) {

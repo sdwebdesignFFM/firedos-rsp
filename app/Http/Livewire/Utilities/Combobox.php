@@ -70,7 +70,7 @@ class Combobox extends Component
     public function select(string $value)
     {
         $this->selectedItem = Arr::first($this->items, function ($item) use ($value) {
-            return (string)$item[$this->bindValue] === $value;
+            return (string) $item[$this->bindValue] === $value;
         });
         $this->value = $this->selectedItem[$this->bindLabel];
 

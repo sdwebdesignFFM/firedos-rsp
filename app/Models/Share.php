@@ -30,7 +30,7 @@ class Share extends Model
     protected $hidden = ['token'];
 
     protected $with = [
-        'shareable', 'sharedWithGroup', 'sharedWithUser', 'sharedWithExternalUser'
+        'shareable', 'sharedWithGroup', 'sharedWithUser', 'sharedWithExternalUser',
     ];
 
     public function shareable(): MorphTo

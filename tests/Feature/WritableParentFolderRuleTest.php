@@ -12,7 +12,7 @@ it('passes when user has writeable access to parent folder', function () {
         'parent_id' => $user->getRootFolder()->id,
     ]);
 
-    $rule = new WritableParentFolderRule();
+    $rule = new WritableParentFolderRule;
     $failed = false;
     $callback = function () use (&$failed) {
         $failed = true;
@@ -29,7 +29,7 @@ it('fails when user does not have writeable access to parent folder', function (
 
     $unassignedFolder = Folder::factory()->create();
 
-    $rule = new WritableParentFolderRule();
+    $rule = new WritableParentFolderRule;
     $failed = false;
     $callback = function () use (&$failed) {
         $failed = true;

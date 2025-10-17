@@ -44,22 +44,22 @@ class Product extends Model implements HasMedia
     public function price(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
+            get: fn ($value) => $value / 100,
+            set: fn ($value) => $value * 100,
         );
     }
 
     public function featuredImage(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->getFirstMedia('featured')
+            get: fn () => $this->getFirstMedia('featured')
         );
     }
 
     public function gallery(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->getMedia('gallery')
+            get: fn () => $this->getMedia('gallery')
         );
     }
 
@@ -78,7 +78,7 @@ class Product extends Model implements HasMedia
             ->useDisk('do_public');
     }
 
-    public function registerMediaConversions(Media $media = null): void
+    public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
             ->width(100)
@@ -115,13 +115,13 @@ class Product extends Model implements HasMedia
 
     public function isDigital()
     {
-        return !!$this->file_id;
+        return (bool) $this->file_id;
     }
 
     public function digitalProductDownloadLink(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->isDigital() ?
+            get: fn () => $this->isDigital() ?
                 Storage::disk('do_public')->temporaryUrl(
                     path: $this->file->path,
                     expiration: now()->addMinutes(15),

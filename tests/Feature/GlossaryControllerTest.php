@@ -93,9 +93,6 @@ it('should not create a glossary as a duplicate', function () {
         ->assertInvalid('source_lang');
 });
 
-it('should show a glossary', function () {
-})->todo();
-it('should update a glossary', function () {
-})->todo();
-it('should delete a glossary', function () {
-})->todo();
+it('should show a glossary', function () {})->todo();
+it('should update a glossary', function () {})->todo();
+it('should delete a glossary', function () {})->todo();

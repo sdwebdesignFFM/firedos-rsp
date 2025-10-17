@@ -17,9 +17,9 @@ class File extends Model
 {
     use HasFactory;
     use HasUlids;
-    use Taggable;
-    use Shareable;
     use Searchable;
+    use Shareable;
+    use Taggable;
 
     protected $fillable = [
         'folder_id',
@@ -39,7 +39,7 @@ class File extends Model
         'signed_url',
         'thumbnail_url',
         'can_write_by_user',
-        'can_delete_by_user'
+        'can_delete_by_user',
     ];
 
     protected static function boot()
@@ -70,14 +70,14 @@ class File extends Model
     public function canWriteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()?->canWriteFile($this) ?? false
+            get: fn () => auth()->user()?->canWriteFile($this) ?? false
         );
     }
 
     public function canDeleteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()?->canDeleteFile($this) ?? false
+            get: fn () => auth()->user()?->canDeleteFile($this) ?? false
         );
     }
 
@@ -86,7 +86,7 @@ class File extends Model
         $expirationDuration = now()->addMinutes(1);
 
         return Attribute::make(
-            get: fn() => Storage::temporaryUrl(
+            get: fn () => Storage::temporaryUrl(
                 $this->path,
                 $expirationDuration
             )
@@ -96,7 +96,7 @@ class File extends Model
     protected function thumbnailUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->thumbnail_path
+            get: fn () => $this->thumbnail_path
                 ? Storage::temporaryUrl($this->thumbnail_path, now()->addMinutes(1))
                 : null
         );
@@ -134,15 +134,15 @@ class File extends Model
     {
         $originalFile = Storage::disk('do')->get($this->path);
 
-        if (!$originalFile) {
+        if (! $originalFile) {
             return;
         }
 
-        $tempFilePath = 'thumbnails' . $this->path;
+        $tempFilePath = 'thumbnails'.$this->path;
 
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
-                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
                 $pdf = new \Spatie\PdfToImage\Pdf(Storage::disk('local')->path($tempFilePath));
 
                 $pdf->selectPage(1)
@@ -160,11 +160,11 @@ class File extends Model
     private function createThumbnailFromImage(): void
     {
         $originalFile = Storage::disk('do')->get($this->path);
-        if (!$originalFile) {
+        if (! $originalFile) {
             return;
         }
 
-        $tempFilePath = 'thumbnails' . $this->path;
+        $tempFilePath = 'thumbnails'.$this->path;
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
                 $image = Image::load(Storage::disk('local')->path($tempFilePath));
@@ -173,7 +173,7 @@ class File extends Model
                 $newWidth = 400;
                 $newHeight = $newWidth / $aspectRatio;
 
-                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
                 $image
                     ->resize($newWidth, $newHeight)
                     ->save(Storage::disk('local')->path($thumbnailPath));
@@ -189,15 +189,15 @@ class File extends Model
     private function createThumbnailFromVideo(): void
     {
         $originalFile = Storage::disk('do')->get($this->path);
-        if (!$originalFile) {
+        if (! $originalFile) {
             return;
         }
 
-        $tempFilePath = 'thumbnails' . $this->path;
+        $tempFilePath = 'thumbnails'.$this->path;
 
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
-                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
                 $this->updateThumbnailPath($thumbnailPath);
             }
         } catch (\Exception $e) {
@@ -217,7 +217,7 @@ class File extends Model
 
     public function isOneDriveFile(): bool
     {
-        return !is_null($this->onedrive_id);
+        return ! is_null($this->onedrive_id);
     }
 
     public function getUrl()

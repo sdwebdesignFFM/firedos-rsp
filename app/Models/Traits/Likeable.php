@@ -13,21 +13,21 @@ trait Likeable
         return $this->morphMany(Like::class, 'likeable');
     }
 
-    public function like(User $user = null): Like
+    public function like(?User $user = null): Like
     {
         return $this->likes()->firstOrCreate([
             'user_id' => $user ? $user->id : auth()->id(),
         ]);
     }
 
-    public function unlike(User $user = null)
+    public function unlike(?User $user = null)
     {
         $this->likes()
             ->where('user_id', $user ? $user->id : auth()->id())
             ->delete();
     }
 
-    public function isLikedBy(User $user = null): bool
+    public function isLikedBy(?User $user = null): bool
     {
         return $this->likes()
             ->where('user_id', $user ? $user->id : auth()->id())

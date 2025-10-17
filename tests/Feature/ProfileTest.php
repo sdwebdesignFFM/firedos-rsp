@@ -31,7 +31,7 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
-                'locale' => LocaleType::EN->value
+                'locale' => LocaleType::EN->value,
             ]);
 
         $response
@@ -55,7 +55,7 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => $user->email,
-                'locale' => LocaleType::EN->value
+                'locale' => LocaleType::EN->value,
             ]);
 
         $response

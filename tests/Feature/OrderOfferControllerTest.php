@@ -4,7 +4,6 @@ use App\Mail\OfferDeclinedMail;
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Notifications\NewOfferNotification;
-use Illuminate\Contracts\Cache\Store;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -64,7 +63,6 @@ it('declines the order', function () {
     expect($order)
         ->status->toBe(OrderStatus::PENDING)
         ->media->count()->toBe(1);
-
 
     $data = [
         'reason' => 'I do not want that.',

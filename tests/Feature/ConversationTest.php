@@ -72,7 +72,7 @@ it('should get all participants except the current user', function () {
     expect($conversationWithScope->participants)
         ->toHaveCount(4)
         ->each(
-            fn($participant) => $participant
+            fn ($participant) => $participant
                 ->toBeInstanceOf(User::class)
                 ->id->not->toEqual($user->id)
         );

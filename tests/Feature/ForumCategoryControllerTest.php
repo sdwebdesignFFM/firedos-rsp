@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\ForumCategory;
-use App\Models\User;
 
 it('should create a new forum Category', function () {
     $admin = createAdmin();

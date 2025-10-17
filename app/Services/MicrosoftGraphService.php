@@ -8,11 +8,6 @@ use Microsoft\Graph\Generated\Drives\Item\SearchWithQ\SearchWithQRequestBuilderG
 use Microsoft\Graph\Generated\Drives\Item\SearchWithQ\SearchWithQRequestBuilderGetRequestConfiguration;
 use Microsoft\Graph\Generated\Models\DriveItem;
 use Microsoft\Graph\Generated\Models\DriveItemCollectionResponse;
-use Microsoft\Graph\Generated\Models\EntityType;
-use Microsoft\Graph\Generated\Models\SearchQuery;
-use Microsoft\Graph\Generated\Models\SearchRequest;
-use Microsoft\Graph\Generated\Search\Query\QueryPostRequestBody;
-use Microsoft\Graph\Generated\Search\Query\QueryPostResponse;
 use Microsoft\Graph\GraphServiceClient;
 use Microsoft\Kiota\Abstractions\ApiException;
 use Microsoft\Kiota\Authentication\Oauth\ClientCredentialContext;
@@ -21,6 +16,7 @@ use Psr\Http\Message\StreamInterface;
 class MicrosoftGraphService
 {
     private ClientCredentialContext $tokenRequestContext;
+
     private GraphServiceClient $client;
 
     public function __construct()
@@ -76,8 +72,8 @@ class MicrosoftGraphService
      */
     public function searchDriveItems(string $query): Collection
     {
-        $requestConfiguration = new SearchWithQRequestBuilderGetRequestConfiguration();
-        $requestConfiguration->queryParameters = new SearchWithQRequestBuilderGetQueryParameters();
+        $requestConfiguration = new SearchWithQRequestBuilderGetRequestConfiguration;
+        $requestConfiguration->queryParameters = new SearchWithQRequestBuilderGetQueryParameters;
         $requestConfiguration->queryParameters->top = 30;
 
         try {
@@ -107,8 +103,6 @@ class MicrosoftGraphService
                 'hasSynced' => $syncs->contains('folder.onedrive_id', $item->getId()),
             ];
         }
-
-
 
         return collect($flattenedResult);
     }

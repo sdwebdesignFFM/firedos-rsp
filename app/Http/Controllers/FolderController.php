@@ -17,14 +17,14 @@ class FolderController extends Controller
     {
         $user = request()->user()->load([
             'directlyAssignedShares',
-            'indirectlyAssignedShares'
+            'indirectlyAssignedShares',
         ]);
 
         $data = [
             'folder' => $user->getRootFolder(),
             'folders' => $folders = GetAccessibleFolders::run($user),
             'files' => GetAccessibleFiles::run($user, $folders),
-            'isRootFolder' => true
+            'isRootFolder' => true,
         ];
 
         if (request()->wantsJson()) {
@@ -61,7 +61,7 @@ class FolderController extends Controller
             return $folder;
         });
 
-        if (!$request->filled('parentId')) {
+        if (! $request->filled('parentId')) {
             return redirect()->route('folders.index');
         }
 
@@ -80,7 +80,7 @@ class FolderController extends Controller
         $data = [
             'folder' => $folder->load(['owner', 'shares']),
             'folders' => $folders = GetAccessibleFolders::run($user, $folder),
-            'files' => GetAccessibleFiles::run($user, $folders, $folder)
+            'files' => GetAccessibleFiles::run($user, $folders, $folder),
         ];
 
         if (request()->wantsJson()) {

@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Enums\AddressType;
 use App\Models\Organization;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class OrganizationSeeder extends Seeder
@@ -15,7 +14,7 @@ class OrganizationSeeder extends Seeder
     public function run(): void
     {
         $organization = Organization::updateOrCreate([
-            'name' => 'FireDos'
+            'name' => 'FireDos',
         ]);
 
         if ($organization->billingAddress()->exists()) {

@@ -2,8 +2,8 @@
 
 namespace App\Mail;
 
-use App\Exports\TradeShowRequestExport;
 use App\DTO\TradeShowRequestDTO;
+use App\Exports\TradeShowRequestExport;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -59,7 +59,7 @@ class TradeShowRequestCreatedMail extends Mailable implements ShouldQueue
 
         return [
             Attachment::fromData(
-                fn() => $excelExport->getFile()->getContent(),
+                fn () => $excelExport->getFile()->getContent(),
                 'trade-show-requests.xlsx',
             )->withMime($excelExport->getFile()->getMimeType()),
         ];

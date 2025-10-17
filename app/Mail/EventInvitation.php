@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use App\Models\CalendarEvent;
-use App\Models\Enums\InvitationStatus;
 use App\Models\Invitation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

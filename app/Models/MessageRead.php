@@ -33,7 +33,7 @@ class MessageRead extends Pivot
 
     public function conversation()
     {
-        return $this->hasOneDeepFromRelations($this->message(), (new Message())->conversation());
+        return $this->hasOneDeepFromRelations($this->message(), (new Message)->conversation());
     }
 
     public function scopeUnread(Builder $query)

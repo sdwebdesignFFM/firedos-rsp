@@ -11,11 +11,11 @@ class ApplyInheritedShares
 {
     use AsAction;
 
-    public function handle(File | Folder $item)
+    public function handle(File|Folder $item)
     {
         $parent = $this->getParent($item);
 
-        if (!$parent) {
+        if (! $parent) {
             return;
         }
 
@@ -56,7 +56,7 @@ class ApplyInheritedShares
 
     private function applyToFolderContents(Folder $folder)
     {
-        $folder->files->each(fn($file) => $this->handle($file));
-        $folder->children->each(fn($subfolder) => $this->handle($subfolder));
+        $folder->files->each(fn ($file) => $this->handle($file));
+        $folder->children->each(fn ($subfolder) => $this->handle($subfolder));
     }
 }

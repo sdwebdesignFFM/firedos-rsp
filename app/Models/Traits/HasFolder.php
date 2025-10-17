@@ -35,7 +35,7 @@ trait HasFolder
         return $this->hasMany(Folder::class, 'owner_id');
     }
 
-    public function getRootFolder(): Folder | null
+    public function getRootFolder(): ?Folder
     {
         return $this->ownedFolders()
             ->where('parent_id', null)
@@ -43,7 +43,7 @@ trait HasFolder
             ->first();
     }
 
-    public function getSharedFolder(): Folder | null
+    public function getSharedFolder(): ?Folder
     {
         return $this->ownedFolders()
             ->where('parent_id', null)
@@ -55,12 +55,10 @@ trait HasFolder
     {
         return $this->id === $folder->owner_id
             || $this->directlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
+                fn ($share) => $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
             )
             || $this->indirectlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
+                fn ($share) => $share->shareable_id === $folder->id && $share->shareable_type === 'folder'
             );
     }
 
@@ -68,15 +66,13 @@ trait HasFolder
     {
         return $this->id === $folder->owner_id
             || $this->directlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $folder->id &&
+                fn ($share) => $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     ($share->permission === SharePermissionType::WRITE ||
                         $share->permission === SharePermissionType::DELETE)
             )
             || $this->indirectlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $folder->id &&
+                fn ($share) => $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     ($share->permission === SharePermissionType::WRITE ||
                         $share->permission === SharePermissionType::DELETE)
@@ -87,14 +83,12 @@ trait HasFolder
     {
         return $this->id === $folder->owner_id
             || $this->directlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $folder->id &&
+                fn ($share) => $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     $share->permission === SharePermissionType::DELETE
             )
             || $this->indirectlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $folder->id &&
+                fn ($share) => $share->shareable_id === $folder->id &&
                     $share->shareable_type === 'folder' &&
                     $share->permission === SharePermissionType::DELETE
             );

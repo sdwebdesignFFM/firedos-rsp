@@ -9,17 +9,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
-use Illuminate\Support\Str;
 
 class Folder extends Model
 {
     use HasFactory;
-    use HasUlids;
     use HasRecursiveRelationships;
-    use Shareable;
+    use HasUlids;
     use Searchable;
+    use Shareable;
 
     protected $fillable = [
         'name',
@@ -40,7 +40,7 @@ class Folder extends Model
     protected $appends = [
         'breadcrumbs',
         'can_write_by_user',
-        'can_delete_by_user'
+        'can_delete_by_user',
     ];
 
     protected static function boot()
@@ -49,8 +49,8 @@ class Folder extends Model
 
         static::creating(function (Folder $folder) {
             if (
-                !$folder->parent_id &&
-                !$folder->is_shared_root &&
+                ! $folder->parent_id &&
+                ! $folder->is_shared_root &&
                 $folder->owner->getRootFolder()
             ) {
                 throw new \Exception('Root folder already exists');
@@ -60,7 +60,7 @@ class Folder extends Model
         });
 
         static::updating(function (Folder $folder) {
-            if (!$folder->parent_id && $folder->owner->getRootFolder()) {
+            if (! $folder->parent_id && $folder->owner->getRootFolder()) {
                 return false;
             }
 
@@ -100,14 +100,14 @@ class Folder extends Model
     public function canWriteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()?->can('update', $this) ?? false
+            get: fn () => auth()->user()?->can('update', $this) ?? false
         );
     }
 
     public function canDeleteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()?->can('delete', $this) ?? false
+            get: fn () => auth()->user()?->can('delete', $this) ?? false
         );
     }
 
@@ -121,7 +121,7 @@ class Folder extends Model
 
     public function isOneDriveFolder(): bool
     {
-        return !is_null($this->onedrive_id);
+        return ! is_null($this->onedrive_id);
     }
 
     public function isSharedRoot(): bool
@@ -133,12 +133,12 @@ class Folder extends Model
     {
         $user = $user ?? auth()->user();
 
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         return $this->parent_id === null &&
-            !$this->is_shared_root &&
+            ! $this->is_shared_root &&
             $this->owner_id === $user->id;
     }
 

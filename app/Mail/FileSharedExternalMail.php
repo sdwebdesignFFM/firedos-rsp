@@ -20,7 +20,7 @@ class FileSharedExternalMail extends Mailable implements ShouldQueue
      * Create a new message instance.
      */
     public function __construct(
-        public File | Folder $shareable,
+        public File|Folder $shareable,
         public User $sharedBy,
         public string $signedUrl,
         public ?string $message,
@@ -34,7 +34,7 @@ class FileSharedExternalMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->sharedBy->name . ' shared a file with you',
+            subject: $this->sharedBy->name.' shared a file with you',
         );
     }
 

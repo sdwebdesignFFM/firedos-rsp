@@ -19,7 +19,7 @@ class UpdateCalendarEvent
         $fullDayChanged = $this->handleFullDayEvent($event, $data);
 
         // Clear the tracked changes before handling participants to avoid false positives
-        if (!$eventDataChanged && !$fullDayChanged) {
+        if (! $eventDataChanged && ! $fullDayChanged) {
             $event->syncOriginal();
         }
 
@@ -38,11 +38,13 @@ class UpdateCalendarEvent
             if (in_array($key, ['starts_at', 'ends_at'])) {
                 return $event->getRawOriginal($key) !== $value;
             }
-            return $event->$key !== $value;
+
+            return $value !== $event->$key;
         }, ARRAY_FILTER_USE_BOTH);
 
-        if (!empty($changedData)) {
+        if (! empty($changedData)) {
             $event->update($changedData);
+
             return true;
         }
 
@@ -120,6 +122,7 @@ class UpdateCalendarEvent
                     'starts_at' => $newStart,
                     'ends_at' => $newEnd,
                 ]);
+
                 return true;
             }
         }

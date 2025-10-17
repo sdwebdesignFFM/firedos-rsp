@@ -37,7 +37,6 @@ it('should create a tag for a model if not present', function () {
     ];
     $this->assertDatabaseCount('tags', 0);
 
-
     $file = File::factory()->create();
     AssignTagsToModel::run($tagNames, $file);
 

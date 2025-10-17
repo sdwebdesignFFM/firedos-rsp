@@ -30,7 +30,7 @@ class SearchHistory extends Model
     {
         return $this->belongsTo(User::class);
     }
-    
+
     /**
      * Scope to get recent searches for a user
      */
@@ -38,7 +38,7 @@ class SearchHistory extends Model
     {
         return $query->where('user_id', $user->id);
     }
-    
+
     /**
      * Scope to get recent unique searches
      */
@@ -51,7 +51,7 @@ class SearchHistory extends Model
             ->take($limit)
             ->pluck('query');
     }
-    
+
     /**
      * Scope to get popular searches
      */
@@ -63,7 +63,7 @@ class SearchHistory extends Model
             ->orderBy('search_count', 'desc')
             ->limit($limit);
     }
-    
+
     /**
      * Scope to get saved searches only
      */
@@ -71,7 +71,7 @@ class SearchHistory extends Model
     {
         return $query->where('is_saved', true);
     }
-    
+
     /**
      * Scope to get history (non-saved) searches only
      */

@@ -24,7 +24,7 @@ class ExternalUserFileController extends Controller
         $files->each(function ($file) use (&$externalUserFiles, $externalUser) {
             $externalUserFiles[] = [
                 'file' => $file->only([
-                    'id', 'name', 'size', 'extension', 'mime_type', 'created_at'
+                    'id', 'name', 'size', 'extension', 'mime_type', 'created_at',
                 ]),
                 'signedFileRoute' => URL::signedRoute('external-users.files.download', [
                     'externalUser' => $externalUser,

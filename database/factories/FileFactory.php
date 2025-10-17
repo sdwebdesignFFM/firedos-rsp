@@ -25,7 +25,7 @@ class FileFactory extends Factory
             'size' => $this->faker->numberBetween(1, 1000000),
             'mime_type' => $this->faker->mimeType,
             'extension' => $this->faker->fileExtension,
-            'path' => $this->faker->word . '.' . $this->faker->fileExtension,
+            'path' => $this->faker->word.'.'.$this->faker->fileExtension,
         ];
     }
 }

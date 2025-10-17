@@ -15,14 +15,14 @@ beforeEach(function () {
 it('applies inherited shares to a new file', function () {
     $parentFolder = Folder::factory()->create([
         'parent_id' => $this->owner->getRootFolder()->id,
-        'owner_id' => $this->owner->id
+        'owner_id' => $this->owner->id,
     ]);
     $parentFolder->share([$this->sharedUser->toArray()], [], SharePermissionType::READ->value);
     expect($this->sharedUser->directlyAssignedShares->count())->toBe(1);
 
     $file = File::factory()->create([
         'folder_id' => $parentFolder->id,
-        'owner_id' => $this->owner->id
+        'owner_id' => $this->owner->id,
     ]);
 
     expect($this->sharedUser->fresh()->directlyAssignedShares->count())->toBe(2);
@@ -42,7 +42,7 @@ it('applies inherited shares to a new subfolder', function () {
     $subfolder = Folder::create([
         'name' => 'Subfolder',
         'parent_id' => $parentFolder->id,
-        'owner_id' => $this->owner->id
+        'owner_id' => $this->owner->id,
     ]);
 
     expect($this->group->fresh()->shares->count())->toBe(2);
@@ -54,7 +54,7 @@ it('applies inherited shares to a new subfolder', function () {
 it('applies multiple inherited shares', function () {
     $parentFolder = Folder::factory()->create([
         'owner_id' => $this->owner->id,
-        'parent_id' => $this->owner->getRootFolder()->id
+        'parent_id' => $this->owner->getRootFolder()->id,
     ]);
     $parentFolder->share([$this->sharedUser->toArray()], [$this->group->toArray()], SharePermissionType::READ->value);
     expect($this->sharedUser->directlyAssignedShares->count())->toBe(1);
@@ -62,7 +62,7 @@ it('applies multiple inherited shares', function () {
 
     $file = File::factory()->create([
         'folder_id' => $parentFolder->id,
-        'owner_id' => $this->owner->id
+        'owner_id' => $this->owner->id,
     ]);
 
     expect($this->sharedUser->fresh()->directlyAssignedShares->count())->toBe(2);
@@ -75,14 +75,14 @@ it('applies multiple inherited shares', function () {
 it('does not duplicate existing shares', function () {
     $parentFolder = Folder::factory()->create([
         'owner_id' => $this->owner->id,
-        'parent_id' => $this->owner->getRootFolder()->id
+        'parent_id' => $this->owner->getRootFolder()->id,
     ]);
     $parentFolder->share([$this->sharedUser->toArray()], [], SharePermissionType::READ->value);
     expect($this->sharedUser->directlyAssignedShares->count())->toBe(1);
 
     $file = File::factory()->create([
         'folder_id' => $parentFolder->id,
-        'owner_id' => $this->owner->id
+        'owner_id' => $this->owner->id,
     ]);
     expect($this->sharedUser->fresh()->directlyAssignedShares->count())->toBe(2);
     $file->share([$this->sharedUser->toArray()], [], SharePermissionType::READ->value);

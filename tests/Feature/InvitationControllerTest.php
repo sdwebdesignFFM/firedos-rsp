@@ -28,7 +28,7 @@ it('can show an invitation', function () {
 
     Notification::fake();
     $this->get($signedUrl)
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Calendar/Invitation/Show'));
 });
 

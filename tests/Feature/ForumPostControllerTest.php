@@ -164,7 +164,7 @@ it('should notify followers of a thread when a new post is created', function ()
         $followers,
         NotifyUsersOfNewThreadPostsNotification::class,
         function ($notification) use ($thread, $data) {
-            return $notification->forumThread->id === $thread->id &&  $notification->forumPost->body === $data['body'];
+            return $notification->forumThread->id === $thread->id && $notification->forumPost->body === $data['body'];
         }
     );
     Notification::assertNotSentTo(

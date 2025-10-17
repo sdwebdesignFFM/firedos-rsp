@@ -15,7 +15,7 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
-        $hasChangedPassword = !!$request->user()->password_changed_at;
+        $hasChangedPassword = (bool) $request->user()->password_changed_at;
 
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
@@ -27,7 +27,7 @@ class PasswordController extends Controller
             'password_changed_at' => now(),
         ]);
 
-        if (!$hasChangedPassword) {
+        if (! $hasChangedPassword) {
             return redirect()->route('dashboard');
         }
 

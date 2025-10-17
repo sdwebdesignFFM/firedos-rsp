@@ -2,8 +2,8 @@
 
 namespace App\Exports;
 
-use App\Models\Enums\ShippingMethod;
 use App\DTO\TradeShowRequestDTO;
+use App\Models\Enums\ShippingMethod;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -14,7 +14,7 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
-class TradeShowRequestExport implements FromCollection, WithMapping, WithHeadings, WithStyles, ShouldAutoSize, WithEvents
+class TradeShowRequestExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithStyles
 {
     public function __construct(public TradeShowRequestDTO $data)
     {
@@ -147,7 +147,7 @@ class TradeShowRequestExport implements FromCollection, WithMapping, WithHeading
                 $worksheet = $event->sheet->getDelegate();
 
                 // Set wrap text for all cells
-                $worksheet->getStyle('A1:T' . ($worksheet->getHighestRow()))
+                $worksheet->getStyle('A1:T'.($worksheet->getHighestRow()))
                     ->getAlignment()
                     ->setWrapText(true)
                     ->setVertical(Alignment::VERTICAL_TOP);

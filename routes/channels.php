@@ -35,7 +35,7 @@ Broadcast::channel('presence.online', function ($user) {
     if ($user) {
         // Update last activity when joining
         $user->update(['last_activity_at' => now()]);
-        
+
         return [
             'id' => $user->id,
             'name' => $user->name,

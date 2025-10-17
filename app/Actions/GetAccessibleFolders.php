@@ -63,7 +63,7 @@ class GetAccessibleFolders
             ->where('owner_id', $user->id)
             ->when(
                 $folder,
-                fn($query) => $query->where('parent_id', $folder->id)
+                fn ($query) => $query->where('parent_id', $folder->id)
             )
             ->pluck('id');
     }
@@ -72,10 +72,10 @@ class GetAccessibleFolders
     {
         return $user->{$relation}()
             ->whereHasMorph('shareable', Folder::class)
-            ->when($folder, fn($query) => $query->whereHasMorph(
+            ->when($folder, fn ($query) => $query->whereHasMorph(
                 'shareable',
                 Folder::class,
-                fn($query) => $query->where('parent_id', $folder->id)
+                fn ($query) => $query->where('parent_id', $folder->id)
             ))
             ->get()
             ->pluck('shareable_id');
@@ -90,7 +90,7 @@ class GetAccessibleFolders
 
     private function isRootFolder(?Folder $folder): bool
     {
-        return !$folder;
+        return ! $folder;
     }
 
     private function getRootFolderContents(User $user): Collection
@@ -131,7 +131,7 @@ class GetAccessibleFolders
         return Folder::query()
             ->with(['shares.sharedWithUser', 'owner'])
             ->whereIn('id', $folderIds)
-            ->when(!$folder, function ($query) use ($folderIds) {
+            ->when(! $folder, function ($query) use ($folderIds) {
                 $query->where(function ($query) use ($folderIds) {
                     $query->whereNull('parent_id')
                         ->orWhereNotIn('parent_id', $folderIds);

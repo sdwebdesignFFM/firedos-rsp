@@ -8,7 +8,6 @@ use Illuminate\Auth\Access\Response;
 
 class ForumPostPolicy
 {
-
     public function before(User $user)
     {
         if ($user->hasRole('admin')) {

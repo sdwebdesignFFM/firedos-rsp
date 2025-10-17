@@ -24,13 +24,13 @@ it('should create a share for a file', function () {
             [
                 'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
         'groupShares' => [
             [
                 'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 
@@ -74,13 +74,13 @@ it('should send an email to a single user and all group members when sharing a f
             [
                 'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
         'groupShares' => [
             [
                 'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 
@@ -123,13 +123,13 @@ it('should update a share for a file', function () {
             [
                 'internal_user_id' => $userToShareWith->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
         'groupShares' => [
             [
                 'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 
@@ -176,7 +176,7 @@ it('should delete a share for a file', function () {
             [
                 'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 
@@ -219,7 +219,7 @@ it('should create a share for a file for an external user', function () {
                 'internal_user_id' => $anotherUser->id,
                 'external_email' => $anotherUser->email,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreForumCategoryRequest;
-use App\Http\Requests\UpdateForumCategoryRequest;
 use App\Http\Resources\ForumThreadResource;
 use App\Models\ForumCategory;
 use App\Models\ForumThread;

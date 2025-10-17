@@ -26,6 +26,7 @@ class CheckGdprAcceptance
 
         if ($user && $this->shouldAcceptGdpr($user)) {
             session(['url.intended' => $request->url()]);
+
             return redirect()->route('gdpr.index');
         }
 
@@ -37,7 +38,7 @@ class CheckGdprAcceptance
      */
     private function shouldAcceptGdpr(User $user): bool
     {
-        if (!$user->gdpr_accepted_at) {
+        if (! $user->gdpr_accepted_at) {
             return true;
         }
 

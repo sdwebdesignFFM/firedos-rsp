@@ -199,7 +199,7 @@ it('supports cursor-based pagination', function () {
 
     // Second request with cursor
     $cursorParam = is_array($nextCursor) ? http_build_query(['cursor' => $nextCursor]) : "cursor={$nextCursor}";
-    $response = get(route('files.feed') . '?limit=5&' . $cursorParam);
+    $response = get(route('files.feed').'?limit=5&'.$cursorParam);
     $response->assertOk();
 
     $secondBatch = $response->json('data');

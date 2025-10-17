@@ -17,9 +17,9 @@ class InvitationController extends Controller
         ]);
     }
 
-    public function update(Request $request,  Invitation $invitation)
+    public function update(Request $request, Invitation $invitation)
     {
-        abort_if(!isset($request->status), 403, 'Invalid status');
+        abort_if(! isset($request->status), 403, 'Invalid status');
 
         if ($request->status === 'accepted') {
             $invitation->accept();

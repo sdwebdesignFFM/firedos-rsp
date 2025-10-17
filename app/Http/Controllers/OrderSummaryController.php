@@ -17,7 +17,7 @@ class OrderSummaryController extends Controller
                 OrderResource::make(auth()->user()->activeOrder->load([
                     'orderItems.product',
                     'user.organization.organizationBudgetForCurrentYear',
-                ])) : null
+                ])) : null,
         ]);
     }
 }

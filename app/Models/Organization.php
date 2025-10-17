@@ -18,9 +18,9 @@ use Laravel\Scout\Searchable;
 #[ObservedBy(OrganizationObserver::class)]
 class Organization extends Model
 {
+    use Addressable;
     use HasFactory;
     use Searchable;
-    use Addressable;
     use SoftDeletes;
 
     protected $fillable = [

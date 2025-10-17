@@ -35,7 +35,7 @@ class ProductCategoryController extends Controller
     public function update(Request $request, ProductCategory $productCategory)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'unique:product_categories,name,' . $productCategory->id],
+            'name' => ['required', 'string', 'unique:product_categories,name,'.$productCategory->id],
         ]);
 
         $productCategory->update($validated);

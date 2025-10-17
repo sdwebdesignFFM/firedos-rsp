@@ -23,7 +23,7 @@ class ProductResource extends JsonResource
             'price' => $this->price,
             'quantity' => $this->quantity,
             'is_internal' => $this->is_internal,
-            'is_digital' => !!$this->file_id,
+            'is_digital' => (bool) $this->file_id,
             'featured_image' => MediaResource::make($this->featuredImage),
             'gallery_images' => MediaResource::collection($this->gallery),
             'file_id' => $this->file_id,

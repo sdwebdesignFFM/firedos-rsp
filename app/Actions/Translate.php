@@ -18,7 +18,7 @@ class Translate
         $this->service = $service;
     }
 
-    public function handle(string | array $text, string $sourceLang, string $targetLang): TextResult | array
+    public function handle(string|array $text, string $sourceLang, string $targetLang): TextResult|array
     {
         if ($targetLang === LocaleType::EN->value) {
             $targetLang = 'en-US';

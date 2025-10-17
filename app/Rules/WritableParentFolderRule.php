@@ -15,7 +15,7 @@ class WritableParentFolderRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (!$value) {
+        if (! $value) {
             return;
         }
 

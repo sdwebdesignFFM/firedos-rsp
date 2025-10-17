@@ -24,11 +24,11 @@ it('can list sticky notes on a board', function () {
 
 it('can list sticky notes on a board translated to users locale', function () {
     $germanUser = User::factory()->create([
-        'locale' => LocaleType::DE
+        'locale' => LocaleType::DE,
     ]);
 
     $englishUser = User::factory()->create([
-        'locale' => LocaleType::EN
+        'locale' => LocaleType::EN,
     ]);
 
     $stickyNote = StickyNote::factory()->for($germanUser)->create([
@@ -36,7 +36,7 @@ it('can list sticky notes on a board translated to users locale', function () {
         'is_pinned' => true,
         'title' => 'Nachricht',
         'body' => 'Inhalt',
-        'locale' => LocaleType::DE
+        'locale' => LocaleType::DE,
     ]);
 
     expect(Translation::count())->toBe(2);

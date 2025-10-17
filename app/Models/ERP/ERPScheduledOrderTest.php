@@ -15,8 +15,11 @@ class ERPScheduledOrderTest extends Model
     use OverridesConnectionWhenTesting;
 
     public $timestamps = false;
+
     protected $connection = 'erp';
+
     protected $table = 'tpaulysalt011r';
+
     protected $primaryKey = 'DOCCON';
 
     protected $casts = [

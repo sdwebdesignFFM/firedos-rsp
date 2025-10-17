@@ -32,26 +32,26 @@ class FolderRequest extends FormRequest
                 'string',
                 'max:255',
                 'regex:/^[a-zA-Z0-9_\- ]+$/',
-                new UniqueFolderOnSameLevelRule($this->parentId ?? null)
+                new UniqueFolderOnSameLevelRule($this->parentId ?? null),
             ],
 
             'parentId' => [
                 'nullable',
                 'exists:folders,id',
-                new WritableParentFolderRule(),
-                new PreventCircularFolderReferenceRule($this->route('folder'))
+                new WritableParentFolderRule,
+                new PreventCircularFolderReferenceRule($this->route('folder')),
             ],
 
             'userShares' => 'nullable|array',
             'userShares.*.internal_user_id' => [
                 'nullable',
                 'exists:users,id',
-                'required_without:userShares.*.external_email'
+                'required_without:userShares.*.external_email',
             ],
             'userShares.*.external_email' => [
                 'nullable',
                 'email',
-                'required_without:userShares.*.internal_user_id'
+                'required_without:userShares.*.internal_user_id',
             ],
             'userShares.*.permission' => ['required', new Enum(SharePermissionType::class)],
 

@@ -6,7 +6,6 @@ use App\Models\Board;
 use App\Models\Enums\StickyNoteType;
 use App\Models\StickyNote;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class BoardSeeder extends Seeder

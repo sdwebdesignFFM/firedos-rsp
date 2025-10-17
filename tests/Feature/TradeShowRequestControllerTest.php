@@ -17,7 +17,7 @@ it('should show the create page', function () {
     $this->actingAs($admin)
         ->get(route('trade-show-request.create'))
         ->assertInertia(
-            fn(AssertableInertia $page) => $page
+            fn (AssertableInertia $page) => $page
                 ->component('TradeShowRequest/Create')
         );
 });

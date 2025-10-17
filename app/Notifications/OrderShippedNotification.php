@@ -39,7 +39,7 @@ class OrderShippedNotification extends Notification implements ShouldQueue
             ->subject('Your order has been shipped')
             ->attachMany([
                 ...$this->order->getMedia('invoice'),
-                ...$this->order->getMedia('shippingDocuments')
+                ...$this->order->getMedia('shippingDocuments'),
             ])
             ->markdown('mail.order.shipped', [
                 'order' => $this->order,

@@ -20,7 +20,7 @@ it('should confirm the activeOrder', function () {
     $organization = Organization::factory()
         ->hasUsers()
         ->has(Address::factory([
-            'type' => AddressType::BILLING
+            'type' => AddressType::BILLING,
         ]))
         ->create();
 
@@ -38,14 +38,14 @@ it('should confirm the activeOrder', function () {
     $this->actingAs($anotherUser)
         ->post(route('orders.store'), [
             'requestedCreditAmount' => 0,
-            'hasDifferentShippingAddress' => false
+            'hasDifferentShippingAddress' => false,
         ])
         ->assertForbidden();
 
     $this->actingAs($organization->users->first())
         ->post(route('orders.store'), [
             'requestedCreditAmount' => 0,
-            'hasDifferentShippingAddress' => false
+            'hasDifferentShippingAddress' => false,
         ])
         ->assertRedirect();
 
@@ -71,7 +71,7 @@ it('should create an order billing and shipping address from an organization add
     $organization = Organization::factory()
         ->hasUsers()
         ->has(Address::factory([
-            'type' => AddressType::BILLING
+            'type' => AddressType::BILLING,
         ]))
         ->create();
 
@@ -87,7 +87,7 @@ it('should create an order billing and shipping address from an organization add
     $this->actingAs($organization->users->first())
         ->post(route('orders.store'), [
             'requestedCreditAmount' => 0,
-            'hasDifferentShippingAddress' => false
+            'hasDifferentShippingAddress' => false,
         ])
         ->assertRedirect();
 
@@ -101,7 +101,7 @@ it('should create a different shipping address', function () {
     $organization = Organization::factory()
         ->hasUsers()
         ->has(Address::factory([
-            'type' => AddressType::BILLING
+            'type' => AddressType::BILLING,
         ]))
         ->create();
 
@@ -143,7 +143,7 @@ it('should show the order', function () {
     $organization = Organization::factory()
         ->hasUsers()
         ->has(Address::factory([
-            'type' => AddressType::BILLING
+            'type' => AddressType::BILLING,
         ]))
         ->create();
 
@@ -159,7 +159,7 @@ it('should show the order', function () {
 
     $this->actingAs($organization->users->first())
         ->get(route('orders.show', $activeOrder))
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Order/Show')
             ->has('order'));
 });

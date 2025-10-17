@@ -3,17 +3,15 @@
 namespace App\Models;
 
 use App\Models\Enums\OrderStatus;
-use App\Models\StateMachines\Order\{
-    CancelledOrderState,
-    ConfirmedOrderState,
-    DeclinedOrderState,
-    DiscardedOrderState,
-    DraftOrderState,
-    OrderStateContract,
-    PendingOrderState,
-    AcceptedOrderState,
-    ProcessingOrderState,
-};
+use App\Models\StateMachines\Order\AcceptedOrderState;
+use App\Models\StateMachines\Order\CancelledOrderState;
+use App\Models\StateMachines\Order\ConfirmedOrderState;
+use App\Models\StateMachines\Order\DeclinedOrderState;
+use App\Models\StateMachines\Order\DiscardedOrderState;
+use App\Models\StateMachines\Order\DraftOrderState;
+use App\Models\StateMachines\Order\OrderStateContract;
+use App\Models\StateMachines\Order\PendingOrderState;
+use App\Models\StateMachines\Order\ProcessingOrderState;
 use App\Models\Traits\Addressable;
 use App\Observers\OrderObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -30,10 +28,10 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 #[ObservedBy(OrderObserver::class)]
 class Order extends Model implements HasMedia
 {
-    use HasFactory;
     use Addressable;
-    use Searchable;
+    use HasFactory;
     use InteractsWithMedia;
+    use Searchable;
 
     protected $fillable = [
         'user_id',
@@ -92,31 +90,31 @@ class Order extends Model implements HasMedia
     public function totalPrice(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
+            get: fn ($value) => $value / 100,
+            set: fn ($value) => $value * 100,
         );
     }
 
     public function discount(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
+            get: fn ($value) => $value / 100,
+            set: fn ($value) => $value * 100,
         );
     }
 
     public function shippingCost(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => $value / 100,
-            set: fn($value) => $value * 100,
+            get: fn ($value) => $value / 100,
+            set: fn ($value) => $value * 100,
         );
     }
 
     public function payableAmount(): Attribute
     {
         return Attribute::make(
-            get: fn($value, array $attributes) => min(
+            get: fn ($value, array $attributes) => min(
                 $attributes['total_price'] / 100 - $attributes['discount'] / 100,
                 $attributes['total_price'] / 100
             ),
@@ -154,7 +152,7 @@ class Order extends Model implements HasMedia
 
     public function isSentToERP()
     {
-        return !is_null($this->sent_to_erp_at);
+        return ! is_null($this->sent_to_erp_at);
     }
 
     public function markAsSentToERP()
@@ -168,7 +166,7 @@ class Order extends Model implements HasMedia
     {
         $this->update([
             'total_price' => $this->orderItems->sum(
-                fn(OrderItem $orderItem) => $orderItem->price_at_time_of_purchase * $orderItem->quantity
+                fn (OrderItem $orderItem) => $orderItem->price_at_time_of_purchase * $orderItem->quantity
             ),
         ]);
     }

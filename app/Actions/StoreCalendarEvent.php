@@ -97,7 +97,7 @@ class StoreCalendarEvent
     {
         $participants = $this->collectParticipants($data);
 
-        $participants->each(fn($email) => $event->invite($email));
+        $participants->each(fn ($email) => $event->invite($email));
     }
 
     private function collectParticipants(EventRequestDto $data): \Illuminate\Support\Collection
@@ -106,7 +106,7 @@ class StoreCalendarEvent
 
         if ($data->selectedGroups) {
             $groupParticipants = Group::find($data->selectedGroups)
-                ->flatMap(fn($group) => $group->users)
+                ->flatMap(fn ($group) => $group->users)
                 ->pluck('email');
 
             $participants = $participants->merge($groupParticipants);

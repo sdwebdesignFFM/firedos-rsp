@@ -5,7 +5,6 @@ namespace App\Observers;
 use App\Events\ConversationUpdated;
 use App\Events\MessageSent;
 use App\Models\Message;
-use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 
 class MessageObserver
 {

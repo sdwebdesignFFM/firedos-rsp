@@ -75,6 +75,7 @@ class CalendarEvent extends Model
             get: function ($value) {
                 // Display in user's timezone
                 $displayTimezone = auth()->user()?->timezone ?? 'UTC';
+
                 return Carbon::parse($value)->timezone($displayTimezone);
             },
         );
@@ -86,11 +87,11 @@ class CalendarEvent extends Model
             get: function ($value) {
                 // Display in user's timezone
                 $displayTimezone = auth()->user()?->timezone ?? 'UTC';
+
                 return Carbon::parse($value)->timezone($displayTimezone);
             },
         );
     }
-
 
     /**
      * Get the event's start time in its original timezone
@@ -98,6 +99,7 @@ class CalendarEvent extends Model
     public function getStartsAtInEventTimezone(): Carbon
     {
         $eventTimezone = $this->timezone ?? auth()->user()?->timezone ?? 'UTC';
+
         return Carbon::parse($this->getRawOriginal('starts_at'))->timezone($eventTimezone);
     }
 
@@ -107,6 +109,7 @@ class CalendarEvent extends Model
     public function getEndsAtInEventTimezone(): Carbon
     {
         $eventTimezone = $this->timezone ?? auth()->user()?->timezone ?? 'UTC';
+
         return Carbon::parse($this->getRawOriginal('ends_at'))->timezone($eventTimezone);
     }
 
@@ -149,7 +152,7 @@ class CalendarEvent extends Model
     public function informAboutChanges(string $email): void
     {
         $invitation = $this->invitations()
-            ->whereHas('invitee', fn($query) => $query->where('email', $email))
+            ->whereHas('invitee', fn ($query) => $query->where('email', $email))
             ->first();
 
         Mail::to($email)->queue(new EventChangesMail($this, $invitation));

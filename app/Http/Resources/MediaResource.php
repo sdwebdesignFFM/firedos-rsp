@@ -17,7 +17,7 @@ class MediaResource extends JsonResource
         return $this->only([
             'id',
             'name',
-            'original_url'
+            'original_url',
         ]);
     }
 }

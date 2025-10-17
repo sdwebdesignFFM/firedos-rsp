@@ -9,7 +9,6 @@ use Illuminate\Auth\Access\Response;
 
 class CalendarPolicy
 {
-
     public function before(User $user)
     {
         if ($user->hasRole([RoleType::ADMIN, RoleType::STAFF])) {

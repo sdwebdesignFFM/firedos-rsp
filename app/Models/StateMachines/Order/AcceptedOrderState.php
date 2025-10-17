@@ -18,7 +18,7 @@ class AcceptedOrderState extends BaseOrderState
 
                 if (count($documents) > 0) {
                     $this->order->addMultipleMediaFromRequest(['documents'])
-                        ->each(fn($fileAdder) => $fileAdder->toMediaCollection('orderConfirmationFiles'));
+                        ->each(fn ($fileAdder) => $fileAdder->toMediaCollection('orderConfirmationFiles'));
                 }
             });
         } catch (\Throwable $th) {

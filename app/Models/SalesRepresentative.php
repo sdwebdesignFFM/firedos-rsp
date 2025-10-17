@@ -9,6 +9,7 @@ class SalesRepresentative extends ERPModel
     public $timestamps = false;
 
     protected $table = 'tpaulysalesdept';
+
     protected $primaryKey = 'SALDEPT';
 
     protected $fillable = [

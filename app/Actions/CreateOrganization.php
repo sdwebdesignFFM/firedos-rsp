@@ -16,7 +16,7 @@ class CreateOrganization
     {
         $customerFromERP = ERPCustomer::findOrFail($erpCustomerId);
 
-        if (!$this->hasAddress($customerFromERP)) {
+        if (! $this->hasAddress($customerFromERP)) {
             throw new \InvalidArgumentException('A request to create an organization must include an address.');
         }
 
@@ -38,7 +38,6 @@ class CreateOrganization
 
             return $organization;
         });
-
 
         return $organization;
     }

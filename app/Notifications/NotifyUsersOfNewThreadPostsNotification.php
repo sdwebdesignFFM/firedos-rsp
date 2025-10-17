@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\ForumPost;
 use App\Models\ForumThread;
-use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -38,14 +37,14 @@ class NotifyUsersOfNewThreadPostsNotification extends Notification implements Sh
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('New post in ' . $this->forumThread->title)
+            ->subject('New post in '.$this->forumThread->title)
             ->markdown('mail.forum.thread.new-post', [
                 'notifiable' => $notifiable,
                 'forumThread' => $this->forumThread,
                 'forumPost' => $this->forumPost,
                 'excerpt' => substr(strip_tags($this->forumPost->body), 0, 100),
                 'url' => route('threads.show', $this->forumThread),
-                'unsubscribeUrl' => route('threads.show', $this->forumThread) . '?unsubscribe=' . $notifiable->id,
+                'unsubscribeUrl' => route('threads.show', $this->forumThread).'?unsubscribe='.$notifiable->id,
             ]);
     }
 

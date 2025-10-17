@@ -17,7 +17,7 @@ class ERPCustomerResource extends JsonResource
         return [
             'id' => $this->id,
             'customer_id' => $this->customer_id,
-            'organization' => $this->whenLoaded('organization', fn() => $this->organization),
+            'organization' => $this->whenLoaded('organization', fn () => $this->organization),
             'name' => $this->name,
             'additional_info' => $this->additional_info,
             'zip_code' => $this->zip_code,

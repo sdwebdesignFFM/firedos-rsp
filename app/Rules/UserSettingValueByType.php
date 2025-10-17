@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class UserSettingValueByType implements ValidationRule, DataAwareRule
+class UserSettingValueByType implements DataAwareRule, ValidationRule
 {
     protected $data = [];
 
@@ -29,12 +29,12 @@ class UserSettingValueByType implements ValidationRule, DataAwareRule
 
         switch ($key) {
             case UserSettingType::HAS_COLLAPSED_LEFT_SIDEBAR->value:
-                if (!is_bool($value)) {
+                if (! is_bool($value)) {
                     $fail('The :attribute must be a boolean.');
                 }
                 break;
             case UserSettingType::GET_FORUM_MAILS_ONCE_A_DAY->value:
-                if (!is_bool($value)) {
+                if (! is_bool($value)) {
                     $fail('The :attribute must be a boolean.');
                 }
                 break;

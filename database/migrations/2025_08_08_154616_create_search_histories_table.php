@@ -19,7 +19,7 @@ return new class extends Migration
             $table->integer('result_count')->default(0);
             $table->json('clicked_results')->nullable();
             $table->timestamps();
-            
+
             $table->index(['user_id', 'created_at']);
         });
     }

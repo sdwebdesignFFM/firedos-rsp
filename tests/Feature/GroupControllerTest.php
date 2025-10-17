@@ -73,7 +73,7 @@ it('can update a group', function () {
         'userIds' => [
             ...$group->users->pluck('id')->toArray(),
             ...$users->pluck('id')->toArray(),
-        ]
+        ],
     ];
 
     $this->actingAs($partner)

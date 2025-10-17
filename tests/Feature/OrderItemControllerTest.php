@@ -217,7 +217,7 @@ it('can delete an order item', function () {
     $this->assertDatabaseMissing('order_items', [
         'order_id' => $order->id,
         'product_id' => $product->id,
-        'quantity' => 1
+        'quantity' => 1,
     ]);
 
     $this->assertDatabaseHas('orders', [

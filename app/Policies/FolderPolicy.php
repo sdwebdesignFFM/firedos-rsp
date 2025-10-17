@@ -14,7 +14,7 @@ class FolderPolicy
     public function before(User $user): ?bool
     {
         // Load shares once for all policy checks
-        if (!$user->relationLoaded('directlyAssignedShares') || !$user->relationLoaded('indirectlyAssignedShares')) {
+        if (! $user->relationLoaded('directlyAssignedShares') || ! $user->relationLoaded('indirectlyAssignedShares')) {
             $user->load(['directlyAssignedShares', 'indirectlyAssignedShares']);
         }
 
@@ -44,7 +44,7 @@ class FolderPolicy
     public function create(User $user, ?Folder $parentFolder = null): Response
     {
         // Creating in root (no parent folder specified)
-        if (!$parentFolder) {
+        if (! $parentFolder) {
             return Response::allow();
         }
 
@@ -144,5 +144,4 @@ class FolderPolicy
 
         return Response::deny('You do not have permission to move this folder.');
     }
-
 }

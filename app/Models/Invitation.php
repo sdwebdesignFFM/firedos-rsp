@@ -11,8 +11,11 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 class Invitation extends Pivot
 {
     use HasFactory;
+
     protected $table = 'calendar_event_invitee';
+
     public $timestamps = true;
+
     public $incrementing = true;
 
     protected $fillable = [

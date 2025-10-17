@@ -64,7 +64,7 @@ class SendOrderToERPSystemJob implements ShouldQueue
             'CUSTOMER' => $this->order->user->organization->erp_id,
             'NAME1' => $this->order->user->organization->name,
             'ADDRESS' => implode(', ', Arr::only($shippingAddress->toArray(), [
-                'street', 'zip_code', 'city', 'state', 'phone', 'email'
+                'street', 'zip_code', 'city', 'state', 'phone', 'email',
             ])),
             'LANGU' => $this->order->user->locale,
             'COUNTRY' => $shippingAddress->country,

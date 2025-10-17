@@ -9,9 +9,9 @@ use App\Models\Folder;
 use App\Models\OneDriveSync;
 use App\Services\MicrosoftGraphService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Microsoft\Graph\Generated\Models\DriveItem;
 use Spatie\QueryBuilder\QueryBuilder;
-use Illuminate\Support\Str;
 
 class OneDriveSyncController extends Controller
 {
@@ -58,7 +58,7 @@ class OneDriveSyncController extends Controller
         ]);
 
         $oneDriveFolder->files()->createMany(collect($children)
-            ->filter(fn(DriveItem $driveItem) => $driveItem->getFolder() === null)
+            ->filter(fn (DriveItem $driveItem) => $driveItem->getFolder() === null)
             ->map(function (DriveItem $driveItem) use ($oneDriveFolder, $rootFolder) {
                 return [
                     'onedrive_id' => $driveItem->getId(),

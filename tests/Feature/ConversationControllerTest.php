@@ -7,7 +7,6 @@ it('can create a conversation', function () {
     $user = User::factory()->create();
     $participants = User::factory(3)->create();
 
-
     Event::fake();
     $this->actingAs($user)
         ->postJson(

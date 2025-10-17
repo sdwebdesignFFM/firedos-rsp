@@ -13,6 +13,7 @@ class ERPOrderHead extends ERPModel
     public $timestamps = false;
 
     protected $table = 'pichead';
+
     protected $primaryKey = 'ORDERNUM';
 
     protected $fillable = [

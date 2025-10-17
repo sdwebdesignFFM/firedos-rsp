@@ -13,12 +13,12 @@ it('should list all forum threads', function () {
 
     $this->actingAs($user)
         ->get(route('threads.index'))
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Forum/Index')
             ->has(
                 'threads.data',
                 3,
-                fn(AssertableInertia $page) => $page
+                fn (AssertableInertia $page) => $page
                     ->where('id', $threads->first()->id)
                     ->where('title', $threads->first()->title)
                     ->where('body', $threads->first()->body)
@@ -96,11 +96,11 @@ it('should show a forum thread', function () {
 
     $this->actingAs($user)
         ->get(route('threads.show', $thread))
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Forum/Show')
             ->has(
                 'thread',
-                fn(AssertableInertia $page) => $page
+                fn (AssertableInertia $page) => $page
                     ->where('data.id', $thread->id)
                     ->where('data.title', $thread->title)
                     ->where('data.body', $thread->body)

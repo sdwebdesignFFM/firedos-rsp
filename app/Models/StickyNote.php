@@ -17,9 +17,9 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class StickyNote extends Model implements HasMedia
 {
+    use Commentable;
     use HasFactory;
     use InteractsWithMedia;
-    use Commentable;
     use Likeable;
     use Searchable;
     use Translatable;

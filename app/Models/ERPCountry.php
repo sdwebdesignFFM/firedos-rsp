@@ -9,6 +9,7 @@ class ERPCountry extends ERPModel
     public $timestamps = false;
 
     protected $table = 'iasbas003';
+
     protected $primaryKey = 'COUNTRY';
 
     protected $fillable = [

@@ -28,7 +28,7 @@ class EventDeletionMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->event->title . ' has been cancelled.',
+            subject: $this->event->title.' has been cancelled.',
         );
     }
 

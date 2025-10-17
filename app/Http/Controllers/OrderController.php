@@ -14,7 +14,7 @@ class OrderController extends Controller
      */
     public function store(StoreOrderRequest $request)
     {
-        /** @var Order $activeOrder  */
+        /** @var Order $activeOrder */
         $activeOrder = $request->user()->activeOrder;
 
         $this->authorize('update', $activeOrder);

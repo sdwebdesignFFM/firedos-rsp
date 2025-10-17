@@ -9,8 +9,8 @@ it('should create a user setting', function () {
             [
                 'key' => 'hasCollapsedLeftSidebar',
                 'value' => true,
-            ]
-        ]
+            ],
+        ],
     ];
 
     $this->actingAs($user)
@@ -35,8 +35,8 @@ it('should update a user setting', function () {
             [
                 'key' => 'hasCollapsedLeftSidebar',
                 'value' => true,
-            ]
-        ]
+            ],
+        ],
     ];
 
     $this->actingAs($user)
@@ -66,7 +66,7 @@ it('should allow to update multiple user settings', function () {
                 'key' => 'getMailForumsOnceADay',
                 'value' => false,
             ],
-        ]
+        ],
     ];
 
     $this->actingAs($user)
@@ -90,7 +90,7 @@ it('should validate the correct key/value pairs', function () {
                 'key' => 'getMailForumsOnceADay',
                 'value' => 'bar',
             ],
-        ]
+        ],
     ];
 
     $this->actingAs($user)

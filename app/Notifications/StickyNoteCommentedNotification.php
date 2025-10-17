@@ -37,7 +37,7 @@ class StickyNoteCommentedNotification extends Notification implements ShouldQueu
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('[New Comment] ' . $this->stickyNote->title)
+            ->subject('[New Comment] '.$this->stickyNote->title)
             ->markdown('mail.sticky-note.sticky-note-commented', [
                 'stickyNote' => $this->stickyNote,
                 'notifiable' => $notifiable,

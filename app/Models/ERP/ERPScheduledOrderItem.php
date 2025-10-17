@@ -13,8 +13,11 @@ class ERPScheduledOrderItem extends Model
     use OverridesConnectionWhenTesting;
 
     protected $connection = 'erp';
+
     protected $table = 'tpaulysalt012';
+
     protected $primaryKey = 'DOCCON';
+
     public $timestamps = false;
 
     protected $casts = [

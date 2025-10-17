@@ -16,7 +16,7 @@ class CheckPasswordChange
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && !Auth::user()->password_changed_at) {
+        if (Auth::check() && ! Auth::user()->password_changed_at) {
             return redirect()->route('change-password');
         }
 

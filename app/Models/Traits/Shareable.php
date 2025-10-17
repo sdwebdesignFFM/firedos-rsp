@@ -29,7 +29,7 @@ trait Shareable
     /**
      * Share the folder with the given users and/or groups.
      */
-    public function share(array $users = [], array $groups = [], string $permission): Collection
+    public function share(array $users, array $groups, string $permission): Collection
     {
         if (SharePermissionType::from($permission) === null) {
             throw new \InvalidArgumentException('Invalid permission type.');

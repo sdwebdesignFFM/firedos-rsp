@@ -39,7 +39,7 @@ class FilePolicy
     {
         $this->loadShares($user);
 
-        return $user->canWriteFile($file) && !$file->isOneDriveFile()
+        return $user->canWriteFile($file) && ! $file->isOneDriveFile()
             ? Response::allow()
             : Response::deny('You do not have permission to update this file.');
     }
@@ -51,7 +51,7 @@ class FilePolicy
     {
         $this->loadShares($user);
 
-        return $user->canDeleteFile($file) && !$file->isOneDriveFile()
+        return $user->canDeleteFile($file) && ! $file->isOneDriveFile()
             ? Response::allow()
             : Response::deny('You do not have permission to delete this file.');
     }
@@ -69,7 +69,7 @@ class FilePolicy
     {
         $user->load([
             'directlyAssignedShares',
-            'indirectlyAssignedShares'
+            'indirectlyAssignedShares',
         ]);
     }
 }

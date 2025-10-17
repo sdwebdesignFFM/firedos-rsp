@@ -24,7 +24,7 @@ class TemporaryMediaRequest extends FormRequest
         return [
             'image' => ['image', 'max:10240', 'mimes:jpg,jpeg,png,svg', 'required_without:other_file'],
             'other_file' => ['file', 'max:1024', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx', 'required_without:image'],
-            'draftId' => 'nullable|uuid'
+            'draftId' => 'nullable|uuid',
         ];
     }
 }

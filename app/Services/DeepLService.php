@@ -17,7 +17,7 @@ class DeepLService
         $this->translator = new Translator($key);
     }
 
-    public function translate(string | array $text, string $sourceLang, string $targetLang): TextResult | array
+    public function translate(string|array $text, string $sourceLang, string $targetLang): TextResult|array
     {
         $glossary = Glossary::query()
             ->where([

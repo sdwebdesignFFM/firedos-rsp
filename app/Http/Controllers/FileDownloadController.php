@@ -16,7 +16,7 @@ class FileDownloadController extends Controller
                     driveId: config('services.azure.drive_id'),
                     driveItemId: $file->onedrive_id
                 );
-                while (!$fileContents->eof()) {
+                while (! $fileContents->eof()) {
                     echo $fileContents->read(1024);
                 }
             }, $file->name, ['Content-Type' => $file->mime_type]);

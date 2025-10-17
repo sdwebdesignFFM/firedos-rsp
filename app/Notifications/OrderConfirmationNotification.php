@@ -42,7 +42,7 @@ class OrderConfirmationNotification extends Notification implements ShouldQueue
                     'orderItems',
                     'user',
                     'billingAddress',
-                    'shippingAddress'
+                    'shippingAddress',
                 ]),
                 'url' => route('orders.show', $this->order),
             ]);

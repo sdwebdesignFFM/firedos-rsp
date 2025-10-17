@@ -18,9 +18,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 class ForumThread extends Model implements HasMedia
 {
     use HasFactory;
-    use SoftDeletes;
     use HasRelationships;
     use InteractsWithMedia;
+    use SoftDeletes;
 
     protected $fillable = [
         'title',
@@ -30,7 +30,7 @@ class ForumThread extends Model implements HasMedia
         'pinned_at',
         'solution_id',
         'published_at',
-        'latest_posted_at'
+        'latest_posted_at',
     ];
 
     protected $casts = [
@@ -69,7 +69,7 @@ class ForumThread extends Model implements HasMedia
     {
         return $this->hasManyDeepFromRelations(
             $this->posts(),
-            (new ForumPost())->likes()
+            (new ForumPost)->likes()
         );
     }
 

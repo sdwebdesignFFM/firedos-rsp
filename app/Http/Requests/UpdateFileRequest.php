@@ -25,7 +25,7 @@ class UpdateFileRequest extends FormRequest
         return [
             'name' => 'required|string|max:255|regex:/^[a-zA-Z0-9\s_\-\.]+$/',
             'folderId' => [
-                'nullable', 'string', 'exists:folders,id', new WritableParentFolderRule()
+                'nullable', 'string', 'exists:folders,id', new WritableParentFolderRule,
             ],
         ];
     }

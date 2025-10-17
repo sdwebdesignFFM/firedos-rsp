@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Str;
 use App\Http\Requests\UpdateFileRequest;
 use App\Models\File;
+use Illuminate\Support\Str;
 
 class FileController extends Controller
 {

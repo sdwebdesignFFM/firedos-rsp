@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Actions\ZipFiles;
 use App\Models\File;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class BulkFileDownloadController extends Controller
 {
@@ -13,7 +12,7 @@ class BulkFileDownloadController extends Controller
     {
         $request->validate([
             'file_ids' => 'required|array',
-            'file_ids.*' => 'string|exists:files,id'
+            'file_ids.*' => 'string|exists:files,id',
         ]);
 
         // Load files with necessary relationships
@@ -23,7 +22,7 @@ class BulkFileDownloadController extends Controller
 
         // Check authorization for each file
         $unauthorizedFiles = $files->filter(function ($file) use ($request) {
-            return !$request->user()->canViewFile($file);
+            return ! $request->user()->canViewFile($file);
         });
 
         abort_if($unauthorizedFiles->isNotEmpty(), 403, 'You do not have permission to download some of the selected files.');
@@ -36,11 +35,12 @@ class BulkFileDownloadController extends Controller
 
         try {
             $zipPath = ZipFiles::run($files);
-            $zipName = 'files_' . now()->format('Y-m-d_His') . '.zip';
+            $zipName = 'files_'.now()->format('Y-m-d_His').'.zip';
 
             return response()->download($zipPath, $zipName)->deleteFileAfterSend();
         } catch (\Exception $e) {
             report($e);
+
             return back()->withErrors(['message' => 'Failed to create download archive.']);
         }
     }

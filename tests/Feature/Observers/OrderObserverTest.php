@@ -288,7 +288,7 @@ describe('OrderObserver edge cases', function () {
         ]);
 
         $user = User::factory()->create([
-            'organization_id' => $organization->id
+            'organization_id' => $organization->id,
         ]);
 
         $order = Order::factory()->create([
@@ -321,14 +321,14 @@ describe('OrderObserver edge cases', function () {
         $user = User::factory()->create(['organization_id' => $organization->id]);
 
         // Create multiple orders
-        $orders = collect(range(1, 5))->map(fn($i) => Order::factory()->create([
+        $orders = collect(range(1, 5))->map(fn ($i) => Order::factory()->create([
             'user_id' => $user->id,
             'status' => OrderStatus::CONFIRMED,
             'discount' => $i * 1000, // 1000, 2000, 3000, 4000, 5000
         ]));
 
         // Act - Cancel all orders
-        $orders->each(fn($order) => $order->update(['status' => OrderStatus::CANCELLED]));
+        $orders->each(fn ($order) => $order->update(['status' => OrderStatus::CANCELLED]));
 
         // Assert
         $budget->refresh();

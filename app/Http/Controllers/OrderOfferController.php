@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\OrderOfferRequest;
 use App\Http\Requests\DeclineOrderRequest;
+use App\Http\Requests\OrderOfferRequest;
 use App\Models\Order;
 
 class OrderOfferController extends Controller

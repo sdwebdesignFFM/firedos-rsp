@@ -88,7 +88,7 @@ class ForumThreadController extends Controller
                     },
                     'posts.user',
                     'posts.likes',
-                    'posts.replies' => fn($query) => $query->oldest('created_at'),
+                    'posts.replies' => fn ($query) => $query->oldest('created_at'),
                     'posts.replies.user',
                     'posts.replies.likes',
                     'user',
