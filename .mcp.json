@@ -2,10 +2,11 @@
     "mcpServers": {
         "laravel-boost": {
             "command": "php",
-            "args": [
-                "artisan",
-                "boost:mcp"
-            ]
+            "args": ["artisan", "boost:mcp"]
+        },
+        "azure-devops": {
+            "command": "npx",
+            "args": ["-y", "@azure-devops/mcp", "Pauly-IT"]
         }
     }
 }
