@@ -18,16 +18,23 @@
         size: string;
     }>();
 
-    const isRecent = computed(() => {
+    const isWithin6Hours = computed(() => {
         if (!props.lastActivityAt) return false;
         const lastActivity = new Date(props.lastActivityAt);
-        const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-        return lastActivity > fiveMinutesAgo;
+        const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
+        return lastActivity > sixHoursAgo;
+    });
+
+    const isWithin24Hours = computed(() => {
+        if (!props.lastActivityAt) return false;
+        const lastActivity = new Date(props.lastActivityAt);
+        const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+        return lastActivity > twentyFourHoursAgo;
     });
 
     const statusClass = computed(() => {
-        if (props.isOnline) return 'bg-green-500';
-        if (isRecent.value) return 'bg-yellow-500';
+        if (props.isOnline || isWithin6Hours.value) return 'bg-green-500';
+        if (isWithin24Hours.value) return 'bg-orange-500';
         return 'bg-gray-300';
     });
 
@@ -41,7 +48,8 @@
 
     const statusText = computed(() => {
         if (props.isOnline) return 'Online';
-        if (isRecent.value) return 'Recently active';
+        if (isWithin6Hours.value) return 'Active within 6 hours';
+        if (isWithin24Hours.value) return 'Active within 24 hours';
         if (props.lastActivityAt) {
             return formatDistanceToNow(new Date(props.lastActivityAt), { addSuffix: true });
         }
