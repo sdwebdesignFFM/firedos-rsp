@@ -67,6 +67,7 @@ import {
     faShareNodes,
     faArchive,
     faSpinner,
+    faStickyNote,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -247,6 +248,7 @@ const icons = [
     fasFaClockRotateLeft,
     faArchive,
     faSpinner,
+    faStickyNote,
 ];
 
 library.add(...icons);
