@@ -1,8 +1,5 @@
 <?php
 
-use App\Models\ERP\ERPCustomer;
-use App\Models\Organization;
-
 use function Pest\Laravel\actingAs;
 
 it('can fetch customers from ERP system', function () {
@@ -26,8 +23,8 @@ it('can fetch customers from ERP system', function () {
                     'id',
                     'customer_id',
                     'organization' => [
-                        'name'
-                    ]
+                        'name',
+                    ],
                 ],
             ],
         ])

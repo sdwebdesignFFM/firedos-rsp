@@ -29,7 +29,7 @@ class UserSettingRequest extends FormRequest
             'settings.*.key' => ['required', 'string', new Enum(UserSettingType::class)],
             'settings.*.value' => [
                 'required',
-                new UserSettingValueByType(),
+                new UserSettingValueByType,
             ],
         ];
     }

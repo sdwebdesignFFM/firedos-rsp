@@ -8,8 +8,8 @@ use App\Models\Folder;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
-use Lorisleiva\Actions\Concerns\AsAction;
 use Illuminate\Support\Str;
+use Lorisleiva\Actions\Concerns\AsAction;
 
 class CreateUser
 {

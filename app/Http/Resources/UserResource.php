@@ -32,7 +32,7 @@ class UserResource extends JsonResource
             'last_login_at_diff' => $this->last_login_at?->diffForHumans(),
             'last_activity_at_diff' => $this->last_activity_at?->diffForHumans(),
             'settings' => $this->whenLoaded('userSettings'),
-            'used_storage_volume' => (int)$this->used_storage_volume,
+            'used_storage_volume' => (int) $this->used_storage_volume,
             'has_pending_invitation' => $this->hasPendingInvitation(),
             'gdpr_accepted_at' => $this->gdpr_accepted_at?->format('Y-m-d'),
         ];

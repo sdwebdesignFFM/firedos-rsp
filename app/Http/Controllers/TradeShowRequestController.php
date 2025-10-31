@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\DTO\TradeShowRequestDTO;
 use App\Http\Requests\TradeShowRequestRequest;
 use App\Mail\TradeShowRequestCreatedMail;
 use App\Models\TradeShowRequest;
-use App\DTO\TradeShowRequestDTO;
 use Illuminate\Support\Facades\Mail;
 
 class TradeShowRequestController extends Controller

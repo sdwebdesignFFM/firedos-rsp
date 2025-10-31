@@ -66,6 +66,6 @@ class CreateOrUpdateGlossary
 
     public function createName(string $sourceLang, string $targetLang): string
     {
-        return $sourceLang . ' to ' . $targetLang;
+        return $sourceLang.' to '.$targetLang;
     }
 }

@@ -10,13 +10,13 @@ use Illuminate\Auth\Access\Response;
 
 class CalendarEventPolicy
 {
-
     public function before(User $user)
     {
         if ($user->hasRole(['admin', 'staff'])) {
             return true;
         }
     }
+
     /**
      * Determine whether the user can view any models.
      */

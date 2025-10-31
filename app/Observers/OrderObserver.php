@@ -7,7 +7,6 @@ use App\Models\Order;
 
 class OrderObserver
 {
-
     /**
      * Handle the Order "updated" event.
      */

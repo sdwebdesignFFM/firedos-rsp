@@ -30,7 +30,7 @@ trait Sluggable
     {
         $sluggableAttribute = $this->getSluggableAttribute($model);
 
-        throw_if(!isset($model->{$sluggableAttribute}), new \Exception('Sluggable attribute does not exist.'));
+        throw_if(! isset($model->{$sluggableAttribute}), new \Exception('Sluggable attribute does not exist.'));
 
         $slug = Str::slug($model->{$sluggableAttribute});
 
@@ -39,7 +39,7 @@ trait Sluggable
 
         while ($this->slugExists($slug, $model->id)) {
             $count++;
-            $slug = $originalSlug . '-' . $count;
+            $slug = $originalSlug.'-'.$count;
         }
 
         return $slug;
@@ -63,7 +63,7 @@ trait Sluggable
     {
         $sluggableAttribute = isset($model->sluggableAttribute) ? $model->sluggableAttribute : 'title';
 
-        throw_if(!isset($model->{$sluggableAttribute}), new \Exception('Sluggable attribute does not exist.'));
+        throw_if(! isset($model->{$sluggableAttribute}), new \Exception('Sluggable attribute does not exist.'));
 
         return $sluggableAttribute;
     }

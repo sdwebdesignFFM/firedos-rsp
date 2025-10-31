@@ -50,7 +50,7 @@ class UserController extends Controller
         $user->update($request->only([
             'name',
             'email',
-            'organization_id'
+            'organization_id',
         ]));
 
         if ($request->filled('role')) {

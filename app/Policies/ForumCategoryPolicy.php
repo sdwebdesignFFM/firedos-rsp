@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\Enums\RoleType;
 use App\Models\ForumCategory;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class ForumCategoryPolicy
 {

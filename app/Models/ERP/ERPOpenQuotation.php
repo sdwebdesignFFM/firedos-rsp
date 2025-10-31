@@ -16,7 +16,9 @@ class ERPOpenQuotation extends Model
     public $timestamps = false;
 
     protected $connection = 'erp';
+
     protected $table = 'tpaulysalt01offerhead';
+
     protected $primaryKey = 'DOCCON';
 
     protected $casts = [

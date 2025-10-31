@@ -20,12 +20,12 @@ class ProcessingOrderState extends BaseOrderState
 
                 if (count($invoices) > 0) {
                     $this->order->addMultipleMediaFromRequest(['invoices'])
-                        ->each(fn($fileAdder) => $fileAdder->toMediaCollection('invoices'));
+                        ->each(fn ($fileAdder) => $fileAdder->toMediaCollection('invoices'));
                 }
 
                 if (count($documents) > 0) {
                     $this->order->addMultipleMediaFromRequest(['documents'])
-                        ->each(fn($fileAdder) => $fileAdder->toMediaCollection('shippingDocuments'));
+                        ->each(fn ($fileAdder) => $fileAdder->toMediaCollection('shippingDocuments'));
                 }
 
                 $this->order->user->notify(new OrderShippedNotification($this->order));

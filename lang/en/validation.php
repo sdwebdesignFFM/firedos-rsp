@@ -158,7 +158,7 @@ return [
         ],
         'offerFiles' => [
             'required' => 'You must upload at least one file.',
-        ]
+        ],
     ],
 
     /*

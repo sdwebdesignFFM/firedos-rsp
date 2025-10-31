@@ -9,6 +9,7 @@ use Livewire\Component;
 class ConversationsContainerComponent extends Component
 {
     public bool $showConversations = false;
+
     public array $openConversationIds = [];
 
     public int $maxOpenConversations = 3;
@@ -17,7 +18,7 @@ class ConversationsContainerComponent extends Component
     {
         return [
             'destroyConversation',
-            'echo-private:conversationForUser.' . auth()->id() . ',ConversationUpdated' => 'refreshConversations',
+            'echo-private:conversationForUser.'.auth()->id().',ConversationUpdated' => 'refreshConversations',
         ];
     }
 
@@ -36,13 +37,13 @@ class ConversationsContainerComponent extends Component
         if ($this->showConversations) {
             return $this->fetchConversations();
         } else {
-            return new Collection();
+            return new Collection;
         }
     }
 
     public function openConversation(Conversation $conversation)
     {
-        if (!in_array($conversation->id, $this->openConversationIds)) {
+        if (! in_array($conversation->id, $this->openConversationIds)) {
             $this->openConversationIds[] = $conversation->id;
         }
     }
@@ -53,7 +54,7 @@ class ConversationsContainerComponent extends Component
             return;
         }
 
-        $this->openConversationIds[] = 'new-conversation-' . uniqid();
+        $this->openConversationIds[] = 'new-conversation-'.uniqid();
     }
 
     public function destroyConversation($conversationId)

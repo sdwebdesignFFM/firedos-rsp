@@ -10,6 +10,7 @@ class ERPReadyShipmentItem extends Model
     use HasFactory;
 
     public $timestamps = false;
+
     protected $table = 'erp_ready_shipment_items';
 
     protected $fillable = [

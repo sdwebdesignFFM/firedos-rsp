@@ -1,4 +1,3 @@
 <?php
 
-it('should list all locales', function () {
-})->todo();
+it('should list all locales', function () {})->todo();

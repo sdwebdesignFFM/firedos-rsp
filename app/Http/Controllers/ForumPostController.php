@@ -8,7 +8,6 @@ use App\Http\Requests\StoreForumPostRequest;
 use App\Http\Requests\UpdateForumPostRequest;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
-use App\Models\TemporaryMedia;
 use Illuminate\Support\Facades\DB;
 
 class ForumPostController extends Controller

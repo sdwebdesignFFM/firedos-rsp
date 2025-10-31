@@ -35,6 +35,7 @@ class SyncERPProducts extends Command
 
         if ($erpProducts->isEmpty()) {
             $this->warn('No products found in ERP');
+
             return;
         }
 

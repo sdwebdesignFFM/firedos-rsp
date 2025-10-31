@@ -20,7 +20,7 @@ class HandleFileChunkUpload
         $uploadOffset = (int) $request->header('upload-offset');
 
         $uploadId = $request->uploadId;
-        abort_if(!$uploadId, 400, 'Upload ID not found');
+        abort_if(! $uploadId, 400, 'Upload ID not found');
 
         $fileName = $request->header('upload-name');
         $path = Cache::get("upload_path_{$uploadId}");
@@ -106,6 +106,7 @@ class HandleFileChunkUpload
     private function fileIsComplete(int $newSize, int $uploadLength)
     {
         $allowedOffset = 16;
+
         return abs($newSize - $uploadLength) <= $allowedOffset;
     }
 
@@ -140,7 +141,8 @@ class HandleFileChunkUpload
 
     /**
      * Delete file and its folder
-     * @param mixed $filePath
+     *
+     * @param  mixed  $filePath
      * @return void
      */
     private function deleteFile($filePath)

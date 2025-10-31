@@ -26,7 +26,6 @@
         salesRepresentatives: BackendResource<SalesRepresentative[]>;
         customers: BackendResource<ErpCustomer[]>;
         projectStatuses: string[];
-        projectPhases: string[];
     }>();
 
     const selectedCustomer = ref<string | undefined>(undefined);
@@ -43,8 +42,8 @@
             value: salesRepresentative.id,
         }));
 
-        updateSelectedQueryParams();
         setCustomerOptions();
+        updateSelectedQueryParams();
     });
 
     const setCustomerOptions = () => {
@@ -64,7 +63,7 @@
     };
 
     const handleCustomerChange = (value: string) => {
-        customerName.value = props.customers.data.find((customer) => customer.id === value)?.name;
+        customerName.value = props.customers.data.find((customer) => customer.customer_id === value)?.name;
 
         router.get(
             route('dashboard', { erpId: value, salesRepresentative: selectedSalesRepresentative.value }),
@@ -239,8 +238,7 @@
                                 :erpProjects
                                 :erpId="selectedCustomer"
                                 :salesRepresentative="selectedSalesRepresentative"
-                                :projectStatuses="props.projectStatuses"
-                                :projectPhases="props.projectPhases" />
+                                :projectStatuses="props.projectStatuses" />
                         </div>
                     </Transition>
                 </Deferred>

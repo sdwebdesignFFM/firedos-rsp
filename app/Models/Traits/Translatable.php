@@ -33,7 +33,7 @@ trait Translatable
 
     public function translateFields(): void
     {
-        abort_if(!isset($this->locale), 500, 'The model must have a locale attribute');
+        abort_if(! isset($this->locale), 500, 'The model must have a locale attribute');
 
         $availableLocales = $this->getAvailableLocales();
 

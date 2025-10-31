@@ -18,7 +18,7 @@ class CreateOrUpdateShares
     use AsAction;
 
     public function handle(
-        Folder | File $shareable,
+        Folder|File $shareable,
         array $userShares,
         array $groupShares,
         User $sharedBy,
@@ -35,7 +35,7 @@ class CreateOrUpdateShares
                 shares: $shares,
                 sharedBy: $sharedBy,
                 message: $message,
-                withNotifications: $withNotifications && !$isRecursiveShare
+                withNotifications: $withNotifications && ! $isRecursiveShare
             );
         }
 
@@ -46,13 +46,13 @@ class CreateOrUpdateShares
                 shares: $shares,
                 sharedBy: $sharedBy,
                 message: $message,
-                withNotifications: $withNotifications && !$isRecursiveShare
+                withNotifications: $withNotifications && ! $isRecursiveShare
             );
         }
 
         // share all files within the folder
         if ($shareable instanceof Folder) {
-            $shareable->files->each(function ($file) use ($userShares, $groupShares, $message, $withNotifications, $sharedBy) {
+            $shareable->files->each(function ($file) use ($userShares, $groupShares, $message, $sharedBy) {
                 $this->handle(
                     shareable: $file,
                     userShares: $userShares,
@@ -80,7 +80,7 @@ class CreateOrUpdateShares
         return $shares;
     }
 
-    private function removeUnassignedShares(Folder | File $shareable, Collection $shares): void
+    private function removeUnassignedShares(Folder|File $shareable, Collection $shares): void
     {
         // if the folder was created in this request life cycle, the inherited shares have to be merged to prevent them from being deleted
         if ($shareable instanceof Folder && $shareable->wasRecentlyCreated) {
@@ -101,7 +101,7 @@ class CreateOrUpdateShares
     }
 
     private function createUserShare(
-        Folder | File $shareable,
+        Folder|File $shareable,
         array $user,
         Collection $shares,
         User $sharedBy,
@@ -121,11 +121,11 @@ class CreateOrUpdateShares
             ]
         ));
 
-        if (!$withNotifications) {
+        if (! $withNotifications) {
             return;
         }
 
-        if (isset($user['internal_user_id']) && !is_null($user['internal_user_id']) && $share->wasRecentlyCreated) {
+        if (isset($user['internal_user_id']) && ! is_null($user['internal_user_id']) && $share->wasRecentlyCreated) {
             User::find($user['internal_user_id'])
                 ->notify(new FileSharedInternalNotification(
                     shareable: $shareable,
@@ -134,7 +134,7 @@ class CreateOrUpdateShares
                 ));
         }
 
-        if (!is_null($externalUser) && $externalUser->wasRecentlyCreated) {
+        if (! is_null($externalUser) && $externalUser->wasRecentlyCreated) {
             Mail::to($externalUser->email)->send(new FileSharedExternalMail(
                 shareable: $shareable,
                 sharedBy: $sharedBy,
@@ -145,7 +145,7 @@ class CreateOrUpdateShares
     }
 
     private function createGroupShare(
-        Folder | File $shareable,
+        Folder|File $shareable,
         array $group,
         Collection $shares,
         User $sharedBy,
@@ -162,26 +162,26 @@ class CreateOrUpdateShares
             ]
         ));
 
-        if (!$share->wasRecentlyCreated) {
+        if (! $share->wasRecentlyCreated) {
             return;
         }
 
-        if (!$withNotifications) {
+        if (! $withNotifications) {
             return;
         }
 
         Group::find($group['group_id'])
             ->users()
-            ->each(fn($user) => $user->notify(new FileSharedInternalNotification(
+            ->each(fn ($user) => $user->notify(new FileSharedInternalNotification(
                 shareable: $shareable,
                 sharedBy: $sharedBy,
                 message: $message,
             )));
     }
 
-    private function createExternalUser(array $user): ExternalUser | null
+    private function createExternalUser(array $user): ?ExternalUser
     {
-        if (!isset($user['external_email']) || isset($user['internal_user_id'])) {
+        if (! isset($user['external_email']) || isset($user['internal_user_id'])) {
             return null;
         }
 

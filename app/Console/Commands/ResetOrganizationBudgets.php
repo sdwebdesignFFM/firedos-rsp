@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class ResetOrganizationBudgets extends Command
 {
     protected $signature = 'budgets:reset';
+
     protected $description = 'Reset organization budgets at the start of a new year';
 
     /**

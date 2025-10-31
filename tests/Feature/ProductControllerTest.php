@@ -17,7 +17,7 @@ it('can list products', function () {
         ->get(route('products.index'))
         ->assertOk()
         ->assertInertia(
-            fn(AssertableInertia $page) => $page
+            fn (AssertableInertia $page) => $page
                 ->component('Products/Index')
                 ->has('products.data', 3)
                 ->has('productCategories')
@@ -105,7 +105,7 @@ it('can show a product', function () {
         ->get(route('products.show', $product))
         ->assertOk()
         ->assertInertia(
-            fn(AssertableInertia $page) => $page
+            fn (AssertableInertia $page) => $page
                 ->component('Products/Show')
                 ->has('product')
                 ->where('product.data.id', $product->id)

@@ -45,7 +45,7 @@ it('sends a notification to the user if the message is unread for 15 minutes', f
     $this->travel(31)->minutes();
 
     Notification::fake();
-    (new SendUnreadMessageNotificationJob())->handle();
+    (new SendUnreadMessageNotificationJob)->handle();
 
     Notification::assertSentToTimes($anotherUser, UnreadMessageNotification::class, 2);
     Notification::assertSentToTimes($thirdUser, UnreadMessageNotification::class, 1);

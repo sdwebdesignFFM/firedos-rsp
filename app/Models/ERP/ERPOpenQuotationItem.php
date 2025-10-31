@@ -11,8 +11,11 @@ class ERPOpenQuotationItem extends Model
     use HasFactory;
 
     public $timestamps = false;
+
     protected $connection = 'erp';
+
     protected $table = 'tpaulysalt01offeritem';
+
     protected $primaryKey = 'DOCCON';
 
     protected $casts = [

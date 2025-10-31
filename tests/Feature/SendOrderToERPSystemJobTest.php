@@ -10,10 +10,10 @@ use App\Models\OrderItem;
 
 it('should not send an already sent order to the ERP system ', function () {
     $order = Order::factory()->create([
-        'sent_to_erp_at' => now()
+        'sent_to_erp_at' => now(),
     ]);
 
-    $this->mock(SendOrderToERPSystemJob::class, function ($mock) use ($order) {
+    $this->mock(SendOrderToERPSystemJob::class, function ($mock) {
         $mock->shouldReceive('createERPOrderHead')->never();
     });
 
@@ -24,7 +24,7 @@ it('should send order to ERP system', function () {
     $order = Order::factory()
         ->has(OrderItem::factory()->count(3))
         ->has(Address::factory([
-            'type' => AddressType::SHIPPING
+            'type' => AddressType::SHIPPING,
         ]), 'shippingAddress')
         ->create([
             'sent_to_erp_at' => null,

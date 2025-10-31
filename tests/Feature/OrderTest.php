@@ -8,7 +8,6 @@ use App\Models\OrderItem;
 use App\Models\Organization;
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 it('casts status to OrderStatus', function () {
@@ -60,7 +59,7 @@ it('has many order items', function () {
 it('has a shipping address', function () {
     $order = Order::factory()
         ->has(Address::factory([
-            'type' => AddressType::SHIPPING
+            'type' => AddressType::SHIPPING,
         ]), 'addresses')
         ->create();
 
@@ -70,7 +69,7 @@ it('has a shipping address', function () {
 it('can be finalized', function () {
     $order = Order::factory()
         ->has(Address::factory([
-            'type' => AddressType::SHIPPING
+            'type' => AddressType::SHIPPING,
         ]), 'addresses')
         ->create([
             'status' => OrderStatus::DRAFT,
@@ -96,7 +95,7 @@ it('can be confirmed', function () {
 
     $order = Order::factory()
         ->has(Address::factory([
-            'type' => AddressType::SHIPPING
+            'type' => AddressType::SHIPPING,
         ]), 'addresses')
         ->for($organization->users->first())
         ->create([
@@ -129,7 +128,6 @@ it('can be shipped', function () {
 
     expect($order->status)->toBe(OrderStatus::SHIPPED);
 });
-
 
 it('can be cancelled', function () {
     $order = Order::factory()->create([

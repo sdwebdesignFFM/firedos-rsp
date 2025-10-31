@@ -39,7 +39,7 @@ class UpdateProduct
     public function removeImages(UpdateProductRequest $request, Collection $media)
     {
         if (
-            !$request->filled('removed_image_ids') ||
+            ! $request->filled('removed_image_ids') ||
             count($request->removed_image_ids) === 0
         ) {
             return;

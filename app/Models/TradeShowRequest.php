@@ -31,7 +31,7 @@ class TradeShowRequest extends Model
         'brochure_stand_needed',
         'additional_equipment',
         'exhibitor_pass_names',
-        'parking_tickets_quantity'
+        'parking_tickets_quantity',
     ];
 
     protected $casts = [

@@ -25,7 +25,7 @@ it('has a list of accessible folders', function () {
         ->get(route('folders.index'))
         ->assertOk()
         ->assertInertia(
-            fn(AssertableInertia $page) => $page
+            fn (AssertableInertia $page) => $page
                 ->component('Folders/Index')
                 ->has('folders', 2)
                 ->where('folders.0.id', $user->getSharedFolder()->id)
@@ -60,7 +60,7 @@ it('has a list of accessible folders for a shared folder', function () {
         ->get(route('folders.show', $user->getSharedFolder()->id))
         ->assertOk()
         ->assertInertia(
-            fn(AssertableInertia $page) => $page
+            fn (AssertableInertia $page) => $page
                 ->component('Folders/Index')
                 ->has('folders', 2)
                 ->where('folders.0.id', $assignedFolder->id)
@@ -97,8 +97,8 @@ it('has a list of accessible folders as json', function () {
             'folders' => [
                 '*' => [
                     'id',
-                ]
-            ]
+                ],
+            ],
         ]);
 });
 
@@ -127,13 +127,13 @@ it('can create a new folder and share it with internal users and groups', functi
                 [
                     'internal_user_id' => $anotherUser->id,
                     'permission' => SharePermissionType::READ->value,
-                ]
+                ],
             ],
             'groupShares' => [
                 [
                     'group_id' => $group->id,
                     'permission' => SharePermissionType::READ->value,
-                ]
+                ],
             ],
         ])
         ->assertRedirect();
@@ -214,11 +214,11 @@ it('has a list of accessible subfolders for a given folder', function () {
         ->get(route('folders.show', $assignedSubFolderFromUnrelatedRootFolder->id))
         ->assertOk()
         ->assertInertia(
-            fn(AssertableInertia $page) => $page
+            fn (AssertableInertia $page) => $page
                 ->component('Folders/Index')
                 ->has(
                     'folder',
-                    fn(AssertableInertia $page) => $page
+                    fn (AssertableInertia $page) => $page
                         ->where('id', $assignedSubFolderFromUnrelatedRootFolder->id)
                         ->where('name', $assignedSubFolderFromUnrelatedRootFolder->name)
                         ->where('slug', $assignedSubFolderFromUnrelatedRootFolder->slug)
@@ -268,8 +268,8 @@ it('should list the folder structure when the request wants json', function () {
             'folders' => [
                 '*' => [
                     'id',
-                ]
-            ]
+                ],
+            ],
         ]);
 });
 
@@ -360,7 +360,7 @@ it('should not delete inherited shares when a folder is created', function () {
         ->post(route('folders.store'), [
             'name' => 'New Folder',
             'parentId' => $folder->id,
-            'groupShares' => []
+            'groupShares' => [],
         ])
         ->assertRedirect();
 

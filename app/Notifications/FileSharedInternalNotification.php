@@ -18,7 +18,7 @@ class FileSharedInternalNotification extends Notification implements ShouldQueue
      * Create a new notification instance.
      */
     public function __construct(
-        public File | Folder $shareable,
+        public File|Folder $shareable,
         public User $sharedBy,
         public ?string $message
     ) {
@@ -40,8 +40,8 @@ class FileSharedInternalNotification extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $subject = $this->sharedBy->name . ' shared a ' .
-            ($this->shareable instanceof File ? 'file' : 'folder') . ' with you';
+        $subject = $this->sharedBy->name.' shared a '.
+            ($this->shareable instanceof File ? 'file' : 'folder').' with you';
 
         $message = (new MailMessage)
             ->subject($subject)

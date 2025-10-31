@@ -29,7 +29,7 @@ class CreateThumbnailForDataStorageItems extends Command
         $files = File::all();
 
         foreach ($files as $file) {
-            if (!$file->thumbnail) {
+            if (! $file->thumbnail) {
                 dispatch(function () use ($file) {
                     $file->createThumbnail();
                 });

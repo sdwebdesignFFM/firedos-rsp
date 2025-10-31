@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\postJson;
 
 it('should create a share for a folder', function () {
@@ -26,13 +25,13 @@ it('should create a share for a folder', function () {
             [
                 'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
         'groupShares' => [
             [
                 'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 
@@ -83,13 +82,13 @@ it('should update a share for a folder', function () {
             [
                 'internal_user_id' => $userToShareWith->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
         'groupShares' => [
             [
                 'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 
@@ -136,7 +135,7 @@ it('should delete a share for a folder', function () {
             [
                 'internal_user_id' => $thirdUser->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ];
 
@@ -184,7 +183,7 @@ it('should share a folder recursively', function () {
             [
                 'internal_user_id' => $anotherUser->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
     ]);
 
@@ -236,9 +235,9 @@ it('should only send one notification when sharing a folder with nested content'
             [
                 'internal_user_id' => $sharedWithUser->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
-        'message' => 'Check out these files!'
+        'message' => 'Check out these files!',
     ]);
 
     // Verify shares were created for all items
@@ -294,9 +293,9 @@ it('should only send one notification per group member when sharing a folder wit
             [
                 'group_id' => $group->id,
                 'permission' => SharePermissionType::READ->value,
-            ]
+            ],
         ],
-        'message' => 'Group share test'
+        'message' => 'Group share test',
     ]);
 
     // Verify shares were created for all items

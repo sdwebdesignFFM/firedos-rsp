@@ -7,7 +7,6 @@ use Illuminate\Support\Carbon;
 
 class BaseOrderState implements OrderStateContract
 {
-
     public function __construct(public Order $order)
     {
         //

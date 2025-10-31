@@ -9,6 +9,7 @@ use Livewire\Component;
 class ConversationForm extends Component
 {
     public Conversation $conversation;
+
     public string $message;
 
     public function render()

@@ -6,6 +6,14 @@
                 "artisan",
                 "boost:mcp"
             ]
+        },
+        "azure-devops": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@azure-devops/mcp",
+                "Pauly-IT"
+            ]
         }
     }
 }

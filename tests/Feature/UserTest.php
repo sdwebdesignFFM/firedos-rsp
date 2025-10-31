@@ -152,22 +152,22 @@ it('has many directly assigned shares', function () {
         [
             'group_id' => $group->id,
             'shareable_id' => $files[0]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[1]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[2]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[3]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
     )->create();
 
@@ -188,22 +188,22 @@ it('has many indirectly assigned shares through a group', function () {
         [
             'group_id' => $group->id,
             'shareable_id' => $files[0]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[1]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[2]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[3]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
     )->create();
 
@@ -225,22 +225,22 @@ it('has a collection of directly and indirectly assigned shares', function () {
         [
             'group_id' => $group->id,
             'shareable_id' => $files[0]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[1]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[2]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
         [
             'group_id' => $group->id,
             'shareable_id' => $files[3]->id,
-            'shareable_type' => 'file'
+            'shareable_type' => 'file',
         ],
     )->create();
 

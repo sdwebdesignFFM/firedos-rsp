@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Models\Folder;
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
@@ -13,7 +13,7 @@ return new class extends Migration
     {
         // Create shared folders for all existing users
         User::all()->each(function (User $user) {
-            if (!$user->getSharedFolder()) {
+            if (! $user->getSharedFolder()) {
                 Folder::create([
                     'name' => 'Shared',
                     'owner_id' => $user->id,

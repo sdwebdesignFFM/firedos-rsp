@@ -58,8 +58,12 @@ class TimezoneController extends Controller
         // Sort by offset, then by name
         usort($timezones, function ($a, $b) {
             // Keep the null option first
-            if ($a['value'] === null) return -1;
-            if ($b['value'] === null) return 1;
+            if ($a['value'] === null) {
+                return -1;
+            }
+            if ($b['value'] === null) {
+                return 1;
+            }
 
             // Sort by offset first
             if ($a['offset'] !== $b['offset']) {

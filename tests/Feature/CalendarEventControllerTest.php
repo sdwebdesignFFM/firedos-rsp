@@ -138,7 +138,7 @@ it('should show an event', function () {
     actingAs($admin)
         ->getJson(route('calendars.events.show', [$calendar, $event]))
         ->assertOk()
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Calendar/Event/Show'));
 });
 
@@ -199,14 +199,14 @@ it('should update an event for a calendar', function () {
     actingAs($partner)
         ->putJson(route('calendars.events.update', [
             $calendar,
-            $calendar->events->first()
+            $calendar->events->first(),
         ]), $data)
         ->assertForbidden();
 
     actingAs($admin)
         ->putJson(route('calendars.events.update', [
             $calendar,
-            $calendar->events->first()
+            $calendar->events->first(),
         ]), $data)
         ->assertOk();
 
@@ -245,7 +245,7 @@ it('should update an event for a calendar as a partner', function () {
     actingAs($partner)
         ->putJson(route('calendars.events.update', [
             $calendar,
-            $event
+            $event,
         ]), $data)
         ->assertOk();
 
@@ -253,7 +253,7 @@ it('should update an event for a calendar as a partner', function () {
     actingAs($partner)
         ->putJson(route('calendars.events.update', [
             $calendar,
-            $adminEvent
+            $adminEvent,
         ]), $data)
         ->assertForbidden();
 
@@ -330,14 +330,14 @@ it('should delete an event for a calendar', function () {
     $this->actingAs($user)
         ->deleteJson(route('calendars.events.destroy', [
             $calendar,
-            $calendar->events->first()
+            $calendar->events->first(),
         ]))
         ->assertForbidden();
 
     $this->actingAs($admin)
         ->deleteJson(route('calendars.events.destroy', [
             $calendar,
-            $calendar->events->first()
+            $calendar->events->first(),
         ]))
         ->assertNoContent();
 
@@ -357,7 +357,7 @@ it('should inform invitees if an event was deleted', function () {
     $this->actingAs($admin)
         ->deleteJson(route('calendars.events.destroy', [
             $calendar,
-            $calendar->events->first()
+            $calendar->events->first(),
         ]))
         ->assertNoContent();
 
@@ -419,7 +419,7 @@ it('should inform invitees on event updates except for updating participants', f
         'is_full_day' => false,
         'starts_at' => now()->subDays(1)->toDateTimeString(),
         'ends_at' => now()->subDays(1)->addHour()->toDateTimeString(),
-        'type' => CalendarEventType::WEBINAR->value
+        'type' => CalendarEventType::WEBINAR->value,
     ];
 
     $calendar = Calendar::factory(['type' => CalendarType::EVENT])
@@ -430,7 +430,7 @@ it('should inform invitees on event updates except for updating participants', f
     $this->actingAs($admin)
         ->putJson(route('calendars.events.update', [
             $calendar,
-            $calendar->events->first()
+            $calendar->events->first(),
         ]), [
             'selectedParticipants' => [$calendar->events->first()->invitees->first()->email],
             ...$eventData,
@@ -445,13 +445,13 @@ it('should correctly handle timezone conversion between Brazilian and German use
     $brazilianUser = createAdmin();
     $brazilianUser->update([
         'timezone' => 'America/Sao_Paulo', // UTC-3
-        'name' => 'Brazilian Admin'
+        'name' => 'Brazilian Admin',
     ]);
 
     $germanUser = createAdmin();
     $germanUser->update([
         'timezone' => 'Europe/Berlin', // UTC+1 (or UTC+2 in summer)
-        'name' => 'German Admin'
+        'name' => 'German Admin',
     ]);
 
     $calendar = Calendar::factory()->create();
@@ -467,7 +467,7 @@ it('should correctly handle timezone conversion between Brazilian and German use
         'starts_at' => $brazilTime->toDateTimeString(),
         'ends_at' => $brazilTime->copy()->addHour()->toDateTimeString(),
         'is_full_day' => false,
-        'selectedParticipants' => [$germanUser->email]
+        'selectedParticipants' => [$germanUser->email],
     ];
 
     Mail::fake();
@@ -526,13 +526,13 @@ it('should handle full-day events correctly across timezones', function () {
     $brazilianUser = createAdmin();
     $brazilianUser->update([
         'timezone' => 'America/Sao_Paulo',
-        'name' => 'Brazilian Admin'
+        'name' => 'Brazilian Admin',
     ]);
 
     $germanUser = createAdmin();
     $germanUser->update([
         'timezone' => 'Europe/Berlin',
-        'name' => 'German Admin'
+        'name' => 'German Admin',
     ]);
 
     $calendar = Calendar::factory()->create();
@@ -544,7 +544,7 @@ it('should handle full-day events correctly across timezones', function () {
         'starts_at' => '2025-03-01 00:00:00',
         'ends_at' => '2025-03-01 23:59:59',
         'is_full_day' => true,
-        'selectedParticipants' => [$germanUser->email]
+        'selectedParticipants' => [$germanUser->email],
     ];
 
     Mail::fake();
@@ -572,7 +572,7 @@ it('should handle manual timezone selection when creating events', function () {
     $admin = createAdmin();
     $admin->update([
         'timezone' => 'America/Los_Angeles', // User is in LA (PST/PDT)
-        'name' => 'LA Admin'
+        'name' => 'LA Admin',
     ]);
 
     $calendar = Calendar::factory()->create();
@@ -586,7 +586,7 @@ it('should handle manual timezone selection when creating events', function () {
         'ends_at' => '2025-03-15 15:00:00',   // 3 PM Tokyo time
         'is_full_day' => false,
         'timezone' => 'Asia/Tokyo', // Explicitly set to Tokyo timezone
-        'selectedParticipants' => []
+        'selectedParticipants' => [],
     ];
 
     Mail::fake();

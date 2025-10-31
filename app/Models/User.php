@@ -4,21 +4,21 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Models\Enums\SharePermissionType;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Collection;
 use App\Models\Enums\LocaleType;
 use App\Models\Enums\OrderStatus;
+use App\Models\Enums\SharePermissionType;
 use App\Models\Traits\HasFolder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\HasMedia;
@@ -28,11 +28,11 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 class User extends Authenticatable implements HasMedia
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRelationships;
-    use Searchable;
+    use HasApiTokens, HasFactory, HasRelationships, Notifiable;
     use HasFolder;
     use HasRoles;
     use InteractsWithMedia;
+    use Searchable;
     use SoftDeletes;
 
     /**
@@ -93,14 +93,14 @@ class User extends Authenticatable implements HasMedia
     public function avatar(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->getFirstMediaUrl('avatar') ?: null,
+            get: fn () => $this->getFirstMediaUrl('avatar') ?: null,
         );
     }
 
     public function creditBalance(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->organization->organizationBudgetForCurrentYear->budget_amount,
+            get: fn () => $this->organization->organizationBudgetForCurrentYear->budget_amount,
         );
     }
 
@@ -195,7 +195,7 @@ class User extends Authenticatable implements HasMedia
         $this->addMediaCollection('avatar')
             ->singleFile()
             ->useDisk('do_public')
-            ->registerMediaConversions(function (Media $media = null) {
+            ->registerMediaConversions(function (?Media $media = null) {
                 $this->addMediaConversion('thumb')
                     ->width(100)
                     ->height(100);
@@ -210,7 +210,7 @@ class User extends Authenticatable implements HasMedia
     public function scopeSearch(Builder $query, string $search, bool $withTrashed = false)
     {
         $ids = self::search($search)
-            ->when($withTrashed, fn($query) => $query->withTrashed())
+            ->when($withTrashed, fn ($query) => $query->withTrashed())
             ->get()
             ->pluck('id')
             ->toArray();
@@ -223,12 +223,11 @@ class User extends Authenticatable implements HasMedia
         return $query->whereIn('id', $ids)->orderByRaw($rawOrder);
     }
 
-
     public function scopeWithUsedStorageVolume(Builder $query)
     {
         $query->addSelect([
             'used_storage_volume' => File::selectRaw('sum(size)')
-                ->whereColumn('owner_id', 'users.id')
+                ->whereColumn('owner_id', 'users.id'),
         ]);
     }
 
@@ -244,13 +243,11 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->id === $file->owner_id
             || $this->directlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $file->id &&
+                fn ($share) => $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file'
             )
             || $this->indirectlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $file->id &&
+                fn ($share) => $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file'
             );
     }
@@ -259,15 +256,13 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->id === $file->owner_id
             || $this->directlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $file->id &&
+                fn ($share) => $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
                     ($share->permission === SharePermissionType::WRITE ||
                         $share->permission === SharePermissionType::DELETE)
             )
             || $this->indirectlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $file->id &&
+                fn ($share) => $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
                     ($share->permission === SharePermissionType::WRITE ||
                         $share->permission === SharePermissionType::DELETE)
@@ -278,14 +273,12 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->id === $file->owner_id
             || $this->directlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $file->id &&
+                fn ($share) => $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
                     $share->permission === SharePermissionType::DELETE
             )
             || $this->indirectlyAssignedShares->contains(
-                fn($share) =>
-                $share->shareable_id === $file->id &&
+                fn ($share) => $share->shareable_id === $file->id &&
                     $share->shareable_type === 'file' &&
                     $share->permission === SharePermissionType::DELETE
             );

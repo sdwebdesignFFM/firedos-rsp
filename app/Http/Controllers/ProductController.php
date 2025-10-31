@@ -26,7 +26,7 @@ class ProductController extends Controller
             ->defaultSort('-created_at')
             ->with(['media', 'productCategories', 'file'])
             ->allowedFilters([
-                AllowedFilter::exact('productCategories.slug')
+                AllowedFilter::exact('productCategories.slug'),
             ])->paginate($request->limit ?? 6);
 
         return inertia('Products/Index', [

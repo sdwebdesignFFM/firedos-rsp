@@ -12,16 +12,13 @@
         erpId?: string;
         salesRepresentative?: string;
         projectStatuses?: string[];
-        projectPhases?: string[];
     }>();
 
     const page = ref(1);
     const limit = ref(7);
     const erpProjectDetailModal = ref<InstanceType<typeof ERPProjectDetailModal>>();
     const selectedProjectStatus = ref<string>('');
-    const selectedProjectPhase = ref<string>('');
     const projectStatusOptions = ref<{ label: string; value: string }[]>([]);
-    const projectPhaseOptions = ref<{ label: string; value: string }[]>([]);
 
     onMounted(() => {
         // Set up project status options
@@ -35,21 +32,9 @@
             ];
         }
 
-        // Set up project phase options
-        if (props.projectPhases) {
-            projectPhaseOptions.value = [
-                { label: 'All Phases', value: '' },
-                ...props.projectPhases.map(phase => ({
-                    label: phase,
-                    value: phase,
-                }))
-            ];
-        }
-
         // Get initial values from URL
         const url = new URL(window.location.href);
         selectedProjectStatus.value = url.searchParams.get('projectStatus') || '';
-        selectedProjectPhase.value = url.searchParams.get('projectPhase') || '';
     });
 
     const handleProjectStatusChange = (value: string) => {
@@ -59,21 +44,6 @@
             only: ['erpProjects'],
             data: {
                 projectStatus: value,
-                projectPhase: selectedProjectPhase.value,
-                erpId: props.erpId,
-                salesRepresentative: props.salesRepresentative,
-            },
-        });
-    };
-
-    const handleProjectPhaseChange = (value: string) => {
-        router.visit(route('dashboard'), {
-            preserveState: true,
-            preserveScroll: true,
-            only: ['erpProjects'],
-            data: {
-                projectPhase: value,
-                projectStatus: selectedProjectStatus.value,
                 erpId: props.erpId,
                 salesRepresentative: props.salesRepresentative,
             },
@@ -92,7 +62,6 @@
                 erpId: props.erpId,
                 salesRepresentative: props.salesRepresentative,
                 projectStatus: selectedProjectStatus.value,
-                projectPhase: selectedProjectPhase.value,
             },
         });
     }
@@ -140,16 +109,6 @@
                     :clearable="false"
                     placeholder="Select Status"
                     @update:value="handleProjectStatusChange" />
-            </div>
-            <div class="w-64 flex-col flex gap-1">
-                <InputLabel for="Project Phase" value="Phase" />
-                <n-select
-                    v-model:value="selectedProjectPhase"
-                    :options="projectPhaseOptions"
-                    :filterable="true"
-                    :clearable="false"
-                    placeholder="Select Phase"
-                    @update:value="handleProjectPhaseChange" />
             </div>
         </div>
         <ul role="list" class="divide-y divide-gray-100 rounded bg-white shadow">

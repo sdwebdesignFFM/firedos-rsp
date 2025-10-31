@@ -26,15 +26,17 @@ class FolderFactory extends Factory
     public function configure()
     {
         return $this->afterMaking(function (Folder $folder) {
-            if (!isset($folder->parent_id) && !isset($folder->owner_id)) {
+            if (! isset($folder->parent_id) && ! isset($folder->owner_id)) {
                 $user = User::factory()->create();
                 $folder->owner_id = $user->id;
                 $folder->parent_id = $user->getRootFolder()->id;
+
                 return;
             }
 
-            if (!isset($folder->owner_id) && isset($folder->parent_id)) {
+            if (! isset($folder->owner_id) && isset($folder->parent_id)) {
                 $folder->owner_id = $folder->parent->owner_id;
+
                 return;
             }
         });

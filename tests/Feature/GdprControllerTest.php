@@ -10,7 +10,7 @@ it('can render the gdpr index page', function () {
     ]))
         ->get(route('gdpr.index'))
         ->assertOk()
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Gdpr/Index'));
 });
 

@@ -58,7 +58,7 @@ class DraftOrderState extends BaseOrderState
     private function calculateDiscount(?int $requestedCreditAmount): int
     {
         // Checks if the requested credit amount is null.
-        if (!$requestedCreditAmount) {
+        if (! $requestedCreditAmount) {
             return 0;
         }
 

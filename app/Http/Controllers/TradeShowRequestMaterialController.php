@@ -36,7 +36,7 @@ class TradeShowRequestMaterialController extends Controller
         $tradeShowRequestMaterial = TradeShowRequestMaterial::create($request->only([
             'name',
             'type',
-            'material_number'
+            'material_number',
         ]));
 
         if ($request->has('temporary_image')) {
@@ -57,7 +57,7 @@ class TradeShowRequestMaterialController extends Controller
         $tradeShowRequestMaterial->update($request->only([
             'name',
             'type',
-            'material_number'
+            'material_number',
         ]));
 
         if ($request->has('temporary_image')) {

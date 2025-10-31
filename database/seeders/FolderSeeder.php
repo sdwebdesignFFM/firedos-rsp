@@ -25,12 +25,12 @@ class FolderSeeder extends Seeder
         ]);
 
         // Update the root folder name to SyncedOneDrive without triggering the updating event
-        $systemRootFolder = tap($systemUser->getRootFolder(), fn(Folder $folder) => $folder
+        $systemRootFolder = tap($systemUser->getRootFolder(), fn (Folder $folder) => $folder
             ->withoutEvents(function () use ($folder) {
                 $folder->update([
                     'name' => 'Synced OneDrive',
                     'slug' => Str::slug('SyncedOneDrive'),
-                    'onedrive_id' => 'root'
+                    'onedrive_id' => 'root',
                 ]);
             }));
 

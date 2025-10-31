@@ -3,11 +3,11 @@
 namespace App\Console\Commands;
 
 use App\Models\ERP\ERPCustomer;
+use App\Models\ERP\ERPOpenQuotation;
+use App\Models\ERP\ERPOpenQuotationItem;
 use App\Models\ERP\ERPReadyShipmentItem;
 use App\Models\ERP\ERPScheduledOrder;
 use App\Models\ERP\ERPScheduledOrderItem;
-use App\Models\ERP\ERPOpenQuotation;
-use App\Models\ERP\ERPOpenQuotationItem;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -114,8 +114,9 @@ class SyncERPData extends Command
                 foreach ($chunk as $item) {
                     $scheduledOrder = $scheduledOrders->where('document_number', $item->DOCNUM)->first();
 
-                    if (!$scheduledOrder) {
-                        $this->warn('ERPScheduledOrder not found for document number: ' . $item->DOCNUM);
+                    if (! $scheduledOrder) {
+                        $this->warn('ERPScheduledOrder not found for document number: '.$item->DOCNUM);
+
                         continue;
                     }
 
@@ -151,8 +152,9 @@ class SyncERPData extends Command
                 foreach ($chunk as $item) {
                     $scheduledOrder = $scheduledOrders->where('DOCNUM', $item->DOCNUM)->first();
 
-                    if (!$scheduledOrder) {
-                        $this->warn('ERPScheduledOrder not found for document number: ' . $item->DOCNUM);
+                    if (! $scheduledOrder) {
+                        $this->warn('ERPScheduledOrder not found for document number: '.$item->DOCNUM);
+
                         continue;
                     }
 
@@ -212,8 +214,9 @@ class SyncERPData extends Command
                         ->where('document_number', $item->DOCNUM)
                         ->first();
 
-                    if (!$openQuotation) {
-                        $this->warn('ERPOpenQuotation not found for document number: ' . $item->DOCNUM);
+                    if (! $openQuotation) {
+                        $this->warn('ERPOpenQuotation not found for document number: '.$item->DOCNUM);
+
                         continue;
                     }
 

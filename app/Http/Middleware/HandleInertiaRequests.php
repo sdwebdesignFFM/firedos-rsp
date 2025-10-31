@@ -21,7 +21,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * Determine the current asset version.
      */
-    public function version(Request $request): string|null
+    public function version(Request $request): ?string
     {
         return parent::version($request);
     }
@@ -37,8 +37,8 @@ class HandleInertiaRequests extends Middleware
 
         if (auth()->check()) {
             // Calendars are cached for 5 minutes
-            $data['calendars'] = fn() => Cache::remember(
-                key: 'accessible-calendars-' . auth()->id(),
+            $data['calendars'] = fn () => Cache::remember(
+                key: 'accessible-calendars-'.auth()->id(),
                 ttl: 5 * 60,
                 callback: function () {
                     return Calendar::accessibleCalendars()->get([
@@ -64,7 +64,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'permissions' => $request->user()?->getAllPermissions()->pluck('name') ?? [],
             'flash' => [
-                'message' => fn() => $request->session()->get('message'),
+                'message' => fn () => $request->session()->get('message'),
             ],
             'csrf_token' => csrf_token(),
             ...$data,

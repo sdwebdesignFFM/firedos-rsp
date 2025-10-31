@@ -12,6 +12,7 @@ class TradeShowRequestMaterial extends Model implements HasMedia
 {
     /** @use HasFactory<\Database\Factories\TradeShowRequestMaterialFactory> */
     use HasFactory;
+
     use InteractsWithMedia;
 
     protected $fillable = [

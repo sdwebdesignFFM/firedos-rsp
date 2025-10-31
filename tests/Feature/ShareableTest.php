@@ -20,12 +20,12 @@ it('can share a model with users and groups', function () {
         [
             [
                 'id' => $anotherUser->id,
-            ]
+            ],
         ],
         [
             [
                 'id' => $group->id,
-            ]
+            ],
         ],
         SharePermissionType::WRITE->value
     );

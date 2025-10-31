@@ -62,7 +62,7 @@ it('should create message_reads record by message creation for every participant
     $message = Message::factory()
         ->for($conversation)
         ->create([
-            'sender_id' => $user->id
+            'sender_id' => $user->id,
         ]);
 
     expect($message->messageReads)->toHaveCount(4);
@@ -71,6 +71,6 @@ it('should create message_reads record by message creation for every participant
 
     expect($message->messageReads()->where([
         ['user_id', '!=', $user->id],
-        ['read_at', null]
+        ['read_at', null],
     ])->get())->toHaveCount(3);
 });

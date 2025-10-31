@@ -20,19 +20,20 @@ class PreventCircularFolderReferenceRule implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         // If no folder is being updated or no parent is being set, no circular reference possible
-        if (!$this->folder?->id || !$value) {
+        if (! $this->folder?->id || ! $value) {
             return;
         }
 
         // Can't move folder to itself
         if ($this->folder?->id === $value) {
             $fail('Cannot move a folder into itself.');
+
             return;
         }
 
         $targetParent = Folder::find($value);
 
-        if (!$this->folder || !$targetParent) {
+        if (! $this->folder || ! $targetParent) {
             return;
         }
 

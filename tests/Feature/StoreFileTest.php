@@ -4,7 +4,6 @@ use App\Actions\AssignFileToUser;
 use App\Models\Enums\SharePermissionType;
 use App\Models\File;
 use App\Models\Folder;
-use App\Models\Share;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -19,16 +18,15 @@ it('should store a file to storage and create a file model', function () {
 
     AssignFileToUser::run(
         fileName: $uploadedFile->getClientOriginalName(),
-        path: config('filesystems.disks.do.root') . $path,
+        path: config('filesystems.disks.do.root').$path,
     );
 
-
-    Storage::assertExists('data-storage/' . $uploadedFile->getClientOriginalName());
+    Storage::assertExists('data-storage/'.$uploadedFile->getClientOriginalName());
     $this->assertDatabaseHas('files', [
         'name' => 'document.pdf',
         'mime_type' => 'application/pdf',
         'extension' => 'pdf',
-        'path' => 'data-storage/' . $uploadedFile->getClientOriginalName(),
+        'path' => 'data-storage/'.$uploadedFile->getClientOriginalName(),
     ]);
 });
 
@@ -52,16 +50,16 @@ it('should inherit the shares and permissions', function () {
 
     AssignFileToUser::run(
         fileName: $uploadedFile->getClientOriginalName(),
-        path: config('filesystems.disks.do.root') . $path,
+        path: config('filesystems.disks.do.root').$path,
         folder: $sharedSubFolder,
     );
 
-    Storage::assertExists('data-storage/' . $uploadedFile->getClientOriginalName());
+    Storage::assertExists('data-storage/'.$uploadedFile->getClientOriginalName());
     $this->assertDatabaseHas('files', [
         'name' => 'document.pdf',
         'mime_type' => 'application/pdf',
         'extension' => 'pdf',
-        'path' => 'data-storage/' . $uploadedFile->getClientOriginalName(),
+        'path' => 'data-storage/'.$uploadedFile->getClientOriginalName(),
     ]);
 
     $this->assertDatabaseHas('shares', [

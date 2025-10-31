@@ -12,7 +12,7 @@ class ConvertTemporaryMedia
 
     public function handle(HasMedia $model, string $collectionName, ?string $draftId = null)
     {
-        if (!$draftId) {
+        if (! $draftId) {
             return;
         }
 

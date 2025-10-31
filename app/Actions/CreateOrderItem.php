@@ -19,7 +19,7 @@ class CreateOrderItem
         $this->user = auth()->user();
         $order = $this->user->activeOrder;
 
-        if (!$order) {
+        if (! $order) {
             $order = $this->createOrder();
         }
 
@@ -41,7 +41,7 @@ class CreateOrderItem
             'product_id' => $productId,
         ]);
 
-        if ($orderItem && !$product->isDigital()) {
+        if ($orderItem && ! $product->isDigital()) {
             return tap($orderItem)->update([
                 'quantity' => $orderItem->quantity + $quantity,
             ]);

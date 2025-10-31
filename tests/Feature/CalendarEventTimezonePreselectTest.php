@@ -12,7 +12,7 @@ it('should preselect the user timezone when creating a new event', function () {
     $user = createAdmin();
     $user->update([
         'timezone' => 'Europe/Paris',
-        'name' => 'Paris User'
+        'name' => 'Paris User',
     ]);
 
     $calendar = Calendar::factory()->create();
@@ -25,7 +25,7 @@ it('should preselect the user timezone when creating a new event', function () {
         'ends_at' => '2025-05-15 15:00:00',
         'is_full_day' => false,
         'timezone' => null, // null means use user's timezone
-        'selectedParticipants' => []
+        'selectedParticipants' => [],
     ];
 
     Mail::fake();
@@ -51,7 +51,7 @@ it('should allow overriding the user timezone with a manual selection', function
     $user = createAdmin();
     $user->update([
         'timezone' => 'America/New_York',
-        'name' => 'New York User'
+        'name' => 'New York User',
     ]);
 
     $calendar = Calendar::factory()->create();
@@ -64,7 +64,7 @@ it('should allow overriding the user timezone with a manual selection', function
         'ends_at' => '2025-06-10 17:00:00',
         'is_full_day' => false,
         'timezone' => 'Europe/London', // Override with London timezone
-        'selectedParticipants' => []
+        'selectedParticipants' => [],
     ];
 
     Mail::fake();

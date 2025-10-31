@@ -79,20 +79,20 @@ it('should generate a thumbnailUrl for a PDF', function () {
         'name' => 'test.pdf',
         'mime_type' => 'application/pdf',
         'extension' => 'pdf',
-        'path' => '/data-storage/test.pdf'
+        'path' => '/data-storage/test.pdf',
     ]);
 
     Storage::disk('do')->put($file->path, $pdf);
 
     $file->createThumbnail();
 
-    $expectedThumbnailPath = 'thumbnails/' . $file->id . '.jpg';
+    $expectedThumbnailPath = 'thumbnails/'.$file->id.'.jpg';
 
     Storage::disk('do')->assertExists($expectedThumbnailPath);
 
     expect($file->fresh()->thumbnail_path)->toBe($expectedThumbnailPath);
 
-    Storage::disk('local')->assertMissing('thumbnails' . $file->path);
+    Storage::disk('local')->assertMissing('thumbnails'.$file->path);
     Storage::disk('local')->assertMissing($expectedThumbnailPath);
 });
 
@@ -113,12 +113,12 @@ it('should generate a thumbnailUrl for an image', function () {
 
     $file->createThumbnail();
 
-    $expectedThumbnailPath = 'thumbnails/' . $file->id . '.jpg';
+    $expectedThumbnailPath = 'thumbnails/'.$file->id.'.jpg';
 
     Storage::disk('do')->assertExists($expectedThumbnailPath);
 
     expect($file->fresh()->thumbnail_path)->toBe($expectedThumbnailPath);
 
-    Storage::disk('local')->assertMissing('thumbnails' . $file->path);
+    Storage::disk('local')->assertMissing('thumbnails'.$file->path);
     Storage::disk('local')->assertMissing($expectedThumbnailPath);
 });

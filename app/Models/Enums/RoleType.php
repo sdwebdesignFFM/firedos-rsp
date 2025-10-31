@@ -11,6 +11,7 @@ enum RoleType: string
     public static function getValues()
     {
         $cases = self::cases();
+
         return array_map(fn ($case) => $case->getValue(), $cases);
     }
 }

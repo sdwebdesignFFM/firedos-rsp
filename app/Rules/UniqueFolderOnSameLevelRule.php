@@ -11,7 +11,6 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 class UniqueFolderOnSameLevelRule implements ValidationRule
 {
-
     public function __construct(private ?string $parentId)
     {
         //
@@ -20,6 +19,7 @@ class UniqueFolderOnSameLevelRule implements ValidationRule
     /**
      * Run the validation rule.
      * Checks if a folder with the same name already exists on the same level.
+     *
      * @param  \Closure(string): \Illuminate\Translation\PotentiallyTranslatedString  $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void

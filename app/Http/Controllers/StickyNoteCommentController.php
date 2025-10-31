@@ -16,7 +16,7 @@ class StickyNoteCommentController extends Controller
             'body' => $request->safe()->body,
         ]);
 
-        if ($stickyNote->user && !$stickyNote->user->is($comment->user)) {
+        if ($stickyNote->user && ! $stickyNote->user->is($comment->user)) {
             $stickyNote->user->notify(new StickyNoteCommentedNotification(
                 $stickyNote,
                 $comment

@@ -4,7 +4,6 @@ namespace App\Listeners;
 
 use App\Events\FileDeletedEvent;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 
 class DisableProductAfterFileDeletionListener implements ShouldQueue
 {

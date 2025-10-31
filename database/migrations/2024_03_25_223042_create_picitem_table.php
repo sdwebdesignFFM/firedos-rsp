@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!app()->runningUnitTests()) {
+        if (! app()->runningUnitTests()) {
             return;
         }
 
@@ -34,7 +34,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (!app()->runningUnitTests()) {
+        if (! app()->runningUnitTests()) {
             return;
         }
         Schema::connection('erp')

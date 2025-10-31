@@ -30,7 +30,6 @@ class ConversationController extends Controller
         );
     }
 
-
     public function store(StoreConversationRequest $request)
     {
         $conversation = FirstOrCreateConversation::run(

@@ -26,10 +26,10 @@ class ShareRequest extends FormRequest
         return [
             'userShares' => 'nullable|array',
             'userShares.*.internal_user_id' => [
-                'nullable', 'exists:users,id', 'required_without:userShares.*.external_email'
+                'nullable', 'exists:users,id', 'required_without:userShares.*.external_email',
             ],
             'userShares.*.external_email' => [
-                'nullable', 'email', 'required_without:userShares.*.internal_user_id'
+                'nullable', 'email', 'required_without:userShares.*.internal_user_id',
             ],
             'userShares.*.permission' => ['required', new Enum(SharePermissionType::class)],
 

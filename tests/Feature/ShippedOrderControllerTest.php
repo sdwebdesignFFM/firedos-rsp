@@ -3,7 +3,6 @@
 use App\Models\Enums\OrderStatus;
 use App\Models\Order;
 use App\Notifications\OrderShippedNotification;
-use Illuminate\Contracts\Cache\Store;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;

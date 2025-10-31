@@ -11,7 +11,7 @@ class AssignFileToUser
 {
     use AsAction;
 
-    public function handle(string $fileName, string $path, Folder $folder = null): File
+    public function handle(string $fileName, string $path, ?Folder $folder = null): File
     {
         $path = substr($path, strlen(config('filesystems.disks.do.root')));
 

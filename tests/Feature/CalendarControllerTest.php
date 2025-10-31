@@ -11,8 +11,7 @@ it('list all calendars', function () {
     actingAs(createAdmin())
         ->get(route('calendars.index'))
         ->assertInertia(
-            fn(AssertableInertia $page) =>
-            $page->component('Calendar/Index')
+            fn (AssertableInertia $page) => $page->component('Calendar/Index')
         );
 });
 
@@ -32,8 +31,7 @@ it('shows upcoming events', function () {
     actingAs(createAdmin())
         ->get(route('calendars.show', $calendar))
         ->assertInertia(
-            fn(AssertableInertia $page) =>
-            $page->component('Calendar/Upcoming')
+            fn (AssertableInertia $page) => $page->component('Calendar/Upcoming')
                 ->has('calendar')
                 ->has('monthlyEvents')
                 ->has('upcomingEvents')
@@ -60,7 +58,7 @@ it('can update calendar groups', function () {
 
     actingAs(createAdmin())
         ->patch(route('calendars.update', $calendar), [
-            'groupIds' => $groups->pluck('id')->toArray()
+            'groupIds' => $groups->pluck('id')->toArray(),
         ])
         ->assertRedirect();
 

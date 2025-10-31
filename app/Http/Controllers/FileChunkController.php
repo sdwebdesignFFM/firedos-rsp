@@ -21,10 +21,10 @@ class FileChunkController extends Controller
 
         $metaData = json_decode($request->filepond, true);
         $path = config('filesystems.disks.do.root')
-            . '/data-storage/'
-            . sha1(uniqid())
-            . '.'
-            . pathinfo($metaData['filename'], PATHINFO_EXTENSION);
+            .'/data-storage/'
+            .sha1(uniqid())
+            .'.'
+            .pathinfo($metaData['filename'], PATHINFO_EXTENSION);
 
         $response = Storage::disk('do')->getClient()
             ->createMultipartUpload([
@@ -36,7 +36,7 @@ class FileChunkController extends Controller
         Cache::put("upload_path_{$response['UploadId']}", $path, now()->addHours(24));
 
         return response($response['UploadId'], 200, [
-            'Content-Type' => 'text/plain'
+            'Content-Type' => 'text/plain',
         ]);
     }
 
@@ -53,9 +53,9 @@ class FileChunkController extends Controller
         ]);
 
         if (
-            !$request->hasHeader('upload-length') ||
-            !$request->hasHeader('upload-offset') ||
-            !$request->hasHeader('upload-name')
+            ! $request->hasHeader('upload-length') ||
+            ! $request->hasHeader('upload-offset') ||
+            ! $request->hasHeader('upload-name')
         ) {
             return response()->json([
                 'error' => 'Missing headers',

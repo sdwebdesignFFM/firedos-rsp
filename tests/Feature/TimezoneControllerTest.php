@@ -13,7 +13,7 @@ it('should return all available timezones with offset information', function () 
                 'value',
                 'label',
                 'offset',
-            ]
+            ],
         ])
         ->assertJsonFragment([
             'value' => null,
@@ -50,7 +50,9 @@ it('should sort timezones by offset and then by name', function () {
     $previousOffset = null;
 
     foreach ($timezones as $index => $timezone) {
-        if ($index === 0) continue; // Skip the first null option
+        if ($index === 0) {
+            continue;
+        } // Skip the first null option
 
         if ($previousOffset !== null) {
             expect($timezone['offset'])->toBeGreaterThanOrEqual($previousOffset);

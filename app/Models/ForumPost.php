@@ -16,9 +16,9 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 class ForumPost extends Model implements HasMedia
 {
     use HasFactory;
+    use InteractsWithMedia;
     use Likeable;
     use SoftDeletes;
-    use InteractsWithMedia;
 
     protected $fillable = [
         'body',

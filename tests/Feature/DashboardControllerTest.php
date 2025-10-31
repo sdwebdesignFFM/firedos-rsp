@@ -20,7 +20,7 @@ it('can get cached scheduled orders', function () {
     actingAs($admin)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Dashboard/Index'));
 
     // Mock the deferred inertia request
@@ -48,7 +48,7 @@ it('can get dashboard for partner', function () {
     actingAs($partner)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Dashboard/Index'));
 
     // Mock the deferred inertia request
@@ -65,7 +65,11 @@ it('can get dashboard for partner', function () {
 it('can filter scheduled orders by erp id for non partner users', function () {
     $admin = createAdmin();
 
+    // Create a valid ERP customer
+    $erpCustomer = \App\Models\ERP\ERPCustomer::factory()->create();
+
     $order = ERPScheduledOrder::factory()->create([
+        'CUSTOMER' => $erpCustomer->customer_id,
         'ORDSTAT' => ERPScheduledOrderStatus::OPEN,
     ]);
 
@@ -76,7 +80,7 @@ it('can filter scheduled orders by erp id for non partner users', function () {
     actingAs($admin)
         ->get(route('dashboard', ['erpId' => $order->CUSTOMER]))
         ->assertOk()
-        ->assertInertia(fn(AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Dashboard/Index'));
 
     // Mock the deferred inertia request

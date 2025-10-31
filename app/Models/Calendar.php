@@ -42,7 +42,7 @@ class Calendar extends Model
     public function getIsPublicAttribute(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->groups->count() === 0,
+            get: fn () => $this->groups->count() === 0,
         );
     }
 

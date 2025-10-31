@@ -26,8 +26,8 @@ class OrganizationBudget extends Model
     public function budgetAmount(): Attribute
     {
         return new Attribute(
-            get: fn(mixed $value) => $value / 100,
-            set: fn(mixed $value) => $value * 100,
+            get: fn (mixed $value) => $value / 100,
+            set: fn (mixed $value) => $value * 100,
         );
     }
 }

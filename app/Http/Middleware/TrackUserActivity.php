@@ -30,7 +30,7 @@ class TrackUserActivity
     {
         $cacheKey = "user_activity_{$user->id}";
 
-        if (!Cache::has($cacheKey)) {
+        if (! Cache::has($cacheKey)) {
             // Update activity and set cache for debounce period
             $user->update(['last_activity_at' => now()]);
             Cache::put($cacheKey, true, self::DEBOUNCE_SECONDS);

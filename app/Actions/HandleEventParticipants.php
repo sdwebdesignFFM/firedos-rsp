@@ -14,7 +14,9 @@ class HandleEventParticipants
     use AsAction;
 
     private CalendarEvent $event;
+
     private Collection $selectedParticipants;
+
     private Collection $existingParticipants;
 
     public function handle(CalendarEvent $event, EventRequestDto $data)
@@ -39,7 +41,7 @@ class HandleEventParticipants
     {
         if ($data->selectedGroups) {
             $groupParticipants = Group::find($data->selectedGroups)
-                ->flatMap(fn($group) => $group->users)->pluck('email');
+                ->flatMap(fn ($group) => $group->users)->pluck('email');
         }
 
         $this->selectedParticipants = collect($data->selectedParticipants)
@@ -67,6 +69,6 @@ class HandleEventParticipants
     private function inviteNewParticipants()
     {
         $this->selectedParticipants->diff($this->existingParticipants)
-            ->each(fn($participant) => $this->event->invite($participant));
+            ->each(fn ($participant) => $this->event->invite($participant));
     }
 }

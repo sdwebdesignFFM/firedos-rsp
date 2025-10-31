@@ -28,7 +28,7 @@ class OrderFinalizedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[Order Finalized] Order #' . $this->order->id . ' has been finalized',
+            subject: '[Order Finalized] Order #'.$this->order->id.' has been finalized',
         );
     }
 
@@ -43,7 +43,7 @@ class OrderFinalizedMail extends Mailable implements ShouldQueue
                 'order' => $this->order->load([
                     'billingAddress',
                     'shippingAddress',
-                    'user.organization'
+                    'user.organization',
                 ]),
                 'url' => route('orders.show', $this->order),
             ]

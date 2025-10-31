@@ -28,7 +28,7 @@ class Translation extends Model
         return $this->morphTo();
     }
 
-    public function scopeWithUsersLocale(Builder $query, User|null $user = null)
+    public function scopeWithUsersLocale(Builder $query, ?User $user = null)
     {
         $user ??= auth()->user();
 

@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\DTO\EventRequestDto;
 use App\Models\Enums\CalendarEventType;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rules\Enum;
 
 class EventRequest extends FormRequest

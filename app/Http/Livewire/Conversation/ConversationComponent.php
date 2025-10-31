@@ -3,7 +3,6 @@
 namespace App\Http\Livewire\Conversation;
 
 use App\Actions\FirstOrCreateConversation;
-use App\Events\MessageSent;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
@@ -12,17 +11,20 @@ use Livewire\Component;
 
 class ConversationComponent extends Component
 {
-    public int | string $conversationId;
-    public Conversation | null $conversation = null;
+    public int|string $conversationId;
+
+    public ?Conversation $conversation = null;
 
     public Collection $messages;
 
     public array $users = [];
 
     public string $message = '';
+
     public int $selectedParticipantId = 0;
 
     public bool $showConversation = true;
+
     public bool $maximized = false;
 
     protected $rules = [
@@ -68,7 +70,7 @@ class ConversationComponent extends Component
     {
         // $this->validate();
 
-        if (!$this->conversation) {
+        if (! $this->conversation) {
             $this->firstOrCreateConversation();
         }
 
@@ -115,7 +117,7 @@ class ConversationComponent extends Component
     {
         $this->conversation = Conversation::with([
             'messages.sender',
-            'participants'
+            'participants',
         ])->findOrFail($this->conversationId);
 
         $this->messages = $this->conversation->messages()->with('sender')->latest()->get();

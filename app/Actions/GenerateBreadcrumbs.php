@@ -12,10 +12,12 @@ class GenerateBreadcrumbs
 
     private $breadcrumbs = [];
 
-    public function handle(Folder $folder): array | null
+    public function handle(Folder $folder): ?array
     {
         $user = auth()->user();
-        if (!$user) return null;
+        if (! $user) {
+            return null;
+        }
 
         $this->addCurrentFolderToBreadcrumbs($folder);
         $this->getAccessibleFolders($folder, $user);
@@ -46,6 +48,7 @@ class GenerateBreadcrumbs
                         'slug' => $sharedFolder->slug,
                     ];
                 }
+
                 return false; // Stop iteration after adding shared folder
             }
         });
@@ -63,9 +66,9 @@ class GenerateBreadcrumbs
     private function removeRootFromBreadcrumbs(User $user)
     {
         $rootFolder = $user->getRootFolder();
-        
+
         // If user doesn't have a root folder, nothing to remove
-        if (!$rootFolder) {
+        if (! $rootFolder) {
             return;
         }
 

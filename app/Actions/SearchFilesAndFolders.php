@@ -74,20 +74,20 @@ class SearchFilesAndFolders
         $this->applyCommonFilters($builder, $filters);
 
         // File type filter
-        if (!empty($filters['file_types'])) {
+        if (! empty($filters['file_types'])) {
             $builder->whereIn('extension', $filters['file_types']);
         }
 
         // Size filter
-        if (!empty($filters['min_size'])) {
+        if (! empty($filters['min_size'])) {
             $builder->where('size', '>=', $filters['min_size'] * 1024 * 1024); // Convert MB to bytes
         }
-        if (!empty($filters['max_size'])) {
+        if (! empty($filters['max_size'])) {
             $builder->where('size', '<=', $filters['max_size'] * 1024 * 1024);
         }
 
         // Folder filter
-        if (!empty($filters['folder_id'])) {
+        if (! empty($filters['folder_id'])) {
             $builder->where('folder_id', $filters['folder_id']);
         }
     }
@@ -101,7 +101,7 @@ class SearchFilesAndFolders
         $this->applyCommonFilters($builder, $filters);
 
         // Parent folder filter
-        if (!empty($filters['parent_id'])) {
+        if (! empty($filters['parent_id'])) {
             $builder->where('parent_id', $filters['parent_id']);
         }
     }
@@ -112,15 +112,15 @@ class SearchFilesAndFolders
     protected function applyCommonFilters($builder, array $filters): void
     {
         // Date range filter
-        if (!empty($filters['date_from'])) {
+        if (! empty($filters['date_from'])) {
             $builder->where('created_at', '>=', $filters['date_from']);
         }
-        if (!empty($filters['date_to'])) {
+        if (! empty($filters['date_to'])) {
             $builder->where('created_at', '<=', $filters['date_to']);
         }
 
         // Owner filter
-        if (!empty($filters['owner_id'])) {
+        if (! empty($filters['owner_id'])) {
             $builder->where('owner_id', $filters['owner_id']);
         }
     }
@@ -128,7 +128,7 @@ class SearchFilesAndFolders
     protected function getFilterOptions(User $user): array
     {
         // Cache filter options for 5 minutes per user
-        $cacheKey = 'search_filter_options_' . $user->id;
+        $cacheKey = 'search_filter_options_'.$user->id;
 
         return Cache::remember($cacheKey, 300, function () use ($user) {
             $accessibleFolders = GetAllAccessibleFolders::run($user)->pluck('id');
