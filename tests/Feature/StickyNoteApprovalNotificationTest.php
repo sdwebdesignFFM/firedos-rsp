@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Board;
-use App\Models\StickyNote;
 use App\Models\User;
 use App\Notifications\StickyNoteApprovalRequestNotification;
 use Illuminate\Support\Facades\Notification;

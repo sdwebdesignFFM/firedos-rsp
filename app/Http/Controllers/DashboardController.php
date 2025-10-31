@@ -45,7 +45,7 @@ class DashboardController extends Controller
             // Validate salesRepresentative if provided and not empty
             if ($request->filled('salesRepresentative')) {
                 $request->validate([
-                    'salesRepresentative' => 'string|exists:sales_representatives,id',
+                    'salesRepresentative' => 'string|exists:erp.tpaulysalesdept,SALDEPT',
                 ]);
             }
 
@@ -83,7 +83,8 @@ class DashboardController extends Controller
                     GetERPProjects::run(
                         $erpId,
                         $salesRepresentative,
-                        $request->projectStatus
+                        $request->projectStatus,
+                        $request->probabilitySort
                     )
                 )
             ) : null,

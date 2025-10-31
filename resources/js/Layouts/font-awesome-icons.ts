@@ -68,6 +68,9 @@ import {
     faArchive,
     faSpinner,
     faStickyNote,
+    faSort,
+    faSortUp,
+    faSortDown,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {
@@ -249,6 +252,9 @@ const icons = [
     faArchive,
     faSpinner,
     faStickyNote,
+    faSort,
+    faSortUp,
+    faSortDown,
 ];
 
 library.add(...icons);

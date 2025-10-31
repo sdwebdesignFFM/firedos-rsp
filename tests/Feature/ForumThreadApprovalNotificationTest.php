@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\ForumCategory;
-use App\Models\ForumThread;
 use App\Models\User;
 use App\Notifications\ForumThreadApprovalRequestNotification;
 use Illuminate\Support\Facades\Notification;
