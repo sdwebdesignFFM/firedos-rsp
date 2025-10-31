@@ -8,6 +8,7 @@
     import { onMounted, ref } from 'vue';
     import SendOfferModal from './SendOfferModal.vue';
     import SendOrderConfirmationModal from './SendOrderConfirmationModal.vue';
+    import OrderDetailsSheet from './OrderDetailsSheet.vue';
 
     const orders = ref<Order[]>([]);
     const page = ref(1);
@@ -16,6 +17,8 @@
     const itemCount = ref(0);
     const sendOfferModal = ref<InstanceType<typeof SendOfferModal> | null>(null);
     const sendOrderConfirmationModal = ref<InstanceType<typeof SendOrderConfirmationModal> | null>(null);
+    const selectedOrder = ref<Order | null>(null);
+    const isOrderDetailsOpen = ref(false);
 
     const dialog = useDialog();
     const message = useMessage();
@@ -83,11 +86,30 @@
             },
         });
     };
+
+    const viewOrderDetails = (order: Order) => {
+        selectedOrder.value = order;
+        isOrderDetailsOpen.value = true;
+    };
+
+    const closeOrderDetails = () => {
+        isOrderDetailsOpen.value = false;
+        selectedOrder.value = null;
+    };
+
+    const onOrderUpdated = () => {
+        fetchOrders();
+    };
 </script>
 
 <template>
     <SendOfferModal ref="sendOfferModal" @updated="fetchOrders()" />
     <SendOrderConfirmationModal ref="sendOrderConfirmationModal" @updated="fetchOrders()" />
+    <OrderDetailsSheet
+        :is-open="isOrderDetailsOpen"
+        :order="selectedOrder"
+        @close="closeOrderDetails"
+        @updated="onOrderUpdated" />
     <div class="mb-4 flex items-center justify-between">
         <div class="w-96">
             <n-input v-model:value="searchString" placeholder="Search..." :clearable="true" @update-value="search">
@@ -136,6 +158,16 @@
                 </div>
             </div>
             <div class="flex items-center gap-x-3 col-span-3 justify-end">
+                <n-tooltip>
+                    <template #trigger>
+                        <button
+                            class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                            @click="viewOrderDetails(order)">
+                            <fa-icon :icon="['far', 'eye']" />
+                        </button>
+                    </template>
+                    <span>View Details</span>
+                </n-tooltip>
                 <n-tooltip
                     v-if="
                         (order.status !== 'cancelled' && order.status === 'confirmed') || order.status === 'declined'
