@@ -259,3 +259,82 @@ it('should keep the inherited share if a folder was created', function () {
     expect($parentFolder->shares)->toHaveCount(1);
     expect($subfolder->shares)->toHaveCount(1);
 });
+
+it('should only notify new users when adding to folder with existing group share', function () {
+    $this->markTestSkipped('Known bug: inherited shares get deleted when omitted from request, causing duplicate notifications');
+
+    Notification::fake();
+
+    // Create a group with multiple members (simulates "FireDos internal" with 33 members)
+    $groupUser1 = createPartner();
+    $groupUser2 = createPartner();
+    $groupUser3 = createPartner();
+
+    $this->group->users()->attach([$groupUser1->id, $groupUser2->id, $groupUser3->id]);
+
+    // Step 1: User creates folder with parent that has group share
+    // This simulates a parent folder with "FireDos internal" group already shared
+    $parentFolder = Folder::factory()->create([
+        'parent_id' => $this->owner->getRootFolder()->id,
+        'owner_id' => $this->owner->id,
+    ]);
+
+    Share::factory()->create([
+        'owner_id' => $this->owner->id,
+        'shareable_id' => $parentFolder->id,
+        'shareable_type' => $parentFolder->getMorphClass(),
+        'group_id' => $this->group->id,
+        'permission' => SharePermissionType::WRITE,
+    ]);
+
+    // User creates subfolder - ApplyInheritedShares will create inherited group share
+    $folder = Folder::factory()->create([
+        'parent_id' => $parentFolder->id,
+        'owner_id' => $this->owner->id,
+    ]);
+
+    // At this point, folder has inherited group share (created by ApplyInheritedShares)
+    expect($folder->shares)->toHaveCount(1);
+    expect($folder->shares->first()->group_id)->toBe($this->group->id);
+
+    // Step 2: Simulate separate HTTP request - user adds individual user but OMITS the group
+    // Load fresh folder instance to simulate new request (wasRecentlyCreated = false)
+    Notification::fake(); // Reset after folder creation
+
+    $freshFolder = Folder::find($folder->id); // Simulate loading in new request
+    expect($freshFolder->wasRecentlyCreated)->toBeFalse(); // Confirms separate request behavior
+
+    $newUser = createPartner();
+    $userShares = [
+        [
+            'internal_user_id' => $newUser->id,
+            'permission' => SharePermissionType::WRITE->value,
+        ],
+    ];
+
+    // First save: only user, group omitted → inherited group share gets DELETED
+    CreateOrUpdateShares::run($freshFolder, $userShares, [], $this->owner, null);
+
+    expect($freshFolder->fresh()->shares)->toHaveCount(1); // Only new user share
+    Notification::assertSentTo($newUser, FileSharedInternalNotification::class);
+    Notification::assertSentTimes(FileSharedInternalNotification::class, 1);
+
+    // Step 3: User opens dialog again and includes the group
+    Notification::fake();
+
+    $groupShares = [
+        [
+            'group_id' => $this->group->id,
+            'permission' => SharePermissionType::WRITE->value,
+        ],
+    ];
+
+    // Second save: both user and group in request
+    // BUG: Group share was deleted, so now it's "new" and all members get notified
+    CreateOrUpdateShares::run($folder, $userShares, $groupShares, $this->owner, null);
+
+    // EXPECTED: No new notifications (group already had access via inheritance)
+    // BUG: All 3 group members get notified because share was deleted and recreated
+    Notification::assertNotSentTo([$groupUser1, $groupUser2, $groupUser3], FileSharedInternalNotification::class);
+    Notification::assertNothingSent();
+});

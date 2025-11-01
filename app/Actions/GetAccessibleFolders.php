@@ -48,7 +48,7 @@ class GetAccessibleFolders
         }
 
         return Folder::query()
-            ->with(['shares.sharedWithUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $folderIds)
             ->where(function ($query) use ($folderIds) {
                 $query->whereNull('parent_id')
@@ -99,7 +99,7 @@ class GetAccessibleFolders
         $sharedFolderId = $user->getSharedFolder()->id;
 
         return Folder::query()
-            ->with(['shares.sharedWithUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', [...$ownFolderIds, $sharedFolderId])
             ->get();
     }
@@ -129,7 +129,7 @@ class GetAccessibleFolders
         }
 
         return Folder::query()
-            ->with(['shares.sharedWithUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $folderIds)
             ->when(! $folder, function ($query) use ($folderIds) {
                 $query->where(function ($query) use ($folderIds) {

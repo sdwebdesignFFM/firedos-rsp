@@ -50,7 +50,7 @@ class GetAccessibleFiles
         }
 
         return File::query()
-            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $fileIds)
             ->get();
     }
@@ -60,7 +60,7 @@ class GetAccessibleFiles
         $ownFileIds = $this->getOwnFileIds($user, $user->getRootFolder());
 
         return File::query()
-            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $ownFileIds)
             ->get();
     }
@@ -132,7 +132,7 @@ class GetAccessibleFiles
         }
 
         return File::query()
-            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $fileIds)
             ->get();
     }

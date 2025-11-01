@@ -29,10 +29,6 @@ class Share extends Model
 
     protected $hidden = ['token'];
 
-    protected $with = [
-        'shareable', 'sharedWithGroup', 'sharedWithUser', 'sharedWithExternalUser',
-    ];
-
     public function shareable(): MorphTo
     {
         return $this->morphTo();

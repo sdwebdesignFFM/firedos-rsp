@@ -78,7 +78,7 @@ class FolderController extends Controller
 
         $user = request()->user();
         $data = [
-            'folder' => $folder->load(['owner', 'shares']),
+            'folder' => $folder->load(['owner', 'shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup']),
             'folders' => $folders = GetAccessibleFolders::run($user, $folder),
             'files' => GetAccessibleFiles::run($user, $folders, $folder),
         ];
