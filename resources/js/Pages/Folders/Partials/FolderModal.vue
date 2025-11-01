@@ -136,14 +136,6 @@
             users.value = [];
             groups.value = [];
         }
-        window.axios
-            .get(route('users.search.index', { q }))
-            .then((response) => {
-                users.value = response.data.data;
-            })
-            .catch((error) => {
-                console.log(error);
-            });
     }, 300);
 
     const fetchUsers = (q = '') => {
@@ -261,7 +253,7 @@
                 <div class="mt-6 flex flex-col">
                     <InputLabel for="message" value="Message" />
                     <n-input
-                        id="name"
+                        id="message"
                         type="textarea"
                         placeholder="Add a message (optional)"
                         :status="form.errors.message ? 'error' : 'success'"
@@ -303,4 +295,3 @@
         </template>
     </n-modal>
 </template>
-@models/user

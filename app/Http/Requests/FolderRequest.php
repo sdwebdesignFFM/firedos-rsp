@@ -32,7 +32,7 @@ class FolderRequest extends FormRequest
                 'string',
                 'max:255',
                 'regex:/^[a-zA-Z0-9_\- ]+$/',
-                new UniqueFolderOnSameLevelRule($this->parentId ?? null),
+                new UniqueFolderOnSameLevelRule($this->parentId ?? null, $this->route('folder')),
             ],
 
             'parentId' => [
