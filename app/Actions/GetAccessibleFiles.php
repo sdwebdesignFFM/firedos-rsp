@@ -79,7 +79,7 @@ class GetAccessibleFiles
 
     private function getAssignedFileIds(User $user, string $relation, ?Folder $folder = null)
     {
-        $user->load('groups');
+        $user->loadMissing('groups');
 
         $groupIds = $user->groups->pluck('id');
 
@@ -105,7 +105,6 @@ class GetAccessibleFiles
                     })
                 );
             })
-            ->get()
             ->pluck('shareable_id');
     }
 

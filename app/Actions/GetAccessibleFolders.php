@@ -77,7 +77,6 @@ class GetAccessibleFolders
                 Folder::class,
                 fn ($query) => $query->where('parent_id', $folder->id)
             ))
-            ->get()
             ->pluck('shareable_id');
     }
 
