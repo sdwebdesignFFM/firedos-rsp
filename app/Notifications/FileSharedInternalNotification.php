@@ -43,6 +43,24 @@ class FileSharedInternalNotification extends Notification implements ShouldQueue
         $subject = $this->sharedBy->name.' shared a '.
             ($this->shareable instanceof File ? 'file' : 'folder').' with you';
 
+        // Determine URL based on shareable type
+        if ($this->shareable instanceof File) {
+            $parentFolder = $this->shareable->folder;
+
+            // Check if recipient has access to parent folder
+            if ($parentFolder && $notifiable->can('view', $parentFolder)) {
+                // If they have access to parent, link directly to it
+                $url = route('folders.show', $parentFolder);
+            } else {
+                // Otherwise, link to their "Shared" folder where file will appear
+                $sharedFolder = $notifiable->getSharedFolder();
+                $url = $sharedFolder ? route('folders.show', $sharedFolder) : route('folders.index');
+            }
+        } else {
+            // Folders link to themselves
+            $url = route('folders.show', $this->shareable);
+        }
+
         $message = (new MailMessage)
             ->subject($subject)
             ->markdown('mail.data-storage.file-shared-internal-mail', [
@@ -50,9 +68,7 @@ class FileSharedInternalNotification extends Notification implements ShouldQueue
                 'sharedBy' => $this->sharedBy,
                 'message' => $this->message,
                 'fileOrFolder' => $this->shareable instanceof File ? 'File' : 'Folder',
-                'fileOrFolderUrl' => $this->shareable instanceof File
-                    ? route('folders.index')
-                    : route('folders.show', $this->shareable),
+                'fileOrFolderUrl' => $url,
             ]);
 
         if ($this->shareable instanceof Folder) {
