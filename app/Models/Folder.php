@@ -37,12 +37,6 @@ class Folder extends Model
         ];
     }
 
-    protected $appends = [
-        'breadcrumbs',
-        'can_write_by_user',
-        'can_delete_by_user',
-    ];
-
     protected static function boot()
     {
         parent::boot();

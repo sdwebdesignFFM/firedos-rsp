@@ -2,12 +2,31 @@
     import Avatar from '../Components/Avatar.vue';
     import Dropdown from '../Components/Dropdown.vue';
     import DropdownLink from '../Components/DropdownLink.vue';
+    import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
+    import { Link, usePage } from '@inertiajs/vue3';
+    import { computed, ref } from 'vue';
+    import { formatDistanceToNow } from 'date-fns';
+    import type { PendingApproval } from '@/types/pending-approval';
 
     defineProps<{
         open: boolean;
     }>();
 
     let emit = defineEmits(['update:open']);
+
+    const page = usePage();
+    const pendingCount = computed(() => page.props.pendingApprovalsCount as number | undefined);
+    const pendingApprovals = computed(() => (page.props.pendingApprovals as PendingApproval[]) || []);
+    const isAdmin = computed(() => page.props.auth?.user?.data?.role === 'admin');
+    const isPopoverOpen = ref(false);
+
+    const getTypeIcon = (type: string) => {
+        return type === 'sticky_note' ? 'fa-sticky-note' : 'fa-comments';
+    };
+
+    const getTypeLabel = (type: string) => {
+        return type === 'sticky_note' ? 'Pinboard Post' : 'Forum Thread';
+    };
 </script>
 <template>
     <div
@@ -43,12 +62,60 @@
                     name="search" /> -->
             </form>
             <div class="flex items-center gap-x-4 lg:gap-x-6">
-                <!-- <button type="button" class="-m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
-                    <span class="sr-only">View notifications</span>
-                    <span class="flex h-6 w-6 items-center justify-center text-xl">
-                        <fa-icon :icon="['far', 'fa-bell']" />
-                    </span>
-                </button> -->
+                <!-- Admin Notification Bell -->
+                <Popover v-if="isAdmin" v-model:open="isPopoverOpen">
+                    <PopoverTrigger class="relative -m-2.5 p-2.5 text-gray-400 hover:text-gray-500">
+                        <span class="sr-only">View pending approvals</span>
+                        <span class="flex h-6 w-6 items-center justify-center text-xl">
+                            <fa-icon :icon="['far', 'fa-bell']" />
+                        </span>
+                        <span
+                            v-if="pendingCount && pendingCount > 0"
+                            class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-semibold text-white">
+                            {{ pendingCount > 9 ? '9+' : pendingCount }}
+                        </span>
+                    </PopoverTrigger>
+                    <PopoverContent class="w-96 p-0" align="end">
+                        <div class="flex items-center justify-between border-b px-4 py-3">
+                            <h3 class="font-semibold text-sm">Pending Approvals</h3>
+                            <span class="text-xs text-gray-500">{{ pendingCount }} total</span>
+                        </div>
+                        <div v-if="pendingApprovals.length > 0" class="max-h-96 overflow-y-auto">
+                            <Link
+                                v-for="item in pendingApprovals"
+                                :key="`${item.type}-${item.id}`"
+                                :href="item.url"
+                                @click="isPopoverOpen = false"
+                                class="flex items-start gap-3 border-b px-4 py-3 hover:bg-gray-50 transition">
+                                <div class="flex-shrink-0 mt-1">
+                                    <fa-icon :icon="['far', getTypeIcon(item.type)]" class="text-gray-400" />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 truncate">{{ item.title }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">
+                                        {{ getTypeLabel(item.type) }} by {{ item.user_name }}
+                                        <span v-if="item.board_name"> in {{ item.board_name }}</span>
+                                        <span v-if="item.category_name"> in {{ item.category_name }}</span>
+                                    </p>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        {{ formatDistanceToNow(new Date(item.created_at), { addSuffix: true }) }}
+                                    </p>
+                                </div>
+                            </Link>
+                        </div>
+                        <div v-else class="px-4 py-8 text-center text-sm text-gray-500">
+                            No pending approvals
+                        </div>
+                        <div class="border-t px-4 py-3">
+                            <Link
+                                :href="route('admin-center.index')"
+                                @click="isPopoverOpen = false"
+                                class="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                                View All in Admin Center →
+                            </Link>
+                        </div>
+                    </PopoverContent>
+                </Popover>
 
                 <!-- Separator -->
                 <div class="hidden lg:block lg:h-6 lg:w-px lg:bg-gray-900/10" aria-hidden="true"></div>

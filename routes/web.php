@@ -171,7 +171,8 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
     Route::get('/data-storage/{folder}', [FolderController::class, 'show'])
         ->name('folders.show')->where('virtualFolderPath', '.*');
     Route::put('/data-storage/{folder}', [FolderController::class, 'update'])
-        ->name('folders.update');
+        ->name('folders.update')
+        ->middleware([HandlePrecognitiveRequests::class]);
     Route::delete('/data-storage/{folder}', [FolderController::class, 'destroy'])
         ->name('folders.destroy');
 

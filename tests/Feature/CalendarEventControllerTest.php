@@ -188,12 +188,15 @@ it('should update an event for a calendar', function () {
         ->has(CalendarEvent::factory(), 'events')
         ->create();
 
+    $startsAt = now();
+    $endsAt = now()->addHour();
+
     $data = [
         'title' => 'Test Event',
         'type' => CalendarEventType::WEBINAR->value,
         'is_full_day' => false,
-        'starts_at' => now()->toDateTimeString(),
-        'ends_at' => now()->addHour()->toDateTimeString(),
+        'starts_at' => $startsAt->toDateTimeString(),
+        'ends_at' => $endsAt->toDateTimeString(),
     ];
 
     actingAs($partner)
@@ -212,8 +215,8 @@ it('should update an event for a calendar', function () {
 
     assertDatabaseHas('calendar_events', [
         'title' => 'Test Event',
-        'starts_at' => now(),
-        'ends_at' => now()->addHour(),
+        'starts_at' => $startsAt->format('Y-m-d H:i:s'),
+        'ends_at' => $endsAt->format('Y-m-d H:i:s'),
     ]);
 });
 

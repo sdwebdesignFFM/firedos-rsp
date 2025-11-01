@@ -14,7 +14,8 @@ class GetERPProjects
     public function handle(
         ?string $erpId = null,
         ?string $salesRepresentative = null,
-        ?string $projectStatus = null
+        ?string $projectStatus = null,
+        ?string $probabilitySort = null
     ): LengthAwarePaginator {
         return ERPProject::query()
             ->active()
@@ -32,7 +33,11 @@ class GetERPProjects
                 return $query->where('STATUS', $projectStatus);
             })
             ->with('erpCustomer')
-            ->latest('CREATEDAT')
+            ->when($probabilitySort, function ($query) use ($probabilitySort) {
+                return $query->orderBy('PROBABILITY', $probabilitySort);
+            }, function ($query) {
+                return $query->latest('CREATEDAT');
+            })
             ->paginate(
                 perPage: 7,
                 pageName: 'erpProjectsPage',

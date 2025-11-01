@@ -51,6 +51,9 @@ class SearchFilesAndFolders
         $files = $filesQuery->paginate($perPage);
         $folders = $foldersQuery->get(); // Get all folders (usually fewer than files)
 
+        // Append expensive attributes only for files that will be displayed
+        $files->getCollection()->each(fn ($file) => $file->append(['signed_url', 'thumbnail_url', 'can_write_by_user', 'can_delete_by_user']));
+
         // Get filter options for UI
         $filterOptions = $this->getFilterOptions($user);
 

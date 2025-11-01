@@ -67,7 +67,7 @@ class FilePolicy
 
     private function loadShares(User $user): void
     {
-        $user->load([
+        $user->loadMissing([
             'directlyAssignedShares',
             'indirectlyAssignedShares',
         ]);

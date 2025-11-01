@@ -27,33 +27,22 @@
 
     const formatCurrency = (amount: number | null) => {
         if (!amount) return '-';
-        return new Intl.NumberFormat('de-DE', {
-            style: 'currency',
-            currency: 'EUR',
+        const formatted = new Intl.NumberFormat('de-DE', {
+            maximumFractionDigits: 0,
         }).format(amount);
+        return `${formatted}k €`;
     };
 
     const getStatusType = (status: string) => {
         const types: Record<string, any> = {
-            'Anfrage': 'info',
-            'Angebot': 'warning',
-            'Auftrag': 'success',
-            'Abgebrochen': 'default',
-            'Verloren': 'error',
-            'Gewonnen': 'success',
+            Anfrage: 'info',
+            Angebot: 'warning',
+            Auftrag: 'success',
+            Abgebrochen: 'default',
+            Verloren: 'error',
+            Gewonnen: 'success',
         };
         return types[status] || 'default';
-    };
-
-    const getPhaseType = (phase: string) => {
-        const types: Record<string, any> = {
-            'AE Auswahl': 'info',
-            'Konzeption': 'warning',
-            'Planung': 'warning',
-            'Ausführung': 'success',
-            'Abschluss': 'success',
-        };
-        return types[phase] || 'default';
     };
 
     defineExpose({
@@ -69,7 +58,6 @@
         title="Project Details"
         style="width: 800px; max-width: 90vw"
         @close="closeModal">
-        
         <div v-if="selectedProject" class="space-y-6">
             <!-- Header Section -->
             <div class="border-b pb-4">
@@ -88,11 +76,6 @@
                 <n-descriptions-item label="Status">
                     <n-tag :type="getStatusType(selectedProject.status)">
                         {{ selectedProject.status }}
-                    </n-tag>
-                </n-descriptions-item>
-                <n-descriptions-item label="Phase">
-                    <n-tag :type="getPhaseType(selectedProject.phase)">
-                        {{ selectedProject.phase }}
                     </n-tag>
                 </n-descriptions-item>
                 <n-descriptions-item label="Project Start">

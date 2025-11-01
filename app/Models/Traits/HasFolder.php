@@ -8,6 +8,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 trait HasFolder
 {
+    public function ensureRootAndSharedFolders(): void
+    {
+        // Ensure root folder exists
+        if (! $this->getRootFolder()) {
+            $this->ownedFolders()->create([
+                'name' => $this->email,
+                'parent_id' => null,
+            ]);
+        }
+
+        // Ensure shared root folder exists
+        if (! $this->getSharedFolder()) {
+            $this->ownedFolders()->create([
+                'name' => 'Shared',
+                'parent_id' => null,
+                'is_shared_root' => true,
+            ]);
+        }
+    }
+
     protected static function bootHasFolder()
     {
         static::created(function ($user) {

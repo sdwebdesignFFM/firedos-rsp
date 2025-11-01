@@ -9,6 +9,8 @@ use App\Http\Resources\ForumThreadResource;
 use App\Models\Enums\RoleType;
 use App\Models\ForumCategory;
 use App\Models\ForumThread;
+use App\Models\User;
+use App\Notifications\ForumThreadApprovalRequestNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -68,7 +70,21 @@ class ForumThreadController extends Controller
 
         ConvertTemporaryMedia::run($thread, 'attachments', $request->draftId);
 
+        // Notify admins if thread requires approval
+        if (! $thread->published_at) {
+            $this->notifyAdmins($thread);
+        }
+
         return redirect()->route('threads.show', $thread);
+    }
+
+    private function notifyAdmins(ForumThread $thread): void
+    {
+        $admins = User::role('admin')->get();
+
+        foreach ($admins as $admin) {
+            $admin->notify(new ForumThreadApprovalRequestNotification($thread));
+        }
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Http\Requests\StickyNoteRequest;
 use App\Models\Board;
 use App\Models\StickyNote;
 use App\Models\User;
+use App\Notifications\StickyNoteApprovalRequestNotification;
 use Lorisleiva\Actions\Concerns\AsAction;
 
 class CreateStickyNote
@@ -28,6 +29,11 @@ class CreateStickyNote
             $this->appendImage($stickyNote, $request);
         }
 
+        // Notify admins if sticky note requires approval
+        if (! $stickyNote->is_public) {
+            $this->notifyAdmins($stickyNote);
+        }
+
         return $stickyNote->load(['translations' => fn ($query) => $query->withUsersLocale()]);
     }
 
@@ -35,5 +41,14 @@ class CreateStickyNote
     {
         $stickyNote->addMediaFromRequest('image')
             ->toMediaCollection('sticky-note-images', 'do_public');
+    }
+
+    private function notifyAdmins(StickyNote $stickyNote): void
+    {
+        $admins = User::role('admin')->get();
+
+        foreach ($admins as $admin) {
+            $admin->notify(new StickyNoteApprovalRequestNotification($stickyNote));
+        }
     }
 }

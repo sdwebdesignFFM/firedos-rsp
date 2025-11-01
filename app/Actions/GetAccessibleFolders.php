@@ -48,13 +48,14 @@ class GetAccessibleFolders
         }
 
         return Folder::query()
-            ->with(['shares.sharedWithUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $folderIds)
             ->where(function ($query) use ($folderIds) {
                 $query->whereNull('parent_id')
                     ->orWhereNotIn('parent_id', $folderIds);
             })
-            ->get();
+            ->get()
+            ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
     }
 
     private function getOwnFolderIds(User $user, ?Folder $folder = null): Collection
@@ -77,7 +78,6 @@ class GetAccessibleFolders
                 Folder::class,
                 fn ($query) => $query->where('parent_id', $folder->id)
             ))
-            ->get()
             ->pluck('shareable_id');
     }
 
@@ -99,9 +99,10 @@ class GetAccessibleFolders
         $sharedFolderId = $user->getSharedFolder()->id;
 
         return Folder::query()
-            ->with(['shares.sharedWithUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', [...$ownFolderIds, $sharedFolderId])
-            ->get();
+            ->get()
+            ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
     }
 
     private function getFolderContents(User $user, ?Folder $folder = null): Collection
@@ -129,7 +130,7 @@ class GetAccessibleFolders
         }
 
         return Folder::query()
-            ->with(['shares.sharedWithUser', 'owner'])
+            ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $folderIds)
             ->when(! $folder, function ($query) use ($folderIds) {
                 $query->where(function ($query) use ($folderIds) {
@@ -137,6 +138,7 @@ class GetAccessibleFolders
                         ->orWhereNotIn('parent_id', $folderIds);
                 });
             })
-            ->get();
+            ->get()
+            ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
     }
 }

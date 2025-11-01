@@ -35,13 +35,6 @@ class File extends Model
 
     protected $with = ['tags'];
 
-    protected $appends = [
-        'signed_url',
-        'thumbnail_url',
-        'can_write_by_user',
-        'can_delete_by_user',
-    ];
-
     protected static function boot()
     {
         parent::boot();

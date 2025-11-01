@@ -11,7 +11,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 class UniqueFolderOnSameLevelRule implements ValidationRule
 {
-    public function __construct(private ?string $parentId)
+    public function __construct(private ?string $parentId, private ?Folder $folder = null)
     {
         //
     }
@@ -24,14 +24,29 @@ class UniqueFolderOnSameLevelRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        // Get folder ID if we're updating an existing folder
+        $folderId = $this->folder?->id;
+
         if ($this->parentId) {
             $parentFolder = Folder::findOrFail($this->parentId);
 
-            if ($parentFolder->children()->where('name', $value)->exists()) {
+            $query = $parentFolder->children()->where('name', $value);
+
+            if ($folderId) {
+                $query->whereNot('id', $folderId);
+            }
+
+            if ($query->exists()) {
                 $fail("A folder with the name '$value' already exists on the same level.");
             }
         } else {
-            if (Folder::where('name', $value)->whereNull('parent_id')->exists()) {
+            $query = Folder::where('name', $value)->whereNull('parent_id');
+
+            if ($folderId) {
+                $query->whereNot('id', $folderId);
+            }
+
+            if ($query->exists()) {
                 $fail("A folder with the name '$value' already exists on the same level.");
             }
         }

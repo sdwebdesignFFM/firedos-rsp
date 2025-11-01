@@ -593,3 +593,138 @@ it('prevents circular reference when swapping two folders', function () {
     expect($folderA->fresh()->parent_id)->toBe($user->getRootFolder()->id);
     expect($folderB->fresh()->parent_id)->toBe($folderA->id);
 });
+
+// Performance optimization tests: Verify appended attributes are properly transported to frontend
+
+it('returns root folder with breadcrumbs and permissions in index', function () {
+    $user = createAdmin();
+
+    actingAs($user)
+        ->get(route('folders.index'))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Folders/Index')
+                ->has('folder.breadcrumbs')
+                ->has('folder.can_write_by_user')
+                ->has('folder.can_delete_by_user')
+        );
+});
+
+it('returns folder list with permissions but not breadcrumbs in index', function () {
+    $user = createAdmin();
+
+    Folder::factory()->count(3)->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    actingAs($user)
+        ->get(route('folders.index'))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Folders/Index')
+                ->has('folders', 4) // 3 created + 1 shared folder
+                ->has('folders.0.can_write_by_user')
+                ->has('folders.0.can_delete_by_user')
+                ->missing('folders.0.breadcrumbs')
+        );
+});
+
+it('returns current folder with breadcrumbs and permissions in show', function () {
+    $user = createAdmin();
+
+    $folder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    actingAs($user)
+        ->get(route('folders.show', $folder))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Folders/Index')
+                ->has('folder.breadcrumbs')
+                ->has('folder.can_write_by_user')
+                ->has('folder.can_delete_by_user')
+        );
+});
+
+it('returns subfolder list with permissions in show', function () {
+    $user = createAdmin();
+
+    $parentFolder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    Folder::factory()->count(2)->create([
+        'owner_id' => $user->id,
+        'parent_id' => $parentFolder->id,
+    ]);
+
+    actingAs($user)
+        ->get(route('folders.show', $parentFolder))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Folders/Index')
+                ->has('folders', 2)
+                ->has('folders.0.can_write_by_user')
+                ->has('folders.0.can_delete_by_user')
+                ->missing('folders.0.breadcrumbs')
+        );
+});
+
+it('returns folder with owner and share relationships loaded', function () {
+    $user = createAdmin();
+    $otherUser = createStaff();
+
+    $folder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $folder->shares()->create([
+        'shared_with_id' => $otherUser->id,
+        'permission' => SharePermissionType::WRITE,
+    ]);
+
+    actingAs($user)
+        ->get(route('folders.show', $folder))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Folders/Index')
+                ->has('folder.owner')
+                ->has('folder.shares')
+                ->has('folder.shares.0.shared_with_user')
+        );
+});
+
+it('returns folders with share relationships loaded in index', function () {
+    $user = createAdmin();
+    $otherUser = createStaff();
+
+    $folder = Folder::factory()->create([
+        'owner_id' => $user->id,
+        'parent_id' => $user->getRootFolder()->id,
+    ]);
+
+    $folder->shares()->create([
+        'shared_with_id' => $otherUser->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    actingAs($user)
+        ->get(route('folders.index'))
+        ->assertOk()
+        ->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Folders/Index')
+                ->has('folders.1.shares')
+                ->has('folders.1.owner')
+        );
+});
