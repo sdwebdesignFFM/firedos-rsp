@@ -359,3 +359,96 @@ it('returns independently shared files but not files in shared folder', function
         $fileInSharedSubFolder->id,
     ]));
 });
+
+// Performance optimization tests: Verify file attributes are appended
+
+it('returns files with signed_url attribute appended', function () {
+    $user = User::factory()->create();
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles)->toHaveCount(1);
+    expect($accessibleFiles->first()->signed_url)->not->toBeNull();
+});
+
+it('returns files with thumbnail_url attribute appended', function () {
+    $user = User::factory()->create();
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+        'thumbnail_path' => 'thumbnails/test.jpg', // Ensure file has a thumbnail
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles)->toHaveCount(1);
+    expect($accessibleFiles->first())->toHaveKey('thumbnail_url');
+});
+
+it('returns files with can_write_by_user permission attribute', function () {
+    $user = User::factory()->create();
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    $this->actingAs($user);
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles)->toHaveCount(1);
+    expect($accessibleFiles->first()->can_write_by_user)->toBeTrue();
+});
+
+it('returns files with can_delete_by_user permission attribute', function () {
+    $user = User::factory()->create();
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    $this->actingAs($user);
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles)->toHaveCount(1);
+    expect($accessibleFiles->first()->can_delete_by_user)->toBeTrue();
+});
+
+it('returns files with share relationships eagerly loaded', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    $file->shares()->create([
+        'shared_with_id' => $otherUser->id,
+        'permission' => SharePermissionType::READ,
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles)->toHaveCount(1);
+    expect($accessibleFiles->first()->relationLoaded('shares'))->toBeTrue();
+    expect($accessibleFiles->first()->shares)->toHaveCount(1);
+    expect($accessibleFiles->first()->shares->first()->relationLoaded('sharedWithUser'))->toBeTrue();
+});
+
+it('returns files with owner relationship eagerly loaded', function () {
+    $user = User::factory()->create();
+    $file = File::factory()->create([
+        'owner_id' => $user->id,
+        'folder_id' => $user->getRootFolder()->id,
+    ]);
+
+    $accessibleFiles = GetAccessibleFiles::run($user);
+
+    expect($accessibleFiles)->toHaveCount(1);
+    expect($accessibleFiles->first()->relationLoaded('owner'))->toBeTrue();
+    expect($accessibleFiles->first()->owner->id)->toBe($user->id);
+});
