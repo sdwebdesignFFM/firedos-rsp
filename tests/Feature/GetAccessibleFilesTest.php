@@ -7,6 +7,7 @@ use App\Models\File;
 use App\Models\Folder;
 use App\Models\Group;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 it('returns no files if there is no assignment', function () {
     $user = User::factory()->create();
@@ -363,11 +364,15 @@ it('returns independently shared files but not files in shared folder', function
 // Performance optimization tests: Verify file attributes are appended
 
 it('returns files with signed_url attribute appended', function () {
+    Storage::fake('s3');
+
     $user = User::factory()->create();
     $file = File::factory()->create([
         'owner_id' => $user->id,
         'folder_id' => $user->getRootFolder()->id,
     ]);
+
+    Storage::disk('s3')->put($file->path, 'test content');
 
     $accessibleFiles = GetAccessibleFiles::run($user);
 
