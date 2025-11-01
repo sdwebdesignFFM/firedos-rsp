@@ -364,7 +364,7 @@ it('returns independently shared files but not files in shared folder', function
 // Performance optimization tests: Verify file attributes are appended
 
 it('returns files with signed_url attribute appended', function () {
-    Storage::fake('s3');
+    Storage::fake('do');
 
     $user = User::factory()->create();
     $file = File::factory()->create([
@@ -372,7 +372,7 @@ it('returns files with signed_url attribute appended', function () {
         'folder_id' => $user->getRootFolder()->id,
     ]);
 
-    Storage::disk('s3')->put($file->path, 'test content');
+    Storage::disk('do')->put($file->path, 'test content');
 
     $accessibleFiles = GetAccessibleFiles::run($user);
 
