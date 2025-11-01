@@ -28,7 +28,7 @@
         { value: 'delete', label: 'Delete' },
     ]);
 
-    const form = useForm('post', route('folders.store'), {
+    let form = useForm<any>('post', route('folders.store'), {
         name: '',
         parentId: null as string | null,
         userShares: [] as Share[],
@@ -37,13 +37,24 @@
         message: '',
     });
 
+    form.setValidationTimeout(300);
+
     defineExpose({
         showModal: (folder?: Folder) => {
             if (folder) {
-                form.name = folder.name;
-                form.parentId = folder.parent_id;
                 folderRef.value = folder;
                 isEditMode.value = true;
+
+                form = useForm<any>('put', route('folders.update', folder.id), {
+                    name: folder.name,
+                    parentId: folder.parent_id,
+                    userShares: [] as Share[],
+                    groupShares: [] as Share[],
+                    permission: 'read' as SharePermission,
+                    message: '',
+                });
+
+                form.setValidationTimeout(300);
             }
             showModal.value = true;
         },
@@ -93,21 +104,28 @@
         });
     }
 
-    function onClose(): void {
-        form.reset();
-        form.clearErrors();
+    const onClose = (): void => {
+        form.defaults({
+            name: '',
+            parentId: null,
+            userShares: [],
+            groupShares: [],
+            permission: 'read',
+            message: '',
+        });
+        form.resetAndClearErrors();
         isEditMode.value = false;
         isShareable.value = false;
         showShareForm.value = false;
-    }
+    };
 
-    function next() {
+    const next = (): void => {
         showShareForm.value = true;
-    }
+    };
 
-    function back() {
+    const back = (): void => {
         showShareForm.value = false;
-    }
+    };
 
     const fetchUsersAndGroups = window._.debounce(async (q = '') => {
         if (q === '' || q.length < 2) {
