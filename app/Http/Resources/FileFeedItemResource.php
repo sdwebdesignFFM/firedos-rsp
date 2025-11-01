@@ -16,6 +16,9 @@ class FileFeedItemResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // Append thumbnail_url accessor explicitly since it's no longer auto-appended
+        $this->resource->append('thumbnail_url');
+
         // Start with File model's basic attributes
         $fileData = $this->only([
             'id',

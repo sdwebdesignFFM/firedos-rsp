@@ -52,7 +52,8 @@ class GetAccessibleFiles
         return File::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $fileIds)
-            ->get();
+            ->get()
+            ->each(fn ($file) => $file->append(['signed_url', 'thumbnail_url', 'can_write_by_user', 'can_delete_by_user']));
     }
 
     private function getRootFolderFiles(User $user): Collection
@@ -62,7 +63,8 @@ class GetAccessibleFiles
         return File::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $ownFileIds)
-            ->get();
+            ->get()
+            ->each(fn ($file) => $file->append(['signed_url', 'thumbnail_url', 'can_write_by_user', 'can_delete_by_user']));
     }
 
     private function getOwnFileIds(User $user, ?Folder $folder = null)
@@ -134,7 +136,8 @@ class GetAccessibleFiles
         return File::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', $fileIds)
-            ->get();
+            ->get()
+            ->each(fn ($file) => $file->append(['signed_url', 'thumbnail_url', 'can_write_by_user', 'can_delete_by_user']));
     }
 
     private function isSharedFolderOnRoot(?Folder $folder, User $user): bool
