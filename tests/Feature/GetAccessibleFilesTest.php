@@ -381,6 +381,7 @@ it('returns files with signed_url attribute appended', function () {
 });
 
 it('returns files with thumbnail_url attribute appended', function () {
+    Storage::fake('do');
     $user = User::factory()->create();
     $file = File::factory()->create([
         'owner_id' => $user->id,
