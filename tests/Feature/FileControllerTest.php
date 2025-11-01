@@ -128,6 +128,7 @@ it('cannot be updated if it is a onedrive file', function () {
 });
 
 it('cannot be deleted if it is a onedrive file', function () {
+    Storage::fake();
     $fileOwner = User::factory()->create();
     $uploadedFile = UploadedFile::fake()->create('test.pdf', 1024, 'application/pdf');
     $file = File::factory()->create([
