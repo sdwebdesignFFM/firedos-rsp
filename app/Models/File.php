@@ -35,7 +35,6 @@ class File extends Model
 
     protected $with = ['tags'];
 
-
     protected static function boot()
     {
         parent::boot();
@@ -64,14 +63,14 @@ class File extends Model
     public function canWriteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()?->canWriteFile($this) ?? false
+            get: fn () => auth()->user()?->canWriteFile($this) ?? false
         );
     }
 
     public function canDeleteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn() => auth()->user()?->canDeleteFile($this) ?? false
+            get: fn () => auth()->user()?->canDeleteFile($this) ?? false
         );
     }
 
@@ -80,7 +79,7 @@ class File extends Model
         $expirationDuration = now()->addMinutes(1);
 
         return Attribute::make(
-            get: fn() => Storage::temporaryUrl(
+            get: fn () => Storage::temporaryUrl(
                 $this->path,
                 $expirationDuration
             )
@@ -90,7 +89,7 @@ class File extends Model
     protected function thumbnailUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->thumbnail_path
+            get: fn () => $this->thumbnail_path
                 ? Storage::temporaryUrl($this->thumbnail_path, now()->addMinutes(1))
                 : null
         );
@@ -132,11 +131,11 @@ class File extends Model
             return;
         }
 
-        $tempFilePath = 'thumbnails' . $this->path;
+        $tempFilePath = 'thumbnails'.$this->path;
 
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
-                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
                 $pdf = new \Spatie\PdfToImage\Pdf(Storage::disk('local')->path($tempFilePath));
 
                 $pdf->selectPage(1)
@@ -158,7 +157,7 @@ class File extends Model
             return;
         }
 
-        $tempFilePath = 'thumbnails' . $this->path;
+        $tempFilePath = 'thumbnails'.$this->path;
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
                 $image = Image::load(Storage::disk('local')->path($tempFilePath));
@@ -167,7 +166,7 @@ class File extends Model
                 $newWidth = 400;
                 $newHeight = $newWidth / $aspectRatio;
 
-                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
                 $image
                     ->resize($newWidth, $newHeight)
                     ->save(Storage::disk('local')->path($thumbnailPath));
@@ -187,11 +186,11 @@ class File extends Model
             return;
         }
 
-        $tempFilePath = 'thumbnails' . $this->path;
+        $tempFilePath = 'thumbnails'.$this->path;
 
         try {
             if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
-                $thumbnailPath = 'thumbnails/' . $this->id . '.jpg';
+                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
                 $this->updateThumbnailPath($thumbnailPath);
             }
         } catch (\Exception $e) {
