@@ -37,11 +37,6 @@ class Folder extends Model
         ];
     }
 
-    protected $appends = [
-        'breadcrumbs',
-        'can_write_by_user',
-        'can_delete_by_user',
-    ];
 
     protected static function boot()
     {
@@ -100,14 +95,14 @@ class Folder extends Model
     public function canWriteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn () => auth()->user()?->can('update', $this) ?? false
+            get: fn() => auth()->user()?->can('update', $this) ?? false
         );
     }
 
     public function canDeleteByUser(): Attribute
     {
         return Attribute::make(
-            get: fn () => auth()->user()?->can('delete', $this) ?? false
+            get: fn() => auth()->user()?->can('delete', $this) ?? false
         );
     }
 

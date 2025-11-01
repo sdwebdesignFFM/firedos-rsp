@@ -54,7 +54,8 @@ class GetAccessibleFolders
                 $query->whereNull('parent_id')
                     ->orWhereNotIn('parent_id', $folderIds);
             })
-            ->get();
+            ->get()
+            ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
     }
 
     private function getOwnFolderIds(User $user, ?Folder $folder = null): Collection
@@ -100,7 +101,8 @@ class GetAccessibleFolders
         return Folder::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
             ->whereIn('id', [...$ownFolderIds, $sharedFolderId])
-            ->get();
+            ->get()
+            ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
     }
 
     private function getFolderContents(User $user, ?Folder $folder = null): Collection
@@ -136,6 +138,7 @@ class GetAccessibleFolders
                         ->orWhereNotIn('parent_id', $folderIds);
                 });
             })
-            ->get();
+            ->get()
+            ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
     }
 }

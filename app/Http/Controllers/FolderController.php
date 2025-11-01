@@ -20,8 +20,11 @@ class FolderController extends Controller
             'indirectlyAssignedShares',
         ]);
 
+        $rootFolder = $user->getRootFolder();
+        $rootFolder->append(['breadcrumbs', 'can_write_by_user', 'can_delete_by_user']);
+
         $data = [
-            'folder' => $user->getRootFolder(),
+            'folder' => $rootFolder,
             'folders' => $folders = GetAccessibleFolders::run($user),
             'files' => GetAccessibleFiles::run($user, $folders),
             'isRootFolder' => true,
@@ -77,8 +80,11 @@ class FolderController extends Controller
         }
 
         $user = request()->user();
+        $folder->load(['owner', 'shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup']);
+        $folder->append(['breadcrumbs', 'can_write_by_user', 'can_delete_by_user']);
+
         $data = [
-            'folder' => $folder->load(['owner', 'shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup']),
+            'folder' => $folder,
             'folders' => $folders = GetAccessibleFolders::run($user, $folder),
             'files' => GetAccessibleFiles::run($user, $folders, $folder),
         ];
