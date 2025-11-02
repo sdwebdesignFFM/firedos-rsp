@@ -21,6 +21,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        Storage::fake('do');
         Storage::fake('do_public');
         $this->mockDeepLTranslations();
         $this->setUpRoles();

@@ -64,15 +64,25 @@
     }
 
     function readMessage(conversationId: number) {
-        const conversation = page.props.conversations.data.find((c) => c.id === conversationId);
+        const conversationIndex = page.props.conversations.data.findIndex((c) => c.id === conversationId);
+        const conversation = page.props.conversations.data[conversationIndex];
 
-        if (!wasReadByUser(conversation?.latestMessage)) {
-            conversation?.latestMessage?.messageReads.push({
-                message_id: conversation.latestMessage.id,
+        if (conversation && !wasReadByUser(conversation.latestMessage)) {
+            const newRead = {
+                message_id: conversation.latestMessage!.id,
                 user_id: page.props.auth.user.data.id!,
-                read_at: new Date().toString(),
-                created_at: new Date().toString(),
-            });
+                read_at: new Date().toISOString(),
+                created_at: new Date().toISOString(),
+            };
+
+            // Create new array to trigger reactivity
+            page.props.conversations.data[conversationIndex] = {
+                ...conversation,
+                latestMessage: {
+                    ...conversation.latestMessage!,
+                    messageReads: [...conversation.latestMessage!.messageReads, newRead],
+                },
+            };
         }
     }
 

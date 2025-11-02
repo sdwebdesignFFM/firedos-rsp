@@ -27,12 +27,27 @@ class CreateOrUpdateGlossary
 
             $name = $this->createName($request->source_lang, $request->target_lang);
 
-            $glossaryInfo = $this->service->createGlossary(
-                name: $name,
-                sourceLang: $request->source_lang,
-                targetLang: $request->target_lang,
-                entries: array_column($request->collect('entries')->toArray(), 'target', 'source')
-            );
+            try {
+                $glossaryInfo = $this->service->createGlossary(
+                    name: $name,
+                    sourceLang: $request->source_lang,
+                    targetLang: $request->target_lang,
+                    entries: array_column($request->collect('entries')->toArray(), 'target', 'source')
+                );
+            } catch (\DeepL\DeepLException $e) {
+                if (str_contains($e->getMessage(), 'Too many glossaries')) {
+                    $this->cleanupOrphanedGlossaries();
+
+                    $glossaryInfo = $this->service->createGlossary(
+                        name: $name,
+                        sourceLang: $request->source_lang,
+                        targetLang: $request->target_lang,
+                        entries: array_column($request->collect('entries')->toArray(), 'target', 'source')
+                    );
+                } else {
+                    throw $e;
+                }
+            }
 
             $newGlossary = Glossary::create([
                 'glossary_id' => $glossaryInfo->glossaryId,
@@ -67,5 +82,17 @@ class CreateOrUpdateGlossary
     public function createName(string $sourceLang, string $targetLang): string
     {
         return $sourceLang.' to '.$targetLang;
+    }
+
+    protected function cleanupOrphanedGlossaries(): void
+    {
+        $deeplGlossaries = $this->service->getGlossaries();
+        $dbGlossaryIds = Glossary::pluck('glossary_id')->toArray();
+
+        foreach ($deeplGlossaries as $glossary) {
+            if (! in_array($glossary->glossaryId, $dbGlossaryIds)) {
+                $this->service->deleteGlossary($glossary->glossaryId);
+            }
+        }
     }
 }
