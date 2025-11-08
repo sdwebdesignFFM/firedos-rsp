@@ -63,3 +63,21 @@ test('pending forum threads are included in admin pending approvals', function (
             ->where('pendingApprovalsCount', 1)
             ->has('pendingApprovals', 1));
 });
+
+test('admin receives database notification when forum thread requires approval', function () {
+    $admin = createAdmin();
+    $user = User::factory()->create();
+    $category = ForumCategory::factory()->create();
+
+    actingAs($user)
+        ->postJson(route('threads.store'), [
+            'title' => 'Test Thread',
+            'body' => 'Test content',
+            'categoryId' => $category->id,
+        ])
+        ->assertRedirect();
+
+    expect($admin->unreadNotifications)->toHaveCount(1);
+    expect($admin->unreadNotifications->first()->type)->toBe(ForumThreadApprovalRequestNotification::class);
+    expect($admin->unreadNotifications->first()->data)->toHaveKeys(['thread_id', 'thread_title', 'author_name']);
+});

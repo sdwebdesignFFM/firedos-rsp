@@ -174,6 +174,7 @@ class RoleSeeder extends Seeder
             'create threads',
             'edit threads',
             'delete threads',
+            'publish threads',
 
             // Forum (Posts)
             'view posts',
