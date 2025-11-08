@@ -39,6 +39,7 @@ use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublishedForumThreadController;
+use App\Http\Controllers\PublishedStickyNoteController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShippedOrderController;
@@ -83,6 +84,9 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
         ->name('sticky-notes.destroy');
     Route::post('/sticky-notes/{stickyNote}/likes', StickyNoteLikeController::class, 'store')
         ->name('sticky-notes.likes.store');
+
+    Route::patch('/sticky-notes/{stickyNote}/publish', PublishedStickyNoteController::class)
+        ->name('sticky-notes.publish');
 
     // Pinned Sticky Notes
     Route::post('/sticky-notes/{stickyNote}/pin', [PinnedStickyNoteController::class, 'store'])

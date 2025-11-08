@@ -30,18 +30,8 @@ class StickyNoteFactory extends Factory
             'body' => $this->faker->paragraph,
             'is_pinned' => false,
             'color' => $this->faker->hexColor,
-            'verified_at' => $this->faker->dateTime,
             'is_public' => false,
         ];
-    }
-
-    public function verified()
-    {
-        return $this->state(function (array $attributes) {
-            return [
-                'verified_at' => now(),
-            ];
-        });
     }
 
     public function hasParent()

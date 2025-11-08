@@ -57,34 +57,71 @@
             message.success('Post-It removed from favorites');
         }
     }
+
+    function approve() {
+        dialog.warning({
+            title: 'Approve Post-It?',
+            transformOrigin: 'center',
+            content: 'Are you sure you want to approve this post-it?',
+            positiveText: 'Approve',
+            positiveButtonProps: { type: 'primary', size: 'medium' },
+            negativeText: 'Cancel',
+            negativeButtonProps: { type: 'tertiary', size: 'medium' },
+            onPositiveClick: () => {
+                router.patch(
+                    route('sticky-notes.publish', props.stickyNote.id),
+                    {},
+                    {
+                        preserveScroll: true,
+                        onSuccess: () => {
+                            message.success('Post-It approved successfully.');
+                        },
+                    }
+                );
+            },
+        });
+    }
 </script>
 
 <template>
     <aside class="sticky top-0 hidden xl:block xl:pl-8">
         <h2 class="sr-only">Sticky Note details</h2>
         <div class="space-y-5">
-            <div class="flex space-x-3 md:mt-0">
-                <n-button type="primary" @click="edit()" v-if="$can('edit news')">Edit</n-button>
-                <n-button @click="deleteStickyNote()" v-if="$can('edit news')">
-                    <fa-icon :icon="['far', 'fa-trash']" />
+            <div class="flex flex-col gap-3 md:mt-0">
+                <div class="flex space-x-3">
+                    <n-button type="primary" @click="edit()" v-if="$can('edit news')">Edit</n-button>
+                    <n-button @click="deleteStickyNote()" v-if="$can('edit news')">
+                        <fa-icon :icon="['far', 'fa-trash']" />
+                    </n-button>
+                    <n-tooltip trigger="hover" v-if="stickyNote.type !== 'news'">
+                        <template #trigger>
+                            <n-button type="tertiary" @click="toggleLike()">
+                                <span v-if="likedByMe">
+                                    <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />
+                                </span>
+                                <span v-else>
+                                    <fa-icon :icon="['far', 'fa-star']" class="text-yellow-500" />
+                                </span>
+                            </n-button>
+                        </template>
+                        Save as favorite
+                    </n-tooltip>
+                </div>
+                <n-button
+                    class="w-full"
+                    size="large"
+                    @click="approve()"
+                    v-if="!stickyNote.is_public && $can('publish sticky notes')">
+                    Approve Post-It
                 </n-button>
-                <n-tooltip trigger="hover" v-if="stickyNote.type !== 'news'">
-                    <template #trigger>
-                        <n-button type="tertiary" @click="toggleLike()">
-                            <span v-if="likedByMe">
-                                <fa-icon :icon="['fas', 'fa-star']" class="text-yellow-500" />
-                            </span>
-                            <span v-else>
-                                <fa-icon :icon="['far', 'fa-star']" class="text-yellow-500" />
-                            </span>
-                        </n-button>
-                    </template>
-                    Save as favorite
-                </n-tooltip>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex items-center space-x-2" v-if="stickyNote.is_public">
                 <fa-icon :icon="['far', 'fa-lock-open']" class="w-5 text-green-500" />
                 <span class="text-sm font-medium text-green-700">Published</span>
+            </div>
+            <div class="flex items-center space-x-2" v-else>
+                <fa-icon :icon="['far', 'fa-lock']" class="w-5 text-yellow-500" />
+                <span class="text-sm font-medium text-yellow-700">Pending Approval</span>
             </div>
             <div class="flex items-center space-x-2">
                 <fa-icon :icon="['far', 'fa-comments']" class="w-5 text-gray-400" />

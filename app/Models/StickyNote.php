@@ -146,4 +146,16 @@ class StickyNote extends Model implements HasMedia
 
         return $query->whereIn('id', $ids)->orderByRaw($rawOrder);
     }
+
+    public function scopeVisibleTo(Builder $query, User $user)
+    {
+        if ($user->hasPermissionTo('publish sticky notes')) {
+            return $query;
+        }
+
+        $query->where(function ($q) use ($user) {
+            $q->where('is_public', true)
+                ->orWhere('user_id', $user->id);
+        });
+    }
 }

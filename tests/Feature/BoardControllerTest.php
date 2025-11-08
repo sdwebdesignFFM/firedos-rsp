@@ -37,6 +37,7 @@ it('can list sticky notes on a board translated to users locale', function () {
         'title' => 'Nachricht',
         'body' => 'Inhalt',
         'locale' => LocaleType::DE,
+        'is_public' => true,
     ]);
 
     expect(Translation::count())->toBe(2);

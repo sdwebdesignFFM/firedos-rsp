@@ -23,9 +23,24 @@ class FolderController extends Controller
         $rootFolder = $user->getRootFolder();
         $rootFolder->append(['breadcrumbs', 'can_write_by_user', 'can_delete_by_user']);
 
+        // Check if we're in move mode (with authorization)
+        $movingFolderId = request()->validate([
+            'moving_folder_id' => 'nullable|exists:folders,id',
+        ])['moving_folder_id'] ?? null;
+
+        $excludeFolder = null;
+        if ($movingFolderId) {
+            $candidate = Folder::find($movingFolderId);
+            $excludeFolder = $user->can('view', $candidate) ? $candidate : null;
+        }
+
+        $folders = $excludeFolder
+            ? GetAccessibleFolders::forMove($user, null, $excludeFolder)
+            : GetAccessibleFolders::run($user);
+
         $data = [
             'folder' => $rootFolder,
-            'folders' => $folders = GetAccessibleFolders::run($user),
+            'folders' => $folders,
             'files' => GetAccessibleFiles::run($user, $folders),
             'isRootFolder' => true,
         ];
@@ -83,9 +98,24 @@ class FolderController extends Controller
         $folder->load(['owner', 'shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup']);
         $folder->append(['breadcrumbs', 'can_write_by_user', 'can_delete_by_user']);
 
+        // Check if we're in move mode (with authorization)
+        $movingFolderId = request()->validate([
+            'moving_folder_id' => 'nullable|exists:folders,id',
+        ])['moving_folder_id'] ?? null;
+
+        $excludeFolder = null;
+        if ($movingFolderId) {
+            $candidate = Folder::find($movingFolderId);
+            $excludeFolder = $user->can('view', $candidate) ? $candidate : null;
+        }
+
+        $folders = $excludeFolder
+            ? GetAccessibleFolders::forMove($user, $folder, $excludeFolder)
+            : GetAccessibleFolders::run($user, $folder);
+
         $data = [
             'folder' => $folder,
-            'folders' => $folders = GetAccessibleFolders::run($user, $folder),
+            'folders' => $folders,
             'files' => GetAccessibleFiles::run($user, $folders, $folder),
         ];
 

@@ -52,3 +52,46 @@ it('can unmark a thread as solved', function () {
 
     expect($thread->fresh()->solution)->toEqual(null);
 });
+
+it('allows admin to mark any thread as solved', function () {
+    $admin = createAdmin();
+    $threadOwner = createPartner();
+
+    $thread = ForumThread::factory()
+        ->forCategory()
+        ->for($threadOwner)
+        ->create();
+
+    $post = $thread->posts()->create([
+        'body' => 'This is a solution',
+        'user_id' => createPartner()->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('threads.solution.store', $thread), ['post_id' => $post->id])
+        ->assertRedirect();
+
+    expect($thread->fresh()->solution->id)->toEqual($post->id);
+});
+
+it('allows admin to unmark any thread as solved', function () {
+    $admin = createAdmin();
+    $threadOwner = createPartner();
+
+    $thread = ForumThread::factory()
+        ->forCategory()
+        ->for($threadOwner)
+        ->create();
+
+    $post = $thread->posts()->create([
+        'body' => 'This is a solution',
+        'user_id' => createPartner()->id,
+    ]);
+    $thread->solution()->associate($post)->save();
+
+    $this->actingAs($admin)
+        ->post(route('threads.solution.store', $thread), ['post_id' => null])
+        ->assertRedirect();
+
+    expect($thread->fresh()->solution)->toEqual(null);
+});

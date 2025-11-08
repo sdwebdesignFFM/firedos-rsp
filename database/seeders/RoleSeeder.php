@@ -52,6 +52,7 @@ class RoleSeeder extends Seeder
             'create notes',
             'edit notes',
             'delete notes',
+            'publish sticky notes',
 
             // Webshop (Orders)
             'view orders',

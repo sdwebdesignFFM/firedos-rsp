@@ -30,6 +30,7 @@ class StickyNoteController extends Controller
                 'created_at', 'updated_at',
             ])
             ->where('board_id', $board->id)
+            ->visibleTo($request->user())
             ->when($request->q, function ($query, $value) {
                 $query->search($value);
             })

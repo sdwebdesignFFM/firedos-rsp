@@ -94,19 +94,22 @@
 
     function fetchFolderStructure(folder?: Folder) {
         window.axios.get(getFolderURL(folder)).then((response) => {
-            if (response.data.folders?.length !== 0) {
-                folders.value = response.data.folders;
-            }
+            folders.value = response.data.folders ?? [];
             selectedFolder.value = response.data.folder;
             form.targetFolder = response.data.folder;
         });
     }
 
     function getFolderURL(folder?: Folder): string {
-        if (!folder) {
-            return route('folders.index');
+        const baseURL = !folder ? route('folders.index') : route('folders.show', folder.id);
+
+        // Append moving_folder_id query param when moving a folder (not a file)
+        if (itemIsFolder.value && itemToMove.value) {
+            const separator = baseURL.includes('?') ? '&' : '?';
+            return `${baseURL}${separator}moving_folder_id=${itemToMove.value.id}`;
         }
-        return route('folders.show', folder.id);
+
+        return baseURL;
     }
 
     function changeFolder(folder?: Folder) {
@@ -143,7 +146,7 @@
                                 itemToMove?.id === folder.id || folder.is_shared_root ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                             ]"
                             @click="!folder.is_shared_root && changeFolder(folder)"
-                            v-if="itemIsFolder && folder.id !== itemToMove?.id">
+                            v-if="!itemIsFolder || folder.id !== itemToMove?.id">
                             <fa-icon icon="fas fa-folders" class="mr-2 w-6 text-xl text-red-500" />
                             <span>{{ folder.name }}</span>
                             <span v-if="folder.is_shared_root" class="ml-auto text-xs text-gray-500">(Shared - cannot move here)</span>
