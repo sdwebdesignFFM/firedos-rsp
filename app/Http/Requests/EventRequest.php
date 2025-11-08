@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\DTO\EventRequestDto;
 use App\Models\Enums\CalendarEventType;
+use App\Rules\UniqueCalendarEvent;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
@@ -24,8 +25,20 @@ class EventRequest extends FormRequest
      */
     public function rules(): array
     {
+        $calendarId = $this->route('calendar')?->id;
+        $eventId = $this->route('event')?->id;
+
         return [
-            'title' => ['required', 'string', 'max:255'],
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                new UniqueCalendarEvent(
+                    calendarId: $calendarId,
+                    startsAt: $this->input('starts_at'),
+                    eventId: $eventId
+                ),
+            ],
             'description' => ['nullable', 'string'],
             'type' => ['required', 'string', new Enum(CalendarEventType::class)],
             'is_full_day' => ['required', 'boolean'],

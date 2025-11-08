@@ -71,5 +71,23 @@
                 Decline
             </button>
         </div>
+        <div
+            class="flex items-center justify-center gap-x-3 mt-6 pb-2"
+            v-else-if="invitation.invitation_status === 'accepted'">
+            <button
+                class="px-4 rounded bg-red-100 text-red-900 py-1.5 font-semibold shadow hover:opacity-85 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                @click="submit('declined')">
+                Change to Declined
+            </button>
+        </div>
+        <div
+            class="flex items-center justify-center gap-x-3 mt-6 pb-2"
+            v-else-if="invitation.invitation_status === 'declined'">
+            <button
+                class="px-4 rounded bg-green-100 text-green-900 py-1.5 font-semibold shadow hover:opacity-85 focus:ring-1 focus:ring-green-500 focus:outline-none"
+                @click="submit('accepted')">
+                Change to Accepted
+            </button>
+        </div>
     </GuestLayout>
 </template>

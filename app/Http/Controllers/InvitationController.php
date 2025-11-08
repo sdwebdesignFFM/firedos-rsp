@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Enums\InvitationStatus;
 use App\Models\Invitation;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,7 @@ class InvitationController extends Controller
     public function show(Request $request, Invitation $invitation)
     {
         return inertia('Calendar/Invitation/Show', [
-            'invitation' => $invitation->load('event'),
+            'invitation' => $invitation->load(['event' => fn ($q) => $q->withoutGlobalScopes()]),
         ]);
     }
 
@@ -21,12 +22,14 @@ class InvitationController extends Controller
     {
         abort_if(! isset($request->status), 403, 'Invalid status');
 
+        $isStatusChange = $invitation->invitation_status !== InvitationStatus::PENDING;
+
         if ($request->status === 'accepted') {
-            $invitation->accept();
+            $isStatusChange ? $invitation->changeToAccepted() : $invitation->accept();
         }
 
         if ($request->status === 'declined') {
-            $invitation->decline();
+            $isStatusChange ? $invitation->changeToDeclined() : $invitation->decline();
         }
 
         return back();

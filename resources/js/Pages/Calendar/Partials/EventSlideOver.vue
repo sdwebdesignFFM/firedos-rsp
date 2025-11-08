@@ -209,6 +209,13 @@
     }
 
     function create() {
+        if (form.processing) {
+            return;
+        }
+
+        form.processing = true;
+        form.clearErrors();
+
         window.axios
             .post<BackendResource<CalendarEvent>>(route('calendars.events.store', props.calendar.id), form.data())
             .then((response) => {
@@ -231,10 +238,20 @@
                         form.setError(key as any, error.response.data.errors[key][0]);
                     }
                 }
+            })
+            .finally(() => {
+                form.processing = false;
             });
     }
 
     function update() {
+        if (form.processing) {
+            return;
+        }
+
+        form.processing = true;
+        form.clearErrors();
+
         window.axios
             .put<
                 BackendResource<CalendarEvent>
@@ -253,6 +270,16 @@
                 reset();
                 message.success('Event updated successfully');
                 emit('updated');
+            })
+            .catch((error) => {
+                if (error.response.data.errors) {
+                    for (const key in error.response.data.errors) {
+                        form.setError(key as any, error.response.data.errors[key][0]);
+                    }
+                }
+            })
+            .finally(() => {
+                form.processing = false;
             });
     }
 

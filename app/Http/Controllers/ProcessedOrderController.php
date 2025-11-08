@@ -23,7 +23,10 @@ class ProcessedOrderController extends Controller
         ]);
 
         $results = QueryBuilder::for(Order::class)
-            ->with('user.organization')
+            ->with([
+                'user.organization',
+                'orderItems.product.media',
+            ])
             ->when($request->q, function ($query, $value) {
                 $query->search($value);
             })
