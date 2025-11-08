@@ -27,7 +27,28 @@ class GetAccessibleFolders
         return $this->getFolderContents($user, $folder);
     }
 
-    private function getSharedFolderContents(User $user): Collection
+    /**
+     * Get accessible folders for move modal with exclusions.
+     */
+    public static function forMove(User $user, ?Folder $current = null, ?Folder $exclude = null): Collection
+    {
+        return (new static)->handleForMove($user, $current, $exclude);
+    }
+
+    private function handleForMove(User $user, ?Folder $folder = null, ?Folder $exclude = null): Collection
+    {
+        if ($this->isSharedFolderOnRoot($folder, $user)) {
+            return $this->getSharedFolderContents($user, $exclude);
+        }
+
+        if ($this->isRootFolder($folder)) {
+            return $this->getRootFolderContents($user, $exclude);
+        }
+
+        return $this->getFolderContents($user, $folder, $exclude);
+    }
+
+    private function getSharedFolderContents(User $user, ?Folder $exclude = null): Collection
     {
         $directlyAssignedFolderIds = $this->getAssignedFolderIds(
             user: $user,
@@ -49,10 +70,16 @@ class GetAccessibleFolders
 
         return Folder::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
+            ->withCount('children')
             ->whereIn('id', $folderIds)
             ->where(function ($query) use ($folderIds) {
                 $query->whereNull('parent_id')
                     ->orWhereNotIn('parent_id', $folderIds);
+            })
+            ->when($exclude, function ($query) use ($exclude) {
+                $excludeIds = collect([$exclude->getKey()])
+                    ->merge($exclude->descendants()->pluck('id'));
+                $query->whereNotIn('id', $excludeIds);
             })
             ->get()
             ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
@@ -93,19 +120,25 @@ class GetAccessibleFolders
         return ! $folder;
     }
 
-    private function getRootFolderContents(User $user): Collection
+    private function getRootFolderContents(User $user, ?Folder $exclude = null): Collection
     {
         $ownFolderIds = $this->getOwnFolderIds($user, $user->getRootFolder());
         $sharedFolderId = $user->getSharedFolder()->id;
 
         return Folder::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
+            ->withCount('children')
             ->whereIn('id', [...$ownFolderIds, $sharedFolderId])
+            ->when($exclude, function ($query) use ($exclude) {
+                $excludeIds = collect([$exclude->getKey()])
+                    ->merge($exclude->descendants()->pluck('id'));
+                $query->whereNotIn('id', $excludeIds);
+            })
             ->get()
             ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));
     }
 
-    private function getFolderContents(User $user, ?Folder $folder = null): Collection
+    private function getFolderContents(User $user, ?Folder $folder = null, ?Folder $exclude = null): Collection
     {
         $ownFolderIds = $this->getOwnFolderIds($user, $folder);
 
@@ -131,12 +164,18 @@ class GetAccessibleFolders
 
         return Folder::query()
             ->with(['shares.sharedWithUser', 'shares.sharedWithExternalUser', 'shares.sharedWithGroup', 'owner'])
+            ->withCount('children')
             ->whereIn('id', $folderIds)
             ->when(! $folder, function ($query) use ($folderIds) {
                 $query->where(function ($query) use ($folderIds) {
                     $query->whereNull('parent_id')
                         ->orWhereNotIn('parent_id', $folderIds);
                 });
+            })
+            ->when($exclude, function ($query) use ($exclude) {
+                $excludeIds = collect([$exclude->getKey()])
+                    ->merge($exclude->descendants()->pluck('id'));
+                $query->whereNotIn('id', $excludeIds);
             })
             ->get()
             ->each(fn ($f) => $f->append(['can_write_by_user', 'can_delete_by_user']));

@@ -1,6 +1,6 @@
 # FireDos Work Items
 
-**Total Active/Open Items:** 74
+**Total Active/Open Items:** 72
 
 ## High Priority (Priority 1)
 
@@ -83,12 +83,12 @@
 
 ### Other
 - **#619** - Add Country Filter to Dashboard CRM Widget
-- **#621** - Notifcation Icon: angezeigten Pending Approvals sind alle schon freigegeben
-- **#622** - Forum Post Cad Files gerne als „Solved" markieren
 - **#623** - Datastorage: Verschieben von Dateien nur auf parent ebenen möglich
 - **#624** - Webinar Zeit prüfen auf local time
 
 ### Resolved (Priority 2)
+- **#621** - Notifcation Icon: angezeigten Pending Approvals sind alle schon freigegeben (Fixed: Approval workflow with visibility filtering)
+- **#622** - Forum Post Cad Files gerne als „Solved" markieren (Fixed: Admin button visibility for marking posts as solved)
 - **#497** - SAP Kalender zeigt 403 Fehler
 - **#520** - Shop Sync überschreibt Titel und Description
 - **#521** - Dashboard zeigt falsche Werte
