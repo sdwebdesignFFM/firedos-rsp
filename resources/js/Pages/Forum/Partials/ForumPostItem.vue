@@ -139,7 +139,7 @@
                         <n-button
                             class="invisible group-hover:visible"
                             @click="toggleSolved(post)"
-                            v-if="thread.user_id === $page.props.auth.user.data.id">
+                            v-if="thread.user_id === $page.props.auth.user.data.id || $page.props.auth.user.data.role === 'admin'">
                             <span v-if="!isSolution">Mark as Solution</span>
                             <span v-else>Unmark as Solution</span>
                         </n-button>
@@ -189,7 +189,7 @@
                             <n-button
                                 class="invisible group-hover:visible"
                                 @click="toggleSolved(reply)"
-                                v-if="thread.user_id === $page.props.auth.user.data.id">
+                                v-if="thread.user_id === $page.props.auth.user.data.id || $page.props.auth.user.data.role === 'admin'">
                                 <span v-if="reply.id !== thread.solution_id">Mark as Solution</span>
                                 <span v-else>Unmark as Solution</span>
                             </n-button>
