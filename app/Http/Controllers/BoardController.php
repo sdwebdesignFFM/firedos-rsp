@@ -20,6 +20,7 @@ class BoardController extends Controller
             'pinnedNews' => StickyNoteResource::collection(
                 $board->stickyNotes()->news()
                     ->withTranslationsForUser($request->locale)
+                    ->visibleTo($request->user())
                     ->pinned()
                     ->latest()
                     ->take(2)
@@ -28,6 +29,7 @@ class BoardController extends Controller
             'unpinnedNews' => StickyNoteResource::collection(
                 $board->stickyNotes()->news()
                     ->withTranslationsForUser($request->locale)
+                    ->visibleTo($request->user())
                     ->unpinned()
                     ->latest()
                     ->take(3)

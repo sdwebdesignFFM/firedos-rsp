@@ -16,7 +16,8 @@ class NewsArchiveController extends Controller
     {
         $query = $board->stickyNotes()
             ->news()
-            ->withTranslationsForUser($request->locale);
+            ->withTranslationsForUser($request->locale)
+            ->visibleTo($request->user());
 
         // Apply search filter if provided
         if ($request->filled('search')) {

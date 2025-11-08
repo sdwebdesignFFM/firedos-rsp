@@ -23,13 +23,14 @@ class CreateStickyNote
             'is_pinned' => $request->safe()->is_pinned ?? false,
             'user_id' => $user->id,
             'locale' => $request->safe()->locale,
+            'is_public' => $user->hasPermissionTo('create news'),
         ]);
 
         if ($request->hasFile('image')) {
             $this->appendImage($stickyNote, $request);
         }
 
-        // Notify admins if sticky note requires approval
+        // Notify admins if sticky note requires approval (partner-created notes)
         if (! $stickyNote->is_public) {
             $this->notifyAdmins($stickyNote);
         }

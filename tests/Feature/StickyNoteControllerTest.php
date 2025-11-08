@@ -13,7 +13,7 @@ it('can list sticky notes', function () {
     $user = User::factory()->create();
     $stickyNotes = StickyNote::factory(20)
         ->forBoard()
-        ->create();
+        ->create(['is_public' => true]);
 
     $this->actingAs($user)
         ->get(route('sticky-notes.index', $stickyNotes->first()->board))
@@ -117,7 +117,7 @@ it('can create a sticky note with an image', function () {
 
 it('can show a sticky note', function () {
     $user = User::factory()->create();
-    $stickyNote = StickyNote::factory()->forBoard()->create();
+    $stickyNote = StickyNote::factory()->forBoard()->create(['is_public' => true]);
 
     $this->actingAs($user)
         ->get(route('sticky-notes.show', $stickyNote))

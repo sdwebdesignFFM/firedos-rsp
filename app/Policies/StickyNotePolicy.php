@@ -36,7 +36,18 @@ class StickyNotePolicy
      */
     public function view(User $user, StickyNote $stickyNote): bool
     {
-        return true;
+        // Published notes are visible to everyone
+        if ($stickyNote->is_public) {
+            return true;
+        }
+
+        // Users can view their own unpublished notes
+        if ($stickyNote->user_id === $user->id) {
+            return true;
+        }
+
+        // Admins can view all notes (handled by before() method)
+        return false;
     }
 
     /**
@@ -97,5 +108,15 @@ class StickyNotePolicy
         }
 
         return Response::deny('You do not have permission to delete this sticky note.');
+    }
+
+    /**
+     * Determine whether the user can publish the model.
+     */
+    public function publish(User $user, StickyNote $stickyNote): Response
+    {
+        return $user->hasPermissionTo('publish sticky notes')
+            ? Response::allow()
+            : Response::deny('You do not have permission to publish sticky notes.');
     }
 }
