@@ -252,12 +252,16 @@ it('should update an event for a calendar as a partner', function () {
         ]), $data)
         ->assertOk();
 
-    // Prevent partner from updating other events
+    // Prevent partner from updating other events (use different time to avoid duplicate validation)
     actingAs($partner)
         ->putJson(route('calendars.events.update', [
             $calendar,
             $adminEvent,
-        ]), $data)
+        ]), [
+            ...$data,
+            'starts_at' => now()->addHours(2)->toDateTimeString(),
+            'ends_at' => now()->addHours(3)->toDateTimeString(),
+        ])
         ->assertForbidden();
 
     assertDatabaseHas('calendar_events', [
@@ -289,7 +293,11 @@ it('should only allow admins and staff members to create or update an fair type 
         ->assertCreated();
 
     $this->actingAs($staff)
-        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->postJson(route('calendars.events.store', $calendar), [
+            ...$data,
+            'starts_at' => now()->addHours(2)->toDateTimeString(),
+            'ends_at' => now()->addHours(3)->toDateTimeString(),
+        ])
         ->assertCreated();
 });
 
@@ -313,11 +321,19 @@ it('should only allow partner users to create or update an "event" type event', 
         ->assertCreated();
 
     $this->actingAs($admin)
-        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->postJson(route('calendars.events.store', $calendar), [
+            ...$data,
+            'starts_at' => now()->addHours(2)->toDateTimeString(),
+            'ends_at' => now()->addHours(3)->toDateTimeString(),
+        ])
         ->assertCreated();
 
     $this->actingAs($staff)
-        ->postJson(route('calendars.events.store', $calendar), $data)
+        ->postJson(route('calendars.events.store', $calendar), [
+            ...$data,
+            'starts_at' => now()->addHours(4)->toDateTimeString(),
+            'ends_at' => now()->addHours(5)->toDateTimeString(),
+        ])
         ->assertCreated();
 });
 
@@ -621,4 +637,82 @@ it('should handle manual timezone selection when creating events', function () {
     // Test helper methods for getting event time in its original timezone
     expect($event->getStartsAtInEventTimezone()->format('Y-m-d H:i'))->toBe('2025-03-15 14:00');
     expect($event->getEndsAtInEventTimezone()->format('Y-m-d H:i'))->toBe('2025-03-15 15:00');
+});
+
+it('should prevent duplicate events with same title and start time', function () {
+    $admin = createAdmin();
+    $calendar = Calendar::factory()->create();
+
+    $eventData = [
+        'title' => 'Duplicate Test Event',
+        'type' => CalendarEventType::WEBINAR->value,
+        'is_full_day' => false,
+        'starts_at' => '2025-06-15 10:00:00',
+        'ends_at' => '2025-06-15 11:00:00',
+    ];
+
+    Mail::fake();
+
+    // First creation should succeed
+    actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), $eventData)
+        ->assertCreated();
+
+    // Attempt to create duplicate should fail
+    actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), $eventData)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['title' => 'An event with this title and start time already exists.']);
+
+    // Different title with same start time should succeed
+    actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), [
+            ...$eventData,
+            'title' => 'Different Title',
+        ])
+        ->assertCreated();
+
+    // Same title with different start time should succeed
+    actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), [
+            ...$eventData,
+            'starts_at' => '2025-06-15 14:00:00',
+            'ends_at' => '2025-06-15 15:00:00',
+        ])
+        ->assertCreated();
+});
+
+it('should allow updating event without triggering duplicate validation', function () {
+    $admin = createAdmin();
+    $calendar = Calendar::factory()->create();
+
+    $eventData = [
+        'title' => 'Update Test Event',
+        'type' => CalendarEventType::WEBINAR->value,
+        'is_full_day' => false,
+        'starts_at' => '2025-06-15 10:00:00',
+        'ends_at' => '2025-06-15 11:00:00',
+    ];
+
+    Mail::fake();
+
+    // Create event
+    actingAs($admin)
+        ->postJson(route('calendars.events.store', $calendar), $eventData)
+        ->assertCreated();
+
+    $event = CalendarEvent::latest()->first();
+
+    // Update same event with same data should succeed
+    actingAs($admin)
+        ->putJson(route('calendars.events.update', [$calendar, $event]), $eventData)
+        ->assertOk();
+
+    // Update with different description but same title/time should succeed
+    actingAs($admin)
+        ->putJson(route('calendars.events.update', [$calendar, $event]), [
+            ...$eventData,
+            'description' => 'Updated description',
+        ])
+        ->assertOk();
 });
