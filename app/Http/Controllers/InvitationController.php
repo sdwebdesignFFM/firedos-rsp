@@ -14,7 +14,7 @@ class InvitationController extends Controller
     public function show(Request $request, Invitation $invitation)
     {
         return inertia('Calendar/Invitation/Show', [
-            'invitation' => $invitation->load('event'),
+            'invitation' => $invitation->load(['event' => fn ($q) => $q->withoutGlobalScopes()]),
         ]);
     }
 

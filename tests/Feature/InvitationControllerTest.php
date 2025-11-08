@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia;
 
-it('can show an invitation', function () {
+it('can show an invitation as unauthenticated user with signed URL', function () {
     $invitation = Invitation::factory()
         ->for(CalendarEvent::factory([
             'approval_status' => CalendarEventApprovalStatus::APPROVED,
@@ -28,8 +28,25 @@ it('can show an invitation', function () {
 
     Notification::fake();
     $this->get($signedUrl)
+        ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('Calendar/Invitation/Show'));
+            ->component('Calendar/Invitation/Show')
+            ->has('invitation')
+            ->has('invitation.event'));
+});
+
+it('cannot show invitation without signed URL', function () {
+    $invitation = Invitation::factory()
+        ->for(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
+            'starts_at' => now()->addDays(3),
+        ]), 'event')
+        ->create([
+            'invitation_status' => InvitationStatus::PENDING,
+        ]);
+
+    $this->get(route('invitations.show', $invitation))
+        ->assertForbidden();
 });
 
 it('can accept an invitation', function () {
