@@ -87,3 +87,59 @@ it('can decline an invitation', function () {
 
     Notification::assertSentTo($invitation->event->creator, SendInvitationDeclinedNotification::class);
 });
+
+it('can change from accepted to declined', function () {
+    $invitation = Invitation::factory()
+        ->for(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
+            'starts_at' => now()->addDays(3),
+        ]), 'event')
+        ->create([
+            'invitation_status' => InvitationStatus::ACCEPTED,
+        ]);
+
+    $signedUrl = URL::temporarySignedRoute(
+        'invitations.show',
+        $invitation->event()->first()->starts_at,
+        ['invitation' => $invitation->id, 'status' => InvitationStatus::DECLINED->value]
+    );
+
+    Notification::fake();
+    $this->patch($signedUrl)
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('calendar_event_invitee', [
+        'id' => $invitation->id,
+        'invitation_status' => InvitationStatus::DECLINED,
+    ]);
+
+    Notification::assertSentTo($invitation->event->creator, \App\Notifications\SendInvitationStatusChangedNotification::class);
+});
+
+it('can change from declined to accepted', function () {
+    $invitation = Invitation::factory()
+        ->for(CalendarEvent::factory([
+            'approval_status' => CalendarEventApprovalStatus::APPROVED,
+            'starts_at' => now()->addDays(3),
+        ]), 'event')
+        ->create([
+            'invitation_status' => InvitationStatus::DECLINED,
+        ]);
+
+    $signedUrl = URL::temporarySignedRoute(
+        'invitations.show',
+        $invitation->event()->first()->starts_at,
+        ['invitation' => $invitation->id, 'status' => InvitationStatus::ACCEPTED->value]
+    );
+
+    Notification::fake();
+    $this->patch($signedUrl)
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('calendar_event_invitee', [
+        'id' => $invitation->id,
+        'invitation_status' => InvitationStatus::ACCEPTED,
+    ]);
+
+    Notification::assertSentTo($invitation->event->creator, \App\Notifications\SendInvitationStatusChangedNotification::class);
+});
