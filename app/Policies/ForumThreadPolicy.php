@@ -85,7 +85,7 @@ class ForumThreadPolicy
 
     public function publish(User $user, ForumThread $forumThread): Response
     {
-        return $user->hasRole('admin')
+        return $user->hasPermissionTo('publish threads')
             ? Response::allow()
             : Response::deny('You do not have permission to publish threads.');
     }

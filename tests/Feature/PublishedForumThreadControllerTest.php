@@ -19,3 +19,17 @@ it('can be published', function () {
 
     $this->assertNotNull($thread->fresh()->published_at);
 });
+
+it('can be published by staff with permission', function () {
+    $staff = createStaff();
+
+    $thread = ForumThread::factory()
+        ->forUser()
+        ->create();
+
+    $this->actingAs($staff)
+        ->patch(route('threads.publish', $thread))
+        ->assertRedirect();
+
+    $this->assertNotNull($thread->fresh()->published_at);
+});

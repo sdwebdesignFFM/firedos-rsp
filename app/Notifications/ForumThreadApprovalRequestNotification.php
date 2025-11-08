@@ -27,7 +27,7 @@ class ForumThreadApprovalRequestNotification extends Notification implements Sho
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     /**
@@ -49,7 +49,9 @@ class ForumThreadApprovalRequestNotification extends Notification implements Sho
     public function toArray(object $notifiable): array
     {
         return [
-            //
+            'thread_id' => $this->thread->id,
+            'thread_title' => $this->thread->title,
+            'author_name' => $this->thread->user->name,
         ];
     }
 }

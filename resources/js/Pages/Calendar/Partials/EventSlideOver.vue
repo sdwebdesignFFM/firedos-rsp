@@ -186,7 +186,6 @@
                 form.starts_at = dayjs(newStartDate)
                     .hour(dayjs(newStartTime).hour())
                     .minute(dayjs(newStartTime).minute())
-                    .utc()
                     .format('YYYY-MM-DD HH:mm:ss');
             }
 
@@ -195,7 +194,6 @@
                 form.ends_at = dayjs(endDate.value) // This now uses the potentially updated endDate
                     .hour(dayjs(newEndTime).hour())
                     .minute(dayjs(newEndTime).minute())
-                    .utc()
                     .format('YYYY-MM-DD HH:mm:ss');
             }
         },
