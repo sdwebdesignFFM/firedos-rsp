@@ -199,17 +199,24 @@ class File extends Model
             $videoFullPath = Storage::disk('local')->path($tempVideoPath);
             $thumbFullPath = Storage::disk('local')->path($thumbnailPath);
 
-            $ffmpeg = \FFMpeg\FFMpeg::create([
-                'ffmpeg.binaries' => config('media-library.ffmpeg_path'),
-                'ffprobe.binaries' => config('media-library.ffprobe_path'),
+            // Use ffmpeg directly via Process to avoid extra dependencies
+            $ffmpegPath = config('media-library.ffmpeg_path', '/usr/bin/ffmpeg');
+            $process = new \Symfony\Component\Process\Process([
+                $ffmpegPath,
+                '-i', $videoFullPath,
+                '-ss', '00:00:01',
+                '-vframes', '1',
+                '-vf', 'scale=400:-1',
+                '-y',
+                $thumbFullPath,
             ]);
-
-            $video = $ffmpeg->open($videoFullPath);
-            $video->frame(\FFMpeg\Coordinate\TimeCode::fromSeconds(1))
-                ->save($thumbFullPath);
+            $process->run();
 
             Storage::disk('local')->delete($tempVideoPath);
-            $this->updateThumbnailPath($thumbnailPath);
+
+            if ($process->isSuccessful() && file_exists($thumbFullPath)) {
+                $this->updateThumbnailPath($thumbnailPath);
+            }
         } catch (\Exception $e) {
             Storage::disk('local')->delete($tempVideoPath);
             \Sentry\captureException($e);
