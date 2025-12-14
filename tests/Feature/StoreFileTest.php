@@ -70,3 +70,29 @@ it('should inherit the shares and permissions', function () {
         'shareable_type' => 'file',
     ]);
 });
+
+it('should store a video file', function (string $extension, string $mimeType) {
+    Storage::fake();
+    $uploadedFile = UploadedFile::fake()
+        ->create("video.{$extension}", 5000, $mimeType);
+    $path = Storage::putFileAs('data-storage', $uploadedFile, "video.{$extension}");
+
+    $this->actingAs(User::factory()->create());
+
+    AssignFileToUser::run(
+        fileName: $uploadedFile->getClientOriginalName(),
+        path: config('filesystems.disks.do.root').$path,
+    );
+
+    Storage::assertExists('data-storage/'.$uploadedFile->getClientOriginalName());
+    $this->assertDatabaseHas('files', [
+        'name' => "video.{$extension}",
+        'mime_type' => $mimeType,
+        'extension' => $extension,
+    ]);
+})->with([
+    'mp4' => ['mp4', 'video/mp4'],
+    'mov' => ['mov', 'video/quicktime'],
+    'webm' => ['webm', 'video/webm'],
+    'avi' => ['avi', 'video/x-msvideo'],
+]);

@@ -105,9 +105,9 @@ class File extends Model
             $this->createThumbnailFromImage();
         }
 
-        // if ($this->isVideo()) {
-        //     $this->createThumbnailFromVideo();
-        // }
+        if ($this->isVideo()) {
+            $this->createThumbnailFromVideo();
+        }
     }
 
     private function isPDF(): bool
@@ -118,6 +118,11 @@ class File extends Model
     private function isImage(): bool
     {
         return preg_match('/^image\//', $this->mime_type);
+    }
+
+    private function isVideo(): bool
+    {
+        return str_starts_with($this->mime_type, 'video/');
     }
 
     /**
@@ -186,14 +191,27 @@ class File extends Model
             return;
         }
 
-        $tempFilePath = 'thumbnails'.$this->path;
+        $tempVideoPath = 'thumbnails'.$this->path;
+        $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
 
         try {
-            if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
-                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
-                $this->updateThumbnailPath($thumbnailPath);
-            }
+            Storage::disk('local')->put($tempVideoPath, $originalFile);
+            $videoFullPath = Storage::disk('local')->path($tempVideoPath);
+            $thumbFullPath = Storage::disk('local')->path($thumbnailPath);
+
+            $ffmpeg = \FFMpeg\FFMpeg::create([
+                'ffmpeg.binaries' => config('media-library.ffmpeg_path'),
+                'ffprobe.binaries' => config('media-library.ffprobe_path'),
+            ]);
+
+            $video = $ffmpeg->open($videoFullPath);
+            $video->frame(\FFMpeg\Coordinate\TimeCode::fromSeconds(1))
+                ->save($thumbFullPath);
+
+            Storage::disk('local')->delete($tempVideoPath);
+            $this->updateThumbnailPath($thumbnailPath);
         } catch (\Exception $e) {
+            Storage::disk('local')->delete($tempVideoPath);
             \Sentry\captureException($e);
         }
     }
