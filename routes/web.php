@@ -40,6 +40,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublishedForumThreadController;
 use App\Http\Controllers\PublishedStickyNoteController;
+use App\Http\Controllers\RequestDeleteRightsController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShippedOrderController;
@@ -179,6 +180,8 @@ Route::middleware(['auth', 'password.check', 'gdpr.check'])->group(function () {
         ->middleware([HandlePrecognitiveRequests::class]);
     Route::delete('/data-storage/{folder}', [FolderController::class, 'destroy'])
         ->name('folders.destroy');
+    Route::post('/data-storage/{folder}/request-delete-rights', RequestDeleteRightsController::class)
+        ->name('folders.request-delete-rights');
 
     // Files
     Route::get('/files/{file}/download', FileDownloadController::class)

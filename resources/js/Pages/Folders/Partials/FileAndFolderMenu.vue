@@ -2,7 +2,7 @@
     import { ref } from 'vue';
     import FontAwesomeIcon from '@/Layouts/font-awesome-icons';
     import { router, usePage } from '@inertiajs/vue3';
-    import { NDropdown, useDialog } from 'naive-ui';
+    import { NDropdown, useDialog, useMessage } from 'naive-ui';
     import { h, onMounted } from 'vue';
     import { File } from '../../../types/file';
     import { Folder } from '../../../types/folder';
@@ -15,6 +15,7 @@
     const emit = defineEmits(['download', 'rename', 'share', 'move', 'sync']);
 
     const dialog = useDialog();
+    const message = useMessage();
     const page = usePage();
 
     const renderIcon = (icon: string[]) => {
@@ -52,7 +53,12 @@
         },
         {
             type: 'divider',
-            key: 'd1',
+            key: 'd2',
+        },
+        {
+            label: 'Löschrechte anfordern',
+            key: 'request-delete-rights',
+            icon: renderIcon(['far', 'fa-key']),
         },
         {
             label: 'Delete',
@@ -68,6 +74,11 @@
 
         if (!props.item.can_delete_by_user) {
             options.value = options.value.filter((option) => option.key !== 'delete');
+        }
+
+        // Show request delete rights only for folders when user doesn't have delete rights
+        if (!props.asFolder || props.item.can_delete_by_user) {
+            options.value = options.value.filter((option) => option.key !== 'request-delete-rights');
         }
 
         // Hide rename for shared root folders
@@ -94,7 +105,7 @@
         }
     });
 
-    const handleSelect = (type: 'download' | 'delete' | 'rename' | 'share' | 'move' | 'sync', item: Folder | File) => {
+    const handleSelect = (type: 'download' | 'delete' | 'rename' | 'share' | 'move' | 'sync' | 'request-delete-rights', item: Folder | File) => {
         switch (type) {
             case 'download':
                 emit('download', item.id, props.asFolder);
@@ -135,6 +146,14 @@
             case 'sync':
                 emit('sync', item);
                 break;
+            case 'request-delete-rights':
+                router.post(route('folders.request-delete-rights', item.id), {}, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        message.success('Anfrage gesendet');
+                    },
+                });
+                break;
             default:
                 break;
         }
@@ -148,10 +167,11 @@
         size="small"
         :options="options"
         @select="handleSelect($event, item)"
-        v-if="item.can_write_by_user || item.can_delete_by_user">
+        v-if="item.can_write_by_user || item.can_delete_by_user || asFolder">
         <button
             class="icon h-6 w-6 rounded hover:bg-gray-300 focus:flex focus:bg-gray-300 focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:ring-offset-white"
             :class="classes"
+            data-testid="folder-menu"
             @click="$event.stopPropagation()">
             <fa-icon :icon="['far', 'fa-ellipsis']" class="text-lg" />
         </button>
