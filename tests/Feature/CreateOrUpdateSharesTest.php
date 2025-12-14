@@ -379,16 +379,17 @@ it('should not notify existing group members when adding new user to folder with
     $freshFolder = Folder::find($folder->id); // Simulate new request
 
     $newUser = createPartner();
+    // Use string IDs to simulate HTTP request (JSON parses numbers as strings)
     $userShares = [
         [
-            'internal_user_id' => $newUser->id,
+            'internal_user_id' => (string) $newUser->id,
             'permission' => SharePermissionType::WRITE->value,
         ],
     ];
 
     $groupShares = [
         [
-            'group_id' => $this->group->id,
+            'group_id' => (string) $this->group->id,
             'permission' => SharePermissionType::WRITE->value, // Same permission as before
         ],
     ];

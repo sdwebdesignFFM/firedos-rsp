@@ -486,12 +486,14 @@ class CreateOrUpdateShares
     private function findExistingShare(Collection $existingShares, array $shareData): ?Share
     {
         return $existingShares->first(function ($share) use ($shareData) {
+            // Cast nullable foreign key IDs to int for type-safe comparison
+            // (HTTP request sends strings, Eloquent has int/null)
             return $share->shareable_id === $shareData['shareable_id']
                 && $share->shareable_type === $shareData['shareable_type']
                 && $share->owner_id === $shareData['owner_id']
-                && ($share->shared_with_id === ($shareData['shared_with_id'] ?? null))
-                && ($share->external_user_id === ($shareData['external_user_id'] ?? null))
-                && ($share->group_id === ($shareData['group_id'] ?? null));
+                && (int) $share->shared_with_id === (int) ($shareData['shared_with_id'] ?? 0)
+                && (int) $share->external_user_id === (int) ($shareData['external_user_id'] ?? 0)
+                && (int) $share->group_id === (int) ($shareData['group_id'] ?? 0);
         });
     }
 
