@@ -23,7 +23,7 @@ class StoreFileRequest extends FormRequest
     {
         return [
             'files' => 'required|array',
-            'files.*' => 'required|file|max:120000|mimes:pdf,docx,doc,xlsx,xls,pptx,ppt,txt,zip,jpg,jpeg,png,gif,json,tiff,tif,eps',
+            'files.*' => 'required|file|max:120000|mimes:pdf,docx,doc,xlsx,xls,pptx,ppt,txt,zip,jpg,jpeg,png,gif,json,tiff,tif,eps,mp4,mov,webm,avi,mkv,m4v',
             'tags' => 'nullable|array',
             'tags.*' => 'string|max:255',
         ];

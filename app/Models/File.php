@@ -105,9 +105,9 @@ class File extends Model
             $this->createThumbnailFromImage();
         }
 
-        // if ($this->isVideo()) {
-        //     $this->createThumbnailFromVideo();
-        // }
+        if ($this->isVideo()) {
+            $this->createThumbnailFromVideo();
+        }
     }
 
     private function isPDF(): bool
@@ -118,6 +118,11 @@ class File extends Model
     private function isImage(): bool
     {
         return preg_match('/^image\//', $this->mime_type);
+    }
+
+    private function isVideo(): bool
+    {
+        return str_starts_with($this->mime_type, 'video/');
     }
 
     /**
@@ -186,14 +191,34 @@ class File extends Model
             return;
         }
 
-        $tempFilePath = 'thumbnails'.$this->path;
+        $tempVideoPath = 'thumbnails'.$this->path;
+        $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
 
         try {
-            if (Storage::disk('local')->put($tempFilePath, $originalFile)) {
-                $thumbnailPath = 'thumbnails/'.$this->id.'.jpg';
+            Storage::disk('local')->put($tempVideoPath, $originalFile);
+            $videoFullPath = Storage::disk('local')->path($tempVideoPath);
+            $thumbFullPath = Storage::disk('local')->path($thumbnailPath);
+
+            // Use ffmpeg directly via Process to avoid extra dependencies
+            $ffmpegPath = config('media-library.ffmpeg_path', '/usr/bin/ffmpeg');
+            $process = new \Symfony\Component\Process\Process([
+                $ffmpegPath,
+                '-i', $videoFullPath,
+                '-ss', '00:00:01',
+                '-vframes', '1',
+                '-vf', 'scale=400:-1',
+                '-y',
+                $thumbFullPath,
+            ]);
+            $process->run();
+
+            Storage::disk('local')->delete($tempVideoPath);
+
+            if ($process->isSuccessful() && file_exists($thumbFullPath)) {
                 $this->updateThumbnailPath($thumbnailPath);
             }
         } catch (\Exception $e) {
+            Storage::disk('local')->delete($tempVideoPath);
             \Sentry\captureException($e);
         }
     }

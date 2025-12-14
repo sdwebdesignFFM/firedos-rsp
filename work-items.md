@@ -1,27 +1,27 @@
 # FireDos Work Items
 
-**Total Active/Open Items:** 72
+**Total Active/Open Items:** 62
 
 ## High Priority (Priority 1)
 
 ### Active
-- **#385** - Neue Forum-Mitteilungen von FireDos Mitarbeitenden sollen nicht genehmigt werden müssen
 - **#219** - User consent for chat content conversion to forum posts
-- **#436** - Zugesagtes Event wieder ablehnen
+- **#557** - Neue Dashboard Filter (Active)
 - **#576** - Bilder in Bestätigung nach Insight Shop Bestellung
 - **#593** - Datastorage Datei-Vorschau (PDF & PNGs)
-- **#600** - Webinar wurde zweimal angelegt
-- **#557** - Neue Dashboard Filter
 
 ### Resolved (Ready for Verification)
 - **#367** - Produkte mit Verknüpfung zum Datastorage sollen einen direkten Download-Button haben (Implementation complete, all tests pass, awaiting clarification)
+- **#385** - Neue Forum-Mitteilungen von FireDos Mitarbeitenden sollen nicht genehmigt werden müssen (Resolved Nov 8)
 - **#404** - 500er Fehler bei Download von geshareter Datei
+- **#436** - Zugesagtes Event wieder ablehnen (Resolved Nov 8)
+- **#600** - Webinar wurde zweimal angelegt (Resolved Nov 8)
 - **#601** - Data storage nicht sichtbar
 - **#605** - Bug: Datei nicht sichtbar
 - **#611** - CRM-Widget Anpassungen
 - **#612** - Pinboard Admin-Notifications für neue Freigaben
 - **#613** - User - Last login - Farbkodierung umstellen
-- **#614** - Shop: In Orders Tabelle eye-Icon mit popup zur Anzeige der zugehörigen Bestellung
+- **#614** - Shop: In Orders Tabelle eye-Icon mit popup zur Anzeige der zugehörigen Bestellung (Resolved Nov 8)
 
 ## Priority 2
 
@@ -57,6 +57,7 @@
 - **#559** - Datastorage Upload Problem
 - **#594** - Datastorage Share files bug
 - **#603** - Falsche Nachricht bei Dateiupload (Active)
+- **#608** - Firedos E-Mail Flut nach Dateirechte Änderung (Active)
 
 ### Shop Features
 - **#362** - "Back to shop" Link hinzufügen
@@ -83,12 +84,11 @@
 
 ### Other
 - **#619** - Add Country Filter to Dashboard CRM Widget
-- **#623** - Datastorage: Verschieben von Dateien nur auf parent ebenen möglich
-- **#624** - Webinar Zeit prüfen auf local time
+
+### Resolved (Priority 1)
+- **#385** - Neue Forum-Mitteilungen von FireDos Mitarbeitenden sollen nicht genehmigt werden müssen (Fixed: Permission-based authorization for staff thread approval)
 
 ### Resolved (Priority 2)
-- **#621** - Notifcation Icon: angezeigten Pending Approvals sind alle schon freigegeben (Fixed: Approval workflow with visibility filtering)
-- **#622** - Forum Post Cad Files gerne als „Solved" markieren (Fixed: Admin button visibility for marking posts as solved)
 - **#497** - SAP Kalender zeigt 403 Fehler
 - **#520** - Shop Sync überschreibt Titel und Description
 - **#521** - Dashboard zeigt falsche Werte
@@ -99,7 +99,10 @@
 - **#596** - Glossary funktioniert nicht (Fixed: Orphaned glossaries cleaned up, auto-cleanup on quota errors)
 - **#599** - Chat Status "ungelesen" schaltet nicht um (Fixed: Vue reactivity with immutable update pattern)
 - **#604** - Datastorage: Rename Ordner nicht möglich
-- **#608** - Firedos E-Mail Flut nach Dateirechte Änderung
+- **#621** - Notifcation Icon: angezeigten Pending Approvals sind alle schon freigegeben (Fixed: Approval workflow with visibility filtering)
+- **#622** - Forum Post Cad Files gerne als „Solved" markieren (Fixed: Admin button visibility for marking posts as solved)
+- **#623** - Datastorage: Verschieben von Dateien nur auf parent ebenen möglich (Fixed: Folder navigation in move modal with lazy loading)
+- **#624** - Webinar Zeit prüfen auf local time (Fixed: Removed double UTC conversion in frontend)
 
 ## Priority 3
 - **#403** - Bitte im Englischen Documentation stand umbenennen in Data sheet holder
