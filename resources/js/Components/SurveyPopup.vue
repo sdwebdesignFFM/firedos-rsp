@@ -12,8 +12,8 @@
     const iframeLoading = ref(false);
     const survey = ref<SurveyPopup | null>(null);
 
-    const activeSurvey = computed(() => page.props.activeSurvey as SurveyPopup | null);
-    const userId = computed(() => (page.props.auth as { user?: { id: number } })?.user?.id);
+    const activeSurvey = computed(() => page.props.activeSurvey as { data: SurveyPopup } | SurveyPopup | null);
+    const userId = computed(() => (page.props.auth as { user?: { data?: { id: number } } })?.user?.data?.id);
 
     // Convert regular Forms URL to embed URL
     const embedUrl = computed(() => {
@@ -61,8 +61,8 @@
     function checkForActiveSurvey() {
         if (activeSurvey.value) {
             // Handle both wrapped (data.x) and unwrapped data
-            const surveyData = activeSurvey.value.data || activeSurvey.value;
-            survey.value = surveyData;
+            const rawSurvey = activeSurvey.value as { data?: SurveyPopup } & SurveyPopup;
+            survey.value = rawSurvey.data || rawSurvey;
             // Small delay to allow page to render first
             setTimeout(() => {
                 isOpen.value = true;
