@@ -19,6 +19,9 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\SearchHistoryController;
 use App\Http\Controllers\SearchSuggestionsController;
+use App\Http\Controllers\SurveyController;
+use App\Http\Controllers\SurveyResponseController;
+use App\Http\Controllers\SurveyWebhookController;
 use App\Http\Controllers\TemporaryMediaController;
 use App\Http\Controllers\TemporaryMediaDraftController;
 use App\Http\Controllers\TimezoneController;
@@ -136,4 +139,17 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
 
     Route::post('/users/activity', UserActivityController::class)
         ->name('users.activity');
+
+    // Surveys - User responses (before apiResource to avoid route conflicts)
+    Route::get('/surveys/active', [SurveyResponseController::class, 'active'])
+        ->name('surveys.active');
+    Route::post('/surveys/{survey}/respond', [SurveyResponseController::class, 'respond'])
+        ->name('surveys.respond');
+
+    // Surveys - Admin CRUD
+    Route::apiResource('surveys', SurveyController::class);
 });
+
+// Survey Webhook (no auth - uses token validation)
+Route::post('/webhooks/surveys/completed', [SurveyWebhookController::class, 'completed'])
+    ->name('surveys.webhook.completed');

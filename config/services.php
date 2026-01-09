@@ -41,4 +41,8 @@ return [
         'client_secret' => env('AZURE_CLIENT_SECRET'),
         'drive_id' => env('AZURE_DRIVE_ID'),
     ],
+
+    'survey' => [
+        'webhook_token' => env('SURVEY_WEBHOOK_TOKEN'),
+    ],
 ];

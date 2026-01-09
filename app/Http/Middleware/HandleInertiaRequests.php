@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Survey\GetActiveSurveyForUser;
 use App\Http\Resources\ConversationResource;
+use App\Http\Resources\SurveyPopupResource;
 use App\Http\Resources\UserResource;
 use App\Models\Calendar;
 use App\Models\ForumThread;
@@ -96,6 +98,12 @@ class HandleInertiaRequests extends Middleware
                     ->take(10)
                     ->values();
                 $data['pendingApprovalsCount'] = StickyNote::where('is_public', false)->count() + ForumThread::whereNull('published_at')->count();
+            }
+
+            // Active survey for the user
+            $activeSurvey = GetActiveSurveyForUser::run($request->user());
+            if ($activeSurvey) {
+                $data['activeSurvey'] = SurveyPopupResource::make($activeSurvey);
             }
         }
 

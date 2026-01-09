@@ -7,6 +7,7 @@ use App\Models\File;
 use App\Models\Folder;
 use App\Models\ForumPost;
 use App\Models\ForumThread;
+use App\Models\Group;
 use App\Models\Order;
 use App\Models\Organization;
 use App\Models\Product;
@@ -55,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
             'folder' => Folder::class,
             'product' => Product::class,
             'user' => User::class,
+            'group' => Group::class,
             'temporary_media' => TemporaryMedia::class,
             'order' => Order::class,
             'organization' => Organization::class,

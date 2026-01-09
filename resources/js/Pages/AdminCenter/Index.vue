@@ -12,6 +12,7 @@
     import UserList from './Partials/UserList.vue';
     import OneDriveSyncList from './Partials/OneDriveSyncList.vue';
     import TradeShowRequestMaterialList from './Partials/TradeShowRequestMaterialList.vue';
+    import SurveyList from './Partials/SurveyList.vue';
     const navigation = [
         { label: 'Orders', key: 'orders', component: OrderList },
         { label: 'Organizations', key: 'organizations', component: OrganizationList },
@@ -25,6 +26,7 @@
             key: 'trade-show-request-materials',
             component: TradeShowRequestMaterialList,
         },
+        { label: 'Surveys', key: 'surveys', component: SurveyList },
         { label: 'OneDrive Syncs', key: 'onedrive-syncs', component: OneDriveSyncList },
     ];
 

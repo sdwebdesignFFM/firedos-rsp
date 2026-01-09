@@ -136,6 +136,84 @@ This is a monolithic Laravel 12 + Vue 3 application using Inertia.js for seamles
 4. **Composables**: Share Vue logic using composables pattern
 5. **Type Safety**: Leverage TypeScript for frontend type safety
 
+---
+
+## Code-Entwicklungsrichtlinien (WICHTIG)
+
+Diese Richtlinien stammen aus Code-Reviews und müssen bei jeder Entwicklung beachtet werden.
+
+### Controller-Architektur
+- **Controller schlank halten**: Nur Request-Handling und Response-Rückgabe
+- **Keine Business-Logik im Controller**: Stattdessen Action-Klassen in `app/Actions/` verwenden
+- **15-Zeilen-Regel**: Mehr als 15 Zeilen Code → in Action-Klasse auslagern
+- **Single-Action Controller (Invokable)**: Für spezifische Aktionen eigene Controller erstellen (z.B. `SearchSurveyController`, `DownloadFileController`)
+
+### Action-Klassen
+- Komplexe Logik gehört in `app/Actions/`
+- Actions sind wiederverwendbar und testbar
+- Jede Action hat eine klare, einzelne Verantwortung
+
+### Policies
+- **NUR für Authorization**: Policies enthalten ausschließlich Berechtigungsprüfungen
+- **Keine Datenabfragen**: Keine Business-Logik oder DB-Queries in Policies
+- Komplexe Zugriffsprüfungen ins User-Model oder in eine Action auslagern
+
+### Observers
+- Model-Events (`created`, `updated`, `deleted`) in Observers behandeln
+- Erstellen mit: `php artisan make:observer ModelObserver --model=Model`
+
+### API Resources
+- **Verschachtelte Resources**: Für verschachtelte Daten eigene Resource-Klassen erstellen
+- Keine Inline-Transformationen im Controller
+- Bestehende Resources wiederverwenden
+
+### Code-Qualität
+- **Keine tiefe Verschachtelung**: Flache Code-Struktur, Early Returns verwenden
+- **Lesbarkeit**: "Muss so geschrieben sein, dass man es verstehen kann"
+- **DRY-Prinzip**: Wiederholten Code in Methoden extrahieren, keine Duplikate
+- **Aufräumen**: Unbenutzten Code sofort entfernen
+
+### Model-Struktur (Reihenfolge)
+```php
+class Model extends Model
+{
+    use HasFactory;
+    use SoftDeletes; // Traits zuerst
+
+    protected $fillable = [...];
+
+    protected function casts(): array  // casts() direkt nach fillable
+    {
+        return [...];
+    }
+
+    // Relationships
+    public function user(): BelongsTo { ... }
+
+    // Scopes
+    public function scopeActive($query) { ... }
+
+    // Accessors & Mutators
+}
+```
+
+### TypeScript/Frontend
+- **Types zentralisieren**: Alle Interfaces in `resources/js/types/` organisieren
+- **Keine Duplikate**: Bestehende Types/Interfaces wiederverwenden
+- **Imports prüfen**: Vor dem Erstellen neuer Types prüfen, ob sie bereits existieren
+
+### Testing (PFLICHT)
+- **Controller-Tests**: Feature-Tests für jeden Controller
+- **Action-Tests**: Unit-Tests für jede Action-Klasse
+- **Integration-Tests**: Für komplexe Workflows
+- Tests VOR dem Merge schreiben, nicht danach
+
+### Migrations
+- **Zusammenfassen**: Solange nicht live, können Migrations zusammengefasst werden
+- Keine überflüssigen Migrations erstellen
+
+---
+
 ===
 
 <laravel-boost-guidelines>

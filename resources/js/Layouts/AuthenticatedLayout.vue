@@ -6,6 +6,7 @@
     import { NConfigProvider, NThemeEditor, NDialogProvider, NMessageProvider } from 'naive-ui';
     import naiveUiTheme from '../naive-ui-theme-overrides.json';
     import Conversations from '@/Components/Chat/Conversations.vue';
+    import SurveyPopup from '@/Components/SurveyPopup.vue';
     import { provide, computed } from 'vue';
     import { usePage } from '@inertiajs/vue3';
     import { UserSetting } from '@/types/user-setting';
@@ -68,6 +69,9 @@
                             <Conversations />
                         </aside>
                     </div>
+
+                    <!-- Survey Popup -->
+                    <SurveyPopup />
                 </div>
             </n-message-provider>
         </n-dialog-provider>
