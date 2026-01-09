@@ -73,6 +73,19 @@
         });
     };
 
+    const duplicateSurvey = (survey: Survey) => {
+        window.axios
+            .post(route('surveys.duplicate', { survey: survey.id }))
+            .then((response) => {
+                fetchSurveys();
+                message.success('Survey duplicated successfully.');
+                surveySlideOver.value?.open(response.data.data);
+            })
+            .catch(() => {
+                message.error('Failed to duplicate survey.');
+            });
+    };
+
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('de-DE', {
             day: '2-digit',
@@ -145,11 +158,19 @@
             <div class="flex items-center gap-x-3 col-span-2 justify-end">
                 <button
                     class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    title="Edit"
                     @click="editSurvey(survey)">
                     <fa-icon :icon="['far', 'edit']" />
                 </button>
                 <button
                     class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    title="Duplicate"
+                    @click="duplicateSurvey(survey)">
+                    <fa-icon :icon="['far', 'copy']" />
+                </button>
+                <button
+                    class="hidden rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:block"
+                    title="Delete"
                     @click="deleteSurvey(survey.id)">
                     <fa-icon :icon="['far', 'trash']" />
                 </button>

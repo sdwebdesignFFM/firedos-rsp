@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\SurveyCompleted;
 use App\Models\Enums\SurveyResponseStatus;
 use App\Models\Survey;
 use App\Models\SurveyUserResponse;
@@ -22,11 +23,18 @@ class SurveyWebhookController extends Controller
         }
 
         $request->validate([
-            'survey_id' => 'required|exists:surveys,id',
             'user_email' => 'required|email',
+            'forms_url' => 'required_without:survey_id|string',
+            'survey_id' => 'required_without:forms_url|exists:surveys,id',
         ]);
 
-        $survey = Survey::find($request->survey_id);
+        // Find survey by ID or by forms_url
+        $survey = $this->findSurvey($request);
+
+        if (! $survey) {
+            return response()->json(['error' => 'Survey not found'], 404);
+        }
+
         $user = User::where('email', $request->user_email)->first();
 
         if (! $user) {
@@ -51,6 +59,46 @@ class SurveyWebhookController extends Controller
             ]);
         }
 
+        // Broadcast event to user so their popup closes automatically
+        event(new SurveyCompleted($survey, $user));
+
         return response()->json(['message' => 'Survey completion recorded']);
+    }
+
+    private function findSurvey(Request $request): ?Survey
+    {
+        if ($request->survey_id) {
+            return Survey::find($request->survey_id);
+        }
+
+        if ($request->forms_url) {
+            // Extract the form ID from the URL and search for matching survey
+            $formsUrl = $request->forms_url;
+
+            // Try exact match first
+            $survey = Survey::where('forms_url', $formsUrl)->first();
+            if ($survey) {
+                return $survey;
+            }
+
+            // Try to match by form ID (the unique part of the URL)
+            // Forms URLs look like: https://forms.office.com/Pages/ResponsePage.aspx?id=FORM_ID
+            if (preg_match('/[?&]id=([^&]+)/', $formsUrl, $matches)) {
+                $formId = $matches[1];
+
+                return Survey::where('forms_url', 'LIKE', '%'.$formId.'%')->first();
+            }
+
+            // Try matching by any significant part of the URL
+            $urlParts = parse_url($formsUrl);
+            if (isset($urlParts['query'])) {
+                parse_str($urlParts['query'], $queryParams);
+                if (isset($queryParams['id'])) {
+                    return Survey::where('forms_url', 'LIKE', '%'.$queryParams['id'].'%')->first();
+                }
+            }
+        }
+
+        return null;
     }
 }

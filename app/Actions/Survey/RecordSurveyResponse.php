@@ -23,7 +23,7 @@ class RecordSurveyResponse
         return match ($action) {
             'participate' => $this->markAsParticipating($response),
             'participated' => $this->markAsParticipated($response),
-            'decline' => $this->markAsDeclined($response),
+            'decline', 'declined' => $this->markAsDeclined($response),
             'remind_later' => $this->markAsRemindLater($response),
             default => throw new InvalidArgumentException("Invalid action: {$action}"),
         };

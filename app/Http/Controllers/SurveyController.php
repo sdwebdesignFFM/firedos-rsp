@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Survey\CreateSurvey;
 use App\Actions\Survey\DeleteSurvey;
+use App\Actions\Survey\DuplicateSurvey;
 use App\Actions\Survey\GetTargetedUsers;
 use App\Actions\Survey\UpdateSurvey;
 use App\Http\Requests\StoreSurveyRequest;
@@ -72,5 +73,14 @@ class SurveyController extends Controller
         DeleteSurvey::run($survey);
 
         return response()->json(['message' => 'Survey deleted successfully']);
+    }
+
+    public function duplicate(Request $request, Survey $survey): SurveyResource
+    {
+        $this->authorize('create', Survey::class);
+
+        $newSurvey = DuplicateSurvey::run($survey, $request->user());
+
+        return SurveyResource::make($newSurvey);
     }
 }

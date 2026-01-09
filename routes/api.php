@@ -147,6 +147,8 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
         ->name('surveys.respond');
 
     // Surveys - Admin CRUD
+    Route::post('/surveys/{survey}/duplicate', [SurveyController::class, 'duplicate'])
+        ->name('surveys.duplicate');
     Route::apiResource('surveys', SurveyController::class);
 });
 

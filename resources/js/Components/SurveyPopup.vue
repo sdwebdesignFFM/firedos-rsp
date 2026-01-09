@@ -1,10 +1,11 @@
 <script setup lang="ts">
-    import { NButton, NModal, NSpin } from 'naive-ui';
-    import { computed, onMounted, ref, watch } from 'vue';
-    import { usePage, router } from '@inertiajs/vue3';
+    import { NButton, NModal, NSpin, useDialog } from 'naive-ui';
+    import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+    import { usePage } from '@inertiajs/vue3';
     import { SurveyPopup } from '@models/survey';
 
     const page = usePage();
+    const dialog = useDialog();
     const isOpen = ref(false);
     const isLoading = ref(false);
     const showForm = ref(false);
@@ -12,6 +13,7 @@
     const survey = ref<SurveyPopup | null>(null);
 
     const activeSurvey = computed(() => page.props.activeSurvey as SurveyPopup | null);
+    const userId = computed(() => (page.props.auth as { user?: { id: number } })?.user?.id);
 
     // Convert regular Forms URL to embed URL
     const embedUrl = computed(() => {
@@ -22,42 +24,50 @@
     });
 
     onMounted(() => {
-        console.log('SurveyPopup mounted');
-        console.log('page.props:', page.props);
-        console.log('page.props.activeSurvey:', page.props.activeSurvey);
         checkForActiveSurvey();
+        setupEchoListener();
+    });
+
+    onUnmounted(() => {
+        cleanupEchoListener();
     });
 
     watch(activeSurvey, () => {
         checkForActiveSurvey();
     });
 
+    watch(userId, () => {
+        cleanupEchoListener();
+        setupEchoListener();
+    });
+
+    function setupEchoListener() {
+        if (!userId.value) return;
+
+        window.Echo.private(`users.${userId.value}`)
+            .listen('.survey.completed', (event: { survey_id: number }) => {
+                // Check if this is the survey we're currently showing
+                if (survey.value && String(survey.value.id) === String(event.survey_id)) {
+                    close();
+                }
+            });
+    }
+
+    function cleanupEchoListener() {
+        if (!userId.value) return;
+        window.Echo.leave(`users.${userId.value}`);
+    }
+
     function checkForActiveSurvey() {
-        console.log('activeSurvey from props:', activeSurvey.value);
         if (activeSurvey.value) {
-            survey.value = activeSurvey.value;
-            console.log('survey.value set to:', survey.value);
-            console.log('title:', survey.value?.title);
-            console.log('description:', survey.value?.description);
+            // Handle both wrapped (data.x) and unwrapped data
+            const surveyData = activeSurvey.value.data || activeSurvey.value;
+            survey.value = surveyData;
             // Small delay to allow page to render first
             setTimeout(() => {
                 isOpen.value = true;
             }, 500);
         }
-    }
-
-    function fetchActiveSurvey() {
-        window.axios
-            .get(route('surveys.active'))
-            .then((response) => {
-                if (response.data.data) {
-                    survey.value = response.data.data;
-                    isOpen.value = true;
-                }
-            })
-            .catch(() => {
-                // No active survey or error
-            });
     }
 
     function participate() {
@@ -71,30 +81,13 @@
         iframeLoading.value = false;
     }
 
-    function markAsParticipated() {
-        if (!survey.value) return;
-
-        isLoading.value = true;
-
-        window.axios
-            .post(route('surveys.respond', survey.value.id), {
-                action: 'participated',
-            })
-            .then(() => {
-                close();
-            })
-            .finally(() => {
-                isLoading.value = false;
-            });
-    }
-
     function decline() {
         if (!survey.value) return;
 
         isLoading.value = true;
 
         window.axios
-            .post(route('surveys.respond', survey.value.id), {
+            .post(route('surveys.respond', { survey: survey.value.id }), {
                 action: 'declined',
             })
             .then(() => {
@@ -108,10 +101,32 @@
     function remindLater() {
         if (!survey.value) return;
 
+        // If form is shown, warn user about losing progress
+        if (showForm.value) {
+            dialog.warning({
+                title: 'Close Survey?',
+                content: 'Are you sure you want to close? Any answers you have entered will be lost if you have not submitted the form yet.',
+                transformOrigin: 'center',
+                positiveText: 'Close anyway',
+                positiveButtonProps: { type: 'warning', size: 'medium' },
+                negativeText: 'Continue filling out',
+                negativeButtonProps: { type: 'primary', size: 'medium' },
+                onPositiveClick: () => {
+                    executeRemindLater();
+                },
+            });
+        } else {
+            executeRemindLater();
+        }
+    }
+
+    function executeRemindLater() {
+        if (!survey.value) return;
+
         isLoading.value = true;
 
         window.axios
-            .post(route('surveys.respond', survey.value.id), {
+            .post(route('surveys.respond', { survey: survey.value.id }), {
                 action: 'remind_later',
             })
             .then(() => {
@@ -193,19 +208,6 @@
 
                     <div class="flex gap-3">
                         <n-button
-                            type="success"
-                            secondary
-                            class="flex-1"
-                            @click="markAsParticipated"
-                            :disabled="isLoading"
-                            :loading="isLoading">
-                            <fa-icon :icon="['far', 'check']" class="mr-2" />
-                            I already participated
-                        </n-button>
-                    </div>
-
-                    <div class="flex gap-3">
-                        <n-button
                             type="tertiary"
                             class="flex-1"
                             @click="remindLater"
@@ -225,18 +227,12 @@
                     </div>
                 </div>
 
-                <!-- Actions when form is shown -->
-                <div v-else class="flex gap-3">
-                    <n-button
-                        type="success"
-                        class="flex-1"
-                        @click="markAsParticipated"
-                        :disabled="isLoading"
-                        :loading="isLoading">
-                        <fa-icon :icon="['far', 'check']" class="mr-2" />
-                        Done - Close Survey
-                    </n-button>
-
+                <!-- Actions when form is shown - only Later button, no Done button -->
+                <div v-else class="flex gap-3 items-center">
+                    <p class="text-sm text-gray-500 flex-1">
+                        <fa-icon :icon="['far', 'info-circle']" class="mr-1" />
+                        This window will close automatically after you submit the form.
+                    </p>
                     <n-button
                         type="tertiary"
                         @click="remindLater"
