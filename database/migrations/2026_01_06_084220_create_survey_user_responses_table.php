@@ -19,6 +19,7 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
             $table->string('status')->default('pending');
+            $table->string('completion_token', 32)->nullable()->index();
             $table->unsignedInteger('display_count')->default(0);
             $table->dateTime('remind_at')->nullable();
             $table->dateTime('completed_at')->nullable();

@@ -39,9 +39,15 @@ class SurveyResponseController extends Controller
             $request->action
         );
 
-        return response()->json([
+        $data = [
             'message' => 'Response recorded successfully',
             'status' => $response->status->value,
-        ]);
+        ];
+
+        if ($request->action === 'participate' && $response->completion_token) {
+            $data['completion_token'] = $response->completion_token;
+        }
+
+        return response()->json($data);
     }
 }

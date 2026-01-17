@@ -44,5 +44,8 @@ return [
 
     'survey' => [
         'webhook_token' => env('SURVEY_WEBHOOK_TOKEN'),
+        // SharePoint-Liste Konfiguration
+        'sharepoint_site_id' => env('SURVEY_SHAREPOINT_SITE_ID'),
+        'sharepoint_list_id' => env('SURVEY_SHAREPOINT_LIST_ID'),
     ],
 ];

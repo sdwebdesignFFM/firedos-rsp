@@ -23,7 +23,6 @@ class DuplicateSurvey
             'created_by' => $user->id,
         ]);
 
-        // Copy targets
         foreach ($survey->targetUsers as $targetUser) {
             $newSurvey->targetUsers()->attach($targetUser->id);
         }

@@ -6,6 +6,7 @@ use App\Models\Enums\SurveyResponseStatus;
 use App\Models\Survey;
 use App\Models\SurveyUserResponse;
 use App\Models\User;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -31,8 +32,12 @@ class RecordSurveyResponse
 
     private function markAsParticipating(SurveyUserResponse $response): SurveyUserResponse
     {
-        // User clicked "participate" - increment display count but wait for webhook/manual confirmation
-        $response->incrementDisplayCount();
+        $token = strtoupper(Str::random(8));
+
+        $response->update([
+            'completion_token' => $token,
+            'display_count' => $response->display_count + 1,
+        ]);
 
         return $response->fresh();
     }

@@ -11,16 +11,29 @@
     const showForm = ref(false);
     const iframeLoading = ref(false);
     const survey = ref<SurveyPopup | null>(null);
+    const completionToken = ref<string | null>(null);
+    const pollingInterval = ref<ReturnType<typeof setInterval> | null>(null);
+    const POLLING_INTERVAL_MS = 3000; // Poll every 3 seconds
 
     const activeSurvey = computed(() => page.props.activeSurvey as { data: SurveyPopup } | SurveyPopup | null);
     const userId = computed(() => (page.props.auth as { user?: { data?: { id: number } } })?.user?.data?.id);
 
-    // Convert regular Forms URL to embed URL
+    // Convert regular Forms URL to embed URL with pre-filled token
     const embedUrl = computed(() => {
         if (!survey.value?.forms_url) return '';
-        const url = survey.value.forms_url;
-        if (url.includes('&embed=true')) return url;
-        return url + (url.includes('?') ? '&' : '?') + 'embed=true';
+        let url = survey.value.forms_url;
+
+        // Add embed parameter
+        if (!url.includes('embed=true')) {
+            url = url + (url.includes('?') ? '&' : '?') + 'embed=true';
+        }
+
+        // Pre-fill the token field if question ID is configured
+        if (completionToken.value && survey.value.token_question_id) {
+            url = url + '&' + survey.value.token_question_id + '=' + completionToken.value;
+        }
+
+        return url;
     });
 
     onMounted(() => {
@@ -30,6 +43,7 @@
 
     onUnmounted(() => {
         cleanupEchoListener();
+        stopPolling();
     });
 
     watch(activeSurvey, () => {
@@ -73,8 +87,25 @@
     function participate() {
         if (!survey.value) return;
 
-        iframeLoading.value = true;
-        showForm.value = true;
+        isLoading.value = true;
+
+        window.axios
+            .post(route('surveys.respond', { survey: survey.value.id }), {
+                action: 'participate',
+            })
+            .then((response) => {
+                // Store the completion token for tracking
+                if (response.data.completion_token) {
+                    completionToken.value = response.data.completion_token;
+                }
+
+                iframeLoading.value = true;
+                showForm.value = true;
+                startPolling();
+            })
+            .finally(() => {
+                isLoading.value = false;
+            });
     }
 
     function onIframeLoad() {
@@ -137,11 +168,45 @@
             });
     }
 
+    // Polling functions for automatic completion detection
+    function startPolling() {
+        if (pollingInterval.value) return; // Already polling
+
+        pollingInterval.value = setInterval(() => {
+            checkCompletion();
+        }, POLLING_INTERVAL_MS);
+    }
+
+    function stopPolling() {
+        if (pollingInterval.value) {
+            clearInterval(pollingInterval.value);
+            pollingInterval.value = null;
+        }
+    }
+
+    function checkCompletion() {
+        if (!survey.value) return;
+
+        window.axios
+            .get(route('surveys.check-completion', { survey: survey.value.id }))
+            .then((response) => {
+                if (response.data.completed) {
+                    stopPolling();
+                    close();
+                }
+            })
+            .catch(() => {
+                // Silently fail - will retry on next poll
+            });
+    }
+
     function close() {
+        stopPolling();
         isOpen.value = false;
         showForm.value = false;
         iframeLoading.value = false;
         survey.value = null;
+        completionToken.value = null;
     }
 </script>
 
@@ -181,9 +246,11 @@
 
             <!-- Embedded Form -->
             <div v-else class="relative">
+                <!-- Loading spinner -->
                 <div v-if="iframeLoading" class="absolute inset-0 flex items-center justify-center bg-white z-10">
                     <n-spin size="large" />
                 </div>
+
                 <iframe
                     :src="embedUrl"
                     @load="onIframeLoad"
@@ -227,18 +294,18 @@
                     </div>
                 </div>
 
-                <!-- Actions when form is shown - only Later button, no Done button -->
+                <!-- Actions when form is shown -->
                 <div v-else class="flex gap-3 items-center">
                     <p class="text-sm text-gray-500 flex-1">
                         <fa-icon :icon="['far', 'info-circle']" class="mr-1" />
-                        This window will close automatically after you submit the form.
+                        Das Fenster schließt sich automatisch nach dem Absenden.
                     </p>
                     <n-button
                         type="tertiary"
                         @click="remindLater"
                         :disabled="isLoading">
                         <fa-icon :icon="['far', 'clock']" class="mr-2" />
-                        Later
+                        Später
                     </n-button>
                 </div>
             </div>

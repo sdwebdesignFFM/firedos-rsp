@@ -33,7 +33,6 @@ class SurveyController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate($request->limit ?? 10);
 
-        // Add targeted users count for each survey
         $surveys->getCollection()->transform(function ($survey) {
             $survey->targeted_users_count = GetTargetedUsers::run($survey)->count();
 

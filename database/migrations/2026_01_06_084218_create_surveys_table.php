@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->string('forms_url');
+            $table->string('token_question_id')->nullable();
             $table->dateTime('starts_at');
             $table->dateTime('ends_at');
             $table->unsignedInteger('max_displays')->default(3);

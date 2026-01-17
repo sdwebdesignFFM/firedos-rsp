@@ -15,18 +15,32 @@ use Psr\Http\Message\StreamInterface;
 
 class MicrosoftGraphService
 {
-    private ClientCredentialContext $tokenRequestContext;
+    private ?ClientCredentialContext $tokenRequestContext = null;
 
-    private GraphServiceClient $client;
+    private ?GraphServiceClient $client = null;
 
     public function __construct()
     {
-        $this->tokenRequestContext = new ClientCredentialContext(
-            config('services.azure.tenant_id'),
-            config('services.azure.client_id'),
-            config('services.azure.client_secret')
-        );
-        $this->client = new GraphServiceClient($this->tokenRequestContext);
+        $tenantId = config('services.azure.tenant_id');
+        $clientId = config('services.azure.client_id');
+        $clientSecret = config('services.azure.client_secret');
+
+        if ($tenantId && $clientId && $clientSecret) {
+            $this->tokenRequestContext = new ClientCredentialContext(
+                $tenantId,
+                $clientId,
+                $clientSecret
+            );
+            $this->client = new GraphServiceClient($this->tokenRequestContext);
+        }
+    }
+
+    /**
+     * Check if the service is properly configured.
+     */
+    public function isConfigured(): bool
+    {
+        return $this->client !== null;
     }
 
     /**
@@ -105,5 +119,75 @@ class MicrosoftGraphService
         }
 
         return collect($flattenedResult);
+    }
+
+    /**
+     * Get items from a SharePoint list.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function getSharePointListItems(string $siteId, string $listId): Collection
+    {
+        try {
+            $requestConfig = new \Microsoft\Graph\Generated\Sites\Item\Lists\Item\Items\ItemsRequestBuilderGetRequestConfiguration;
+            $requestConfig->queryParameters = new \Microsoft\Graph\Generated\Sites\Item\Lists\Item\Items\ItemsRequestBuilderGetQueryParameters;
+            $requestConfig->queryParameters->expand = ['fields'];
+
+            $response = $this->client->sites()
+                ->bySiteId($siteId)
+                ->lists()
+                ->byListId($listId)
+                ->items()
+                ->get($requestConfig)
+                ->wait();
+
+            $items = $response->getValue() ?? [];
+            $result = [];
+
+            foreach ($items as $item) {
+                $fields = $item->getFields();
+
+                if ($fields) {
+                    $additionalData = $fields->getAdditionalData();
+                    $result[] = [
+                        'token' => $additionalData['Token'] ?? null,
+                        'forms_id' => $additionalData['FormsId'] ?? null,
+                        'timestamp' => $additionalData['Timestamp'] ?? $item->getCreatedDateTime()?->format('c'),
+                    ];
+                }
+            }
+
+            return collect($result);
+        } catch (ApiException $e) {
+            report($e);
+
+            return collect();
+        }
+    }
+
+    /**
+     * Check if a survey response exists in the SharePoint list by completion token.
+     */
+    public function checkSurveyResponseExistsByToken(string $token): bool
+    {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        $siteId = config('services.survey.sharepoint_site_id');
+        $listId = config('services.survey.sharepoint_list_id');
+
+        if (! $siteId || ! $listId || ! $token) {
+            return false;
+        }
+
+        $items = $this->getSharePointListItems($siteId, $listId);
+        $token = strtoupper(trim($token));
+
+        return $items->contains(function ($item) use ($token) {
+            $itemToken = strtoupper(trim($item['token'] ?? ''));
+
+            return $itemToken === $token;
+        });
     }
 }

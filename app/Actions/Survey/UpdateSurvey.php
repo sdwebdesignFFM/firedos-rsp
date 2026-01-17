@@ -15,6 +15,7 @@ class UpdateSurvey
             'title' => $data['title'] ?? $survey->title,
             'description' => $data['description'] ?? $survey->description,
             'forms_url' => $data['forms_url'] ?? $survey->forms_url,
+            'token_question_id' => array_key_exists('token_question_id', $data) ? $data['token_question_id'] : $survey->token_question_id,
             'starts_at' => $data['starts_at'] ?? $survey->starts_at,
             'ends_at' => $data['ends_at'] ?? $survey->ends_at,
             'max_displays' => $data['max_displays'] ?? $survey->max_displays,

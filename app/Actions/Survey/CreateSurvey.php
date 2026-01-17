@@ -16,6 +16,7 @@ class CreateSurvey
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'forms_url' => $data['forms_url'],
+            'token_question_id' => $data['token_question_id'] ?? null,
             'starts_at' => $data['starts_at'],
             'ends_at' => $data['ends_at'],
             'max_displays' => $data['max_displays'] ?? 3,

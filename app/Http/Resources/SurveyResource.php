@@ -14,6 +14,7 @@ class SurveyResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'forms_url' => $this->forms_url,
+            'token_question_id' => $this->token_question_id,
             'starts_at' => $this->starts_at?->toISOString(),
             'ends_at' => $this->ends_at?->toISOString(),
             'max_displays' => $this->max_displays,

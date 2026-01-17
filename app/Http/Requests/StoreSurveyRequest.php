@@ -17,6 +17,7 @@ class StoreSurveyRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'forms_url' => 'required|url|max:2048',
+            'token_question_id' => 'nullable|string|max:255',
             'starts_at' => 'required|date',
             'ends_at' => 'required|date|after:starts_at',
             'max_displays' => 'nullable|integer|min:1|max:100',

@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { useForm } from '@inertiajs/vue3';
     import { Survey } from '@models/survey';
-    import { NButton, NDatePicker, NInput, NInputNumber, NSelect, NSwitch, useMessage } from 'naive-ui';
+    import { NButton, NDatePicker, NInput, NInputNumber, NSelect, NSwitch, NAlert, useMessage } from 'naive-ui';
     import { computed, onMounted, ref, watch } from 'vue';
     import InputError from '@components/InputError.vue';
     import InputLabel from '@components/InputLabel.vue';
@@ -24,12 +24,115 @@
     const targetGroups = ref<number[]>([]);
     const targetOrganizations = ref<number[]>([]);
 
+    // URL parsing state
+    const isParsingUrl = ref(false);
+    const urlParseSuccess = ref(false);
+    const detectedTokenValue = ref<string | null>(null);
+    const availableQuestions = ref<{ id: string; value: string; label: string }[]>([]);
+    const skipNextUrlWatch = ref(false); // Flag to prevent re-parsing when we update the URL
+
     const form = useForm<any>({
         title: '',
         description: '',
         forms_url: '',
+        token_question_id: '',
         max_displays: 3,
         is_active: true,
+    });
+
+    // Computed: options for the question dropdown
+    const questionOptions = computed(() => {
+        return availableQuestions.value.map((q) => ({
+            label: q.label,
+            value: q.id,
+        }));
+    });
+
+    // Check if URL is a valid Microsoft Forms URL
+    const isValidFormsUrl = (url: string): boolean => {
+        return url.includes('forms.office.com') ||
+               url.includes('forms.microsoft.com') ||
+               url.includes('forms.cloud.microsoft');
+    };
+
+    // Debounced URL parser
+    const parseFormsUrl = window._.debounce(async (url: string, preserveTokenQuestionId: boolean = false) => {
+        if (!url || !isValidFormsUrl(url)) {
+            urlParseSuccess.value = false;
+            detectedTokenValue.value = null;
+            availableQuestions.value = [];
+            return;
+        }
+
+        isParsingUrl.value = true;
+        try {
+            const response = await window.axios.post(route('surveys.parse-forms-url'), { url });
+            const { forms_url, token_question_id, detected_token_value, questions } = response.data;
+
+            // Store all available questions for dropdown
+            availableQuestions.value = questions || [];
+
+            // Only update forms_url to base URL if questions were found (it's a pre-filled URL)
+            // Set flag to skip the next watch trigger
+            if (forms_url && questions && questions.length > 0 && forms_url !== url) {
+                skipNextUrlWatch.value = true;
+                form.forms_url = forms_url;
+            }
+
+            if (questions && questions.length > 0) {
+                urlParseSuccess.value = true;
+
+                // Only auto-select token_question_id if:
+                // 1. Not preserving existing value AND
+                // 2. Current value is empty OR current value is not in the available questions
+                const currentIdInQuestions = questions.some((q: { id: string }) => q.id === form.token_question_id);
+
+                if (!preserveTokenQuestionId && (!form.token_question_id || !currentIdInQuestions)) {
+                    // Don't auto-select - let user choose from dropdown
+                    // Only set if there's exactly one question (obvious choice)
+                    if (questions.length === 1) {
+                        form.token_question_id = token_question_id;
+                        detectedTokenValue.value = detected_token_value;
+                    }
+                } else if (currentIdInQuestions) {
+                    // Update the detected value for the currently selected question
+                    const currentQuestion = questions.find((q: { id: string }) => q.id === form.token_question_id);
+                    if (currentQuestion) {
+                        detectedTokenValue.value = currentQuestion.value;
+                    }
+                }
+            } else {
+                urlParseSuccess.value = false;
+                detectedTokenValue.value = null;
+            }
+        } catch (error) {
+            console.error('Failed to parse Forms URL:', error);
+            urlParseSuccess.value = false;
+            detectedTokenValue.value = null;
+            availableQuestions.value = [];
+        } finally {
+            isParsingUrl.value = false;
+        }
+    }, 500);
+
+    // Watch for URL changes
+    watch(() => form.forms_url, (newUrl) => {
+        // Skip if we just updated the URL programmatically
+        if (skipNextUrlWatch.value) {
+            skipNextUrlWatch.value = false;
+            return;
+        }
+        if (newUrl) {
+            parseFormsUrl(newUrl);
+        }
+    });
+
+    // Update detectedTokenValue when user selects a different question
+    watch(() => form.token_question_id, (newId) => {
+        const question = availableQuestions.value.find((q) => q.id === newId);
+        if (question) {
+            detectedTokenValue.value = question.value;
+        }
     });
 
     const hasTargets = computed(() => {
@@ -45,11 +148,23 @@
         fetchGroups();
         fetchOrganizations();
 
+        // Reset question options when opening
+        availableQuestions.value = [];
+        urlParseSuccess.value = false;
+        detectedTokenValue.value = null;
+
         if (survey) {
             surveyRef.value = survey;
             form.title = survey.title;
             form.description = survey.description || '';
             form.forms_url = survey.forms_url;
+            form.token_question_id = survey.token_question_id || '';
+
+            // Parse the existing URL to load question options for dropdown
+            // preserveTokenQuestionId=true to keep the existing selection
+            if (survey.forms_url) {
+                parseFormsUrl(survey.forms_url, true);
+            }
             startsAt.value = new Date(survey.starts_at).getTime();
             endsAt.value = new Date(survey.ends_at).getTime();
             form.max_displays = survey.max_displays;
@@ -88,37 +203,28 @@
 
     function fetchUsers() {
         window.axios.get(route('users.index', { limit: 1000 })).then((response) => {
-            console.log('Users loaded:', response.data.data.length);
             userOptions.value = response.data.data.map((user: any) => ({
                 label: `${user.name} (${user.email})`,
                 value: user.id,
             }));
-        }).catch((error) => {
-            console.error('Failed to load users:', error);
         });
     }
 
     function fetchGroups() {
         window.axios.get(route('groups.index')).then((response) => {
-            console.log('Groups loaded:', response.data.data.length);
             groupOptions.value = response.data.data.map((group: any) => ({
                 label: group.name,
                 value: group.id,
             }));
-        }).catch((error) => {
-            console.error('Failed to load groups:', error);
         });
     }
 
     function fetchOrganizations() {
         window.axios.get(route('organizations.index')).then((response) => {
-            console.log('Organizations loaded:', response.data.data.length);
             organizationOptions.value = response.data.data.map((organization: any) => ({
                 label: organization.name,
                 value: organization.id,
             }));
-        }).catch((error) => {
-            console.error('Failed to load organizations:', error);
         });
     }
 
@@ -192,6 +298,10 @@
         targetOrganizations.value = [];
         isEditMode.value = false;
         surveyRef.value = null;
+        urlParseSuccess.value = false;
+        detectedTokenValue.value = null;
+        availableQuestions.value = [];
+        skipNextUrlWatch.value = false;
         close();
     }
 </script>
@@ -231,8 +341,53 @@
                     v-model:value="form.forms_url"
                     @update-value="form.errors.forms_url = ''"
                     type="text"
+                    :loading="isParsingUrl"
                     placeholder="https://forms.office.com/..." />
+                <p class="text-xs text-gray-500 mt-1">
+                    Tipp: Nutze eine <strong>Pre-filled URL</strong> aus Microsoft Forms, um die Token Question ID automatisch zu erkennen.
+                </p>
                 <InputError class="mt-1" :message="form.errors.forms_url" />
+            </div>
+
+            <div>
+                <InputLabel for="token_question_id" value="Token-Feld für Auto-Completion" />
+
+                <!-- Dropdown when questions are available from pre-filled URL -->
+                <n-select
+                    v-if="questionOptions.length > 0"
+                    v-model:value="form.token_question_id"
+                    :options="questionOptions"
+                    placeholder="Wähle das Token-Feld aus..."
+                    clearable
+                    @update:value="form.errors.token_question_id = ''" />
+
+                <!-- Fallback text input when no questions available -->
+                <n-input
+                    v-else
+                    v-model:value="form.token_question_id"
+                    @update-value="form.errors.token_question_id = ''"
+                    type="text"
+                    placeholder="r5357e8977f8f4ebfb6d6f675..." />
+
+                <n-alert v-if="urlParseSuccess && questionOptions.length > 0" type="success" class="mt-2" :bordered="false">
+                    <template #icon>
+                        <span class="text-green-500">&#10003;</span>
+                    </template>
+                    <strong>{{ questionOptions.length }} Feld(er) erkannt!</strong> Wähle das Token-Feld aus dem Dropdown.
+                    <br />
+                    <span class="text-xs text-gray-600">Tipp: Das Token-Feld ist das, wo du z.B. "123456" oder "TOKEN" eingegeben hast.</span>
+                </n-alert>
+
+                <p v-else class="text-xs text-gray-500 mt-1">
+                    <strong>So geht's:</strong>
+                    <ol class="list-decimal ml-4 mt-1 space-y-1">
+                        <li>In Microsoft Forms: "..." → "Vorab ausgefüllten Link abrufen"</li>
+                        <li>Fülle <strong>alle Felder</strong> mit erkennbaren Beispielwerten aus (z.B. "TOKEN123" für das Token-Feld)</li>
+                        <li>Kopiere die generierte URL und füge sie oben ein</li>
+                        <li>Wähle dann hier das Token-Feld aus dem Dropdown</li>
+                    </ol>
+                </p>
+                <InputError class="mt-1" :message="form.errors.token_question_id" />
             </div>
 
             <div class="grid grid-cols-2 gap-4">

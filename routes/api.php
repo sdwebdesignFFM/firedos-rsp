@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApprovedCalendarEventController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CalendarEventController;
+use App\Http\Controllers\CheckSurveyCompletionController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ERPCustomerController;
 use App\Http\Controllers\ERPProductController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OneDriveSearchController;
 use App\Http\Controllers\OneDriveSyncController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\ParseFormsUrlController;
 use App\Http\Controllers\ProcessedOrderController;
 use App\Http\Controllers\SearchHistoryController;
 use App\Http\Controllers\SearchSuggestionsController;
@@ -140,11 +142,17 @@ Route::group(['middleware' => ['auth:sanctum', 'password.check']], function () {
     Route::post('/users/activity', UserActivityController::class)
         ->name('users.activity');
 
+    // Survey URL Parser - extract form URL and token question ID from pre-filled URL
+    Route::post('/surveys/parse-forms-url', ParseFormsUrlController::class)
+        ->name('surveys.parse-forms-url');
+
     // Surveys - User responses (before apiResource to avoid route conflicts)
     Route::get('/surveys/active', [SurveyResponseController::class, 'active'])
         ->name('surveys.active');
     Route::post('/surveys/{survey}/respond', [SurveyResponseController::class, 'respond'])
         ->name('surveys.respond');
+    Route::get('/surveys/{survey}/check-completion', CheckSurveyCompletionController::class)
+        ->name('surveys.check-completion');
 
     // Surveys - Admin CRUD
     Route::post('/surveys/{survey}/duplicate', [SurveyController::class, 'duplicate'])

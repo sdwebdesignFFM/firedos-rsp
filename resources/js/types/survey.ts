@@ -29,6 +29,7 @@ export interface Survey {
     title: string;
     description?: string;
     forms_url: string;
+    token_question_id?: string;
     starts_at: string;
     ends_at: string;
     max_displays: number;
@@ -50,5 +51,6 @@ export interface SurveyPopup {
     title: string;
     description?: string;
     forms_url: string;
+    token_question_id?: string;
     user_greeting: string;
 }

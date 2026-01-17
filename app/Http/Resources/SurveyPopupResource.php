@@ -19,6 +19,7 @@ class SurveyPopupResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'forms_url' => $this->forms_url,
+            'token_question_id' => $this->token_question_id,
             'user_greeting' => $user ? $this->getUserGreeting($user) : 'Hello,',
             'display_count' => $response?->display_count ?? 0,
             'max_displays' => $this->max_displays,
