@@ -30,7 +30,7 @@ class SurveyResponseController extends Controller
     public function respond(Request $request, Survey $survey): JsonResponse
     {
         $request->validate([
-            'action' => 'required|string|in:participate,participated,declined,remind_later',
+            'action' => 'required|string|in:participate,participated,decline,declined,remind_later',
         ]);
 
         $response = RecordSurveyResponse::run(
